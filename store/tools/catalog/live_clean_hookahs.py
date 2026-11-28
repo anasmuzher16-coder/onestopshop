@@ -12,7 +12,8 @@
                                                          hookah-clean-c5-2026-11-28.sql (crew 5, CLEANED_C5),
                                                          hookah-clean-c6-2026-11-28.sql (crew 6, CLEANED_C6) and
                                                          hookah-clean-c8-2026-11-28.sql (crew 8, CLEANED_C8),
-                                                         hookah-clean-c11-2026-11-28.sql (crew 11, CLEANED_C11): all seeded after drive2-2026-11-28.sql, which resets
+                                                         hookah-clean-c11-2026-11-28.sql (crew 11, CLEANED_C11),
+                                                         hookah-clean-c12-2026-11-28.sql (crew 12, CLEANED_C12): all seeded after drive2-2026-11-28.sql, which resets
                                                          those rows' facts_known)
 
 A cleaned photo (src_shop_hookahs.CLEANED, clear_glass2.py) goes in under the same file name as the original it replaces,
@@ -50,6 +51,7 @@ OUT_C8 = C.CATALOG / "live" / "hookah-clean-c8-2026-11-28.sql"
 OUT_C9 = C.CATALOG / "live" / "hookah-clean-c9-2026-11-28.sql"
 OUT_C10 = C.CATALOG / "live" / "hookah-clean-c10-2026-11-28.sql"
 OUT_C11 = C.CATALOG / "live" / "hookah-clean-c11-2026-11-28.sql"
+OUT_C12 = C.CATALOG / "live" / "hookah-clean-c12-2026-11-28.sql"
 DRIVE2 = "drive2-2026-11-28.sql"   # inserts the Drive batch with the tag and resets facts_known while it differs: run it first
 FILES = [(OUT, S.CLEANED_FIRST, "2026-11-27"), (OUT_A, S.CLEANED_A, "2026-11-28"),
          (OUT_A3, S.CLEANED_A3, "2026-11-28"), (OUT_A2, S.CLEANED_A2, "2026-11-28"),
@@ -59,7 +61,8 @@ FILES = [(OUT, S.CLEANED_FIRST, "2026-11-27"), (OUT_A, S.CLEANED_A, "2026-11-28"
          (OUT_C7, S.CLEANED_C7, "2026-11-28"), (OUT_C8, S.CLEANED_C8, "2026-11-28"),
          (OUT_C9, S.CLEANED_C9, "2026-11-28"),
          (OUT_C10, S.CLEANED_C10, "2026-11-28"),
-         (OUT_C11, S.CLEANED_C11, "2026-11-28")]   # each in its own file; seed order: hookah-clean, -a, then OUT_B, then -a3, then -a2, then drive2, -crew3, then -crew1, -c2, -c5, -c6, -c7, -c8, -c9, -c10, -c11 -c10
+         (OUT_C11, S.CLEANED_C11, "2026-11-28"),
+         (OUT_C12, S.CLEANED_C12, "2026-11-28")]   # each in its own file; seed order: hookah-clean, -a, then OUT_B, then -a3, then -a2, then drive2, -crew3, then -crew1, -c2, -c5, -c6, -c7, -c8, -c9, -c10, -c11, -c12
 BATCH_12 = S.CLEANED_FIRST
 GROUP_B = S.CLEANED_B          # group B's cleaned photos (hookah-clean-b); the Panda: PANDA below
 PANDA = "OSS-100077"   # Ace "Panda Hookah", live with no photo: the cleaned IMG_0689 (shop_photos.py) goes on it
@@ -96,9 +99,9 @@ def sql(m, photos=None, day="2026-11-27"):
     photos = S.CLEANED_FIRST if photos is None else photos
     at = next((i for i, (_, ph, _d) in enumerate(FILES) if ph is photos or ph == photos), 0)
     after = "".join(f" and {o.name}" for o, _, _d in FILES[:at])          # the hookah-clean files that run before this one
-    if photos is S.CLEANED_A3 or photos is S.CLEANED_A2 or photos is S.CLEANED_C1 or photos is S.CLEANED_C2 or photos is S.CLEANED_C5 or photos is S.CLEANED_CREW3 or photos is S.CLEANED_C6 or photos is S.CLEANED_C7 or photos is S.CLEANED_C8 or photos is S.CLEANED_C9 or photos is S.CLEANED_C10 or photos is S.CLEANED_C11:   # seeded after group B's file too
+    if photos is S.CLEANED_A3 or photos is S.CLEANED_A2 or photos is S.CLEANED_C1 or photos is S.CLEANED_C2 or photos is S.CLEANED_C5 or photos is S.CLEANED_CREW3 or photos is S.CLEANED_C6 or photos is S.CLEANED_C7 or photos is S.CLEANED_C8 or photos is S.CLEANED_C9 or photos is S.CLEANED_C10 or photos is S.CLEANED_C11 or photos is S.CLEANED_C12:   # seeded after group B's file too
         after += f" and {OUT_B.name}"
-    if photos is S.CLEANED_C1 or photos is S.CLEANED_C5 or photos is S.CLEANED_C6 or photos is S.CLEANED_C7 or photos is S.CLEANED_C8 or photos is S.CLEANED_C9 or photos is S.CLEANED_C10 or photos is S.CLEANED_C11:   # and after the Drive batch's own file
+    if photos is S.CLEANED_C1 or photos is S.CLEANED_C5 or photos is S.CLEANED_C6 or photos is S.CLEANED_C7 or photos is S.CLEANED_C8 or photos is S.CLEANED_C9 or photos is S.CLEANED_C10 or photos is S.CLEANED_C11 or photos is S.CLEANED_C12:   # and after the Drive batch's own file
         after += f" and {DRIVE2}"
     if photos is S.CLEANED_CREW3:            # in the real seed order (seed-files.mjs); the standing batch's rows come from drive2
         after = "".join(f" and {o.name}" for o in (OUT, OUT_A, OUT_B, OUT_A3, OUT_A2)) + " and drive2-2026-11-28.sql"

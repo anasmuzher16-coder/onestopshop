@@ -5407,9 +5407,9 @@
      },
      "photo": {
       "img": "hookah/hookah-cut-glass-base-gold-and-silver-stem-gold-and-silver",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:IMG_0672 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:IMG_0672 (the shop's own photo, cut out, the mat cleared: clear_glass2.py)"
      },
      "shop": {
       "price_cents": {
@@ -5487,9 +5487,9 @@
      },
      "photo": {
       "img": "hookah/hookah-cut-glass-base-black-and-gold-fleck-stem-black-and-gold",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:IMG_0675 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:IMG_0675 (the shop's own photo, cut out, the mat cleared: clear_glass2.py)"
      },
      "shop": {
       "price_cents": {
@@ -5567,9 +5567,9 @@
      },
      "photo": {
       "img": "hookah/amy-deluxe-hookah-gold-rocket-stem-gold",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:IMG_0680 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:IMG_0680 (the shop's own photo, cut out, the mat cleared: clear_glass2.py)"
      },
      "shop": {
       "price_cents": {
