@@ -171,6 +171,8 @@ Each PHOTOS entry (pixels of the 2600 px tall photo):
            columns x0..x1, blurred along the rim (sigma px) row by row, so the mat print bent through the thick rim goes
            and the rim's own shading (darker edge, the thin pale lip) stays. Near-white speculars are kept.
   add_poly list of polygons [[x, y], ...]: opaque inside, with the photo's own pixels (a pale part the cut-out took for wall).
+  erase_poly list of polygons [[x, y], ...]: cleared inside, anti-aliased, after add_poly (the wall under a thin arm,
+           traced per column off the photo where a rectangle would take the arm's edge or leave wall).
   defringe [n, t]: within n px of the outline, pixels lighter than the nearest pixel n px in by more than t take its
            colour (eased over t): the wall's light fringe on a dark part's edge (glass excluded).
   cut_below list of [cx, cy, rx, ry, x0, x1]: in columns x0..x1, everything below the ellipse's lower arc is cleared
@@ -646,6 +648,31 @@ PHOTOS_CREW12 = {
 }
 PHOTOS.update(PHOTOS_CREW12)
 
+# Council special-cases lens (2026-11-28): photos other crews held for one local, fixable defect. Entries here replace
+# that crew's entry whole (crew lines above stay as they were).
+PHOTOS_SPECIAL = {
+    # OSS-140083 (crew 6's IMG_0727, held for the wall strip under the tray arm): crew 6's entry, plus the wall under the
+    # arm cleared down from where it starts in each column (traced: the first 3 rows matching the wall below the arm)
+    "IMG_0727": dict(PHOTOS_CREW6["IMG_0727"], erase_poly=[[[680, 1055], [704, 1054], [728, 1053], [752, 1051], [776, 1050],
+                                                            [800, 1047], [816, 1046], [840, 1045], [872, 1044], [912, 1043],
+                                                            [948, 1043], [948, 1072], [680, 1072]]],
+                     # the wall in the hanger rod's bend and the wall's grey specks down the rod's right edge (the rod is
+                     # dark all across, 5-40)
+                     erase_light=[[170, 626, 1048, 645, 1068], [110, 627, 1068, 637, 1196], [195, 617, 1088, 623, 1200]],
+                     # crew 6's erase box stopped 7 px into the neck collar (a notch above a bump): it now ends at the
+                     # collar's own edge (x 948); one bright speck on the rod repainted from the rod
+                     erase=[[632, 1054, 948, 1068]], retouch=[[622, 1094, 628, 1102]]),
+    # OSS-140085 (crew 6's IMG_0737, held for a hard clear-to-frosted seam and wall beside the downstem): the glass now
+    # runs down to the base's frosted floor and stops along the floor's back rim (keep_below, an ellipse read off the
+    # photo) instead of a straight row; the downstem box ends at its upper right edge and its leaning lower edge is kept
+    # by darkness, so the wall strip beside it is glass
+    "IMG_0737": dict(PHOTOS_CREW6["IMG_0737"], glass=[1058, 2000], keep_below=[1012, 1939, 160, 46, 6],
+                     stem=[978, 1058, 1018, 1628], keep_dark=[[955, 1058, 984, 1628, 100], [1012, 1058, 1034, 1628, 100]],
+                     # the plate's dark bleed round the stem read as a white glow beside it: no highlight there
+                     spec_off=[[1019, 1058, 1036, 1640], [1036, 1540, 1046, 1640], [962, 1130, 977, 1640], [952, 1058, 962, 1128]]),
+}
+PHOTOS.update(PHOTOS_SPECIAL)
+
 
 def lum(rgb):
     return rgb @ np.array([0.2126, 0.7152, 0.0722])
@@ -927,6 +954,12 @@ def masks(photo, cut_a, cfg):
         sil = np.maximum(sil, nd.binary_fill_holes(sil > 0.5).astype(float))
     for x0, y0, x1, y1 in cfg.get("erase", []):
         sil[y0:y1, x0:x1] = 0
+    if cfg.get("erase_poly"):                           # the wall under a thin arm, traced per column off the photo
+        from PIL import ImageDraw
+        em = Image.new("L", (w, h), 0)
+        for poly in cfg["erase_poly"]:
+            ImageDraw.Draw(em).polygon([tuple(p_) for p_ in poly], fill=255)
+        sil = sil * (1 - nd.gaussian_filter(np.asarray(em, float) / 255, 0.6))
     for lv, x0, y0, x1, y1 in cfg.get("erase_light", []):   # backdrop caught in a gap (wall between tray and hanger)
         sil[y0:y1, x0:x1] *= np.clip((lv + 12 - lum(photo[y0:y1, x0:x1])) / 24, 0, 1)
     for y0, y1, px, side in cfg.get("inset", []):      # move one side of the outline in by up to px, on a smooth bump

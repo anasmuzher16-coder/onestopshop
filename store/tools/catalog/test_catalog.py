@@ -882,7 +882,9 @@ class TestShopHookahs(Base):
         for _, v in C.iter_variants(m):
             if v["photo"]["status"] == "shop":
                 v["photo"]["status"] = "replace"
-                v["photo"]["src"] = v["photo"]["src"].replace("cut out, the mat cleared: clear_glass2.py", "as taken: to be replaced")
+                v["photo"]["src"] = (v["photo"]["src"].replace("cut out, the mat cleared: clear_glass2.py", "as taken: to be replaced")
+                                     .replace("the shop's photo, re-rendered on a studio background by image generation, checked against the original",
+                                              "the shop's own photo, as taken: to be replaced"))
         return m
 
     def test_cleaned_photos_match_the_list(self):
@@ -890,7 +892,10 @@ class TestShopHookahs(Base):
         self.assertTrue(self.cleaned)
         for _, v in C.iter_variants(self.hk):
             if v["sku"] in self.cleaned:
-                self.assertIn("clear_glass2.py", v["photo"]["src"])
+                if any(f"photo:{p} " in v["photo"]["src"] for p in S.CLEANED_GEN):   # re-rendered by image generation (owner's choice), traceable
+                    self.assertIn("(the shop's photo, re-rendered on a studio background by image generation, checked against the original)", v["photo"]["src"])
+                else:
+                    self.assertIn("clear_glass2.py", v["photo"]["src"])
                 self.assertTrue(any(f"photo:{p} " in v["photo"]["src"] for p in S.CLEANED), v["sku"])
         self.assertEqual(len(self.cleaned), len(S.CLEANED))
 
@@ -1012,7 +1017,7 @@ class TestShopHookahs(Base):
                 self.assertEqual((f["photo"], f["stamp"]), ("own", "shelf"), r["sku"])
                 self.assertNotIn("photo_label", f); self.assertNotIn("photo_full", f)
                 self.assertTrue(f["photo_src"].startswith("https://"), r["sku"])
-            elif r["sku"] in self.cleaned:   # a cleaned shop photo (clear_glass2.py): cut out and framed, no tag
+            elif r["sku"] in self.cleaned:   # a cleaned shop photo (clear_glass2.py, or re-rendered by image generation): cut out and framed, no tag
                 self.assertEqual((f["photo"], f["stamp"]), ("own", "shelf"), r["sku"])
                 self.assertNotIn("photo_label", f); self.assertNotIn("photo_full", f); self.assertNotIn("photo_src", f)
             else:          # the shop's original: full tile, "Photo to be replaced"
@@ -1133,8 +1138,14 @@ class TestDrive2(Base):
             if not mine:
                 continue
             self.assertGreater(seeds.index(out.name), seeds.index(self.LIVE), out.name)
+            # the regenerated drive2 already inserts these rows untagged: put the tag back as the live rows have it, so the
+            # file is seen taking it off (exactly its own rows)
+            for s in mine:
+                con.execute("UPDATE products SET facts_known = json_set(facts_known, '$.photo_label', 'replace', '$.photo_full', json('true')) WHERE sku = ?", (s,))
             before = {r[0]: json.loads(r[1]) for r in con.execute("SELECT sku, facts_known FROM products")}
+            n0 = con.total_changes
             con.executescript(out.read_text(encoding="utf-8"))
+            self.assertEqual(con.total_changes - n0, len(mine), out.name)
             after = {r[0]: json.loads(r[1]) for r in con.execute("SELECT sku, facts_known FROM products")}
             for s in after:
                 if s in mine:

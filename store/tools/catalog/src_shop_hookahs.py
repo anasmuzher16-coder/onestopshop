@@ -214,7 +214,11 @@ CLEANED_C9 = {"PXL_20261128_005851370"}   # crew 9, the Drive batch (OSS-140044 
 CLEANED_C10 = {"PXL_20261128_011030855", "PXL_20261128_010217372", "IMG_0745", "PXL_20261128_004922986", "PXL_20261128_005022344"}   # crew 10, the Drive batch (crew 9's 140058/61/64, then OSS-140044 up, 2026-11-28): hookah-clean-c10-2026-11-28.sql
 CLEANED_C11 = {"PXL_20261128_005930716"}   # crew 11, Drive-batch photos on the mat, OSS-140052 to 140063 (2026-11-28): hookah-clean-c11-2026-11-28.sql
 CLEANED_C12 = {"IMG_0680", "IMG_0675", "IMG_0672", "IMG_0692"}   # crew 12, Drive-batch photos, OSS-140068 to 140079 (2026-11-28): hookah-clean-c12-2026-11-28.sql
-CLEANED = CLEANED_FIRST | CLEANED_A | CLEANED_B | CLEANED_A3 | CLEANED_A2 | CLEANED_C1 | CLEANED_C2 | CLEANED_CREW3 | CLEANED_C5 | CLEANED_C6 | CLEANED_C7 | CLEANED_C8 | CLEANED_C9 | CLEANED_C10 | CLEANED_C11 | CLEANED_C12
+CLEANED_SP = {"IMG_0727", "IMG_0737"}   # council special-cases lens: crew 6's held OSS-140083 and 140085, one local defect each fixed (2026-11-28): hookah-clean-special-2026-11-28.sql
+CLEANED_GEN = {"PXL_20261128_005254462", "PXL_20261128_005129760", "PXL_20261128_005343131", "PXL_20261128_011555355",
+               "PXL_20261128_010441354", "PXL_20261128_005523706", "PXL_20261128_011247784.MP",
+               "IMG_0757"}   # owner's choice (2026-11-28): held photos re-rendered by image generation on a plain studio background from the shop's own photo, checked against it, cut out and framed (frame_cutouts.py --kind hookah): hookah-gen-2026-11-28.sql
+CLEANED = CLEANED_FIRST | CLEANED_A | CLEANED_B | CLEANED_A3 | CLEANED_A2 | CLEANED_C1 | CLEANED_C2 | CLEANED_CREW3 | CLEANED_C5 | CLEANED_C6 | CLEANED_C7 | CLEANED_C8 | CLEANED_C9 | CLEANED_C10 | CLEANED_C11 | CLEANED_C12 | CLEANED_SP | CLEANED_GEN
 
 
 def photo_name(name: str, colour: str) -> str:
@@ -230,7 +234,7 @@ def families():
         variants = []
         for photo, colour, web in shots:
             reason = why
-            variants.append({"key": f"{fid}#{slug(colour)}", "photo_file": photo, "web": web, "clean": photo in CLEANED,
+            variants.append({"key": f"{fid}#{slug(colour)}", "photo_file": photo, "web": web, "clean": photo in CLEANED, "gen": photo in CLEANED_GEN,
                              "colour": cell(colour, f"photo:{photo} (the shop's own photo)" + (f"; web:{web}" if web else "")),
                              "swatch_hex": cell(HEX[colour], f"rule: chip colour for '{colour}'"),
                              "confirm": cell(reason, RULE if reason else None),

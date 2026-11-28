@@ -6,7 +6,7 @@ const B = process.env.BASE || "http://127.0.0.1:4420";
 // hoses whose drawn-bag photo is approved (store/catalog/live/hose-drawnbag-2026-11-27.sql, hose-zanobia-2026-11-28.sql): those lose the "to be replaced" tag
 const DRAWN = new Set(await (async () => { const fs = await import("node:fs"); return ["hose-drawnbag-2026-11-27.sql", "hose-zanobia-2026-11-28.sql"].flatMap(f => (fs.readFileSync(new URL("../catalog/live/" + f, import.meta.url), "utf8").match(/^UPDATE products SET details[^\n]*WHERE sku IN \(([^)]*)\)/m)?.[1] || "").match(/OSS-\d+/g) || []); })());
 // the shop hookahs whose cleaned photo the seed puts in (the hookah-clean files): no tag, framed like the Ace hookahs
-const CLEANED = new Set(SEED_FILES.filter(f => /\/hookah-clean/.test(f))
+const CLEANED = new Set(SEED_FILES.filter(f => /\/hookah-(clean|gen)/.test(f))   // hookah-gen: held photos re-rendered by image generation, also untagged
   .flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^UPDATE products .* WHERE sku = '(OSS-14\d{4})'/gm)].map(m => m[1])));
 let n = 0, f = 0;
 const ok = (cond, msg) => { n++; if (!cond) { f++; console.log("FAIL", msg); } };
@@ -58,7 +58,7 @@ ok(m.PRODUCTS.length === 69 + 1 + 15 + 47 + 91 + 39 + 33 + 65 + 102 && m.CATEGOR
 // the shop's own hookahs (2026-11-27, + the Drive folder's 75 colours in 57 cards on 2026-11-28, drive2-2026-11-28.sql): 102 colours
 // (101 in 78 hookah-... families, the blue Ace Rose in the Ace Rose's family), all
 // in Hookahs, Price TBD; the four Steamulations on the maker's photo, untagged; the other 98 on the shop's original photo, full
-// tile, tagged "to be replaced" (facts.photo_label 'replace') unless a hookah-clean file has put its cleaned photo in; every hose carries the same tag; no approved or catalogue photo
+// tile, tagged "to be replaced" (facts.photo_label 'replace') unless a hookah-clean or hookah-gen file has put its cleaned photo in; every hose carries the same tag; no approved or catalogue photo
 // ever does; the back office's notes never reach the storefront
 { const hk = m.PRODUCTS.filter(p => /^OSS-14\d{4}$/.test(p.sku)), fams = new Set(hk.map(p => p.family));
   const clean = hk.filter(p => CLEANED.has(p.sku)), web = hk.filter(p => !p.facts.photo_label && !CLEANED.has(p.sku)), orig = hk.filter(p => p.facts.photo_label === "replace");

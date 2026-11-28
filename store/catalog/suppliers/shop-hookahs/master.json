@@ -3447,9 +3447,9 @@
      },
      "photo": {
       "img": "hookah/hookah-cut-crystal-base-spring-stem-red",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:PXL_20261128_005129760 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:PXL_20261128_005129760 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
      },
      "shop": {
       "price_cents": {
@@ -3499,9 +3499,9 @@
      },
      "photo": {
       "img": "hookah/hookah-cut-crystal-base-spring-stem-blue",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:PXL_20261128_005343131 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:PXL_20261128_005343131 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
      },
      "shop": {
       "price_cents": {
@@ -3551,9 +3551,9 @@
      },
      "photo": {
       "img": "hookah/hookah-cut-crystal-base-spring-stem-lavender",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:PXL_20261128_011555355 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:PXL_20261128_011555355 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
      },
      "shop": {
       "price_cents": {
@@ -3683,9 +3683,9 @@
      },
      "photo": {
       "img": "hookah/hookah-camel-engraved-stem-lime",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:PXL_20261128_010441354 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:PXL_20261128_010441354 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
      },
      "shop": {
       "price_cents": {
@@ -3763,9 +3763,9 @@
      },
      "photo": {
       "img": "hookah/hookah-quilted-glass-base-steel-stem-silver",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:PXL_20261128_005254462 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:PXL_20261128_005254462 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
      },
      "shop": {
       "price_cents": {
@@ -3843,9 +3843,9 @@
      },
      "photo": {
       "img": "hookah/hookah-fluted-base-steel-and-resin-stem-red",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:PXL_20261128_005523706 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:PXL_20261128_005523706 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
      },
      "shop": {
       "price_cents": {
@@ -3895,9 +3895,9 @@
      },
      "photo": {
       "img": "hookah/hookah-fluted-base-steel-and-resin-stem-burgundy",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:PXL_20261128_011247784.MP (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:PXL_20261128_011247784.MP (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
      },
      "shop": {
       "price_cents": {
@@ -6099,9 +6099,9 @@
      },
      "photo": {
       "img": "hookah/hookah-football-base-gold-trophy-stem-gold",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:IMG_0727 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:IMG_0727 (the shop's own photo, cut out, the mat cleared: clear_glass2.py)"
      },
      "shop": {
       "price_cents": {
@@ -6259,9 +6259,9 @@
      },
      "photo": {
       "img": "hookah/hookah-clear-tube-on-a-lit-black-base-black",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:IMG_0737 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:IMG_0737 (the shop's own photo, cut out, the mat cleared: clear_glass2.py)"
      },
      "shop": {
       "price_cents": {
@@ -7347,9 +7347,9 @@
      },
      "photo": {
       "img": "hookah/hookah-clear-base-blue-and-gold-stem-blue-and-gold",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:IMG_0757 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:IMG_0757 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
      },
      "shop": {
       "price_cents": {
