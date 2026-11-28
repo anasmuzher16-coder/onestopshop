@@ -195,8 +195,10 @@ function init() {
   if (gl) window.__smoke = { canvas: cv, at: s => { t0 = performance.now() - (s - 40) * 1000; }, roll: v => { fixedRoll = v; } }; // for the frame-capture tool
 }
 new MutationObserver(afterSwap(place)).observe(document.getElementById("main"), { childList: true }); place();   // with the band act, whose hose gust is timed to this smoke front (route.js)
-const warm = () => { if (ready) return; if (window.__wave?.active) { setTimeout(warm, 300); return; } init(); };
-const afterAir = (n = 0) => { if (ready) return; if (window.__air || n >= 20) setTimeout(warm, 0); else setTimeout(() => afterAir(n + 1), 50); };
+// "Started" is the air shown (window.__air.kind) and two frames painted after it, so its canvas has faded in before the compile holds
+// the thread (breaker: __air alone is set before the canvas is shown); a background tab waits until it is seen.
+const warm = () => { if (ready) return; if (document.hidden) { document.addEventListener("visibilitychange", warm, { once: true }); return; } if (window.__wave?.active) { setTimeout(warm, 300); return; } init(); };
+const afterAir = (n = 0) => { if (ready) return; if (window.__air?.kind || n >= 20) requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(warm, 0))); else setTimeout(() => afterAir(n + 1), 50); };
 if (!ready) afterAir();
 
 // Cart puff: it bursts outward in a fan where the piece lands, then lifts and thins. Transform and opacity only.
