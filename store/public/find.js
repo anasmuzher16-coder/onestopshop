@@ -2,8 +2,9 @@
 // address. The rules live in find-core.js; app.js calls findShop() from its section view and init() once.
 import { groupsFor, sortsFor, readSel, writeSel, activeCount, optionsOf, countFor, apply, drops, labelOf, heatKind, piecesBand, shapeOf } from "./find-core.js";
 
-let X = null;   // what app.js lends: { PRODUCTS, card, esc, render }
-const listOf = cat => X.PRODUCTS.filter(p => p.cat === cat);
+let X = null;   // what app.js lends: { PRODUCTS, card, esc, render, listed }
+// listed(cat): what the section page itself lists, where that is narrower than the section (Hookahs: ticked family pieces)
+const listOf = cat => X.listed?.(cat) || X.PRODUCTS.filter(p => p.cat === cat);
 const here = () => { const m = location.pathname.match(/^\/shop\/([a-z0-9-]+)\/?$/); return m ? m[1] : null; };
 
 // ---------- drawn marks: the same 2px ink line as the section objects ----------
