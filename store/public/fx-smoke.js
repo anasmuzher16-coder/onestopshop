@@ -169,7 +169,8 @@ function target() {
 // of the same page (add to cart, a quantity change) changes nothing a shopper can see: no fade, no restart.
 let key = "";
 function place() {
-  const tg = target(); if (tg && !ready) { if (window.__wave?.active) calm(late); else init(); }   // arrived by a wave: made once the wave and the page's act are over
+  // arrived by a wave: made once the wave and the page's act are over; a re-draw (a tap) while that wait runs leaves it to the wait
+  const tg = target(); if (tg && !ready && !calming) { if (window.__wave?.active) calm(late); else init(); }
   if (!tg) { if (layer.isConnected) { layer.remove(); layer.classList.remove("on"); } key = ""; conf = null; return; }
   if (layer.parentNode === tg.el) return;
   const k = tg.kind + "|" + location.pathname, fresh = k !== key; key = k; conf = tg;
@@ -188,7 +189,7 @@ function place() {
 // fx-smoke.js blocked the stall was gone). Elsewhere it is made in its own task once the air has started (fx-air.js sets window.__air;
 // at most 1 s), never during a wave. It still has to be made before the first tap: made only when a smoke page opened, its compile
 // ran inside the wave to Hookahs and held it (allwaves, WebKit: "stuck webkit hookahs", 2026-11-28).
-let ready = false;
+let ready = false, calming = false, chain = 0;   // calming: a deferred make is waiting (calm, below)
 function init() {
   if (ready) return; ready = true;
   if (!setup()) still();
@@ -200,17 +201,26 @@ new MutationObserver(afterSwap(place)).observe(document.getElementById("main"), 
 // calm(): the compile never runs inside a wave, and (acts) never inside a section's opening act either: Safari's engine runs those
 // SVG animations on the main thread, so the 1.2-1.6 s compile froze the Heat act mid-motion (breaker, 2026-11-28; measured in WebKit
 // 390 on /shop/heat: a 1.8-2.7 s frame gap after the air showed, while the act's animations were still running, 4 of 4 loads).
-// It waits for the running finite animations of the act (a 7-14 s idle beat has not been made yet; infinite ones are skipped), at most
-// 4 s counted from when the tab is seen and no wave is playing (a hidden tab or a wave restarts the count).
-// Function declarations, as place() above can call them before this line has run.
-function acting() { return document.getAnimations ? document.getAnimations().filter(a => a.playState === "running" && a.effect?.target?.closest?.(".fx,.fx-obj") && isFinite(a.effect.getComputedTiming().endTime)) : []; }
-function calm(fn, from = performance.now()) {
-  if (ready) return;
-  if (document.hidden) { document.addEventListener("visibilitychange", () => calm(fn), { once: true }); return; }
-  if (window.__wave?.active) { setTimeout(() => calm(fn), 300); return; }
-  const left = 4000 - (performance.now() - from), busy = left > 0 ? acting() : [];
-  if (busy.length) { Promise.race([Promise.all(busy.map(a => a.finished.catch(() => {}))), new Promise(r => setTimeout(r, left))]).then(() => setTimeout(() => calm(fn, from), 0)); return; }
-  fn();
+// It waits while the act moves: running finite animations under .fx/.fx-obj (a 7-14 s idle beat has not been made yet; infinite ones
+// are skipped) or a particle canvas (.fx-spritz, removed when spent), and only takes two quiet polls in a row as calm, so a short gap
+// before a timer-started beat is not mistaken for the end. At most 4 s, counted from when the tab is seen and no wave is playing.
+// It polls (200 ms) rather than awaiting the animations, so a wave that starts mid-wait restarts the count (breaker: a parked wait
+// resumed after a wave with its old start and compiled inside the next page's act). One wait at a time: a newer one replaces it.
+// Function declarations (and calming/chain declared with ready), as place() above can call them before this line has run.
+function acting() {
+  if (document.querySelector(".fx .fx-spritz")) return true;
+  return !!document.getAnimations && document.getAnimations().some(a => a.playState === "running" && a.effect?.target?.closest?.(".fx,.fx-obj") && isFinite(a.effect.getComputedTiming().endTime));
+}
+function calm(fn, from = performance.now(), id = ++chain, quiet = 0) {
+  if (ready || id !== chain) return; calming = true;
+  const again = (f, q) => setTimeout(() => calm(fn, f, id, q), 0);
+  if (document.hidden) { document.addEventListener("visibilitychange", () => again(performance.now(), 0), { once: true }); return; }
+  if (window.__wave?.active) { setTimeout(() => again(performance.now(), 0), 300); return; }
+  if (performance.now() - from < 4000) {
+    if (acting()) { setTimeout(() => again(from, 0), 200); return; }
+    if (quiet < 1) { setTimeout(() => again(from, quiet + 1), 200); return; }
+  }
+  calming = false; fn();
 }
 // The one deferred maker, for the warm-up and for a smoke page reached by a wave alike (breaker: the warm-up calling init() alone
 // could win the race and leave a placed canvas never drawn, or the canvas orphaned beside no stills). Where the layer is already
