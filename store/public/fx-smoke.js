@@ -182,10 +182,12 @@ function place() {
   if (fresh) requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add("on"))); else layer.classList.add("on"); // two frames, so the fade always has a starting value
   kick();
 }
-// The context and shader are made at once where this page has smoke, and otherwise once the page is idle (still before a tap to
-// Hookahs needs them). Made at once on every page, the shader's compile held the main thread through the first paint of pages with
-// no smoke: 1.2-1.6 s in Safari's engine on /shop/heat, so that section's air and every other effect started that much late
-// (final proof, 2026-11-28: e2e-nav "heat air is up", WebKit 390, failed 2 of 8 loads; with fx-smoke.js blocked the stall was gone).
+// The context and shader are made at once where this page has smoke. Made at once on every page, the shader's compile held the main
+// thread through the first paint of pages with no smoke: 1.2-1.6 s in Safari's engine on /shop/heat, so that section's air and every
+// other effect started that much late (final proof, 2026-11-28: e2e-nav "heat air is up", WebKit 390, failed 2 of 8 loads; with
+// fx-smoke.js blocked the stall was gone). Elsewhere it is warmed the way fx-pour.js warms its own smoke: only where idle moments
+// exist (requestIdleCallback), after the wave's warm-up or 5 s after load, never during a wave; in Safari (no idle callback) it is
+// made when a smoke page opens.
 let ready = false;
 function init() {
   if (ready) return; ready = true;
@@ -193,7 +195,12 @@ function init() {
   if (gl) window.__smoke = { canvas: cv, at: s => { t0 = performance.now() - (s - 40) * 1000; }, roll: v => { fixedRoll = v; } }; // for the frame-capture tool
 }
 new MutationObserver(afterSwap(place)).observe(document.getElementById("main"), { childList: true }); place();   // with the band act, whose hose gust is timed to this smoke front (route.js)
-if (!ready) { if (window.requestIdleCallback) requestIdleCallback(init, { timeout: 4000 }); else setTimeout(init, 2500); }
+const warm = () => { if (ready || document.hidden) return; if (window.__wave?.active) { setTimeout(() => requestIdleCallback(warm, { timeout: 1000 }), 400); return; } init(); };
+if (!ready && window.requestIdleCallback) {
+  addEventListener("wave:warmed", () => requestIdleCallback(warm, { timeout: 600 }), { once: true });
+  const later = () => setTimeout(() => requestIdleCallback(warm, { timeout: 1200 }), 5000);
+  if (document.readyState === "complete") later(); else addEventListener("load", later, { once: true });
+}
 
 // Cart puff: it bursts outward in a fan where the piece lands, then lifts and thins. Transform and opacity only.
 addEventListener("cartlanded", e => {

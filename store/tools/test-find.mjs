@@ -40,11 +40,6 @@ const fams = new Set(hk.filter(p => p.family).map(p => p.family));
 ok(F.cards(hk).filter(p => p.family).length === fams.size, "one hookah card per family");
 const black = F.apply("hookahs", hk, { colour: ["black"] });
 ok(!F.groupsFor("hookahs", hk).some(g => g.key === "colour") || (black.length > 0 && black.every(p => F.colourOf(p) === "black")), "colour filter shows that colour");
-// the Kind filter keeps what the section lists under that kind's head (app.js GROUPS: a hookah with no kind on file is full size)
-for (const [k, v] of [["full_size", "full"], ["compact_travel", "small"], ["statement", "show"]]) {
-  const head = F.cards(hk).filter(p => ((p.facts || {}).group || "full_size") === k).length, got = F.cards(F.apply("hookahs", hk, { kind: [v] })).length;
-  ok(head === got, `Kind ${v}: the section lists ${head} under its head, the filter keeps ${got}`);
-}
 // zero results: every drop row leads somewhere real
 const z = { shape: ["tablet"], made: ["bamboo"] };
 if (!F.apply("charcoal", coal, z).length) ok(F.drops("charcoal", coal, z).every(d => d.n === F.apply("charcoal", coal, { ...z, [d.key]: z[d.key].filter(x => x !== d.v) }).length), "drop counts are true");
@@ -146,6 +141,18 @@ if (b) try {
   ok(await d.locator(".frail").isVisible(), "desktop shows the rail");
   await d.locator('.frail [data-f-toggle="shape"][data-v="cube"]').click(); await d.waitForTimeout(200);
   ok(/shape=cube/.test(d.url()) && await d.locator(".grid--shop .card").count() === F.apply("charcoal", coal, { shape: ["cube"] }).length, "the rail filters at once");
+  // Hookahs: each kind's filter keeps what the page lists under that kind's head (the page said "Full size, 96 hookahs" while
+  // the filter's Full size kept 18, final proof 2026-11-28), read off the rendered page, not the rule
+  await d.goto(B + "/shop/hookahs", { waitUntil: "load" }); await d.waitForSelector(".grid--shop .card");
+  const heads = await d.evaluate(() => [...document.querySelectorAll(".grid--shop h2")].map(h => h.innerText.replace(/\s+/g, " ")));
+  for (const [name, v] of [["Full size", "full"], ["Compact and travel", "small"], ["Statement pieces", "show"], ["Stem only, no base", "stem"]]) {
+    const h = heads.find(x => x.startsWith(name + " ")); if (!h) continue;   // a kind the shelf does not hold has no head (and no option)
+    const want = +h.slice(name.length).match(/\d+/)[0];
+    await d.goto(B + "/shop/hookahs?kind=" + v, { waitUntil: "load" }); await d.waitForTimeout(300);
+    const got = await d.locator(".grid--shop .card").count();
+    ok(got === want, `Hookahs Kind ${name}: the page lists ${want} under its head, the filter keeps ${got}`);
+  }
+  ok(heads.some(x => x.startsWith("Full size ")), "the hookahs page has a Full size head: " + heads.join(" / "));
 } finally { await b.close(); }
 console.log(f ? `FAIL ${f}/${n}` : `PASS ${n}/${n}`);
 process.exit(f ? 1 : 0);
