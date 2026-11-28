@@ -185,9 +185,9 @@ function place() {
 // The context and shader are made at once where this page has smoke. Made at once on every page, the shader's compile held the main
 // thread through the first paint of pages with no smoke: 1.2-1.6 s in Safari's engine on /shop/heat, so that section's air and every
 // other effect started that much late (final proof, 2026-11-28: e2e-nav "heat air is up", WebKit 390, failed 2 of 8 loads; with
-// fx-smoke.js blocked the stall was gone). Elsewhere it is warmed the way fx-pour.js warms its own smoke: only where idle moments
-// exist (requestIdleCallback), after the wave's warm-up or 5 s after load, never during a wave; in Safari (no idle callback) it is
-// made when a smoke page opens.
+// fx-smoke.js blocked the stall was gone). Elsewhere it is made in its own task once the air has started (fx-air.js sets window.__air;
+// at most 1 s), never during a wave. It still has to be made before the first tap: made only when a smoke page opened, its compile
+// ran inside the wave to Hookahs and held it (allwaves, WebKit: "stuck webkit hookahs", 2026-11-28).
 let ready = false;
 function init() {
   if (ready) return; ready = true;
@@ -195,12 +195,9 @@ function init() {
   if (gl) window.__smoke = { canvas: cv, at: s => { t0 = performance.now() - (s - 40) * 1000; }, roll: v => { fixedRoll = v; } }; // for the frame-capture tool
 }
 new MutationObserver(afterSwap(place)).observe(document.getElementById("main"), { childList: true }); place();   // with the band act, whose hose gust is timed to this smoke front (route.js)
-const warm = () => { if (ready || document.hidden) return; if (window.__wave?.active) { setTimeout(() => requestIdleCallback(warm, { timeout: 1000 }), 400); return; } init(); };
-if (!ready && window.requestIdleCallback) {
-  addEventListener("wave:warmed", () => requestIdleCallback(warm, { timeout: 600 }), { once: true });
-  const later = () => setTimeout(() => requestIdleCallback(warm, { timeout: 1200 }), 5000);
-  if (document.readyState === "complete") later(); else addEventListener("load", later, { once: true });
-}
+const warm = () => { if (ready) return; if (window.__wave?.active) { setTimeout(warm, 300); return; } init(); };
+const afterAir = (n = 0) => { if (ready) return; if (window.__air || n >= 20) setTimeout(warm, 0); else setTimeout(() => afterAir(n + 1), 50); };
+if (!ready) afterAir();
 
 // Cart puff: it bursts outward in a fan where the piece lands, then lifts and thins. Transform and opacity only.
 addEventListener("cartlanded", e => {
