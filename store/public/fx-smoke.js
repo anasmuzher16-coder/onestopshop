@@ -169,7 +169,7 @@ function target() {
 // of the same page (add to cart, a quantity change) changes nothing a shopper can see: no fade, no restart.
 let key = "";
 function place() {
-  const tg = target(); if (tg) init();
+  const tg = target(); if (tg && !ready) { if (window.__wave?.active) calm(late, false); else init(); }   // arrived by a wave: made once the wave is over, never inside it
   if (!tg) { if (layer.isConnected) { layer.remove(); layer.classList.remove("on"); } key = ""; conf = null; return; }
   if (layer.parentNode === tg.el) return;
   const k = tg.kind + "|" + location.pathname, fresh = k !== key; key = k; conf = tg;
@@ -197,7 +197,28 @@ function init() {
 new MutationObserver(afterSwap(place)).observe(document.getElementById("main"), { childList: true }); place();   // with the band act, whose hose gust is timed to this smoke front (route.js)
 // "Started" is the air shown (window.__air.kind) and two frames painted after it, so its canvas has faded in before the compile holds
 // the thread (breaker: __air alone is set before the canvas is shown); a background tab waits until it is seen.
-const warm = () => { if (ready) return; if (document.hidden) { document.addEventListener("visibilitychange", warm, { once: true }); return; } if (window.__wave?.active) { setTimeout(warm, 300); return; } init(); };
+// calm(): the compile never runs inside a wave, and (acts) never inside a section's opening act either: Safari's engine runs those
+// SVG animations on the main thread, so the 1.2-1.6 s compile froze the Heat act mid-motion (breaker, 2026-11-28; measured in WebKit
+// 390 on /shop/heat: a 1.8-2.7 s frame gap after the air showed, while the act's animations were still running, 4 of 4 loads).
+// It waits for the act's finite animations to finish, at most 4 s; the idle beats (infinite or much later) are not waited for.
+// Function declarations, as place() above can call them before this line has run.
+function acting() { return document.getAnimations ? document.getAnimations().filter(a => a.playState === "running" && a.effect?.target?.closest?.(".fx,.fx-obj") && isFinite(a.effect.getComputedTiming().endTime)) : []; }
+function calm(fn, acts = true, from = performance.now()) {
+  if (ready) return;
+  if (document.hidden) { document.addEventListener("visibilitychange", () => calm(fn, acts, from), { once: true }); return; }
+  if (window.__wave?.active) { setTimeout(() => calm(fn, acts, from), 300); return; }
+  const left = 4000 - (performance.now() - from), busy = acts && left > 0 ? acting() : [];
+  if (busy.length) { Promise.race([Promise.all(busy.map(a => a.finished.catch(() => {}))), new Promise(r => setTimeout(r, left))]).then(() => setTimeout(() => calm(fn, acts, from), 0)); return; }
+  fn();
+}
+// made after the layer was placed (a smoke page reached by a wave): the bank rolls in from its start; where the phone cannot draw it,
+// the stills take the live layer's place
+function late() {
+  if (ready) return; const old = layer; init();
+  if (old !== layer) { old.remove(); key = ""; place(); }
+  else if (gl && conf && layer.isConnected) { placedAt = performance.now(); apply(); kick(); }
+}
+const warm = () => calm(init);
 const afterAir = (n = 0) => { if (ready) return; if (window.__air?.kind || n >= 20) requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(warm, 0))); else setTimeout(() => afterAir(n + 1), 50); };
 if (!ready) afterAir();
 
