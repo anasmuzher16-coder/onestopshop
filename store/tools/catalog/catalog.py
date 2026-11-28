@@ -256,6 +256,8 @@ def build_hookahs(reg, day):
                                             "status": ("ready" if v["web"] else "shop" if v["clean"] else "replace") if have else "none",
                                             "large": have and (pc / (img + "-l.webp")).exists(),
                                             "src": (f"web:{v['web']} (cut out, framed like the Ace hookahs)" if v["web"] else
+                                                    f"photo:{v['photo_file']} (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
+                                                    if v.get("gen") else
                                                     f"photo:{v['photo_file']} (the shop's own photo, cut out, the mat cleared: clear_glass2.py)"
                                                     if v["clean"] else
                                                     f"photo:{v['photo_file']} (the shop's own photo, as taken: to be replaced)") if have else None,

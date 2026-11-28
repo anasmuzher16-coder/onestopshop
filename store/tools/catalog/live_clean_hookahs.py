@@ -14,10 +14,13 @@
                                                          hookah-clean-c8-2026-11-28.sql (crew 8, CLEANED_C8),
                                                          hookah-clean-c11-2026-11-28.sql (crew 11, CLEANED_C11),
                                                          hookah-clean-c12-2026-11-28.sql (crew 12, CLEANED_C12),
-                                                         hookah-clean-special-2026-11-28.sql (council special cases, CLEANED_SP): all seeded after drive2-2026-11-28.sql, which resets
+                                                         hookah-clean-special-2026-11-28.sql (council special cases, CLEANED_SP),
+                                                         hookah-gen-2026-11-28.sql (held photos re-rendered by image
+                                                         generation on a studio background, CLEANED_GEN): all seeded after drive2-2026-11-28.sql, which resets
                                                          those rows' facts_known)
 
-A cleaned photo (src_shop_hookahs.CLEANED, clear_glass2.py) goes in under the same file name as the original it replaces,
+A cleaned photo (src_shop_hookahs.CLEANED: clear_glass2.py, or for CLEANED_GEN the shop's photo re-rendered by image
+generation on a studio background, cut out with rembg) goes in under the same file name as the original it replaces,
 so img does not change: only the photo keys of facts_known move. photo stays 'own'; photo_label ('replace') and
 photo_full (the original filled the tile; the cut-out is framed like the Ace hookahs) go. Each line is set with
 json_set/json_remove, so every other fact stays as it is live, and runs only where a value still differs: safe twice.
@@ -54,6 +57,7 @@ OUT_C10 = C.CATALOG / "live" / "hookah-clean-c10-2026-11-28.sql"
 OUT_C11 = C.CATALOG / "live" / "hookah-clean-c11-2026-11-28.sql"
 OUT_C12 = C.CATALOG / "live" / "hookah-clean-c12-2026-11-28.sql"
 OUT_SP = C.CATALOG / "live" / "hookah-clean-special-2026-11-28.sql"
+OUT_GEN = C.CATALOG / "live" / "hookah-gen-2026-11-28.sql"
 DRIVE2 = "drive2-2026-11-28.sql"   # inserts the Drive batch with the tag and resets facts_known while it differs: run it first
 FILES = [(OUT, S.CLEANED_FIRST, "2026-11-27"), (OUT_A, S.CLEANED_A, "2026-11-28"),
          (OUT_A3, S.CLEANED_A3, "2026-11-28"), (OUT_A2, S.CLEANED_A2, "2026-11-28"),
@@ -65,7 +69,8 @@ FILES = [(OUT, S.CLEANED_FIRST, "2026-11-27"), (OUT_A, S.CLEANED_A, "2026-11-28"
          (OUT_C10, S.CLEANED_C10, "2026-11-28"),
          (OUT_C11, S.CLEANED_C11, "2026-11-28"),
          (OUT_C12, S.CLEANED_C12, "2026-11-28"),
-         (OUT_SP, S.CLEANED_SP, "2026-11-28")]   # each in its own file; seed order: hookah-clean, -a, then OUT_B, then -a3, then -a2, then drive2, -crew3, then -crew1, -c2, -c5, -c6, -c7, -c8, -c9, -c10, -c11, -c12, -special
+         (OUT_SP, S.CLEANED_SP, "2026-11-28"),
+         (OUT_GEN, S.CLEANED_GEN, "2026-11-28")]   # each in its own file; seed order: hookah-clean, -a, then OUT_B, then -a3, then -a2, then drive2, -crew3, then -crew1, -c2, -c5, -c6, -c7, -c8, -c9, -c10, -c11, -c12, -special, hookah-gen
 BATCH_12 = S.CLEANED_FIRST
 GROUP_B = S.CLEANED_B          # group B's cleaned photos (hookah-clean-b); the Panda: PANDA below
 PANDA = "OSS-100077"   # Ace "Panda Hookah", live with no photo: the cleaned IMG_0689 (shop_photos.py) goes on it
@@ -102,18 +107,30 @@ def sql(m, photos=None, day="2026-11-27"):
     photos = S.CLEANED_FIRST if photos is None else photos
     at = next((i for i, (_, ph, _d) in enumerate(FILES) if ph is photos or ph == photos), 0)
     after = "".join(f" and {o.name}" for o, _, _d in FILES[:at])          # the hookah-clean files that run before this one
-    if photos is S.CLEANED_A3 or photos is S.CLEANED_A2 or photos is S.CLEANED_C1 or photos is S.CLEANED_C2 or photos is S.CLEANED_C5 or photos is S.CLEANED_CREW3 or photos is S.CLEANED_C6 or photos is S.CLEANED_C7 or photos is S.CLEANED_C8 or photos is S.CLEANED_C9 or photos is S.CLEANED_C10 or photos is S.CLEANED_C11 or photos is S.CLEANED_C12 or photos is S.CLEANED_SP:   # seeded after group B's file too
+    if photos is S.CLEANED_A3 or photos is S.CLEANED_A2 or photos is S.CLEANED_C1 or photos is S.CLEANED_C2 or photos is S.CLEANED_C5 or photos is S.CLEANED_CREW3 or photos is S.CLEANED_C6 or photos is S.CLEANED_C7 or photos is S.CLEANED_C8 or photos is S.CLEANED_C9 or photos is S.CLEANED_C10 or photos is S.CLEANED_C11 or photos is S.CLEANED_C12 or photos is S.CLEANED_SP or photos is S.CLEANED_GEN:   # seeded after group B's file too
         after += f" and {OUT_B.name}"
-    if photos is S.CLEANED_C1 or photos is S.CLEANED_C5 or photos is S.CLEANED_C6 or photos is S.CLEANED_C7 or photos is S.CLEANED_C8 or photos is S.CLEANED_C9 or photos is S.CLEANED_C10 or photos is S.CLEANED_C11 or photos is S.CLEANED_C12 or photos is S.CLEANED_SP:   # and after the Drive batch's own file
+    if photos is S.CLEANED_C1 or photos is S.CLEANED_C5 or photos is S.CLEANED_C6 or photos is S.CLEANED_C7 or photos is S.CLEANED_C8 or photos is S.CLEANED_C9 or photos is S.CLEANED_C10 or photos is S.CLEANED_C11 or photos is S.CLEANED_C12 or photos is S.CLEANED_SP or photos is S.CLEANED_GEN:   # and after the Drive batch's own file
         after += f" and {DRIVE2}"
     if photos is S.CLEANED_CREW3:            # in the real seed order (seed-files.mjs); the standing batch's rows come from drive2
         after = "".join(f" and {o.name}" for o in (OUT, OUT_A, OUT_B, OUT_A3, OUT_A2)) + " and drive2-2026-11-28.sql"
-    head = [
-        f"-- The shop's hookahs whose photo has been cleaned ({day}): \"Photo to be replaced\" comes off. Not applied live yet.",
-        "-- Owner: \"we really need to clean up these hookah photos, I know we can erase the mat and make these photos clean\".",
-        "-- store/tools/catalog/clear_glass2.py cut each one out of the shop's photo and cleared the patterned mat seen under and",
-        "-- through the glass; frame_cutouts.py framed it like the Ace hookahs; it went in under the original's file name",
-        "-- (store/public/img/pc/hookah/, all four sizes; store/src/img-versions.json bumped), so img does not change.",
+    if photos is S.CLEANED_GEN:
+        how = [
+            f"-- The shop's held hookahs, photo re-rendered by image generation ({day}): \"Photo to be replaced\" comes off. Not applied live yet.",
+            "-- The owner chose to recreate these held photos (the mat could not be cleared from the glass) with image generation: each",
+            "-- is the shop's own photo of that hookah re-rendered on a plain studio background, checked against the original, then cut",
+            "-- out (rembg birefnet-general-lite) and framed like the other shop hookahs (frame_cutouts.py --kind hookah); it went in",
+            "-- under the original's file name (store/public/img/pc/hookah/, all four sizes; store/src/img-versions.json bumped), so",
+            "-- img does not change. The master's photo src says it is a generated studio version of the shop's photo.",
+        ]
+    else:
+        how = [
+            f"-- The shop's hookahs whose photo has been cleaned ({day}): \"Photo to be replaced\" comes off. Not applied live yet.",
+            "-- Owner: \"we really need to clean up these hookah photos, I know we can erase the mat and make these photos clean\".",
+            "-- store/tools/catalog/clear_glass2.py cut each one out of the shop's photo and cleared the patterned mat seen under and",
+            "-- through the glass; frame_cutouts.py framed it like the Ace hookahs; it went in under the original's file name",
+            "-- (store/public/img/pc/hookah/, all four sizes; store/src/img-versions.json bumped), so img does not change.",
+        ]
+    head = how + [
         f"-- Items: {names}.",
         "-- Only the photo keys of facts_known move (photo_label and photo_full go, photo stays 'own'); name, price, stock, every",
         "-- other fact and img stay as they are live. Each line runs only where a value still differs: safe to run twice.",
@@ -122,7 +139,8 @@ def sql(m, photos=None, day="2026-11-27"):
         "-- Generated by store/tools/catalog/live_clean_hookahs.py from store/catalog/suppliers/shop-hookahs/master.json;",
         "-- test_catalog.py checks it still matches.",
         "-- Rollback (puts the tag back; the photo files roll back with the deploy):",
-    ]
+    ] + (["--   (to make it stick, also take these photos out of CLEANED_GEN in src_shop_hookahs.py and regenerate master.json and drive2)"]
+         if photos is S.CLEANED_GEN else [])
     return "\n".join(head + [rollback(r) for r in rows] + [line(r) for r in rows]) + "\n"
 
 
