@@ -1,6 +1,6 @@
 """Frame the shop's own product cut-outs like every product on the site.
 
-  python store/tools/catalog/frame_cutouts.py CUTOUT_DIR OUT_DIR --kind bowl|hookah NAME [NAME...]
+  python store/tools/catalog/frame_cutouts.py CUTOUT_DIR OUT_DIR --kind bowl|hookah|pack NAME [NAME...]
 
 CUTOUT_DIR holds one RGBA PNG per photo (NAME.png), the product already cut off its background at the photo's full size.
 The shop's 2026-11-27 photos were cut with rembg's BiRefNet model (birefnet-general-lite, installed on the laptop by the
@@ -8,6 +8,7 @@ owner, 2026-11-27); no model is used here. Each cut-out is cleaned (alpha under 
 the product are dropped) and framed:
   bowl:   like the Ace accessories (photos_acc.py): 720x900, product up to 580 tall / 560 wide, centred both ways;
   hookah: like the Ace hookahs (photos.py): 720x900, product 810 tall (or 630 wide), 45 px foot, centred across;
+  pack:   like the shop's charcoal, foil and shisha photos: 720x900, product up to 810 tall / 619 wide, 71 px foot, centred across;
 sizes -m 540x675 and -s 360x450, and -l 1440x1800 only when the product is at least 1100 px tall in the source photo
 (so the large size is never an enlargement); Lanczos, WebP method 4, same qualities as photos.py.
 --glass: for a cut-out from clear_glass.py, which has done its own cleaning and whose see-through glass lies under the
@@ -25,7 +26,8 @@ from scipy import ndimage as nd
 
 W, H = 720, 900
 SIZES = (("-l", (1440, 1800), 86), ("", (720, 900), 86), ("-m", (540, 675), 84), ("-s", (360, 450), 82))
-FRAME = {"bowl": (580, 560, None), "hookah": (810, 630, 45)}   # product height, max width, foot (None = centred)
+FRAME = {"bowl": (580, 560, None), "hookah": (810, 630, 45),
+         "pack": (810, 619, 71)}   # product height, max width, foot (None = centred); pack: the shop's charcoal/foil/shisha photos (x 50-669, y 19-829)
 LARGE_FROM = 1100
 
 

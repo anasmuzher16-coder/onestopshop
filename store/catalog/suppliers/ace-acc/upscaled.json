@@ -29,6 +29,50 @@
     "acc-p76.webp": "2ddeb8196238b8c280fbb3e157e04e8cbba2d3e633b2352ee128158c0edde69c"
    },
    "source_sha256": "200ff2f8e963786ad1e7048a6b4d6419e3d9b2bfb238f5bda88adb5316ee8c18"
+  },
+  "acc/acc-p99": {
+   "sku": "OSS-110038",
+   "method": "generated studio render of the Ace accessories PDF p99 image (image generation, checked side by side by atelier:design-reviewer), rembg birefnet-general-lite cut, frame_cutouts.py --kind bowl",
+   "date": "2026-11-28",
+   "was": "CHECK",
+   "was_scale": 1.796,
+   "lw": 1440,
+   "xref": 3178,
+   "crop": [
+    87,
+    56,
+    327,
+    379
+   ],
+   "files": {
+    "acc-p99.webp": "f06793528120bf50c50be3829b185d55fa91b78076b77db82ecd272786159b64",
+    "acc-p99-l.webp": "9571494e20283eac8aecbdf2cf5b5ddf14ff5793661c8c4e06d5842f5366e431",
+    "acc-p99-m.webp": "7b6d7fe40626c5f0f4e5ee5b0fc804c5689b44f9375158be4de6e33c19422b42",
+    "acc-p99-s.webp": "cc5ec3e6244600b42feb6b3bf9d879c1224c8d94057289f5a8521c7f39472851"
+   },
+   "source_sha256": "200ff2f8e963786ad1e7048a6b4d6419e3d9b2bfb238f5bda88adb5316ee8c18"
+  },
+  "acc/acc-p52": {
+   "sku": "OSS-110019",
+   "method": "generated studio render of the Ace accessories PDF p52 image (image generation, checked side by side by atelier:design-reviewer), rembg birefnet-general-lite cut, frame_cutouts.py --kind bowl",
+   "date": "2026-11-28",
+   "was": "ready",
+   "was_scale": 0.794,
+   "lw": 1440,
+   "xref": 1867,
+   "crop": [
+    57,
+    48,
+    762,
+    581
+   ],
+   "files": {
+    "acc-p52.webp": "7e0ef1196a2167761760777ac66f9dde6942b59768a375de54ed80024b355b5a",
+    "acc-p52-l.webp": "8a3ef9cd92c3855b01c4310d2c02efe513e7703ec06df3ab588ea8e9b790973e",
+    "acc-p52-m.webp": "d32e7c288a99e0c165c1276c14ea2b0c79b6d561030dcf1cdccb823d101e8cf8",
+    "acc-p52-s.webp": "3eb1c991aa5f106c1cd9f11199ebca0dd2a52cbc27a81b3fd5c63e54d4a13442"
+   },
+   "source_sha256": "200ff2f8e963786ad1e7048a6b4d6419e3d9b2bfb238f5bda88adb5316ee8c18"
   }
  }
 }

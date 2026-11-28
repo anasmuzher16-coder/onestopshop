@@ -347,7 +347,7 @@
    "scale": 0.794,
    "status": "ready",
    "out": "acc/acc-p52",
-   "note": "single cut-out"
+   "note": "single cut-out; upscaled 4x (generated studio render of the Ace accessories PDF p52 image (image generation, checked side by side by atelier:design-reviewer), rembg birefnet-general-lite cut, frame_cutouts.py --kind bowl) 2026-11-28, was ready 0.794x"
   },
   {
    "page": 58,
@@ -690,9 +690,9 @@
     379
    ],
    "scale": 1.796,
-   "status": "CHECK",
+   "status": "ready",
    "out": "acc/acc-p99",
-   "note": "single cut-out"
+   "note": "single cut-out; upscaled 4x (generated studio render of the Ace accessories PDF p99 image (image generation, checked side by side by atelier:design-reviewer), rembg birefnet-general-lite cut, frame_cutouts.py --kind bowl) 2026-11-28, was CHECK 1.796x"
   },
   {
    "page": 101,
