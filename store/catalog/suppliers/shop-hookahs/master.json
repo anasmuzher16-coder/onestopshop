@@ -5727,9 +5727,9 @@
      },
      "photo": {
       "img": "hookah/mr-eds-hookah-gold-and-silver",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:IMG_0692 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:IMG_0692 (the shop's own photo, cut out, the mat cleared: clear_glass2.py)"
      },
      "shop": {
       "price_cents": {
