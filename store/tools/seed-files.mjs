@@ -57,6 +57,7 @@ export const SEED_FILES = [
   "catalog/live/hookah-clean-c11-2026-11-28.sql", // crew 11's cleaned Drive-batch photos, the same way (after drive2 and crews 8-10)
   "catalog/live/hookah-clean-c12-2026-11-28.sql", // crew 12's cleaned Drive-batch photos, the same way (after drive2 and crews 8-11)
   "catalog/live/hookah-clean-special-2026-11-28.sql", // the council special-cases lens: crew 6's held OSS-140083 and 140085, cleaned, the same way (after drive2 and the crew files)
+  "catalog/live/hookah-gen-2026-11-28.sql",     // held hookah photos re-rendered by image generation on a studio background (owner's choice): "Photo to be replaced" off, the same way (after drive2 and the crew files)
   "tools/fixtures/pack-mains-live-2026-11-28.sql", // test seed only: the seven packs' live main photos, so batch 2's guards apply here as live
   "catalog/live/img-more-2-2026-11-28.sql",      // batch 2: the shop's own photos of seven packs (guarded on img)
   "catalog/live/img-more-2-2026-11-28.sql",      // run twice: proves it is safe twice
