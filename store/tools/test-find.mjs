@@ -40,6 +40,11 @@ const fams = new Set(hk.filter(p => p.family).map(p => p.family));
 ok(F.cards(hk).filter(p => p.family).length === fams.size, "one hookah card per family");
 const black = F.apply("hookahs", hk, { colour: ["black"] });
 ok(!F.groupsFor("hookahs", hk).some(g => g.key === "colour") || (black.length > 0 && black.every(p => F.colourOf(p) === "black")), "colour filter shows that colour");
+// the Kind filter keeps what the section lists under that kind's head (app.js GROUPS: a hookah with no kind on file is full size)
+for (const [k, v] of [["full_size", "full"], ["compact_travel", "small"], ["statement", "show"]]) {
+  const head = F.cards(hk).filter(p => ((p.facts || {}).group || "full_size") === k).length, got = F.cards(F.apply("hookahs", hk, { kind: [v] })).length;
+  ok(head === got, `Kind ${v}: the section lists ${head} under its head, the filter keeps ${got}`);
+}
 // zero results: every drop row leads somewhere real
 const z = { shape: ["tablet"], made: ["bamboo"] };
 if (!F.apply("charcoal", coal, z).length) ok(F.drops("charcoal", coal, z).every(d => d.n === F.apply("charcoal", coal, { ...z, [d.key]: z[d.key].filter(x => x !== d.v) }).length), "drop counts are true");

@@ -30,7 +30,9 @@ export function micOf(p) { const m = String(F(p).size || "").match(/(\d{2}) mic/
 export const perPiece = p => p.price && countOf(p) ? p.price / countOf(p) : null;
 // hookahs from a supplier catalogue: one card per family
 const KINDS = { full_size: "full", compact_travel: "small", statement: "show", stem_set: "stem" };
-export const kindOf = p => KINDS[F(p).group] || null;
+// A hookah with no kind on file is a full-size piece, the rule the section's kind heads use (app.js: facts.group || "full_size"):
+// without it the page listed 96 hookahs under "Full size" while the Kind filter's "Full size" kept 18 (final proof, 2026-11-28)
+export const kindOf = p => KINDS[F(p).group] || (p.cat === "hookahs" ? "full" : null);
 export const colourOf = p => p.named && p.colour ? low(p.colour) : null;
 
 // ---------- the groups, per section ----------
