@@ -32,4 +32,9 @@ Second fixes after the owner's note (2026-11-28), branch fleet/hose-fix2:
   handle, bend, mouthpiece); the flat redrawn panel and border strips are gone. Shop background seen through the tint is
   filled from the tint around it (cut.py inpaint: the wall rail's shadow, the dark strip at the left fold); the clear band
   above the bottom border is see-through (drop_bright with C).
-Still not shipped: the Zanobia ICE red/black (0552 0553), ICE green (0548) and white (0557): see the branch report.
+OSS-120015 Zanobia ICE red (IMG_0552) and OSS-120018 Zanobia green (IMG_0548), 2026-11-28: tube.py (each visible strand
+traced by hand and re-drawn as a tube along that path, coloured from the same photo; card/print/mouthpiece cut from the photo;
+the photo's own film sheen over the drawn tubes), settings in tube.d/. 0548's print comes from an earlier cut.py run:
+put tube.d/IMG_0548.prevcut.json in place as cfg.d/IMG_0548.json, run cut.py IMG_0548, move HOSE_WORK/hose-drawnbag/cut/IMG_0548.png
+to HOSE_WORK/hose-fix/wd/cut/IMG_0548.png (where tube.d/IMG_0548.json reads it), then restore cfg.d/IMG_0548.json ({"crop": ...}). Live state in store/catalog/live/hose-zanobia-2026-11-28.sql.
+Still not shipped: Zanobia ICE black (0553: the hose is not visible in the hanging shot, only gold handle parts) and white (0557).

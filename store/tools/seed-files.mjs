@@ -62,6 +62,7 @@ export const SEED_FILES = [
   "catalog/live/pack-photos-2026-11-28.sql",     // the shop's own photos as main photos: the seven packs' stand-ins off (img_more emptied), six charcoal boxes photographed (guarded on img)
   "catalog/live/pack-photos-2026-11-28.sql",     // run twice: proves it is safe twice
   "catalog/live/hose-fix-2-2026-11-28.sql",     // the light-blue Starbuzz keeps no photo: takes the withdrawn counter-shot recolour off if it comes back (no-op here)
+  "catalog/live/hose-zanobia-2026-11-28.sql",    // Zanobia hoses re-drawn from the photo on the drawn bag: photo 'approved', tag off (after shop-hookahs); safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 
