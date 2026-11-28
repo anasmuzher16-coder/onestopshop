@@ -170,7 +170,7 @@ function target() {
 let key = "";
 function place() {
   // arrived by a wave: made once the wave and the page's act are over; a re-draw (a tap) while that wait runs leaves it to the wait
-  const tg = target(); if (tg && !ready && !calming) { if (window.__wave?.active) calm(late); else init(); }
+  const tg = target(); if (tg && !ready && !calming) { if (SLOW && window.__wave?.active) calm(late); else init(); }
   if (!tg) { if (layer.isConnected) { layer.remove(); layer.classList.remove("on"); } key = ""; conf = null; return; }
   if (layer.parentNode === tg.el) return;
   const k = tg.kind + "|" + location.pathname, fresh = k !== key; key = k; conf = tg;
@@ -190,6 +190,11 @@ function place() {
 // at most 1 s), never during a wave. It still has to be made before the first tap: made only when a smoke page opened, its compile
 // ran inside the wave to Hookahs and held it (allwaves, WebKit: "stuck webkit hookahs", 2026-11-28).
 let ready = false, calming = false, chain = 0;   // calming: a deferred make is waiting (calm, below)
+// SLOW: Safari's engine (Safari, and every iPhone browser), where the compile holds the main thread 1.0-1.6 s. The act and wave waits
+// below are for it alone: Chromium compiles this shader in 1-5 ms, and deferring it there moved the context's creation into the taps
+// (allwaves, Chromium, final proof 2026-11-28: one wave stuck in each of 2 runs; the earlier timing passed). Elsewhere it keeps the
+// earlier timing: at once on a smoke page, otherwise once the air has started, never during a wave.
+const SLOW = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|OPR/.test(navigator.userAgent);
 function init() {
   if (ready) return; ready = true;
   if (!setup()) still();
@@ -230,7 +235,7 @@ function late() {
   if (old !== layer) { if (old.isConnected) { old.remove(); key = ""; place(); } }
   else if (gl && conf && layer.isConnected) { placedAt = performance.now(); apply(); kick(); }
 }
-const warm = () => calm(late);
+const warm = () => { if (SLOW) return calm(late); if (ready) return; if (document.hidden) { document.addEventListener("visibilitychange", warm, { once: true }); return; } if (window.__wave?.active) { setTimeout(warm, 300); return; } late(); };
 const afterAir = (n = 0) => { if (ready) return; if (window.__air?.kind || n >= 20) requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(warm, 0))); else setTimeout(() => afterAir(n + 1), 50); };
 if (!ready) afterAir();
 
