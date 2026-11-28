@@ -7347,9 +7347,9 @@
      },
      "photo": {
       "img": "hookah/hookah-clear-base-blue-and-gold-stem-blue-and-gold",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:IMG_0757 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:IMG_0757 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
      },
      "shop": {
       "price_cents": {
