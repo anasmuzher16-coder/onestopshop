@@ -613,6 +613,39 @@ PHOTOS_CREW11 = {
 }
 PHOTOS.update(PHOTOS_CREW11)
 
+# Crew 12 (2026-11-28): Drive-batch shop hookahs, OSS-140068 to 140079 (1958 / 1950 x 2600 after the resize).
+PHOTOS_CREW12 = {
+    # OSS-140076 Amy Deluxe, smooth clear cone on the marble (no mat): ratio method over the clean plate; the shop's hang
+    # tag and its cord painted out; the souvenir sticker on the glass kept as cut
+    "IMG_0680": {"foot": [963, 2310, [307, 307], 235, 2.3, 0, 60], "fill": True, "glass": [1838, 2560], "fade": 3,
+                 "stem": [935, 1895, 1003, 2145], "notex": [[1075, 1835, 1160, 1930]], "defringe": [3, 25], "thick": [[963, 2310, 280, 212, 2390, 0.22]], "retouch_dark": [[90, 880, 1840, 1210, 2085]], "retouch": [[1135, 2030, 1207, 2188]],
+                 "keep_poly": [[[864, 1830], [1081, 1830], [1078, 1840], [1074, 1850], [1070, 1860], [1062, 1870], [1050, 1879], [1035, 1887], [966, 1897], [910, 1889], [892, 1872], [872, 1850]], [[779, 2261], [790, 2262], [802, 2290], [812, 2284], [837, 2280], [850, 2279], [854, 2297], [867, 2322], [870, 2345], [890, 2370], [902, 2385], [900, 2400], [887, 2407], [870, 2414], [847, 2417], [830, 2416], [800, 2412], [777, 2400], [752, 2415], [747, 2410], [775, 2270]]], "rim": [0.3, 3.0, 0.10]},
+    # OSS-140070 (HELD: only the mat was seen through the lower bowl; flat veil without texture, the MOZE logo with it) smooth clear decanter on the mat, slim bronze stem: drawn by the ratio method, the texture over the mat
+    # damped (mat_gain), the thick foot ring given body; the clear collar ring drawn as glass
+    "PXL_20261128_010859808": {"foot": [952, 2262, [302, 302], 198, 2.8, 0, 60], "fill": True, "glass": [1655, 2600], "fade": 3, "keep_above": [950, 1650, 105, 12],
+                               "stem": [930, 1700, 981, 2162], "mat": [[952, 2290, 340, 240]], "mat_gain": 0.35, "spec_mat": 0.5, "edge_clear": 50, "defringe": [3, 25], "thick": [[952, 2262, 278, 180, 2380, 0.22]],
+                               "rim": [0.4, 3.5, 0.10], "spec_min": 25, "spec_soft": [1.5, 0.8], "body": [0.08, 0.02], "notex": [[690, 2050, 1220, 2130]]},
+    # OSS-140075 cut-crystal base (knobbed lower half) on the marble (no mat): ratio method over the clean plate, the cut
+    # facets on a wider band; the cut-out's own outline kept (the knobs are real)
+    "IMG_0675": {"glass": [1700, 2600], "fade": 3, "keep_above": [1003, 1700, 112, 25], "stem": [985, 1720, 1020, 2280],
+                 "tex_median": 3, "tex": [8, 6.5], "tex_light": 0.6, "body": [0.10, 0.0], "rim": [0.3, 3.0, 0.08], "defringe": [3, 25]},
+    # OSS-140074 fluted cut-glass base, gold and silver stem, on the marble (no mat): as OSS-140075
+    "IMG_0672": {"glass": [1793, 2600], "fade": 8, "stem": [962, 1805, 1008, 2215],
+                 # the tray's thin right end, which the cut-out lost against the wall, traced off the photo
+                 "add_poly": [[[1150, 790], [1237, 790], [1310, 794], [1308, 798], [1267, 808], [1200, 822], [1133, 831], [1050, 838], [1050, 808], [1127, 800]]],
+                 "tex_median": 3, "tex": [8, 6.5], "tex_light": 0.6, "body": [0.10, 0.0], "rim": [0.3, 3.0, 0.08], "defringe": [3, 25]},
+    # OSS-140078 Mr Eds Kompressor, smoke-painted glass vase in a mirrored gold base, kept as shot, the gold base's outline (a
+    # superellipse read off the photo) trims the mat ring; the crystal bowl drawn as glass
+    "IMG_0692": {"photo_rgb": True, "glass_extra": [[318, 477]], "glass_x": [805, 1155], "glass_profile": [[318, 980, 250], [440, 980, 250], [446, 967, 127], [460, 965, 110], [477, 987, 81]],
+                 "erase_light": [[185, 835, 466, 905, 500]], "erase": [[1375, 2336, 1392, 2352], [1101, 440, 1125, 441], [1100, 441, 1125, 442], [1099, 442, 1125, 443], [1097, 443, 1125, 444], [1096, 444, 1125, 445], [1095, 445, 1125, 446], [1094, 446, 1125, 447], [1093, 447, 1125, 448], [1093, 448, 1125, 449], [1092, 449, 1125, 450], [1091, 450, 1125, 451], [1090, 451, 1125, 452], [1089, 452, 1125, 453], [1087, 453, 1125, 454], [1086, 454, 1125, 455], [1085, 455, 1125, 456], [1083, 456, 1125, 457], [1081, 457, 1125, 458], [1080, 458, 1125, 459], [1078, 459, 1125, 460], [1076, 460, 1125, 461], [1075, 461, 1125, 462], [1074, 462, 1125, 463], [1072, 463, 1125, 464], [1071, 464, 1125, 465], [1070, 465, 1125, 466], [1070, 466, 1125, 467], [1070, 467, 1125, 468], [1069, 468, 1125, 469], [1069, 469, 1125, 470], [1069, 470, 1125, 471], [1069, 471, 1125, 472], [1069, 472, 1125, 473], [1069, 473, 1125, 474], [1069, 474, 1125, 475], [1069, 475, 1125, 476], [1069, 476, 1125, 477], [1069, 477, 1125, 478], [853, 450, 857, 452], [853, 452, 863, 454], [853, 454, 869, 456], [853, 456, 876, 458], [853, 458, 882, 460], [853, 460, 888, 462], [853, 462, 895, 464], [853, 464, 901, 466], [853, 466, 907, 468], [853, 468, 907, 470], [853, 470, 907, 472], [853, 472, 907, 474], [853, 474, 907, 476]], "foot": [1038, 2300, 325, 230, 2.3, 0, 60], "fade": 6, "tex_median": 5, "tex": [8, 4.5], "tex_light": 0.6, "body": [0.10, 0.0], "rim": [0.3, 3.0, 0.08], "defringe": [3, 25]},
+    # OSS-140077 (HELD: the mat print refracted through the facets kept as texture) cut-crystal base, black and gold stem, on the mat: as crew 10's OSS-140044 (cut facets on a wider band, the
+    # print's texture damped over the mat)
+    "IMG_0682": {"foot": [976, 2285, [295, 295], 188, 2.4, 0, 60], "fill": True, "glass": [1702, 2600], "fade": 3, "keep_above": [966, 1690, 102, 25],
+                 "stem": [950, 1715, 1003, 2210], "tex_median": 3, "tex": [8, 6.5], "tex_light": 0.6, "body": [0.10, 0.0],
+                 "mat": [[976, 2380, 330, 200]], "mat_gain": 0.35, "rim": [0.3, 3.0, 0.08], "defringe": [3, 25]},
+}
+PHOTOS.update(PHOTOS_CREW12)
+
 
 def lum(rgb):
     return rgb @ np.array([0.2126, 0.7152, 0.0722])
