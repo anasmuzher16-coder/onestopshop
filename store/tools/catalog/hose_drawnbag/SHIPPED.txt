@@ -38,3 +38,8 @@ the photo's own film sheen over the drawn tubes), settings in tube.d/. 0548's pr
 put tube.d/IMG_0548.prevcut.json in place as cfg.d/IMG_0548.json, run cut.py IMG_0548, move HOSE_WORK/hose-drawnbag/cut/IMG_0548.png
 to HOSE_WORK/hose-fix/wd/cut/IMG_0548.png (where tube.d/IMG_0548.json reads it), then restore cfg.d/IMG_0548.json ({"crop": ...}). Live state in store/catalog/live/hose-zanobia-2026-11-28.sql.
 Still not shipped: Zanobia ICE black (0553: the hose is not visible in the hanging shot, only gold handle parts) and white (0557).
+Generated (owner, 2026-11-28: held photos may be re-rendered by image generation from the shop's own photo): OSS-120016 Zanobia
+  ICE black from a generated studio render of IMG_0553 (C:/dev/oss-work/gen/OSS-120016.png): rembg bag cut, then gencut.py (hose and
+  card kept, film dropped; cfg.d/OSS-120016.json gen_fill/gen_drop_light), compose.py OSS-120016. Live state: hose-gen-2026-11-28.sql.
+  Not yet: 120017 (white hose under white film: not separable from the bag by colour), 120032/120033 (counter-shot sources, now
+  allowed; they have no img yet, so wiring them moves img, the master and drive2/TestShopHoses expectations: a separate change).
