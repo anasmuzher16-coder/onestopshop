@@ -1,6 +1,8 @@
 -- The shop's photos from Google Drive (2026-11-27). Three parts, each exactly what `catalog.py seed` writes (store/tools/catalog/
--- test_catalog.py checks they still match). Safe to run twice. Needs the photos in store/public/img/pc/bowl/ deployed with the
--- same commit.
+-- test_catalog.py checks they still match). Safe to run twice only before missing-items-2026-11-27.sql: it ends each part with a
+-- whole-supplier sweep ('dropped' for every hose or bowl not on its own list), so never re-run it after missing-items or
+-- drive2-2026-11-28.sql (re-run after the full seed it hid 39 rows: OSS-120032, OSS-120033 and the bowls OSS-130029 to 130065;
+-- breaker, 2026-11-28). Needs the photos in store/public/img/pc/bowl/ deployed with the same commit.
 -- 1. Hoses (store/catalog/suppliers/shop-hoses/master.json): the four Starbuzz ribbed hoses (OSS-120021 to OSS-120024) get the
 --    length the shop gave as a photo's file name, "Star buzz are 76.5 inches". Nothing else changes: every other hose's
 --    supplier columns are already what this part writes, so its UPDATE lines touch no row.

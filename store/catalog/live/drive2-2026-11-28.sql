@@ -10,9 +10,12 @@
 -- still match). Not applied live yet. Safe to run twice: each row is inserted once and its UPDATE only fires where a value
 -- differs. No existing row is touched (the seed's whole-supplier 'dropped' sweep and import row are left out).
 -- Needs store/public/img/pc/hookah/ and store/src/img-versions.json deployed with the same commit.
--- Order: run after shop-hookahs-2026-11-27.sql, hoses-2026-11-27.sql and missing-items-2026-11-27.sql. Never re-run those three
--- after this file: each ends with a whole-supplier sweep (availability 'dropped' for every SKU not on its own list) that hides
--- these 76 rows again. If that happens, run this file again: its last line per row puts 'dropped' back to 'in_store_uncounted'.
+-- Order: run after shop-hookahs-2026-11-27.sql, hoses-2026-11-27.sql and missing-items-2026-11-27.sql. Never re-run those three,
+-- or shop-photos-2026-11-27.sql, after this file: each ends with a whole-supplier sweep (availability 'dropped' for every SKU not
+-- on its own list) that hides these 76 rows again (shop-photos also hides the 37 bowls missing-items added, which this file does
+-- not bring back). If that happens, run this file again: its last line per row puts 'dropped' back to 'in_store_uncounted'. It
+-- rewrites img and facts_known whole, so first regenerate it from the master, then run the hookah-clean, gen and special files
+-- after it again.
 -- The green Simba takes sort 4509, which the live OSS-120010 also has (a rebuild shifts the later hoses' sort by one, and a
 -- seed never changes sort on an existing row): the Simba card still leads with its purple (4507); only that tie is new.
 -- Rollback. First check nothing has been sold:

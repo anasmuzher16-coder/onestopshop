@@ -25,7 +25,10 @@ def main(crops: Path, only: set[str] | None = None):
         for photo, colour, _ in shots:
             if only and photo not in only:
                 continue
-            if not photo.startswith("IMG_"):   # owner rule 2026-11-28: never a counter shot (hoses on top of the glass counter)
+            # owner rule 2026-11-28: never a counter shot (hoses on top of the glass counter). Counter shots are the IMG_20261125_*
+            # group photos (and the "Star_buzz_are..." named file); the hoses' own shots are IMG_0NNN (breaker, 2026-11-28: the old
+            # startswith("IMG_") test let IMG_20261125_213739_415, the green Simba's counter shot, through)
+            if not photo.startswith("IMG_") or photo.startswith("IMG_20261125_"):
                 print(f"skipped {name} {colour}: {photo} is a counter shot, never published (no photo of its own yet)")
                 continue
             im = Image.open(crops / f"{photo}.png").convert("RGBA")
