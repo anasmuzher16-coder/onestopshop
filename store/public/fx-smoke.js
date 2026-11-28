@@ -169,7 +169,7 @@ function target() {
 // of the same page (add to cart, a quantity change) changes nothing a shopper can see: no fade, no restart.
 let key = "";
 function place() {
-  const tg = target();
+  const tg = target(); if (tg) init();
   if (!tg) { if (layer.isConnected) { layer.remove(); layer.classList.remove("on"); } key = ""; conf = null; return; }
   if (layer.parentNode === tg.el) return;
   const k = tg.kind + "|" + location.pathname, fresh = k !== key; key = k; conf = tg;
@@ -182,9 +182,18 @@ function place() {
   if (fresh) requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add("on"))); else layer.classList.add("on"); // two frames, so the fade always has a starting value
   kick();
 }
-if (!setup()) still();
+// The context and shader are made at once where this page has smoke, and otherwise once the page is idle (still before a tap to
+// Hookahs needs them). Made at once on every page, the shader's compile held the main thread through the first paint of pages with
+// no smoke: 1.2-1.6 s in Safari's engine on /shop/heat, so that section's air and every other effect started that much late
+// (final proof, 2026-11-28: e2e-nav "heat air is up", WebKit 390, failed 2 of 8 loads; with fx-smoke.js blocked the stall was gone).
+let ready = false;
+function init() {
+  if (ready) return; ready = true;
+  if (!setup()) still();
+  if (gl) window.__smoke = { canvas: cv, at: s => { t0 = performance.now() - (s - 40) * 1000; }, roll: v => { fixedRoll = v; } }; // for the frame-capture tool
+}
 new MutationObserver(afterSwap(place)).observe(document.getElementById("main"), { childList: true }); place();   // with the band act, whose hose gust is timed to this smoke front (route.js)
-if (gl) window.__smoke = { canvas: cv, at: s => { t0 = performance.now() - (s - 40) * 1000; }, roll: v => { fixedRoll = v; } }; // for the frame-capture tool
+if (!ready) { if (window.requestIdleCallback) requestIdleCallback(init, { timeout: 4000 }); else setTimeout(init, 2500); }
 
 // Cart puff: it bursts outward in a fan where the piece lands, then lifts and thins. Transform and opacity only.
 addEventListener("cartlanded", e => {
