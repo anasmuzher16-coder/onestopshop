@@ -6099,9 +6099,9 @@
      },
      "photo": {
       "img": "hookah/hookah-football-base-gold-trophy-stem-gold",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:IMG_0727 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:IMG_0727 (the shop's own photo, cut out, the mat cleared: clear_glass2.py)"
      },
      "shop": {
       "price_cents": {
@@ -6259,9 +6259,9 @@
      },
      "photo": {
       "img": "hookah/hookah-clear-tube-on-a-lit-black-base-black",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:IMG_0737 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:IMG_0737 (the shop's own photo, cut out, the mat cleared: clear_glass2.py)"
      },
      "shop": {
       "price_cents": {
