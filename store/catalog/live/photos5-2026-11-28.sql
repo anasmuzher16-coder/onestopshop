@@ -11,7 +11,7 @@
 --    black and gold stem, mat removed): generated studio renders (ACCURATE) cut and framed --kind hookah under their existing file
 --    name. The three lines are hookah-gen-2026-11-28.sql's own (src_shop_hookahs.CLEANED_GEN gained IMG_0735, IMG_0704, IMG_0682): photo_label and photo_full go, photo stays 'own'.
 -- 3. Extra angles (products.img_more, migration 0013): the shop's own photos, framed like their main photo with a 1440 -l, for
---    six Ace bowls, the Ace Gun (two views) and Baseball Bat, and four rifle-stem shop hookahs, as <main>-2 (and -3).
+--    six Ace bowls, the Ace Gun bronze variant (OSS-100114, two views; the centre gun of its family photo) and Baseball Bat, and four rifle-stem shop hookahs, as <main>-2 (and -3).
 -- File swaps with no row change (same file name, same img_lw, label already off): OSS-140100, 110038 (acc-p99) and the re-cut
 -- OSS-9134, 9157, 9149 (eaten edges fixed).
 -- Every line is guarded on the row still showing the photo it was made beside (img; '' for the two with no photo) and on there
@@ -34,7 +34,7 @@
 --   UPDATE products SET img_more = NULL WHERE sku = 'OSS-110020' AND img_more = '[{"img":"acc/acc-p58-2","lw":1440}]';
 --   UPDATE products SET img_more = NULL WHERE sku = 'OSS-110021' AND img_more = '[{"img":"acc/acc-p63-2","lw":1440}]';
 --   UPDATE products SET img_more = NULL WHERE sku = 'OSS-110022' AND img_more = '[{"img":"acc/acc-p65-2","lw":1440}]';
---   UPDATE products SET img_more = NULL WHERE sku = 'OSS-100113' AND img_more = '[{"img":"ace/ace-gun-bronze-2","lw":1440},{"img":"ace/ace-gun-bronze-3","lw":1440}]';
+--   UPDATE products SET img_more = NULL WHERE sku = 'OSS-100114' AND img_more = '[{"img":"ace/ace-gun-bronze-2","lw":1440},{"img":"ace/ace-gun-bronze-3","lw":1440}]';
 --   UPDATE products SET img_more = NULL WHERE sku = 'OSS-100116' AND img_more = '[{"img":"ace/ace-baseball-bat-black-2","lw":1440}]';
 --   UPDATE products SET img_more = NULL WHERE sku = 'OSS-140035' AND img_more = '[{"img":"hookah/hookah-black-base-rifle-stem-black-and-gold-2","lw":1440}]';
 --   UPDATE products SET img_more = NULL WHERE sku = 'OSS-140036' AND img_more = '[{"img":"hookah/mob-hookah-rifle-stem-rose-gold-2","lw":1440}]';
@@ -82,7 +82,7 @@ UPDATE products SET img_more = '[{"img":"acc/acc-p50-2","lw":1440}]' WHERE sku =
 UPDATE products SET img_more = '[{"img":"acc/acc-p58-2","lw":1440}]' WHERE sku = 'OSS-110020' AND img = 'acc/acc-p58' AND (img_more IS NULL OR img_more = '');   -- IMG_0602
 UPDATE products SET img_more = '[{"img":"acc/acc-p63-2","lw":1440}]' WHERE sku = 'OSS-110021' AND img = 'acc/acc-p63' AND (img_more IS NULL OR img_more = '');   -- IMG_0632
 UPDATE products SET img_more = '[{"img":"acc/acc-p65-2","lw":1440}]' WHERE sku = 'OSS-110022' AND img = 'acc/acc-p65' AND (img_more IS NULL OR img_more = '');   -- IMG_0594
-UPDATE products SET img_more = '[{"img":"ace/ace-gun-bronze-2","lw":1440},{"img":"ace/ace-gun-bronze-3","lw":1440}]' WHERE sku = 'OSS-100113' AND img = 'ace/ace-gun-bronze' AND (img_more IS NULL OR img_more = '');   -- PXL_20261128_002808548, PXL_20261128_002858051
+UPDATE products SET img_more = '[{"img":"ace/ace-gun-bronze-2","lw":1440},{"img":"ace/ace-gun-bronze-3","lw":1440}]' WHERE sku = 'OSS-100114' AND img = 'ace/ace-gun-bronze' AND (img_more IS NULL OR img_more = '');   -- PXL_20261128_002808548, PXL_20261128_002858051
 UPDATE products SET img_more = '[{"img":"ace/ace-baseball-bat-black-2","lw":1440}]' WHERE sku = 'OSS-100116' AND img = 'ace/ace-baseball-bat-black' AND (img_more IS NULL OR img_more = '');   -- IMG_0708
 UPDATE products SET img_more = '[{"img":"hookah/hookah-black-base-rifle-stem-black-and-gold-2","lw":1440}]' WHERE sku = 'OSS-140035' AND img = 'hookah/hookah-black-base-rifle-stem-black-and-gold' AND (img_more IS NULL OR img_more = '');   -- PXL_20261128_001722455
 UPDATE products SET img_more = '[{"img":"hookah/mob-hookah-rifle-stem-rose-gold-2","lw":1440}]' WHERE sku = 'OSS-140036' AND img = 'hookah/mob-hookah-rifle-stem-rose-gold' AND (img_more IS NULL OR img_more = '');   -- PXL_20261128_002051136
