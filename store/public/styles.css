@@ -108,6 +108,10 @@ body:not([data-route]) .foot{visibility:hidden}
 .hero__word{position:absolute;left:var(--gutter);bottom:-.07em;margin:0 0 0 -.045em;font:400 calc((100cqw - 2 * var(--gutter)) * .262)/.8 var(--font-display);letter-spacing:-.02em;color:var(--color-strong);white-space:nowrap;display:none}
 .piece{position:relative;display:flex;align-items:flex-end;justify-content:center;height:100%;text-decoration:none;min-width:0}
 .piece .shot{flex:none;height:calc(var(--cm) / 92 * 100%);width:auto;max-width:none;aspect-ratio:4/5;object-fit:contain;object-position:50% 100%}
+/* a counter piece (a tin, a box) in the first screen: on a phone it fills its slab's width, the word is not over it there;
+   on a wide screen it stands low, under the word, at a counter scale (--cm from app.js viewHome) */
+.piece--counter .shot{height:auto;width:94%}
+.hero .piece--counter .sticker{top:auto;bottom:47%;right:4%}   /* the price sits on the piece it prices, not up in the slab */
 .piece .sticker{top:var(--s-3);right:var(--s-2);bottom:auto;width:54px;height:54px;animation:slap var(--dur-reveal) var(--ease-enter) both;animation-delay:calc(420ms + var(--i) * 70ms)}
 .piece .sticker__v{font-size:1.2rem}
 .piece:focus-visible{outline-offset:-4px}
@@ -317,6 +321,9 @@ body:not([data-route]) .foot{visibility:hidden}
   .hero__slabs span:nth-child(n+4),.hero__pieces .piece:nth-child(n+4){display:block}
   .hero__pieces .piece:nth-child(n+4){display:flex}
   .piece .shot{height:calc(var(--cm) / 86 * 100%)}
+  .piece--counter .shot{height:calc(var(--cm) / 86 * 100%);width:auto}
+  .hero .piece--counter .sticker{top:auto;bottom:calc(var(--cm) / 86 * 100% * .58);right:calc(50% - 104px)}
+  .hero .piece--counter:last-child .sticker{right:auto;left:calc(50% - 104px)}   /* the last one clear of the comma */
   .hero__word{display:block;text-shadow:.026em .026em 0 var(--ink)}
   .hero__cta{order:0;margin-bottom:0;margin-top:var(--s-4)}
   .hero__lead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -1163,3 +1170,7 @@ a[href^="tel:"]{white-space:nowrap}
   .pdp__tile[data-gal] > .shot:not(.shot--photo){padding-bottom:5%}
   .pdp__tile[data-gal]:has(> .shot__tag) > .shot:not(.shot--photo){padding-bottom:max(5%,76px)}
 }
+/* Product photos are the shop's own (owner, 2026-11-28): no long-press "Save image" on an iPhone, no drag to the desktop, no
+   selection highlight. Alt text and every tap, swipe and zoom are untouched; app.js PHOTO_GUARD stops the right-click menu
+   and drag on the same pictures. A deterrent only: nothing stops a screenshot. */
+img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}

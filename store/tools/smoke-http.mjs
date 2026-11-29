@@ -16,6 +16,20 @@ const want = { "/": 200, "/shop": 200, "/shop/hookahs": 200, "/shop/nope": 404, 
   "/api/x": 404, "/admin": 200, "/privacy": 200, "/terms": 200, "/checkout": 200, "/order/WABC234": 200, "/order/nope": 404, "/app.js": 200, "/route.js": 200, "/img/pc/hookah00.webp": 200, "/nothing.png": 404 };
 for (const [p, code] of Object.entries(want)) { const { r } = await get(p); ok(r.status === code, `${p} gave ${r.status}, wanted ${code}`); }
 
+// product photos may not be embedded by other sites (owner, 2026-11-28; src/worker.js photoRefOk): a foreign Referer gets a 403,
+// no Referer (a direct visit, crawlers, link preview bots), this site, the store's workers.dev copies and search engines get the photo
+{ const pic = async ref => { const r = await fetch(B + "/img/pc/hookah00.webp", { headers: ref ? { Referer: ref } : {}, signal: AbortSignal.timeout(15000) }); await r.arrayBuffer(); return r; };
+  for (const [ref, code] of [["", 200], [B + "/p/OSS-100024", 200], ["https://onestopshop-store.anas-dev.workers.dev/", 200], ["https://abc12345-onestopshop-store.anas-dev.workers.dev/shop", 200],
+    ["https://www.google.com/", 200], ["https://images.google.ca/", 200], ["https://www.bing.com/images", 200],
+    ["https://example.com/stolen.html", 403], ["https://onestopshop-store.evil.workers.dev/", 403], ["https://anas-dev.workers.dev.evil.com/", 403], ["https://google.com.evil.net/", 403], ["https://google.attacker.com/", 403], ["https://www.google.co.uk/", 200], ["android-app://com.google.android.gm/", 200], ["not a url", 403]]) {
+    const r = await pic(ref); ok(r.status === code, `photo with Referer "${ref}" gave ${r.status}, wanted ${code}`);
+    if (code === 200) ok(/immutable/.test(r.headers.get("cache-control") || "") && /image\/webp/.test(r.headers.get("content-type") || ""), `photo with Referer "${ref}" keeps its year-long caching and type: ${r.headers.get("cache-control")} ${r.headers.get("content-type")}`); }
+  const other = await fetch(B + "/img/smoke-a.webp", { headers: { Referer: "https://example.com/" }, signal: AbortSignal.timeout(15000) }); await other.arrayBuffer();
+  ok(other.status === 200, "only product photos are guarded: a page image with a foreign Referer still loads: " + other.status);
+  const up = await fetch(B + "/api/photo/OSS-100024", { headers: { Referer: "https://example.com/" }, signal: AbortSignal.timeout(15000) }); await up.arrayBuffer();
+  ok(up.status === 403, "a back-office upload (/api/photo) is guarded the same way: " + up.status);
+  const fake = await fetch(B + "/img/pc/nope-not-here.webp", { signal: AbortSignal.timeout(15000) }); await fake.arrayBuffer(); ok(fake.status === 404, "a missing product photo is a 404: " + fake.status); }
+
 // the shop's questionnaire (2026-11-25): its private page, and a Send that only takes JSON, never a GET
 { const q = await get("/intake/ij9A2jg3vBRk"); ok(q.r.status === 200 && /Before the site goes live/.test(q.t) && q.r.headers.get("x-robots-tag") === "noindex, nofollow", "intake page: " + q.r.status);
   ok((await get("/intake/nope")).r.status === 404, "a wrong intake link is a 404");

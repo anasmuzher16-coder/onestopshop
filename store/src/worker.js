@@ -255,10 +255,32 @@ async function intakeSave(request, env) {
   // no fixed "latest" file: anyone holding the link could overwrite it. Each send is its own new file, and the back office
   // lists them all with their time and place tag (admin.js /intake), so an earlier send can never be replaced or hidden.
   return json({ ok: true });
-}async function route(request, env, ctx) {
+}
+// Product photos are the shop's own (owner, 2026-11-28: make them hard to take). A page elsewhere that embeds /img/pc/* sends its
+// own address as the Referer and gets a 403 (a page that sets referrerpolicy="no-referrer" sends none and gets through: by design,
+// since no Referer has to stay allowed). No Referer is allowed: a direct visit, a search engine's image crawler and the link
+// preview bots that fetch og:image send none. Allowed referrers: this site, its launch address (SITE_ORIGIN), the store's own
+// workers.dev copies, and the big search engines' result pages. A deterrent only: nothing stops a screenshot.
+const SEARCH_REF = /(^|\.)(google\.(com?\.[a-z]{2}|[a-z]{2,3})|bing\.com|duckduckgo\.com|yahoo\.com|yandex\.(ru|com)|ecosia\.org)$/i;   // the host must END in the engine's own domain
+export function photoRefOk(referer, url, env) {
+  if (!referer) return true;
+  let r; try { r = new URL(referer); } catch { return false; }
+  if (r.protocol === "android-app:") return true;   // a photo link opened from an Android app (Gmail, the Google app) is a visit, not an embed
+  if (r.origin === url.origin || (env && env.SITE_ORIGIN && r.origin === env.SITE_ORIGIN)) return true;
+  if (r.protocol === "https:" && /^([a-z0-9-]+-)?onestopshop[a-z0-9-]*\.anas-dev\.workers\.dev$/i.test(r.hostname)) return true;   // its workers.dev address and version previews
+  return SEARCH_REF.test(r.hostname);
+}
+async function route(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
     try {
+      if (path.startsWith("/img/")) {   // wrangler.jsonc sends /img/pc/* (and only that folder of /img) through here
+        if (path.startsWith("/img/pc/") && !photoRefOk(request.headers.get("Referer"), url, env)) return new Response("Forbidden", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+        // a file the Worker answers does not get public/_headers (Cloudflare applies it to asset-first answers only): the same
+        // caching is set here, so a photo is still kept a year (its address changes when the photo does)
+        const a = await env.ASSETS.fetch(request); if (!a.ok && a.status !== 304) return a;
+        const out = new Response(a.body, a); out.headers.set("Cache-Control", path.startsWith("/img/pc/") ? "public, max-age=31536000, immutable" : "public, max-age=86400, stale-while-revalidate=604800"); out.headers.set("Strict-Transport-Security", "max-age=31536000"); return out;
+      }
       if (path === "/api/catalog-module") {
         if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
         // Always checked with the shop (so a back-office change shows on the next page), but the check is one small
@@ -290,7 +312,7 @@ async function intakeSave(request, env) {
       if (path === "/api/delivery") return await deliveryRoute(request, env, url);
       if (path === "/api/pay/webhook") { const r = await webhook(request, env); if (r.ok) dropCatalog(ctx); return r; }   // Stripe calls this; the signature is the only way in
       if (path === "/api/pay/status") return await payStatus(request, env, url);
-      const ph = path.match(/^\/api\/photo\/(OSS-\d{4,6})$/); if (ph && (request.method === "GET" || request.method === "HEAD")) { const r = await photo(env, ph[1]); return request.method === "HEAD" ? new Response(null, r) : r; }   // link-preview crawlers often ask HEAD first
+      const ph = path.match(/^\/api\/photo\/(OSS-\d{4,6})$/); if (ph && (request.method === "GET" || request.method === "HEAD")) { if (!photoRefOk(request.headers.get("Referer"), url, env)) return new Response("Forbidden", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } }); const r = await photo(env, ph[1]); return request.method === "HEAD" ? new Response(null, r) : r; }   // link-preview crawlers often ask HEAD first
       // the shop's questionnaire (2026-11-25): a private link, one page; each Send is kept as its own file in the backups bucket
       if (path === "/api/intake/" + INTAKE) return await intakeSave(request, env);
       if (path === "/intake/" + INTAKE) {

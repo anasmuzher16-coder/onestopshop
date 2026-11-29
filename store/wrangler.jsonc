@@ -9,8 +9,10 @@
     "directory": "./public",
     "binding": "ASSETS",
     // The Worker answers every page and data route (own title per page, a real 404 for anything unknown).
-    // Images, fonts, scripts and styles go straight out without waking it.
-    "run_worker_first": ["/*", "!/img/*", "!/fonts/*", "!/*.js", "!/*.css"]
+    // Images, fonts, scripts and styles go straight out without waking it, except the product photos (/img/pc/*): the Worker
+    // checks their Referer first (src/worker.js photoRefOk, owner 2026-11-28: other sites may not embed them). "*" matches
+    // deep, so every other /img file is listed by its folder or name prefix (a new prefix only costs a Worker wake, never a block).
+    "run_worker_first": ["/*", "!/img/wave/*", "!/img/air-*", "!/img/base-*", "!/img/bowl-*", "!/img/hk-*", "!/img/mist-*", "!/img/pour-*", "!/img/share*", "!/img/smoke-*", "!/img/wide-*", "!/fonts/*", "!/*.js", "!/*.css"]
   },
   "d1_databases": [
     { "binding": "DB", "database_name": "onestopshop", "database_id": "b7386cbb-2597-4060-838f-230e6b7c54e6", "migrations_dir": "migrations" }
