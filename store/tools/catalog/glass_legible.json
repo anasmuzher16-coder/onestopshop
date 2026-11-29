@@ -1,0 +1,72 @@
+{
+ "hookah/hookah-clear-base-bronze-stem-bronze": {
+  "s": 1.324,
+  "edge": 1.0,
+  "contrast": [
+   20.0,
+   27.0
+  ],
+  "target_met": true,
+  "written": "9a1fefd0cae7aefe"
+ },
+ "hookah/hookah-clear-base-brushed-steel-stem-silver": {
+  "s": 0.413,
+  "edge": 1.0,
+  "contrast": [
+   21.1,
+   27.0
+  ],
+  "target_met": true,
+  "written": "a49ea8995596bcdc"
+ },
+ "hookah/hookah-clear-base-gold-stem-gold-and-yellow": {
+  "s": 3.0,
+  "edge": 2.0,
+  "contrast": [
+   6.0,
+   13.1
+  ],
+  "target_met": false,
+  "written": "fa1dac743371cbce"
+ },
+ "hookah/hookah-clear-base-twisted-silver-stem-silver": {
+  "s": 3.0,
+  "edge": 2.0,
+  "contrast": [
+   6.6,
+   15.9
+  ],
+  "target_met": false,
+  "written": "d04b18348e76738a"
+ },
+ "hookah/hookah-clear-tube-on-a-lit-black-base-black": {
+  "s": 0.504,
+  "edge": 1.0,
+  "contrast": [
+   20.0,
+   27.0
+  ],
+  "target_met": true,
+  "written": "473f98dc8c67213c"
+ },
+ "hookah/hookah-cut-glass-base-resin-stem-blue-and-yellow": {
+  "s": 1.497,
+  "edge": 1.0,
+  "contrast": [
+   13.0,
+   27.0
+  ],
+  "target_met": true,
+  "written": "09617d9d1ecd87a2"
+ },
+ "hookah/mig-hookah-silver": {
+  "s": 0.457,
+  "edge": 1.0,
+  "contrast": [
+   21.9,
+   27.0
+  ],
+  "target_met": true,
+  "written": "207e6023821ce404"
+ }
+}
