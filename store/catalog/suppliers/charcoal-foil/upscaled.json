@@ -69,14 +69,15 @@
   },
   "oss-9661": {
    "sku": "OSS-9661",
-   "method": "generated studio render of the shop's photo IMG_0510 (the old photo was the wrong tin), rembg cut, frame_cutouts.py --kind pack",
+   "method": "the shop's own photo (Drive IMG_0510), cut and framed --kind pack; replaces the generated render",
    "date": "2026-11-28",
-   "lw": null,
-   "review": "atelier:design-reviewer SHIP: KARIZMA, TOBACCO FREE MOLASSES, GUAVA GOYAVE, 250 gram match IMG_0510",
+   "lw": 1440,
+   "review": "drive3 audit PASS; deploy 5 check on coal, bone and cobalt: no holes or halos",
    "files": {
-    "oss-9661.webp": "0c90fea22a64b21600e5b780d083450a89075512c955628a4770dea6617af64c",
-    "oss-9661-m.webp": "67a48bde58863c38b12aff0ef6e770eb4b63f4caab6eeb7b1520041a26c48227",
-    "oss-9661-s.webp": "06e067fb5251ea696238241bb416bde0556543074a842cfafcd40da410383914"
+    "oss-9661.webp": "0da228c6ae870a648c6c0f2f764178a1bc4e30e20933b9f74abe8249afb3ddbe",
+    "oss-9661-m.webp": "7726ff98db02538d455d4a01f8076e58dd5e58929b953ae4ae1701c4b2c1b554",
+    "oss-9661-s.webp": "ab4f6797943197de7c4fbdfcf88cab78687b068a4c1d307382f81875532760ab",
+    "oss-9661-l.webp": "bf89a9fbd4a9b7194d80a7e3059e0c3db19997712207a8f9cc0b4dc94eedce9e"
    }
   },
   "oss-9601": {
@@ -167,6 +168,54 @@
     "oss-9504.webp": "eacbcd4e061a20416110f880d9ade05a6a8a0eb5cd47bcb7cd285620df042945",
     "oss-9504-m.webp": "820688b1ac2e234af58bc0db92f0a4704741b0777b532271dddc38d2bab75b56",
     "oss-9504-s.webp": "e1658ef5f109c2008f21e2fa0c2534e7ffe75f289bf9b265dd2ab95387c58663"
+   }
+  },
+  "oss-9641": {
+   "sku": "OSS-9641",
+   "method": "generated studio render (image generation) checked 1:1 against the source photo, rembg birefnet-general-lite cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-28",
+   "lw": 1440,
+   "review": "oss-work/gen/audit/AUDIT.csv ACCURATE; deploy 5 check on coal, bone and cobalt at 100%: no holes, halos or torn edges",
+   "files": {
+    "oss-9641.webp": "24696f0e4188ca44d82c8780a0e105736d809c9d6c9abb60e388623c36f1f4f4",
+    "oss-9641-m.webp": "2e32a6c0cc16e4149a074014fc7c757ad35c63148a7ba2a32f50c5f6fa8e02a5",
+    "oss-9641-s.webp": "2a83047360e4df60d6e5ced91211a864b9e8a2a5935d5e35f51f297cc2a4f6c9",
+    "oss-9641-l.webp": "712cdc3dadb2065d54f68349226a81473c1866a4d489cecea07edc0583c03a91"
+   }
+  },
+  "oss-9648": {
+   "sku": "OSS-9648",
+   "method": "generated studio render (image generation) checked 1:1 against the source photo, rembg birefnet-general-lite cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-28",
+   "lw": 1440,
+   "review": "oss-work/gen/audit/AUDIT.csv ACCURATE; deploy 5 check on coal, bone and cobalt at 100%: no holes, halos or torn edges",
+   "files": {
+    "oss-9648.webp": "4ca25aed4a1bfe9349b681b2ab4caa7e4452133ea302be6f7bebf06efd0f8c81",
+    "oss-9648-m.webp": "3f4417525c80721a3045a2ee0a56a91f134bf0a5f0f9d77c31f852849e630806",
+    "oss-9648-s.webp": "e496ff9515fa72f2a731c58fc235156da01fbcdcb6b7aa2e4a42d81d7dcddd25",
+    "oss-9648-l.webp": "9c10904d67c8a26c537b1352b8ba8ea1fe7ff066cff065d9c5493ae3ee0efea6"
+   }
+  },
+  "oss-9682-h": {
+   "sku": "OSS-9682",
+   "method": "generated studio render (image generation) checked 1:1 against the source photo, rembg birefnet-general-lite cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-28",
+   "review": "oss-work/gen/audit/AUDIT.csv ACCURATE; deploy 5 check on coal, bone and cobalt at 100%: no holes, halos or torn edges",
+   "files": {
+    "oss-9682-h.webp": "796d2ec48885a3e8800836bffa79049d145550401d332cf9736b28be269d0c40",
+    "oss-9682-h-m.webp": "5816ab0ad2b0a2d000a476e6506d80991e4e2fa7c621652685427644030b5e66",
+    "oss-9682-h-s.webp": "dac4006b5f0006b5d9be8cb92d8ac6b5fdad8c912b23dee452f3ba413c25bd1f"
+   }
+  },
+  "oss-9503": {
+   "sku": "OSS-9503",
+   "method": "generated studio render (image generation) checked 1:1 against the source photo, rembg birefnet-general-lite cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-28",
+   "review": "oss-work/gen/audit/AUDIT.csv ACCURATE; deploy 5 check on coal, bone and cobalt at 100%: no holes, halos or torn edges",
+   "files": {
+    "oss-9503.webp": "1fd1cfb8d5fe4e416765ce0d5c6d54fa33c6bbab25cfd193c2860053fe1506c2",
+    "oss-9503-m.webp": "2ecb84f423f2089398bd6b7c04fdac40297186b961fea60c9ee0653eb2aa0131",
+    "oss-9503-s.webp": "d26475809177a26dced77984f04f48e6e07cce5643c67c3227f37cbda91d0d11"
    }
   }
  },
