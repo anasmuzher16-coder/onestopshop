@@ -10,9 +10,9 @@
   {
    "id": "shop-hookahs-2026-11-27",
    "kind": "shop photos",
-   "file": "IMG_0670..IMG_0715 (hookahs on the counter) + the 2026-11-28 batch (IMG_0672..IMG_0759, PXL_20261128_*, standing)",
-   "sha256": "17f242af3839627279e098a556101e8eabdf97c7a5caddb4eeab1a8b39383296",
-   "products": 102,
+   "file": "IMG_0670..IMG_0715 (hookahs on the counter) + the 2026-11-28 batch (IMG_0672..IMG_0759, PXL_20261128_*, standing) + the One stop batch 2 folder (PXL_20261128_23*, PXL_20261129_*, standing)",
+   "sha256": "dd856533ebceba7bb44ad09257f81a55e8049b4a448c544987ad9d2a67cc12ec",
+   "products": 124,
    "edition": "Shop hookah photos on the counter, Google Drive 2026-11-27",
    "received": "2026-11-27"
   }
@@ -7510,6 +7510,1682 @@
       "status": "shop",
       "large": true,
       "src": "photo:IMG_0759 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-stepped-swirl-base-ribbed-steel-stem",
+   "order": 79,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, stepped swirl base, ribbed steel stem",
+    "src": "photo:PXL_20261128_230231015 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, stepped swirl base, ribbed steel stem (the shop's photo)",
+    "src": "photo:PXL_20261128_230231015"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name; the colours look like one model: check; the stem is the one on OSS-140021/140022, on a stepped base; the only stamp is Ø20 on the ring under the bowl"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140103",
+     "key": "hookah-hookah-stepped-swirl-base-ribbed-steel-stem#blue-and-white",
+     "swatch_hex": {
+      "v": "#2f5fc0",
+      "src": "rule: chip colour for 'Blue and white'"
+     },
+     "colour": {
+      "v": "Blue and white",
+      "src": "photo:PXL_20261128_230231015 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; the colours look like one model: check; the stem is the one on OSS-140021/140022, on a stepped base; the only stamp is Ø20 on the ring under the bowl",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-stepped-swirl-base-ribbed-steel-stem-blue-and-white",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261128_230231015 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-140104",
+     "key": "hookah-hookah-stepped-swirl-base-ribbed-steel-stem#black-and-white",
+     "swatch_hex": {
+      "v": "#1f1b18",
+      "src": "rule: chip colour for 'Black and white'"
+     },
+     "colour": {
+      "v": "Black and white",
+      "src": "photo:PXL_20261128_230339552 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; the colours look like one model: check; the stem is the one on OSS-140021/140022, on a stepped base; the only stamp is Ø20 on the ring under the bowl",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-stepped-swirl-base-ribbed-steel-stem-black-and-white",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261128_230339552 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-cobalt-base-silver-filigree",
+   "order": 80,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, cobalt base, silver filigree",
+    "src": "photo:PXL_20261128_231715445 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, cobalt base, silver filigree (the shop's photo)",
+    "src": "photo:PXL_20261128_231715445"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140105",
+     "key": "hookah-hookah-cobalt-base-silver-filigree#cobalt-and-silver",
+     "swatch_hex": {
+      "v": "#b8bcc0",
+      "src": "rule: chip colour for 'Cobalt and silver'"
+     },
+     "colour": {
+      "v": "Cobalt and silver",
+      "src": "photo:PXL_20261128_231715445 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-cobalt-base-silver-filigree-cobalt-and-silver",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261128_231715445 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-iridescent-teardrop-base-blue-genie-stem",
+   "order": 81,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, iridescent teardrop base, blue genie stem",
+    "src": "photo:PXL_20261128_231806399 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, iridescent teardrop base, blue genie stem (the shop's photo)",
+    "src": "photo:PXL_20261128_231806399"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name; the script under the genie logo may read 'Dschinni' (not certain)"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140106",
+     "key": "hookah-hookah-iridescent-teardrop-base-blue-genie-stem#blue",
+     "swatch_hex": {
+      "v": "#2f5fc0",
+      "src": "rule: chip colour for 'Blue'"
+     },
+     "colour": {
+      "v": "Blue",
+      "src": "photo:PXL_20261128_231806399 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; the script under the genie logo may read 'Dschinni' (not certain)",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-iridescent-teardrop-base-blue-genie-stem-blue",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261128_231806399 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-iridescent-teardrop-base-ribbed-steel-stem",
+   "order": 82,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, iridescent teardrop base, ribbed steel stem",
+    "src": "photo:PXL_20261128_231853205 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, iridescent teardrop base, ribbed steel stem (the shop's photo)",
+    "src": "photo:PXL_20261128_231853205"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140107",
+     "key": "hookah-hookah-iridescent-teardrop-base-ribbed-steel-stem#iridescent-blue",
+     "swatch_hex": {
+      "v": "#4a4fa0",
+      "src": "rule: chip colour for 'Iridescent blue'"
+     },
+     "colour": {
+      "v": "Iridescent blue",
+      "src": "photo:PXL_20261128_231853205 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-iridescent-teardrop-base-ribbed-steel-stem-iridescent-blue",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261128_231853205 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-cobalt-ribbed-base-teal-textured-stem",
+   "order": 83,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, cobalt ribbed base, teal textured stem",
+    "src": "photo:PXL_20261128_233216379 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, cobalt ribbed base, teal textured stem (the shop's photo)",
+    "src": "photo:PXL_20261128_233216379"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name; the collar logo reads 'MY' and is lost in glare after that"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140108",
+     "key": "hookah-hookah-cobalt-ribbed-base-teal-textured-stem#cobalt-and-teal",
+     "swatch_hex": {
+      "v": "#2a8a8f",
+      "src": "rule: chip colour for 'Cobalt and teal'"
+     },
+     "colour": {
+      "v": "Cobalt and teal",
+      "src": "photo:PXL_20261128_233216379 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; the collar logo reads 'MY' and is lost in glare after that",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-cobalt-ribbed-base-teal-textured-stem-cobalt-and-teal",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261128_233216379 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-amy-deluxe-hookah-mauve-leaf-base-red-stem",
+   "order": 84,
+   "category": "hookahs",
+   "name": {
+    "v": "Amy Deluxe Hookah, mauve leaf base, red stem",
+    "src": "photo:PXL_20261128_234911215 (AMY DELUXE on the mouthpiece handle, AMY on the collar, AMY DELUXE hang tag); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Amy Deluxe Hookah, mauve leaf base, red stem (AMY DELUXE on the mouthpiece handle, AMY on the collar, AMY DELUXE hang tag)",
+    "src": "photo:PXL_20261128_234911215"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: brand read off the piece, model not found: give it its full name; the base is shown still in its plastic wrap"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140109",
+     "key": "hookah-amy-deluxe-hookah-mauve-leaf-base-red-stem#mauve-and-red",
+     "swatch_hex": {
+      "v": "#8a6a7a",
+      "src": "rule: chip colour for 'Mauve and red'"
+     },
+     "colour": {
+      "v": "Mauve and red",
+      "src": "photo:PXL_20261128_234911215 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "brand read off the piece, model not found: give it its full name; the base is shown still in its plastic wrap",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/amy-deluxe-hookah-mauve-leaf-base-red-stem-mauve-and-red",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261128_234911215 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-black-star-cut-base-lime-heat-shield-stem",
+   "order": 85,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, black star-cut base, lime heat-shield stem",
+    "src": "photo:PXL_20261129_000052659 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, black star-cut base, lime heat-shield stem (the shop's photo)",
+    "src": "photo:PXL_20261129_000052659"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name; the hose adapter reads 'CONNECT' and runs round out of view"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140110",
+     "key": "hookah-hookah-black-star-cut-base-lime-heat-shield-stem#black-and-lime",
+     "swatch_hex": {
+      "v": "#a6c83a",
+      "src": "rule: chip colour for 'Black and lime'"
+     },
+     "colour": {
+      "v": "Black and lime",
+      "src": "photo:PXL_20261129_000052659 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; the hose adapter reads 'CONNECT' and runs round out of view",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-black-star-cut-base-lime-heat-shield-stem-black-and-lime",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_000052659 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-sculpted-skull-base",
+   "order": 86,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, sculpted skull base",
+    "src": "photo:PXL_20261129_005600605 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, sculpted skull base (the shop's photo)",
+    "src": "photo:PXL_20261129_005600605"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140111",
+     "key": "hookah-hookah-sculpted-skull-base#antique-silver",
+     "swatch_hex": {
+      "v": "#9a9a96",
+      "src": "rule: chip colour for 'Antique silver'"
+     },
+     "colour": {
+      "v": "Antique silver",
+      "src": "photo:PXL_20261129_005600605 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-sculpted-skull-base-antique-silver",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_005600605 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-all-steel-traditional",
+   "order": 87,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, all-steel traditional",
+    "src": "photo:PXL_20261129_005635523 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, all-steel traditional (the shop's photo)",
+    "src": "photo:PXL_20261129_005635523"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140112",
+     "key": "hookah-hookah-all-steel-traditional#steel",
+     "swatch_hex": {
+      "v": "#b8bcc0",
+      "src": "rule: chip colour for 'Steel'"
+     },
+     "colour": {
+      "v": "Steel",
+      "src": "photo:PXL_20261129_005635523 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-all-steel-traditional-steel",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_005635523 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-black-star-cut-base-chrome-stem",
+   "order": 88,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, black star-cut base, chrome stem",
+    "src": "photo:PXL_20261129_005701989 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, black star-cut base, chrome stem (the shop's photo)",
+    "src": "photo:PXL_20261129_005701989"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140113",
+     "key": "hookah-hookah-black-star-cut-base-chrome-stem#black-and-chrome",
+     "swatch_hex": {
+      "v": "#141414",
+      "src": "rule: chip colour for 'Black and chrome'"
+     },
+     "colour": {
+      "v": "Black and chrome",
+      "src": "photo:PXL_20261129_005701989 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-black-star-cut-base-chrome-stem-black-and-chrome",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_005701989 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-hand-painted-cone-base-traditional-stem",
+   "order": 89,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, hand-painted cone base, traditional stem",
+    "src": "photo:PXL_20261129_004105908 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, hand-painted cone base, traditional stem (the shop's photo)",
+    "src": "photo:PXL_20261129_004105908"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name; the colours look like one model: check"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140114",
+     "key": "hookah-hookah-hand-painted-cone-base-traditional-stem#navy-and-gunmetal",
+     "swatch_hex": {
+      "v": "#1f2a4f",
+      "src": "rule: chip colour for 'Navy and gunmetal'"
+     },
+     "colour": {
+      "v": "Navy and gunmetal",
+      "src": "photo:PXL_20261129_004105908 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-hand-painted-cone-base-traditional-stem-navy-and-gunmetal",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_004105908 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-140115",
+     "key": "hookah-hookah-hand-painted-cone-base-traditional-stem#green-and-copper",
+     "swatch_hex": {
+      "v": "#2f7a3a",
+      "src": "rule: chip colour for 'Green and copper'"
+     },
+     "colour": {
+      "v": "Green and copper",
+      "src": "photo:PXL_20261129_005731459 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-hand-painted-cone-base-traditional-stem-green-and-copper",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_005731459 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-matte-cobalt-vase-stem",
+   "order": 90,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, matte cobalt vase stem",
+    "src": "photo:PXL_20261129_005826977 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, matte cobalt vase stem (the shop's photo)",
+    "src": "photo:PXL_20261129_005826977"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140116",
+     "key": "hookah-hookah-matte-cobalt-vase-stem#cobalt",
+     "swatch_hex": {
+      "v": "#1f3f9f",
+      "src": "rule: chip colour for 'Cobalt'"
+     },
+     "colour": {
+      "v": "Cobalt",
+      "src": "photo:PXL_20261129_005826977 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-matte-cobalt-vase-stem-cobalt",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_005826977 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-cobalt-painted-base-chrome-stem",
+   "order": 91,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, cobalt painted base, chrome stem",
+    "src": "photo:PXL_20261129_005936554 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, cobalt painted base, chrome stem (the shop's photo)",
+    "src": "photo:PXL_20261129_005936554"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name; the colours look like one model: check"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140117",
+     "key": "hookah-hookah-cobalt-painted-base-chrome-stem#cobalt-and-gold",
+     "swatch_hex": {
+      "v": "#c9a54a",
+      "src": "rule: chip colour for 'Cobalt and gold'"
+     },
+     "colour": {
+      "v": "Cobalt and gold",
+      "src": "photo:PXL_20261129_005936554 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-cobalt-painted-base-chrome-stem-cobalt-and-gold",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_005936554 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-140118",
+     "key": "hookah-hookah-cobalt-painted-base-chrome-stem#cobalt-and-silver",
+     "swatch_hex": {
+      "v": "#b8bcc0",
+      "src": "rule: chip colour for 'Cobalt and silver'"
+     },
+     "colour": {
+      "v": "Cobalt and silver",
+      "src": "photo:PXL_20261129_010605464.MP (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-cobalt-painted-base-chrome-stem-cobalt-and-silver",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_010605464.MP (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-cobalt-base-silver-band",
+   "order": 92,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, cobalt base, silver band",
+    "src": "photo:PXL_20261129_011341051 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, cobalt base, silver band (the shop's photo)",
+    "src": "photo:PXL_20261129_011341051"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name; mirror-cut lettering on the base band, only 'RATY' readable"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140119",
+     "key": "hookah-hookah-cobalt-base-silver-band#cobalt-and-silver",
+     "swatch_hex": {
+      "v": "#b8bcc0",
+      "src": "rule: chip colour for 'Cobalt and silver'"
+     },
+     "colour": {
+      "v": "Cobalt and silver",
+      "src": "photo:PXL_20261129_011341051 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; mirror-cut lettering on the base band, only 'RATY' readable",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-cobalt-base-silver-band-cobalt-and-silver",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_011341051 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-rainbow-iridescent",
+   "order": 93,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, rainbow iridescent",
+    "src": "photo:PXL_20261129_013041803 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, rainbow iridescent (the shop's photo)",
+    "src": "photo:PXL_20261129_013041803"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140120",
+     "key": "hookah-hookah-rainbow-iridescent#rainbow",
+     "swatch_hex": {
+      "v": "#7a5ab0",
+      "src": "rule: chip colour for 'Rainbow'"
+     },
+     "colour": {
+      "v": "Rainbow",
+      "src": "photo:PXL_20261129_013041803 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-rainbow-iridescent-rainbow",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_013041803 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-blue-and-gold-dome-base",
+   "order": 94,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, blue and gold dome base",
+    "src": "photo:PXL_20261129_013422924 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, blue and gold dome base (the shop's photo)",
+    "src": "photo:PXL_20261129_013422924"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140121",
+     "key": "hookah-hookah-blue-and-gold-dome-base#blue-and-gold",
+     "swatch_hex": {
+      "v": "#2f5fc0",
+      "src": "rule: chip colour for 'Blue and gold'"
+     },
+     "colour": {
+      "v": "Blue and gold",
+      "src": "photo:PXL_20261129_013422924 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-blue-and-gold-dome-base-blue-and-gold",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_013422924 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-mirrored-base-chrome-ringed-stem",
+   "order": 95,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, mirrored base, chrome ringed stem",
+    "src": "photo:PXL_20261129_014437306 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, mirrored base, chrome ringed stem (the shop's photo)",
+    "src": "photo:PXL_20261129_014437306"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140122",
+     "key": "hookah-hookah-mirrored-base-chrome-ringed-stem#chrome",
+     "swatch_hex": {
+      "v": "#c4c8cc",
+      "src": "rule: chip colour for 'Chrome'"
+     },
+     "colour": {
+      "v": "Chrome",
+      "src": "photo:PXL_20261129_014437306 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-mirrored-base-chrome-ringed-stem-chrome",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_014437306 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-mirrored-base-chrome-coil-stem",
+   "order": 96,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, mirrored base, chrome coil stem",
+    "src": "photo:PXL_20261129_014507133.MP (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, mirrored base, chrome coil stem (the shop's photo)",
+    "src": "photo:PXL_20261129_014507133.MP"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140123",
+     "key": "hookah-hookah-mirrored-base-chrome-coil-stem#chrome",
+     "swatch_hex": {
+      "v": "#c4c8cc",
+      "src": "rule: chip colour for 'Chrome'"
+     },
+     "colour": {
+      "v": "Chrome",
+      "src": "photo:PXL_20261129_014507133.MP (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-mirrored-base-chrome-coil-stem-chrome",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_014507133.MP (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-mirrored-base-short-chrome-stem",
+   "order": 97,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, mirrored base, short chrome stem",
+    "src": "photo:PXL_20261129_014527142 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, mirrored base, short chrome stem (the shop's photo)",
+    "src": "photo:PXL_20261129_014527142"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140124",
+     "key": "hookah-hookah-mirrored-base-short-chrome-stem#chrome",
+     "swatch_hex": {
+      "v": "#c4c8cc",
+      "src": "rule: chip colour for 'Chrome'"
+     },
+     "colour": {
+      "v": "Chrome",
+      "src": "photo:PXL_20261129_014527142 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-mirrored-base-short-chrome-stem-chrome",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_014527142 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
      },
      "shop": {
       "price_cents": {

@@ -260,6 +260,8 @@ def build_hookahs(reg, day):
                                             "src": (f"web:{v['web']} (cut out, framed like the Ace hookahs)" if v["web"] else
                                                     f"photo:{v['photo_file']} (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
                                                     if v.get("gen") else
+                                                    f"photo:{v['photo_file']} (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+                                                    if v.get("cut") else
                                                     f"photo:{v['photo_file']} (the shop's own photo, cut out, the mat cleared: clear_glass2.py)"
                                                     if v["clean"] else
                                                     f"photo:{v['photo_file']} (the shop's own photo, as taken: to be replaced)") if have else None,
@@ -267,7 +269,7 @@ def build_hookahs(reg, day):
                                   "shop": C.blank_shop()})
     retired = C.retire_missing(reg, "shop-hookahs", live, day, "not on the shop's hookah list any more")
     m = {"schema": C.SCHEMA_ID, "supplier": SUPPLIER_META["shop-hookahs"],
-         "sources": [{"id": src_shop_hookahs.SRC_ID, "kind": "shop photos", "file": "IMG_0670..IMG_0715 (hookahs on the counter) + the 2026-11-28 batch (IMG_0672..IMG_0759, PXL_20261128_*, standing)",
+         "sources": [{"id": src_shop_hookahs.SRC_ID, "kind": "shop photos", "file": "IMG_0670..IMG_0715 (hookahs on the counter) + the 2026-11-28 batch (IMG_0672..IMG_0759, PXL_20261128_*, standing) + the One stop batch 2 folder (PXL_20261128_23*, PXL_20261129_*, standing)",
                       "sha256": C.sha256_text(json.dumps(src_shop_hookahs.HOOKAHS, ensure_ascii=False)), "products": len(live),
                       "edition": src_shop_hookahs.EDITION, "received": src_shop_hookahs.RECEIVED}],
          "rulings": ["owner 2026-11-27: whatever is ready goes on the site now so the shop can add the details",

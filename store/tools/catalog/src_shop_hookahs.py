@@ -72,7 +72,22 @@ HEX = {"Silver Metallic": "#b8bcc0", "Gold Metallic": "#c9a54a", "White Matt": "
        "Steel blue": "#5a7a96",
        "Wood and clear": "#8a5a2b",
        "Wood and gold": "#9a6a32",
-       "Yellow and red": "#e3a52a"}
+       "Yellow and red": "#e3a52a",
+       # the 2026-11-29 batch ("One stop batch 2")
+       "Blue and white": "#2f5fc0",
+       "Cobalt and silver": "#b8bcc0",
+       "Steel": "#b8bcc0",
+       "Cobalt and teal": "#2a8a8f",
+       "Mauve and red": "#8a6a7a",
+       "Black and lime": "#a6c83a",
+       "Antique silver": "#9a9a96",
+       "Black and chrome": "#141414",
+       "Navy and gunmetal": "#1f2a4f",
+       "Green and copper": "#2f7a3a",
+       "Cobalt": "#1f3f9f",
+       "Cobalt and gold": "#c9a54a",
+       "Rainbow": "#7a5ab0",
+       "Iridescent blue": "#4a4fa0"}
 
 DESCRIBED = "named by what the photo shows (no brand or model readable on the piece): give it its real name"
 EXACT = "identified by the hookah council (brand on the piece, model and colour matched to the maker's photo): check model and colour"
@@ -188,8 +203,49 @@ BATCH_2 = [
     ("Hookah, lion-head glass base, black stem", None, "the shop's photo", [("IMG_0758", "Smoky and black", None)], DESCRIBED, None),
     ("Hookah, iridescent base, chrome stem", None, "the shop's photo", [("IMG_0759", "Chrome", None)], DESCRIBED, None),
 ]
-HOOKAHS = HOOKAHS + BATCH_2
+# The third batch (Google Drive folder "One stop batch 2", 2026-11-29; worked in C:\dev\oss-work\batch2, PLAN.csv): hookahs
+# shot standing on the marble table. Owner: "sort, run through Gemini and get them ready to be live"; every item goes up, Price
+# TBD. Same rules: the brand only where it is printed on the piece (here only Amy Deluxe), otherwise what the photo shows; the
+# bowl's maker (ZANOBIA on several clay bowls) is never the hookah's. An item goes in only once its photo has passed the audit:
+# these are the shop's own photos cut out (BiRefNet, birefnet-general-lite) and framed (frame_cutouts.py --kind hookah), no
+# generation, so no "Photo to be replaced". The rest of the batch follows as each photo passes (BATCH_3 grows at its end).
+# Family ids are pinned (the second field), so renaming a card later never retires its SKU and issues a new one.
+TBC = "; the colours look like one model: check"
+BATCH_3 = [
+    ("Hookah, stepped swirl base, ribbed steel stem", "hookah-hookah-stepped-swirl-base-ribbed-steel-stem", "the shop's photo",
+     [("PXL_20261128_230231015", "Blue and white", None), ("PXL_20261128_230339552", "Black and white", None)],
+     DESCRIBED + TBC + "; the stem is the one on OSS-140021/140022, on a stepped base; the only stamp is Ø20 on the ring under the bowl", None),
+    ("Hookah, cobalt base, silver filigree", "hookah-hookah-cobalt-base-silver-filigree", "the shop's photo", [("PXL_20261128_231715445", "Cobalt and silver", None)], DESCRIBED, None),
+    ("Hookah, iridescent teardrop base, blue genie stem", "hookah-hookah-iridescent-teardrop-base-blue-genie-stem", "the shop's photo", [("PXL_20261128_231806399", "Blue", None)],
+     DESCRIBED + "; the script under the genie logo may read 'Dschinni' (not certain)", None),
+    ("Hookah, iridescent teardrop base, ribbed steel stem", "hookah-hookah-iridescent-teardrop-base-ribbed-steel-stem", "the shop's photo", [("PXL_20261128_231853205", "Iridescent blue", None)], DESCRIBED, None),
+    ("Hookah, cobalt ribbed base, teal textured stem", "hookah-hookah-cobalt-ribbed-base-teal-textured-stem", "the shop's photo", [("PXL_20261128_233216379", "Cobalt and teal", None)],
+     DESCRIBED + "; the collar logo reads 'MY' and is lost in glare after that", None),
+    ("Amy Deluxe Hookah, mauve leaf base, red stem", "hookah-amy-deluxe-hookah-mauve-leaf-base-red-stem", "AMY DELUXE on the mouthpiece handle, AMY on the collar, AMY DELUXE hang tag",
+     [("PXL_20261128_234911215", "Mauve and red", None)], BRAND_ONLY + "; the base is shown still in its plastic wrap", None),
+    ("Hookah, black star-cut base, lime heat-shield stem", "hookah-hookah-black-star-cut-base-lime-heat-shield-stem", "the shop's photo", [("PXL_20261129_000052659", "Black and lime", None)],
+     DESCRIBED + "; the hose adapter reads 'CONNECT' and runs round out of view", None),
+    ("Hookah, sculpted skull base", "hookah-hookah-sculpted-skull-base", "the shop's photo", [("PXL_20261129_005600605", "Antique silver", None)], DESCRIBED, None),
+    ("Hookah, all-steel traditional", "hookah-hookah-all-steel-traditional", "the shop's photo", [("PXL_20261129_005635523", "Steel", None)], DESCRIBED, None),
+    ("Hookah, black star-cut base, chrome stem", "hookah-hookah-black-star-cut-base-chrome-stem", "the shop's photo", [("PXL_20261129_005701989", "Black and chrome", None)], DESCRIBED, None),
+    ("Hookah, hand-painted cone base, traditional stem", "hookah-hookah-hand-painted-cone-base-traditional-stem", "the shop's photo",
+     [("PXL_20261129_004105908", "Navy and gunmetal", None), ("PXL_20261129_005731459", "Green and copper", None)], DESCRIBED + TBC, None),
+    ("Hookah, matte cobalt vase stem", "hookah-hookah-matte-cobalt-vase-stem", "the shop's photo", [("PXL_20261129_005826977", "Cobalt", None)], DESCRIBED, None),
+    ("Hookah, cobalt painted base, chrome stem", "hookah-hookah-cobalt-painted-base-chrome-stem", "the shop's photo",
+     [("PXL_20261129_005936554", "Cobalt and gold", None), ("PXL_20261129_010605464.MP", "Cobalt and silver", None)], DESCRIBED + TBC, None),
+    ("Hookah, cobalt base, silver band", "hookah-hookah-cobalt-base-silver-band", "the shop's photo", [("PXL_20261129_011341051", "Cobalt and silver", None)],
+     DESCRIBED + "; mirror-cut lettering on the base band, only 'RATY' readable", None),
+    ("Hookah, rainbow iridescent", "hookah-hookah-rainbow-iridescent", "the shop's photo", [("PXL_20261129_013041803", "Rainbow", None)], DESCRIBED, None),
+    ("Hookah, blue and gold dome base", "hookah-hookah-blue-and-gold-dome-base", "the shop's photo", [("PXL_20261129_013422924", "Blue and gold", None)], DESCRIBED, None),
+    ("Hookah, mirrored base, chrome ringed stem", "hookah-hookah-mirrored-base-chrome-ringed-stem", "the shop's photo", [("PXL_20261129_014437306", "Chrome", None)], DESCRIBED, None),
+    ("Hookah, mirrored base, chrome coil stem", "hookah-hookah-mirrored-base-chrome-coil-stem", "the shop's photo", [("PXL_20261129_014507133.MP", "Chrome", None)], DESCRIBED, None),
+    ("Hookah, mirrored base, short chrome stem", "hookah-hookah-mirrored-base-short-chrome-stem", "the shop's photo", [("PXL_20261129_014527142", "Chrome", None)], DESCRIBED, None),
+]
+HOOKAHS = HOOKAHS + BATCH_2 + BATCH_3
 UPRIGHT = {photo for _n, _f, _w, shots, _y, _g in BATCH_2 for photo, _c, _p in shots}
+# the third batch's photos that passed the audit: cut out and framed, put in under the item's photo name (no tag). Not in
+# CLEANED: those are originals cleaned later by a hookah-clean file; these rows go in clean from the start (batch3 file).
+CUT_B3 = {photo for _n, _f, _w, shots, _y, _g in BATCH_3 for photo, _c, _p in shots}
 
 
 # Cleaned photos (clear_glass2.py, 2026-11-27): the shop's own photo cut out, the mat under and through the glass cleared,
@@ -239,7 +295,7 @@ def families():
         variants = []
         for photo, colour, web in shots:
             reason = why
-            variants.append({"key": f"{fid}#{slug(colour)}", "photo_file": photo, "web": web, "clean": photo in CLEANED, "gen": photo in CLEANED_GEN,
+            variants.append({"key": f"{fid}#{slug(colour)}", "photo_file": photo, "web": web, "clean": photo in CLEANED or photo in CUT_B3, "gen": photo in CLEANED_GEN, "cut": photo in CUT_B3,
                              "colour": cell(colour, f"photo:{photo} (the shop's own photo)" + (f"; web:{web}" if web else "")),
                              "swatch_hex": cell(HEX[colour], f"rule: chip colour for '{colour}'"),
                              "confirm": cell(reason, RULE if reason else None),

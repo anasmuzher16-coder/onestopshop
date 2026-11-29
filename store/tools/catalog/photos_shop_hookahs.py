@@ -12,7 +12,7 @@ A cleaned shop photo (src_shop_hookahs.CLEANED: clear_glass2.py, then frame_cuto
 --clean-only copies just those (FULL_DIR and WEB_FRAMED are then not read) and leaves every other photo as it is.
 
   python store/tools/catalog/photos_shop_hookahs.py FULL_DIR WEB_FRAMED [CLEAN_FRAMED]
-  python store/tools/catalog/photos_shop_hookahs.py --clean-only CLEAN_FRAMED
+  python store/tools/catalog/photos_shop_hookahs.py --clean-only CLEAN_FRAMED [PHOTO ...]   only these, if named
   python store/tools/catalog/photos_shop_hookahs.py --add FULL_DIR PHOTO ...   only these originals (the 2026-11-28 batch,
                                                        shot upright: src_shop_hookahs.UPRIGHT), every other photo untouched
   node store/tools/photo-versions.mjs          then, so each photo gets its version
@@ -67,14 +67,18 @@ def copy_framed(folder: Path, photo: str, dst: Path, want: set):
         want.add(out.name)
 
 
-def clean_only(clean: Path):
+def clean_only(clean: Path, only: list[str] | None = None):
+    """Copy the cleaned photos in (only the named ones, if PHOTO names are given; every other photo untouched)."""
     pc = C.STORE / "public" / "img" / "pc"
-    n = 0
+    n, left = 0, set(only or ())
     for name, _fam, _where, shots, _why, _group in src_shop_hookahs.HOOKAHS:
         for photo, colour, page in shots:
-            if photo in src_shop_hookahs.CLEANED and not page:
+            if photo in (src_shop_hookahs.CLEANED | src_shop_hookahs.CUT_B3) and not page and (not only or photo in only):
                 copy_framed(clean, photo, pc / src_shop_hookahs.photo_name(name, colour), set())
                 n += 1
+                left.discard(photo)
+    if left:
+        raise SystemExit(f"not a cleaned photo on the hookah list: {sorted(left)}")
     print(f"{n} cleaned hookah photos copied to store/public/img/pc/hookah/")
 
 
@@ -85,7 +89,7 @@ def main(full: Path, web: Path, clean: Path | None = None):
         for photo, colour, page in shots:
             dst = pc / src_shop_hookahs.photo_name(name, colour)
             dst.parent.mkdir(parents=True, exist_ok=True)
-            if photo in src_shop_hookahs.CLEANED and not page:
+            if photo in (src_shop_hookahs.CLEANED | src_shop_hookahs.CUT_B3) and not page:
                 if clean is None:
                     raise SystemExit(f"{photo} is cleaned: give CLEAN_FRAMED")
                 copy_framed(clean, photo, dst, want)
@@ -127,7 +131,7 @@ def add_only(full: Path, photos: list[str]):
         for photo, colour, page in shots:
             if photo not in want:
                 continue
-            if page or photo in src_shop_hookahs.CLEANED:
+            if page or photo in (src_shop_hookahs.CLEANED | src_shop_hookahs.CUT_B3):
                 raise SystemExit(f"{photo} is a web or cleaned photo: --add publishes originals only")
             dst = pc / src_shop_hookahs.photo_name(name, colour)
             dst.parent.mkdir(parents=True, exist_ok=True)
@@ -144,7 +148,7 @@ def add_only(full: Path, photos: list[str]):
 
 if __name__ == "__main__":
     if sys.argv[1] == "--clean-only":
-        clean_only(Path(sys.argv[2]))
+        clean_only(Path(sys.argv[2]), sys.argv[3:] or None)
     elif sys.argv[1] == "--add":
         add_only(Path(sys.argv[2]), sys.argv[3:])
     else:

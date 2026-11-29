@@ -528,13 +528,16 @@ class TestAceAccessories(Base):
 
 # the Drive folder's new items (2026-11-28, drive2-2026-11-28.sql): the live files made before carry the masters without them
 DRIVE2_SKUS = {f"OSS-14{n:04d}" for n in range(28, 103)} | {"OSS-120033"}
+# the Drive folder "One stop batch 2" (2026-11-29, batch3-2026-11-29.sql): the hookahs whose photo has passed so far
+BATCH3_SKUS = [f"OSS-14{n:04d}" for n in range(103, 125)]
 
 
 def before_drive2(m):
-    """A master as it was before the Drive folder's items of 2026-11-28 went in: those variants (and emptied families) out."""
+    """A master as it was before the Drive folder's items of 2026-11-28 went in: those variants (and emptied families) out,
+    and the later "One stop batch 2" items (BATCH3_SKUS) with them."""
     m = copy.deepcopy(m)
     for f in m["families"]:
-        f["variants"] = [v for v in f["variants"] if v["sku"] not in DRIVE2_SKUS]
+        f["variants"] = [v for v in f["variants"] if v["sku"] not in DRIVE2_SKUS and v["sku"] not in BATCH3_SKUS]
     m["families"] = [f for f in m["families"] if f["variants"]]
     if m["supplier"]["id"] == "shop-hoses":     # the source line and the Simba card's flags as they read then
         m["sources"][0].update(products=32, sha256="2d7f4538a7ee69a5c64343716ce3eecd71b67501f8cb1a957f0311fc40b7bf8c")
@@ -931,7 +934,8 @@ class TestShopHookahs(Base):
     def setUpClass(cls):
         super().setUpClass()
         cls.hk = C.load_master("shop-hookahs")
-        cls.cleaned = {v["sku"] for _, v in C.iter_variants(cls.hk) if v["photo"]["status"] == "shop"}
+        # cleaned later by a hookah-clean file (the "One stop batch 2" rows go in already cut out: TestBatch3)
+        cls.cleaned = {v["sku"] for _, v in C.iter_variants(cls.hk) if v["photo"]["status"] == "shop" and v["sku"] not in BATCH3_SKUS}
 
     # names found later by an exact visual match (Yandex, LENS.csv; renamed in missing-items-2-2026-11-27.sql): the files
     # made before carry the plain name the hookah was first given
@@ -1058,9 +1062,11 @@ class TestShopHookahs(Base):
 
     def test_master_validates_and_counts(self):
         C.validate_master(self.hk, self.reg)
-        self.assertEqual(len(self.hk["families"]), 22 + 57)   # + the Drive folder's 57 cards (2026-11-28)
+        import src_shop_hookahs as S
+        # + the Drive folder's 57 cards (2026-11-28) + "One stop batch 2"'s passed cards (2026-11-29, TestBatch3)
+        self.assertEqual(len(self.hk["families"]), 22 + 57 + len(S.BATCH_3))
         skus = [v["sku"] for _, v in C.iter_variants(self.hk)]
-        self.assertEqual(skus, [f"OSS-14{n:04d}" for n in range(1, 103)])
+        self.assertEqual(skus, [f"OSS-14{n:04d}" for n in range(1, 103)] + BATCH3_SKUS)
         self.assertNotIn("IMG_0689", json.dumps(self.hk))   # the Panda is OSS-100077 already: never a second card
 
     def test_rebuild_is_stable(self):
@@ -1073,7 +1079,7 @@ class TestShopHookahs(Base):
 
     def test_rows_on_view_tbd_flagged_tagged(self):
         rows = K.desired_rows("shop-hookahs", self.hk)
-        self.assertEqual(len(rows), 102)
+        self.assertEqual(len(rows), 102 + len(BATCH3_SKUS))
         web = [r for r in rows if "photo_src" in json.loads(r["sup"]["facts_known"])]
         self.assertEqual([r["sku"] for r in web], ["OSS-140001", "OSS-140002", "OSS-140003", "OSS-140004"])   # the Steamulations
         for r in rows:
@@ -1086,7 +1092,7 @@ class TestShopHookahs(Base):
                 self.assertEqual((f["photo"], f["stamp"]), ("own", "shelf"), r["sku"])
                 self.assertNotIn("photo_label", f); self.assertNotIn("photo_full", f)
                 self.assertTrue(f["photo_src"].startswith("https://"), r["sku"])
-            elif r["sku"] in self.cleaned:   # a cleaned shop photo (clear_glass2.py, or re-rendered by image generation): cut out and framed, no tag
+            elif r["sku"] in self.cleaned or r["sku"] in BATCH3_SKUS:   # a cleaned shop photo (or batch 3's cut-out) (clear_glass2.py, or re-rendered by image generation): cut out and framed, no tag
                 self.assertEqual((f["photo"], f["stamp"]), ("own", "shelf"), r["sku"])
                 self.assertNotIn("photo_label", f); self.assertNotIn("photo_full", f); self.assertNotIn("photo_src", f)
             else:          # the shop's original: full tile, "Photo to be replaced"
@@ -1131,7 +1137,7 @@ class TestShopHookahs(Base):
 
     def test_apply_twice_is_stable(self):
         p1 = K.apply_supplier(self.con, "shop-hookahs", self.hk)
-        self.assertEqual(len(p1["added"]), 102)
+        self.assertEqual(len(p1["added"]), 102 + len(BATCH3_SKUS))
         p2 = K.apply_supplier(self.con, "shop-hookahs", self.hk)
         self.assertEqual((len(p2["added"]), len(p2["changed"]), len(p2["retired"])), (0, 0, 0))
 
@@ -1235,6 +1241,75 @@ class TestDrive2(Base):
         self.assertEqual((f["family_id"], v["colour"]["v"], v["photo"]["status"], v["photo"]["img"]),
                          ("hose-simba-disposable-hose", "Green", "replace", "hose/simba-disposable-hose-green"))   # its generated photo (hose-gen)
         self.assertTrue((C.STORE / "public" / "img" / "pc" / "hose" / "simba-disposable-hose-green.webp").exists())
+
+
+class TestBatch3(Base):
+    """The Drive folder "One stop batch 2" (2026-11-29, src_shop_hookahs.BATCH_3): the hookahs whose cut-out photo passed the
+    audit, as new rows only (batch3-2026-11-29.sql), after drive2 and the clean/gen files; Price TBD, own photo, no tag."""
+    LIVE = "batch3-2026-11-29.sql"
+
+    def test_live_file_matches_master_and_is_seeded_last(self):
+        import live_batch3 as L
+        self.assertEqual((C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8"), L.sql())
+        self.assertEqual(L.batch_skus(), BATCH3_SKUS)
+        head = (C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8").split("-- Generated by")[0]
+        self.assertNotIn("BETWEEN", head)                                  # the rollback names every SKU
+        self.assertEqual(re.findall(r"'(OSS-14\d{4})'", head), sorted(BATCH3_SKUS))
+        seeds = (C.STORE / "tools" / "seed-files.mjs").read_text(encoding="utf-8")
+        for earlier in ("drive2-2026-11-28.sql", "hookah-gen-2026-11-28.sql"):
+            self.assertGreater(seeds.index(self.LIVE), seeds.index(earlier), earlier)
+
+    def test_batch_is_new_cut_out_photos_untagged(self):
+        import src_shop_hookahs as S
+        hk = C.load_master("shop-hookahs")
+        new = [(f, v) for f, v in C.iter_variants(hk) if v["sku"] in BATCH3_SKUS]
+        self.assertEqual((len(new), len({f["family_id"] for f, _ in new})), (len(S.CUT_B3), len(S.BATCH_3)))
+        self.assertFalse(set(S.CUT_B3) & (S.CLEANED | S.CLEANED_GEN | S.UPRIGHT))   # not an original cleaned later, nor generated
+        # family ids pinned: renaming a card never retires its SKU and issues a new one (the file has no sweep to catch that)
+        self.assertTrue(all(fam for _n, fam, _w, _s, _y, _g in S.BATCH_3))
+        pc = C.STORE / "public" / "img" / "pc"
+        for f, v in new:
+            self.assertEqual((v["photo"]["status"], v["photo"]["large"]), ("shop", True), v["sku"])
+            self.assertIn("cut out and framed: BiRefNet", v["photo"]["src"], v["sku"])
+            for suf in ("", "-l", "-m", "-s"):
+                self.assertTrue((pc / f"{v['photo']['img']}{suf}.webp").exists(), v["photo"]["img"] + suf)
+            self.assertTrue(f["family_id"].startswith("hookah-"), f["family_id"])
+            self.assertTrue(v["confirm"]["v"], v["sku"])                  # every name is on Needs info
+            self.assertIsNone(v["shop"]["price_cents"]["v"], v["sku"])    # never a made-up price
+        # a brand only where printed on the piece: Amy Deluxe; the bowls' ZANOBIA never names a hookah
+        names = {f["name"]["v"] for f, _ in new}
+        self.assertEqual({n for n in names if not n.startswith("Hookah, ")}, {"Amy Deluxe Hookah, mauve leaf base, red stem"})
+        self.assertNotIn("zanobia", json.dumps([f for f, _ in new]).lower())
+
+    def test_touches_only_new_rows_and_is_safe_twice(self):
+        con = self.con
+        con.executescript(live_sections(LIVE_HOOKAHS)["shop-hookahs"])
+        con.executescript((C.CATALOG / "live" / "drive2-2026-11-28.sql").read_text(encoding="utf-8"))
+        cols = "sku, name, price_cents, stock, active, listed, availability, img, family, variant_label, facts_known, updated_at"
+        before = {r[0]: r[1:] for r in con.execute(f"SELECT {cols} FROM products")}
+        text = (C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8")
+        for line in text.splitlines():
+            m = re.search(r"VALUES \('(OSS-\d+)'|WHERE sku = '(OSS-\d+)'", line)
+            if m:
+                self.assertIn(next(g for g in m.groups() if g), BATCH3_SKUS, line[:120])
+            self.assertNotIn("NOT IN (", line)            # no whole-supplier sweep
+            self.assertFalse(line.startswith("INSERT OR IGNORE INTO catalog_imports"), line[:80])
+        con.executescript(text)
+        after = {r[0]: r[1:] for r in con.execute(f"SELECT {cols} FROM products")}
+        self.assertEqual(sorted(set(after) - set(before)), sorted(BATCH3_SKUS))
+        for s in before:
+            self.assertEqual(before[s], after[s], s)
+        rows = {r["sku"]: r for r in K.desired_rows("shop-hookahs", C.load_master("shop-hookahs"))}
+        for s in BATCH3_SKUS:   # each new row is what the master says, on view, Price TBD, in the shop, its own photo untagged
+            got = dict(zip(cols.split(", ")[1:], after[s]))
+            self.assertEqual((got["price_cents"], got["stock"], got["active"], got["listed"], got["availability"]), (0, 0, 0, 1, "in_store_uncounted"), s)
+            self.assertEqual((got["img"], got["family"], json.loads(got["facts_known"])),
+                             (rows[s]["sup"]["img"], rows[s]["sup"]["family"], json.loads(rows[s]["sup"]["facts_known"])), s)
+            facts = json.loads(got["facts_known"])
+            self.assertEqual((facts["photo"], facts.get("photo_label"), facts["needs_confirm"]), ("own", None, True), s)
+        n = con.total_changes
+        con.executescript(text)
+        self.assertEqual(con.total_changes - n, 0)
 
 
 class TestShopCharcoal(Base):
