@@ -169,7 +169,8 @@ function target() {
 // of the same page (add to cart, a quantity change) changes nothing a shopper can see: no fade, no restart.
 let key = "";
 function place() {
-  const tg = target();
+  // arrived by a wave: made once the wave and the page's act are over; a re-draw (a tap) while that wait runs leaves it to the wait
+  const tg = target(); if (tg && !ready && !calming) { if (SLOW && window.__wave?.active) calm(late); else init(); }
   if (!tg) { if (layer.isConnected) { layer.remove(); layer.classList.remove("on"); } key = ""; conf = null; return; }
   if (layer.parentNode === tg.el) return;
   const k = tg.kind + "|" + location.pathname, fresh = k !== key; key = k; conf = tg;
@@ -182,9 +183,63 @@ function place() {
   if (fresh) requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add("on"))); else layer.classList.add("on"); // two frames, so the fade always has a starting value
   kick();
 }
-if (!setup()) still();
+// The context and shader are made at once where this page has smoke. Made at once on every page, the shader's compile held the main
+// thread through the first paint of pages with no smoke: 1.2-1.6 s in Safari's engine on /shop/heat, so that section's air and every
+// other effect started that much late (final proof, 2026-11-28: e2e-nav "heat air is up", WebKit 390, failed 2 of 8 loads; with
+// fx-smoke.js blocked the stall was gone). Elsewhere it is made in its own task once the air has started (fx-air.js sets window.__air;
+// at most 1 s), never during a wave. It still has to be made before the first tap: made only when a smoke page opened, its compile
+// ran inside the wave to Hookahs and held it (allwaves, WebKit: "stuck webkit hookahs", 2026-11-28).
+let ready = false, calming = false, chain = 0;   // calming: a deferred make is waiting (calm, below)
+// SLOW: Safari's engine (Safari, and every iPhone browser), where the compile holds the main thread 1.0-1.6 s. The act and wave waits
+// below are for it alone: Chromium compiles this shader in 1-5 ms, and deferring it there moved the context's creation into the taps
+// (allwaves, Chromium, final proof 2026-11-28: one wave stuck in each of 2 runs; the earlier timing passed). Elsewhere it keeps the
+// earlier timing: at once on a smoke page, otherwise once the air has started, never during a wave.
+// "Chrome/" is in every Chromium browser's agent (Edge, Opera, Samsung, Android WebView, headless) and in none on an iPhone: a bare
+// "Edg" also matched Edge for iPhone (EdgiOS), which is Safari's engine (breaker, 2026-11-28).
+const SLOW = /AppleWebKit/.test(navigator.userAgent) && !/Chrome\//.test(navigator.userAgent);
+function init() {
+  if (ready) return; ready = true;
+  if (!setup()) still();
+  if (gl) window.__smoke = { canvas: cv, at: s => { t0 = performance.now() - (s - 40) * 1000; }, roll: v => { fixedRoll = v; } }; // for the frame-capture tool
+}
 new MutationObserver(afterSwap(place)).observe(document.getElementById("main"), { childList: true }); place();   // with the band act, whose hose gust is timed to this smoke front (route.js)
-if (gl) window.__smoke = { canvas: cv, at: s => { t0 = performance.now() - (s - 40) * 1000; }, roll: v => { fixedRoll = v; } }; // for the frame-capture tool
+// "Started" is the air shown (window.__air.kind) and two frames painted after it, so its canvas has faded in before the compile holds
+// the thread (breaker: __air alone is set before the canvas is shown); a background tab waits until it is seen.
+// calm(): the compile never runs inside a wave, and (acts) never inside a section's opening act either: Safari's engine runs those
+// SVG animations on the main thread, so the 1.2-1.6 s compile froze the Heat act mid-motion (breaker, 2026-11-28; measured in WebKit
+// 390 on /shop/heat: a 1.8-2.7 s frame gap after the air showed, while the act's animations were still running, 4 of 4 loads).
+// It waits while the act moves: running finite animations under .fx/.fx-obj (a 7-14 s idle beat has not been made yet; infinite ones
+// are skipped) or a particle canvas (.fx-spritz, removed when spent), and only takes two quiet polls in a row as calm, so a short gap
+// before a timer-started beat is not mistaken for the end. At most 4 s, counted from when the tab is seen and no wave is playing.
+// It polls (200 ms) rather than awaiting the animations, so a wave that starts mid-wait restarts the count (breaker: a parked wait
+// resumed after a wave with its old start and compiled inside the next page's act). One wait at a time: a newer one replaces it.
+// Function declarations (and calming/chain declared with ready), as place() above can call them before this line has run.
+function acting() {
+  if (document.querySelector(".fx .fx-spritz")) return true;
+  return !!document.getAnimations && document.getAnimations().some(a => a.playState === "running" && a.effect?.target?.closest?.(".fx,.fx-obj") && isFinite(a.effect.getComputedTiming().endTime));
+}
+function calm(fn, from = performance.now(), id = ++chain, quiet = 0) {
+  if (ready || id !== chain) return; calming = true;
+  const again = (f, q) => setTimeout(() => calm(fn, f, id, q), 0);
+  if (document.hidden) { document.addEventListener("visibilitychange", () => again(performance.now(), 0), { once: true }); return; }
+  if (window.__wave?.active) { setTimeout(() => again(performance.now(), 0), 300); return; }
+  if (performance.now() - from < 4000) {
+    if (acting()) { setTimeout(() => again(from, 0), 200); return; }
+    if (quiet < 1) { setTimeout(() => again(from, quiet + 1), 200); return; }
+  }
+  calming = false; fn();
+}
+// The one deferred maker, for the warm-up and for a smoke page reached by a wave alike (breaker: the warm-up calling init() alone
+// could win the race and leave a placed canvas never drawn, or the canvas orphaned beside no stills). Where the layer is already
+// placed, the bank rolls in from its start; where the phone cannot draw it, the stills take the live layer's place.
+function late() {
+  if (ready) return; const old = layer; init();
+  if (old !== layer) { if (old.isConnected) { old.remove(); key = ""; place(); } }
+  else if (gl && conf && layer.isConnected) { placedAt = performance.now(); apply(); kick(); }
+}
+const warm = () => { if (SLOW) return calm(late); if (ready) return; if (document.hidden) { document.addEventListener("visibilitychange", warm, { once: true }); return; } if (window.__wave?.active) { setTimeout(warm, 300); return; } late(); };
+const afterAir = (n = 0) => { if (ready) return; if (window.__air?.kind || n >= 20) requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(warm, 0))); else setTimeout(() => afterAir(n + 1), 50); };
+if (!ready) afterAir();
 
 // Cart puff: it bursts outward in a fan where the piece lands, then lifts and thins. Transform and opacity only.
 addEventListener("cartlanded", e => {

@@ -426,12 +426,17 @@ function viewHome() {
   </section>`;
 }
 
+// Hookahs: the shop's ticked pieces, grouped by kind. A tick means it is in the shop, in stock; nothing is ordered in, so an
+// unticked catalogue page is never shown (owner, 2026-11-26), and there is no "In the shop" / "From the catalogue" split.
+// null where the section has no catalogue families (it then lists its whole shelf). The filters count and keep exactly this
+// list (find.js listOf), so a hookah the page does not list (no family, or not ticked) is never kept by ?kind= (breaker, 2026-11-28).
+const hookahsListed = list => { const fams = list.filter(p => p.family); return fams.length ? fams.filter(ticked) : null; };
+const listedFor = cat => cat === "hookahs" ? hookahsListed(SHELF.filter(p => p.cat === "hookahs")) : null;
 function shopGrid(cat) {
   const c = catById[cat] || null, list = c ? SHELF.filter(p => p.cat === c.id) : SHELF;
-  // Hookahs: the shop's ticked pieces, grouped by kind. A tick means it is in the shop, in stock; nothing is ordered in, so an
-  // unticked catalogue page is never shown (owner, 2026-11-26), and there is no "In the shop" / "From the catalogue" split.
-  const fams = list.filter(p => p.family), byKind = l => GROUPS.map(([k, name]) => [name, l.filter(p => (p.facts.group || "full_size") === k)]).filter(g => g[1].length);
-  const tiers = cat === "hookahs" && fams.length ? [["", "", byKind(fams.filter(ticked))]].filter(t => t[2].length) : null;
+  const byKind = l => GROUPS.map(([k, name]) => [name, l.filter(p => (p.facts.group || "full_size") === k)]).filter(g => g[1].length);
+  const shown = cat === "hookahs" ? hookahsListed(list) : null;
+  const tiers = shown ? [["", "", byKind(shown)]].filter(t => t[2].length) : null;
   const groups = tiers ? null : cat === "hookahs" ? [...Object.keys(SERIES).map(k => [k, list.filter(p => seriesOf(p) === k)]), ["More from the shelf", list.filter(p => !seriesOf(p) && !p.dark)], ["One of one", list.filter(p => p.dark)]].filter(g => g[1].length) : [["", list]];
   const range = items => { const pr = items.filter(forSale).map(x => x.price); return pr.length === items.length && pr.length ? `, ${whole(Math.min(...pr))} to ${whole(Math.max(...pr))}` : ""; };
   return `${tiers ? tiers.map(([, , gs]) => `<section class="tier">
@@ -1640,7 +1645,7 @@ window.addEventListener("routechange", () => {
   // promises; the page itself has already changed, so that is not an error (CI review, 2026-11-26: it surfaced as uncaught)
   if (!navInfo().instant && document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const vt = document.startViewTransition(go); vt.ready.catch(() => {}); vt.finished.catch(() => {}); vt.updateCallbackDone?.catch(() => {}); } else go();
 });
-find.init({ PRODUCTS, esc, card, render, navigate, grid: shopGrid, defer });
+find.init({ PRODUCTS, esc, card, render, navigate, grid: shopGrid, defer, listed: listedFor });
 finder.init({ PRODUCTS, CATEGORIES, esc, shot, sticker, nowLedger, setQ: q => { state.q = q; } });
 render();
 if (spotHere()) putScroll(spotHere());   // a reload, or Back from another site, lands where you were
