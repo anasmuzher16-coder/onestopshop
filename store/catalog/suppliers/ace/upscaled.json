@@ -1,0 +1,28 @@
+{
+ "schema": "oss-upscaled/1",
+ "why": "owner 2026-11-27/28: re-make the flagged Ace photos (here by image generation from the Ace photo). photos.py keeps these files and their ready status when it rebuilds, as long as the source PDF and the file hashes match.",
+ "images": {
+  "ace/ace-connoisseur-bronze": {
+   "sku": "OSS-100101",
+   "method": "generated studio render of the Ace PDF p32 image (image generation, checked side by side by atelier:design-reviewer), rembg birefnet-general-lite cut, frame_cutouts.py --kind hookah",
+   "date": "2026-11-28",
+   "was": "hand_crop",
+   "was_scale": 1.4,
+   "lw": 1440,
+   "xref": 3006,
+   "crop": [
+    234,
+    153,
+    684,
+    727
+   ],
+   "files": {
+    "ace-connoisseur-bronze.webp": "739039816644664b90e3eba982dde8da22ae3749dadd85c7e52f885ceb2dab79",
+    "ace-connoisseur-bronze-l.webp": "abf35c83d0d365187cb41a1fcc1ef29772f1fc143d7838f8082501ece2fc75c3",
+    "ace-connoisseur-bronze-m.webp": "a1c1c1ca7bac550e0450518ff5a9cd89faa7a062f8f261069163206470dadf0c",
+    "ace-connoisseur-bronze-s.webp": "6c958aa93fc83d48c5f1e9adff8b5e5bd2f93a2fe4628508082220516d5a3f2f"
+   },
+   "source_sha256": "569b9fe06ca7a352ebe12742252c623820d31bc811781bb6b6f6d0d035120c2e"
+  }
+ }
+}

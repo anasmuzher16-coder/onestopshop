@@ -70,6 +70,8 @@ export const SEED_FILES = [
   "catalog/live/hose-gen-2026-11-28.sql",        // hoses re-rendered by image generation, on the drawn bag: photo 'approved', tag off (after shop-hookahs); safe twice
   "catalog/live/pack-gen-2026-11-28.sql",        // packs and Ace accessories re-rendered by image generation: 'upscale' label off, 1440 photo on; guarded on img
   "catalog/live/pack-gen-2026-11-28.sql",        // run twice: proves it is safe twice
+  "catalog/live/pack-gen2-2026-11-28.sql",       // OSS-100101 Ace Connoisseur re-rendered: 'upscale' label off, 1440 photo on; guarded on img
+  "catalog/live/pack-gen2-2026-11-28.sql",       // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 

@@ -2512,7 +2512,7 @@
      },
      "photo": {
       "img": "ace/ace-connoisseur-bronze",
-      "status": "hand_crop",
+      "status": "ready",
       "src": "photo manifest store/catalog/suppliers/ace/photos.json"
      },
      "shop": {
@@ -18792,12 +18792,6 @@
    "family": "ace-flash-bang-amotion",
    "photo_status": "upscale",
    "img": "ace/ace-flash-bang-amotion-black-2"
-  },
-  {
-   "sku": "OSS-100101",
-   "family": "ace-connoisseur",
-   "photo_status": "upscale",
-   "img": "ace/ace-connoisseur-bronze"
   },
   {
    "sku": "OSS-100102",

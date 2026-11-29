@@ -176,7 +176,7 @@ def upscaled_kept(supplier: str, public: Path, pdf: Path) -> dict:
 def apply_upscaled(it: dict, kept: dict):
     """Marks an image as its kept upscale when it is the same cut of the same Ace image (xref and crop unchanged)."""
     r = kept.get(it.get("out"))
-    if r and r["xref"] == it.get("xref") and list(r["crop"]) == list(it.get("crop") or []) and it["status"] in ("CHECK", "needs_original", "ready"):   # ready: a generated render that replaced a soft but unflagged cut (acc-p52, 2026-11-28)
+    if r and r["xref"] == it.get("xref") and list(r["crop"]) == list(it.get("crop") or []) and it["status"] in ("CHECK", "needs_original", "ready", "hand_crop"):   # ready: a generated render that replaced a soft but unflagged cut (acc-p52, 2026-11-28); hand_crop: a generated render of an overlapping Ace photo, only that product (ace-connoisseur-bronze, 2026-11-28)
         it["note"] = f"{it['note']}; upscaled 4x ({r['method']}) {r['date']}, was {it['status']} {it['scale']}x"
         it["status"] = "ready"
         it["upscaled"] = sorted(r["files"])

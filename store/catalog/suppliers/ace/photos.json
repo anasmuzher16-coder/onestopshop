@@ -1139,9 +1139,9 @@
    ],
    "variant_key": "ace-connoisseur##a6a6a6",
    "sku": "OSS-100101",
-   "status": "hand_crop",
+   "status": "ready",
    "out": "ace/ace-connoisseur-bronze",
-   "note": "OVERLAP: 3 products touch in Ace's photo, needs a hand crop"
+   "note": "OVERLAP: 3 products touch in Ace's photo, needs a hand crop; upscaled 4x (generated studio render of the Ace PDF p32 image (image generation, checked side by side by atelier:design-reviewer), rembg birefnet-general-lite cut, frame_cutouts.py --kind hookah) 2026-11-28, was hand_crop 1.4x"
   },
   {
    "page": 33,
