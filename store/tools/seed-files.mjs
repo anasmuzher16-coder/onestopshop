@@ -90,7 +90,9 @@ export const SEED_FILES = [
   "catalog/live/drop-9116-2026-11-29.sql",       // run twice: proves it is safe twice
   "catalog/live/audit2-fixes-2026-11-29.sql",    // audit 2: OSS-9126 cubes, 120 pieces; Laziz descriptions say a clear plastic jar, not a tin; guarded on the old values
   "catalog/live/audit2-fixes-2026-11-29.sql",    // run twice: proves it is safe twice
-  "catalog/live/photos7-2026-11-29.sql",         // audit 2 photos: six Ace bowls get the shop's cut-out as main photo; 140041/55/70 hookah-gen lines; Steamulation 140001/140004 shop photos; guarded on img
+  "catalog/live/img-more-3-2026-11-29.sql",     // audit 2: six Ace bowls show the shop's cut-out as main photo (same file name), Ace's group shot as gallery; colour; guarded on img and img_more
+  "catalog/live/img-more-3-2026-11-29.sql",     // run twice: proves it is safe twice
+  "catalog/live/photos7-2026-11-29.sql",         // audit 2 photos: 140041/55/70 hookah-gen lines; Steamulation 140001/140004 shop photos; guarded on img and photo_ver
   "catalog/live/photos7-2026-11-29.sql",         // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));

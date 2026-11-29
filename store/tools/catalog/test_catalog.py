@@ -569,6 +569,24 @@ def before_drive2(m):
     return m
 
 
+# Audit 2 (2026-11-29): the Steamulation Mini Gen II silver (IMG_0686, OSS-140001) and Pro X II (IMG_0711, OSS-140004) moved
+# from the maker's web photo to the shop's own cut-out (src_shop_hookahs.CLEANED_AUDIT2, photos7-2026-11-29.sql)
+AUDIT2_WEB = {"OSS-140001": ("IMG_0686", "https://www.5starhookah.com/products/steamulation-mini-gen-2-hookah"),
+              "OSS-140004": ("IMG_0711", "https://www.hookahvault.com/products/steamulation-pro-x-2-white-matt")}
+
+
+def before_audit2(m):
+    """A shop-hookahs master as it was before audit 2: the two Steamulations back on their web photos."""
+    m = copy.deepcopy(m)
+    for _, v in C.iter_variants(m):
+        if v["sku"] in AUDIT2_WEB:
+            photo, url = AUDIT2_WEB[v["sku"]]
+            v["colour"]["src"] = f"photo:{photo} (the shop's own photo); web:{url}"
+            v["photo"] = {"img": v["photo"]["img"], "status": "ready", "large": False,
+                          "src": f"web:{url} (cut out, framed like the Ace hookahs)", "web_src": url}
+    return m
+
+
 def before_truth(m):
     """A master as it was before the shop-photo facts of 2026-11-28 (live_truth.py) went in."""
     import live_truth
@@ -600,6 +618,70 @@ def before_hose_gen(m):
                 v["confirm"]["v"] = v["confirm"]["v"].replace(NEW, OLD[p])
                 f["flags"] = [x.replace(NEW, OLD[p]) if x.startswith(f"NEEDS SHOP: {v['colour']['v']}: ") else x for x in f["flags"]]
     return m
+
+
+class TestAudit2Photos(unittest.TestCase):
+    """Audit 2 photos (2026-11-29): img-more-3 (six Ace bowls: the shop's cut-out under the main photo's own name, Ace's group
+    shot as gallery, the colour) and photos7 (five shop hookahs), run against the rows as they were live, twice."""
+    BOWLS = {"OSS-110016": "acc-p45", "OSS-110017": "acc-p46", "OSS-110018": "acc-p50", "OSS-110020": "acc-p58", "OSS-110021": "acc-p63", "OSS-110022": "acc-p65"}
+
+    def db(self):
+        db = sqlite3.connect(":memory:")
+        db.execute("CREATE TABLE products (sku TEXT PRIMARY KEY, supplier_id TEXT, price_cents INT, stock INT, img TEXT, img_lw INT, img_more TEXT, photo_ver INT, details TEXT, facts_known TEXT, updated_at TEXT)")
+        db.execute("CREATE TABLE audit_log (id INTEGER PRIMARY KEY, actor TEXT, action TEXT, target TEXT, before TEXT, after TEXT, at TEXT)")
+        for sku, pg in self.BOWLS.items():
+            fk = {"page": 1, "photo": "own", "stamp": "stamped", **({"photo_label": "upscale"} if sku == "OSS-110020" else {})}
+            db.execute("INSERT INTO products VALUES (?, 'ace-acc', NULL, 0, ?, NULL, ?, 0, '{}', ?, '')", (sku, f"acc/{pg}", f'[{{"img":"acc/{pg}-2","lw":1440}}]', json.dumps(fk)))
+        for sku, img in (("OSS-140001", "hookah/steamulation-mini-gen-ii-silver-metallic"), ("OSS-140004", "hookah/steamulation-pro-x-ii-white-matt")):
+            db.execute("INSERT INTO products VALUES (?, 'shop-hookahs', NULL, 0, ?, NULL, NULL, 0, '{}', ?, '')", (sku, img, json.dumps({"photo": "own", "photo_src": "https://x", "stamp": "shelf"})))
+        for sku, img in (("OSS-140041", "hookah/hookah-smoky-base-steel-stem-in-a-clear-column-silver"), ("OSS-140055", "hookah/hookah-green-ribbed-base-chrome-stem-green"), ("OSS-140070", "hookah/hookah-clear-base-slim-bronze-stem-bronze")):
+            db.execute("INSERT INTO products VALUES (?, 'shop-hookahs', NULL, 0, ?, 1440, NULL, 0, '{}', ?, '')", (sku, img, json.dumps({"photo": "own", "photo_full": True, "photo_label": "replace", "stamp": "shelf"})))
+        # the shop saved colours on one bowl in the back office: its colour is never written
+        db.execute("INSERT INTO audit_log (actor, action, target, after) VALUES ('shop', 'product.info', 'OSS-110021', '{\"colours\": []}')")
+        return db
+
+    def test_runs_twice_touches_only_photos_and_colour(self):
+        db = self.db()
+        files = [(C.CATALOG / "live" / f).read_text(encoding="utf-8") for f in ("img-more-3-2026-11-29.sql", "photos7-2026-11-29.sql")]
+        for t in files:
+            for l in t.splitlines():
+                if l.startswith("UPDATE"):
+                    self.assertNotRegex(l.split(" WHERE ")[0], r"\b(price_cents|stock|active|listed|availability|weight_g|name)\s*=")
+            db.executescript(t)
+        first = db.execute("SELECT * FROM products ORDER BY sku").fetchall()
+        for t in files:
+            db.executescript(t)
+        self.assertEqual([r[:10] for r in db.execute("SELECT * FROM products ORDER BY sku").fetchall()], [r[:10] for r in first])
+        r = {x[0]: x for x in first}
+        for sku, pg in self.BOWLS.items():
+            self.assertEqual((r[sku][4], r[sku][5]), (f"acc/{pg}", 1440), sku)
+            self.assertEqual(r[sku][6], None if sku == "OSS-110018" else f'[{{"img":"acc/{pg}-group"}}]', sku)
+            self.assertNotIn("photo_label", json.loads(r[sku][9]))
+            self.assertTrue((C.STORE / "public" / "img" / "pc" / f"acc/{pg}-l.webp").exists())
+        self.assertEqual(json.loads(r["OSS-110016"][8])["colours"], ["Terracotta, blue rope"])
+        self.assertNotIn("colours", json.loads(r["OSS-110021"][8]))   # the shop's own save stands
+        for sku in ("OSS-140001", "OSS-140004"):
+            self.assertEqual((r[sku][5], json.loads(r[sku][9])), (1440, {"photo": "own", "stamp": "shelf"}))
+        for sku in ("OSS-140041", "OSS-140055", "OSS-140070"):
+            self.assertEqual(json.loads(r[sku][9]), {"photo": "own", "stamp": "shelf"})
+        self.assertEqual(r["OSS-110016"][2:4], (None, 0))   # price and stock as they were
+        # the rollback headers put the photo columns back as they were live
+        for t in files:
+            db.executescript("\n".join(l[4:] for l in t.splitlines() if l.startswith("--   UPDATE")))
+        b = {x[0]: x for x in db.execute("SELECT * FROM products").fetchall()}
+        self.assertEqual(json.loads(b["OSS-110020"][9]).get("photo_label"), "upscale")
+        self.assertEqual(b["OSS-110018"][6], '[{"img":"acc/acc-p50-2","lw":1440}]')
+
+    def test_bowl_photos_survive_a_rebuild(self):
+        rec = json.loads((C.SUPPLIERS / "ace-acc" / "upscaled.json").read_text(encoding="utf-8"))["images"]
+        keep = C.more_photo_files("acc")
+        for sku, pg in self.BOWLS.items():
+            r = rec[f"acc/{pg}"]   # photos_acc.py keeps a recorded photo while its files match
+            self.assertEqual(r["sku"], sku)
+            for n, h in r["files"].items():
+                self.assertEqual(C.sha256_file(C.STORE / "public" / "img" / "pc" / "acc" / n), h)
+            if sku != "OSS-110018":   # the group shot, a gallery photo, is kept by the img-more file
+                self.assertIn(f"{pg}-group.webp", keep)
 
 
 class TestShopHoses(Base):
@@ -975,7 +1057,7 @@ class TestShopHookahs(Base):
         # cleaned later by a hookah-clean file (the "One stop batch 2" rows go in already cut out: TestBatch3)
         # (OSS-140019's new batch-2 render is not one of those: it goes in with hookah-gen-b3, TestBatch3)
         cls.cleaned = {v["sku"] for _, v in C.iter_variants(cls.hk) if v["photo"]["status"] == "shop" and v["sku"] not in BATCH3_SKUS
-                       and v["sku"] != "OSS-140019"}
+                       and v["sku"] != "OSS-140019" and v["sku"] not in AUDIT2_WEB}   # audit 2's two: photos7-2026-11-29.sql
 
     # names found later by an exact visual match (Yandex, LENS.csv; renamed in missing-items-2-2026-11-27.sql): the files
     # made before carry the plain name the hookah was first given
@@ -991,7 +1073,7 @@ class TestShopHookahs(Base):
 
     def as_first_uploaded(self):
         """The master as shop-hookahs-2026-11-27.sql was made from it: every cleaned photo back to the tagged original."""
-        m = before_drive2(self.as_named_before())
+        m = before_audit2(before_drive2(self.as_named_before()))
         for _, v in C.iter_variants(m):
             if v["photo"]["status"] == "shop":
                 v["photo"]["status"] = "replace"
@@ -1010,19 +1092,23 @@ class TestShopHookahs(Base):
                 else:
                     self.assertIn("clear_glass2.py", v["photo"]["src"])
                 self.assertTrue(any(f"photo:{p} " in v["photo"]["src"] for p in S.CLEANED), v["sku"])
-        self.assertEqual(len(self.cleaned), len(S.CLEANED))
+        self.assertEqual(len(self.cleaned), len(S.CLEANED - S.CLEANED_AUDIT2))
+        for _, v in C.iter_variants(self.hk):   # audit 2: the shop's own photo, cut out (no web page any more)
+            if v["sku"] in AUDIT2_WEB:
+                self.assertEqual((v["photo"]["status"], v["photo"]["src"], "web_src" in v["photo"]),
+                                 ("shop", f"photo:{AUDIT2_WEB[v['sku']][0]} (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)", False))
 
     def test_live_clean_file_matches_master(self):
         import live_clean_hookahs as L
         import src_shop_hookahs as S
         for out, photos, day in L.FILES:
-            self.assertEqual(out.read_text(encoding="utf-8"), L.sql(self.as_named_before(), photos, day), out.name)
+            self.assertEqual(out.read_text(encoding="utf-8"), L.sql(before_audit2(self.as_named_before()), photos, day), out.name)
         sets = [p for _, p, _ in L.FILES] + [S.CLEANED_B]          # each cleaned photo goes live in one file only
         for i, a in enumerate(sets):
             for b in sets[i + 1:]:
                 self.assertFalse(a & b, sorted(a & b))
-        self.assertEqual(set().union(*[p for _, p, _ in L.FILES]) | S.CLEANED_B, S.CLEANED)   # and every one has its file (B: OUT_B)
-        self.assertEqual(L.OUT_B.read_text(encoding="utf-8"), L.sql_b(self.hk, C.load_master("ace") if L.PANDA_READY else None))
+        self.assertEqual(set().union(*[p for _, p, _ in L.FILES]) | S.CLEANED_B | S.CLEANED_AUDIT2, S.CLEANED)   # and every one has its file (B: OUT_B; audit 2: photos7)
+        self.assertEqual(L.OUT_B.read_text(encoding="utf-8"), L.sql_b(before_audit2(self.hk), C.load_master("ace") if L.PANDA_READY else None))
 
     def test_live_clean_b_puts_the_panda_photo_on_its_empty_ace_row_only(self):
         import live_clean_hookahs as L
@@ -1061,7 +1147,7 @@ class TestShopHookahs(Base):
         import src_shop_hookahs as S
         self.assertFalse(S.CLEANED_B & (S.CLEANED_FIRST | S.CLEANED_A | S.CLEANED_A3 | S.CLEANED_A2 | S.CLEANED_C2))   # group B goes live in its own file only
         b = {r["sku"] for r in L.cleaned_rows(self.hk, S.CLEANED_B)}
-        others = set().union(*[{r["sku"] for r in L.cleaned_rows(self.hk, p)} for _, p, _ in L.FILES])
+        others = set().union(*[{r["sku"] for r in L.cleaned_rows(before_audit2(self.hk), p)} for _, p, _ in L.FILES])
         self.assertFalse(b & others)
         self.assertEqual(b | others, self.cleaned)
 
@@ -1087,6 +1173,12 @@ class TestShopHookahs(Base):
         con.executescript(L.OUT_B.read_text(encoding="utf-8"))
         after = {r[0]: r[1:] for r in con.execute(f"SELECT {cols} FROM products WHERE supplier_id = 'shop-hookahs'")}
         want = {r["sku"]: json.loads(r["sup"]["facts_known"]) for r in K.desired_rows("shop-hookahs", self.hk)}
+        audit2 = (C.CATALOG / "live" / "photos7-2026-11-29.sql").read_text(encoding="utf-8")   # the Steamulations' own line
+        con.executescript("\n".join(l for l in audit2.splitlines() if l.startswith("UPDATE") and "supplier_id = 'shop-hookahs'" in l and any(k in l for k in AUDIT2_WEB)))
+        for k in AUDIT2_WEB:
+            self.assertEqual(json.loads(con.execute("SELECT facts_known FROM products WHERE sku = ?", (k,)).fetchone()[0]), want[k], k)
+        now = {k: con.execute(f"SELECT {cols} FROM products WHERE sku = ?", (k,)).fetchone()[1:] for k in AUDIT2_WEB}
+        before, after = {**before, **now}, {**after, **now}
         for s in before:
             self.assertEqual(before[s][:-1], after[s][:-1], s)
             if s in self.cleaned:
@@ -1122,7 +1214,7 @@ class TestShopHookahs(Base):
         rows = K.desired_rows("shop-hookahs", self.hk)
         self.assertEqual(len(rows), 102 + len(BATCH3_SKUS))
         web = [r for r in rows if "photo_src" in json.loads(r["sup"]["facts_known"])]
-        self.assertEqual([r["sku"] for r in web], ["OSS-140001", "OSS-140002", "OSS-140003", "OSS-140004"])   # the Steamulations
+        self.assertEqual([r["sku"] for r in web], ["OSS-140002", "OSS-140003"])   # the gold and white Steamulations (audit 2: 140001, 140004 on the shop's photos)
         for r in rows:
             s, f = r["shop"], json.loads(r["sup"]["facts_known"])
             self.assertEqual((s["price_cents"], s["active"], s["listed"], s["stock"], s["category_id"], s["availability"], s["glass"], s["weight_g"]),
@@ -1134,7 +1226,7 @@ class TestShopHookahs(Base):
                 self.assertEqual((f["photo"], f["stamp"]), ("own", "shelf"), r["sku"])
                 self.assertNotIn("photo_label", f); self.assertNotIn("photo_full", f)
                 self.assertTrue(f["photo_src"].startswith("https://"), r["sku"])
-            elif r["sku"] in self.cleaned or r["sku"] in BATCH3_SKUS or r["sku"] in B3_REPLACED:   # a cleaned shop photo (or batch 3's cut-out) (clear_glass2.py, or re-rendered by image generation): cut out and framed, no tag
+            elif r["sku"] in self.cleaned or r["sku"] in BATCH3_SKUS or r["sku"] in B3_REPLACED or r["sku"] in AUDIT2_WEB:   # a cleaned shop photo (or batch 3's cut-out) (clear_glass2.py, or re-rendered by image generation): cut out and framed, no tag
                 self.assertEqual((f["photo"], f["stamp"]), ("own", "shelf"), r["sku"])
                 self.assertNotIn("photo_label", f); self.assertNotIn("photo_full", f); self.assertNotIn("photo_src", f)
             else:          # the shop's original: full tile, "Photo to be replaced"

@@ -120,6 +120,144 @@
    },
    "review": "accuracy audit ACCURATE (oss-work/gen/audit/AUDIT.csv); deploy 6 check on coal, bone and cobalt; version 4 audited ACCURATE (ends match the uncropped Ace catalogue page 82)",
    "source_sha256": "200ff2f8e963786ad1e7048a6b4d6419e3d9b2bfb238f5bda88adb5316ee8c18"
+  },
+  "acc/acc-p45": {
+   "sku": "OSS-110016",
+   "method": "the shop's own photo of this bowl (IMG_0584), cut out (rembg birefnet-general-lite) and framed like the Ace accessories (frame_cutouts.py --kind bowl); it replaces Ace's catalogue group shot (several bowls, several colours)",
+   "was": "ready",
+   "was_scale": 0.962,
+   "date": "2026-11-29",
+   "lw": 1440,
+   "xref": 1662,
+   "crop": [
+    106,
+    91,
+    688,
+    357
+   ],
+   "files": {
+    "acc-p45-l.webp": "5ca9c87956b50c9b9e3fc7427a109869e095cdaa1421b7ebd5e947db5b611114",
+    "acc-p45.webp": "e60155bfe44ef88222ceae51b05f904568e51e439a79b2b25671d935b535f428",
+    "acc-p45-m.webp": "a9f28ca2f4871d07d39d3f034a7e5690bb39af3446a4766cf2aa803234013588",
+    "acc-p45-s.webp": "e218ccde48f134565838eba29a4ed9143f05d50f04c8f7a0a47f1b123e550c06"
+   },
+   "review": "audit 2 (oss-work/audit2/ISSUES.csv): the shop photo is the truth; it was live as this bowl's second gallery photo since deploy 5",
+   "source_sha256": "200ff2f8e963786ad1e7048a6b4d6419e3d9b2bfb238f5bda88adb5316ee8c18"
+  },
+  "acc/acc-p46": {
+   "sku": "OSS-110017",
+   "method": "the shop's own photo of this bowl (IMG_0586), cut out (rembg birefnet-general-lite) and framed like the Ace accessories (frame_cutouts.py --kind bowl); it replaces Ace's catalogue group shot (several bowls, several colours)",
+   "was": "ready",
+   "was_scale": 0.814,
+   "date": "2026-11-29",
+   "lw": 1440,
+   "xref": 1706,
+   "crop": [
+    63,
+    267,
+    751,
+    507
+   ],
+   "files": {
+    "acc-p46-l.webp": "0584c1123ea2f2bf68b230355e2571cec570933a016345994637106c12fe93c8",
+    "acc-p46.webp": "2c4afcea96f0206c7d9e0681269489b9a3d4a86c34ca53e4b145cb6aaff00f71",
+    "acc-p46-m.webp": "559629b8053510e35a547fcf7464b47845b0832b4c3bb1b165ad962dc124b9b8",
+    "acc-p46-s.webp": "146fcf1f7bf8ff35ea0c79fe6df38ab51560b25f14f6b4e5fc812e647c6083da"
+   },
+   "review": "audit 2 (oss-work/audit2/ISSUES.csv): the shop photo is the truth; it was live as this bowl's second gallery photo since deploy 5",
+   "source_sha256": "200ff2f8e963786ad1e7048a6b4d6419e3d9b2bfb238f5bda88adb5316ee8c18"
+  },
+  "acc/acc-p50": {
+   "sku": "OSS-110018",
+   "method": "the shop's own photo of this bowl (IMG_0593), cut out (rembg birefnet-general-lite) and framed like the Ace accessories (frame_cutouts.py --kind bowl); it replaces Ace's catalogue group shot (several bowls, several colours)",
+   "was": "ready",
+   "was_scale": 0.81,
+   "date": "2026-11-29",
+   "lw": 1440,
+   "xref": 1808,
+   "crop": [
+    7,
+    59,
+    586,
+    775
+   ],
+   "files": {
+    "acc-p50-l.webp": "f2e41590710a02609c83fec3e415141436a599a2f594b6454f113ba5147f29e4",
+    "acc-p50.webp": "0d968d769892475d2aae45b5ffb0bc65fc25290df7a3e13e2c8ff71ca4b44937",
+    "acc-p50-m.webp": "88b03308dd5eea86e4c0987f514373858afe7e2b41d117b802318b6932494518",
+    "acc-p50-s.webp": "83346eb92d2f82b775e00fcad6209ecec5a4522e7ab81ecaf01dd00f12e6368d"
+   },
+   "review": "audit 2 (oss-work/audit2/ISSUES.csv): the shop photo is the truth; it was live as this bowl's second gallery photo since deploy 5",
+   "source_sha256": "200ff2f8e963786ad1e7048a6b4d6419e3d9b2bfb238f5bda88adb5316ee8c18"
+  },
+  "acc/acc-p58": {
+   "sku": "OSS-110020",
+   "method": "the shop's own photo of this bowl (IMG_0602), cut out (rembg birefnet-general-lite) and framed like the Ace accessories (frame_cutouts.py --kind bowl); it replaces Ace's catalogue group shot (several bowls, several colours)",
+   "was": "CHECK",
+   "was_scale": 1.728,
+   "date": "2026-11-29",
+   "lw": 1440,
+   "xref": 2012,
+   "crop": [
+    1,
+    24,
+    325,
+    197
+   ],
+   "files": {
+    "acc-p58-l.webp": "4503dda667c9421dde629acc2b738b4b9eda6483f538fe16c223e50efa4e7a2c",
+    "acc-p58.webp": "a035a152c928d179581f260b48137442079b80e89963c4a3510bcc97b2a48f91",
+    "acc-p58-m.webp": "e8162f472f7e212f49ffee39c5711a9467efd98227e5876c5a8133262bc25748",
+    "acc-p58-s.webp": "52feb08d851cfe61664a487c11515c8075d9b7c1278a1691cb15ac77beccfd43"
+   },
+   "review": "audit 2 (oss-work/audit2/ISSUES.csv): the shop photo is the truth; it was live as this bowl's second gallery photo since deploy 5",
+   "source_sha256": "200ff2f8e963786ad1e7048a6b4d6419e3d9b2bfb238f5bda88adb5316ee8c18"
+  },
+  "acc/acc-p63": {
+   "sku": "OSS-110021",
+   "method": "the shop's own photo of this bowl (IMG_0632), cut out (rembg birefnet-general-lite) and framed like the Ace accessories (frame_cutouts.py --kind bowl); it replaces Ace's catalogue group shot (several bowls, several colours)",
+   "was": "ready",
+   "was_scale": 0.747,
+   "date": "2026-11-29",
+   "lw": 1440,
+   "xref": 2144,
+   "crop": [
+    18,
+    160,
+    768,
+    723
+   ],
+   "files": {
+    "acc-p63-l.webp": "68606ebd9222b10e9651d293890abf48b3bee36b09aa7f5d5abe2ae31daec88d",
+    "acc-p63.webp": "d6c6ac3662c26faad743f8606f4c0185c8dce020bf6f992fb3cc1941301803ef",
+    "acc-p63-m.webp": "54baa5ad0facfc7c323dea5bd904c416a743cafa30b5a5a582ddbdd4082d8197",
+    "acc-p63-s.webp": "d0a30052c82ae64b059df4413ae3760d05c95e86d01021bb8ac88b29ba676a6b"
+   },
+   "review": "audit 2 (oss-work/audit2/ISSUES.csv): the shop photo is the truth; it was live as this bowl's second gallery photo since deploy 5",
+   "source_sha256": "200ff2f8e963786ad1e7048a6b4d6419e3d9b2bfb238f5bda88adb5316ee8c18"
+  },
+  "acc/acc-p65": {
+   "sku": "OSS-110022",
+   "method": "the shop's own photo of this bowl (IMG_0594), cut out (rembg birefnet-general-lite) and framed like the Ace accessories (frame_cutouts.py --kind bowl); it replaces Ace's catalogue group shot (several bowls, several colours)",
+   "was": "ready",
+   "was_scale": 0.861,
+   "date": "2026-11-29",
+   "lw": 1440,
+   "xref": 2200,
+   "crop": [
+    53,
+    7,
+    582,
+    681
+   ],
+   "files": {
+    "acc-p65-l.webp": "27aaa2a06228d59ebc70f4169ea630a86d614a680d7e8d250943137bcbbbf34c",
+    "acc-p65.webp": "8dd008ee604387be3ac0c95362f8bf1cab6e01d6dc3ccd13ccd3192c13144f4c",
+    "acc-p65-m.webp": "fd435e356b2e31cbce343fc5e37b8a6251d4a4c896c0e14f4c02f6b95828712c",
+    "acc-p65-s.webp": "87aba5ee82c53a2e4d759d87592d34139e84994bc75fcbd9cb31e4bea765ca70"
+   },
+   "review": "audit 2 (oss-work/audit2/ISSUES.csv): the shop photo is the truth; it was live as this bowl's second gallery photo since deploy 5",
+   "source_sha256": "200ff2f8e963786ad1e7048a6b4d6419e3d9b2bfb238f5bda88adb5316ee8c18"
   }
  }
 }

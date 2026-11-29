@@ -189,10 +189,16 @@ ok(m.PRODUCTS.every(p => (p.cat === "cologne" ? p.ship === "ground_only" : p.cat
 // (each line is guarded on the main photo it was framed beside: where the seed's row has another main photo, it gets none)
 // A later file that moves the extra photo to the main photo and empties img_more (catalog/live/pack-photos-2026-11-28.sql:
 // "UPDATE products SET img = '<new main>', img_lw = ..., img_more = NULL ... WHERE sku = ...") takes that SKU off the list, in seed order,
-// and the SKU must then show the new main photo with no gallery.
-{ const guard = new Map(), want = new Map(), cleared = new Map();
-  for (const f of SEED_FILES) for (const x of readFileSync(seedPath(f), "utf8").matchAll(/^UPDATE products SET (?:img_more = '([^']*)' WHERE sku = '(OSS-\d+)'(?: AND img = '([^']*)')?|img = '([^']*)', img_lw = [^,]+, img_more = NULL[^\n]*\n WHERE sku = '(OSS-\d+)')/gm)) {
-    if (x[2]) { guard.set(x[2], x[3]); want.set(x[2], JSON.parse(x[1])); cleared.delete(x[2]); } else { guard.delete(x[5]); want.delete(x[5]); cleared.set(x[5], x[4]); } }
+// and the SKU must then show the new main photo with no gallery. A swap on one line (catalog/live/photos7-2026-11-29.sql: "UPDATE
+// products SET img = '<extra photo>', img_lw = 1440, img_more = '<the old main>' | NULL, ... WHERE sku = ... AND img = '<old main>'")
+// makes the extra photo the main one and the old main the gallery (or none): the SKU must show exactly that.
+{ const guard = new Map(), want = new Map(), cleared = new Map(), swapped = new Map();
+  for (const f of SEED_FILES) for (const x of readFileSync(seedPath(f), "utf8").matchAll(/^UPDATE products SET (?:img_more = '([^']*)' WHERE sku = '(OSS-\d+)'(?: AND img = '([^']*)')?|img = '([^']*)', img_lw = [^,]+, img_more = NULL[^\n]*\n WHERE sku = '(OSS-\d+)'|img = '([^']*)', img_lw = \d+, img_more = (?:NULL|'([^']*)'), [^\n]*? WHERE sku = '(OSS-\d+)')/gm)) {
+    if (x[2]) { guard.set(x[2], x[3]); want.set(x[2], JSON.parse(x[1])); cleared.delete(x[2]); swapped.delete(x[2]); }
+    else if (x[5]) { guard.delete(x[5]); want.delete(x[5]); cleared.set(x[5], x[4]); swapped.delete(x[5]); }
+    else { guard.set(x[8], x[6]); cleared.delete(x[8]); if (x[7]) want.set(x[8], JSON.parse(x[7])); else want.delete(x[8]); swapped.set(x[8], x[6]); } }
+  const notSwapped = [...swapped].filter(([sku, img]) => { const p = m.PRODUCTS.find(x => x.sku === sku); return !p || p.img !== img || (!want.has(sku) && "more" in p); }).map(([sku]) => sku);
+  ok(!notSwapped.length, `an extra photo swapped in as the main photo shows as the main photo (${swapped.size}): ` + notSwapped.join(" "));
   const notCleared = [...cleared].filter(([sku, img]) => { const p = m.PRODUCTS.find(x => x.sku === sku); return !p || p.img !== img || "more" in p || p.details?.photo !== "approved"; }).map(([sku]) => sku);   // and its "Photo to be replaced" label off
   ok(cleared.size && !notCleared.length, `an extra photo made the main photo shows as the main photo, with no gallery and no stand-in label left (${cleared.size}): ` + notCleared.join(" "));
   const g = m.PRODUCTS.filter(p => "more" in p);

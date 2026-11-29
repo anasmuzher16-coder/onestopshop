@@ -290,7 +290,7 @@
    "scale": 0.962,
    "status": "ready",
    "out": "acc/acc-p45",
-   "note": "single cut-out"
+   "note": "single cut-out; upscaled 4x (the shop's own photo of this bowl (IMG_0584), cut out (rembg birefnet-general-lite) and framed like the Ace accessories (frame_cutouts.py --kind bowl); it replaces Ace's catalogue group shot (several bowls, several colours)) 2026-11-29, was ready 0.962x"
   },
   {
    "page": 46,
@@ -309,7 +309,7 @@
    "scale": 0.814,
    "status": "ready",
    "out": "acc/acc-p46",
-   "note": "single cut-out"
+   "note": "single cut-out; upscaled 4x (the shop's own photo of this bowl (IMG_0586), cut out (rembg birefnet-general-lite) and framed like the Ace accessories (frame_cutouts.py --kind bowl); it replaces Ace's catalogue group shot (several bowls, several colours)) 2026-11-29, was ready 0.814x"
   },
   {
    "page": 50,
@@ -328,7 +328,7 @@
    "scale": 0.81,
    "status": "ready",
    "out": "acc/acc-p50",
-   "note": "single cut-out"
+   "note": "single cut-out; upscaled 4x (the shop's own photo of this bowl (IMG_0593), cut out (rembg birefnet-general-lite) and framed like the Ace accessories (frame_cutouts.py --kind bowl); it replaces Ace's catalogue group shot (several bowls, several colours)) 2026-11-29, was ready 0.81x"
   },
   {
    "page": 52,
@@ -364,9 +364,9 @@
     197
    ],
    "scale": 1.728,
-   "status": "CHECK",
+   "status": "ready",
    "out": "acc/acc-p58",
-   "note": "single cut-out"
+   "note": "single cut-out; upscaled 4x (the shop's own photo of this bowl (IMG_0602), cut out (rembg birefnet-general-lite) and framed like the Ace accessories (frame_cutouts.py --kind bowl); it replaces Ace's catalogue group shot (several bowls, several colours)) 2026-11-29, was CHECK 1.728x"
   },
   {
    "page": 63,
@@ -385,7 +385,7 @@
    "scale": 0.747,
    "status": "ready",
    "out": "acc/acc-p63",
-   "note": "single cut-out"
+   "note": "single cut-out; upscaled 4x (the shop's own photo of this bowl (IMG_0632), cut out (rembg birefnet-general-lite) and framed like the Ace accessories (frame_cutouts.py --kind bowl); it replaces Ace's catalogue group shot (several bowls, several colours)) 2026-11-29, was ready 0.747x"
   },
   {
    "page": 65,
@@ -404,7 +404,7 @@
    "scale": 0.861,
    "status": "ready",
    "out": "acc/acc-p65",
-   "note": "single cut-out"
+   "note": "single cut-out; upscaled 4x (the shop's own photo of this bowl (IMG_0594), cut out (rembg birefnet-general-lite) and framed like the Ace accessories (frame_cutouts.py --kind bowl); it replaces Ace's catalogue group shot (several bowls, several colours)) 2026-11-29, was ready 0.861x"
   },
   {
    "page": 70,

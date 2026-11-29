@@ -353,7 +353,8 @@ def report_select2():
     checks = [
         ("OSS-9126", "name", f"(name IS NOT {q(NAME_9126[1])} OR {saved('OSS-9126', 'name')})"),
         ("OSS-9126", "note", f"(note NOT IN ({', '.join(q(x) for x in NOTE_9126.values())}) OR {saved('OSS-9126', 'note')})"),
-        ("OSS-9126", "shape", f"{js('details', 'shape')} IS NOT 'Cube'"),
+        ("OSS-9126", "shape", f"({js('details', 'shape')} IS NOT 'Cube' OR {js('facts_known', 'shape')} IS NOT 'Cube')"),
+        ("OSS-9126", "label", f"(variant_label IS NOT '120 pieces' OR {js('details', 'variant')} IS NOT '120 pieces' OR supplier_ref IS NOT {q(NAME_9126[1])})"),
         *[(sku, "description", f"{d} IS NOT {q(DESC2[sku][1])}") for sku in DESC2],
     ]
     cases = " || ".join(f"CASE WHEN sku = {q(sku)} AND {cond} THEN {q(field + ' ')} ELSE '' END" for sku, field, cond in checks)

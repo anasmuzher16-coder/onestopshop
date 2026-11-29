@@ -2075,7 +2075,7 @@
      "key": "acc-p58",
      "photo": {
       "img": "acc/acc-p58",
-      "status": "CHECK",
+      "status": "ready",
       "src": "photo manifest store/catalog/suppliers/ace-acc/photos.json"
      },
      "shop": {
