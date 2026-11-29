@@ -143,15 +143,28 @@ def validate_registry(reg):
             raise RegistryError(f"{sku} has unknown status {e['status']}")
 
 
-def sku_for(reg, supplier: str, key: str, today: str, legacy: str | None = None) -> str:
+def sku_for(reg, supplier: str, key: str, today: str, legacy: str | None = None, pinned: str | None = None) -> str:
     """The SKU for (supplier, key). Existing keys keep their number, even when retired and coming back.
-    New keys get the next number in the block; numbers only go up."""
+    New keys get the next number in the block; numbers only go up. A pinned SKU (a number promised before the item went in,
+    e.g. "One stop batch 2"'s PLAN.csv, so a product's number never depends on list order) is taken as given: it must be in the
+    supplier's block and free, and the block's next number moves past it, so a pinned number is never issued to anything else."""
     for sku, e in reg["skus"].items():
         if e["supplier"] == supplier and e["key"] == key:
+            if pinned and sku != pinned:
+                raise RegistryError(f"{key} is already {sku}, not the pinned {pinned}")
             if e["status"] == "retired":
                 e["status"] = "active"
                 e.setdefault("history", []).append({"at": today, "event": "back in the catalogue"})
             return sku
+    if pinned:
+        blk = BLOCKS[supplier]
+        if not re.fullmatch(rf"OSS-{blk}\d{{4}}", pinned):
+            raise RegistryError(f"pinned {pinned} is not in block {blk}")
+        if pinned in reg["skus"]:
+            raise RegistryError(f"pinned {pinned} is already registered to {reg['skus'][pinned]['key']}")
+        reg["skus"][pinned] = {"supplier": supplier, "key": key, "status": "active", "assigned": today, "pinned": True}
+        reg["next"][blk] = max(reg["next"][blk], int(pinned[-4:]) + 1)
+        return pinned
     if legacy:
         if not LEGACY_RE.match(legacy):
             raise RegistryError(f"legacy SKU {legacy} is not a 4-digit OSS number")

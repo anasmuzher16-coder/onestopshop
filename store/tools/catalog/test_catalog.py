@@ -529,7 +529,10 @@ class TestAceAccessories(Base):
 # the Drive folder's new items (2026-11-28, drive2-2026-11-28.sql): the live files made before carry the masters without them
 DRIVE2_SKUS = {f"OSS-14{n:04d}" for n in range(28, 103)} | {"OSS-120033"}
 # the Drive folder "One stop batch 2" (2026-11-29, batch3-2026-11-29.sql): the hookahs whose photo has passed so far
-BATCH3_SKUS = [f"OSS-14{n:04d}" for n in range(103, 125)]
+# (master order; each pinned to its PLAN.csv number, src_shop_hookahs.B3_SKU, so it never depends on list order)
+BATCH3_SKUS = ["OSS-140122", "OSS-140123", "OSS-140130", "OSS-140131", "OSS-140132", "OSS-140137", "OSS-140146", "OSS-140151",
+               "OSS-140171", "OSS-140172", "OSS-140173", "OSS-140174", "OSS-140175", "OSS-140176", "OSS-140177", "OSS-140180",
+               "OSS-140184", "OSS-140196", "OSS-140199", "OSS-140208", "OSS-140209", "OSS-140210"]
 
 
 def before_drive2(m):
@@ -1267,6 +1270,13 @@ class TestBatch3(Base):
         self.assertFalse(set(S.CUT_B3) & (S.CLEANED | S.CLEANED_GEN | S.UPRIGHT))   # not an original cleaned later, nor generated
         # family ids pinned: renaming a card never retires its SKU and issues a new one (the file has no sweep to catch that)
         self.assertTrue(all(fam for _n, fam, _w, _s, _y, _g in S.BATCH_3))
+        # every colour's SKU is the one pinned for its photo (PLAN.csv's), whatever its place in the list
+        self.assertEqual(set(S.B3_SKU), set(S.CUT_B3))
+        for f, v in new:
+            photo = re.match(r"photo:(\S+) ", v["photo"]["src"]).group(1)
+            self.assertEqual(v["sku"], S.B3_SKU[photo], photo)
+            self.assertTrue(self.reg["skus"][v["sku"]].get("pinned"), v["sku"])
+
         pc = C.STORE / "public" / "img" / "pc"
         for f, v in new:
             self.assertEqual((v["photo"]["status"], v["photo"]["large"]), ("shop", True), v["sku"])
@@ -1280,6 +1290,16 @@ class TestBatch3(Base):
         names = {f["name"]["v"] for f, _ in new}
         self.assertEqual({n for n in names if not n.startswith("Hookah, ")}, {"Amy Deluxe Hookah, mauve leaf base, red stem"})
         self.assertNotIn("zanobia", json.dumps([f for f, _ in new]).lower())
+
+    def test_pinned_sku_is_taken_as_given_and_never_reissued(self):
+        reg = {"next": {"14": 103}, "skus": {"OSS-140001": {"supplier": "shop-hookahs", "key": "a", "status": "active", "assigned": "x"}}}
+        self.assertEqual(C.sku_for(reg, "shop-hookahs", "b", "d", pinned="OSS-140150"), "OSS-140150")
+        self.assertEqual(reg["next"]["14"], 151)                                   # the block moves past it
+        self.assertEqual(C.sku_for(reg, "shop-hookahs", "c", "d"), "OSS-140151")   # an unpinned key never gets it
+        self.assertEqual(C.sku_for(reg, "shop-hookahs", "b", "d", pinned="OSS-140150"), "OSS-140150")   # stable on rebuild
+        for key, pin in (("d", "OSS-140150"), ("a", "OSS-140160"), ("e", "OSS-130001"), ("f", "OSS-14015")):
+            with self.assertRaises(C.RegistryError):                               # taken, re-pinned, wrong block, malformed
+                C.sku_for(reg, "shop-hookahs", key, "d", pinned=pin)
 
     def test_touches_only_new_rows_and_is_safe_twice(self):
         con = self.con

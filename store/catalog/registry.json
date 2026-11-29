@@ -18,7 +18,7 @@
   "11": 40,
   "12": 34,
   "13": 66,
-  "14": 125,
+  "14": 211,
   "15": 2
  },
  "skus": {
@@ -4204,137 +4204,159 @@
    "status": "active",
    "assigned": "2026-11-28"
   },
-  "OSS-140103": {
+  "OSS-140122": {
    "supplier": "shop-hookahs",
    "key": "hookah-hookah-stepped-swirl-base-ribbed-steel-stem#blue-and-white",
    "status": "active",
-   "assigned": "2026-11-29"
-  },
-  "OSS-140104": {
-   "supplier": "shop-hookahs",
-   "key": "hookah-hookah-stepped-swirl-base-ribbed-steel-stem#black-and-white",
-   "status": "active",
-   "assigned": "2026-11-29"
-  },
-  "OSS-140105": {
-   "supplier": "shop-hookahs",
-   "key": "hookah-hookah-cobalt-base-silver-filigree#cobalt-and-silver",
-   "status": "active",
-   "assigned": "2026-11-29"
-  },
-  "OSS-140106": {
-   "supplier": "shop-hookahs",
-   "key": "hookah-hookah-iridescent-teardrop-base-blue-genie-stem#blue",
-   "status": "active",
-   "assigned": "2026-11-29"
-  },
-  "OSS-140107": {
-   "supplier": "shop-hookahs",
-   "key": "hookah-hookah-iridescent-teardrop-base-ribbed-steel-stem#iridescent-blue",
-   "status": "active",
-   "assigned": "2026-11-29"
-  },
-  "OSS-140108": {
-   "supplier": "shop-hookahs",
-   "key": "hookah-hookah-cobalt-ribbed-base-teal-textured-stem#cobalt-and-teal",
-   "status": "active",
-   "assigned": "2026-11-29"
-  },
-  "OSS-140109": {
-   "supplier": "shop-hookahs",
-   "key": "hookah-amy-deluxe-hookah-mauve-leaf-base-red-stem#mauve-and-red",
-   "status": "active",
-   "assigned": "2026-11-29"
-  },
-  "OSS-140110": {
-   "supplier": "shop-hookahs",
-   "key": "hookah-hookah-black-star-cut-base-lime-heat-shield-stem#black-and-lime",
-   "status": "active",
-   "assigned": "2026-11-29"
-  },
-  "OSS-140111": {
-   "supplier": "shop-hookahs",
-   "key": "hookah-hookah-sculpted-skull-base#antique-silver",
-   "status": "active",
-   "assigned": "2026-11-29"
-  },
-  "OSS-140112": {
-   "supplier": "shop-hookahs",
-   "key": "hookah-hookah-all-steel-traditional#steel",
-   "status": "active",
-   "assigned": "2026-11-29"
-  },
-  "OSS-140113": {
-   "supplier": "shop-hookahs",
-   "key": "hookah-hookah-black-star-cut-base-chrome-stem#black-and-chrome",
-   "status": "active",
-   "assigned": "2026-11-29"
-  },
-  "OSS-140114": {
-   "supplier": "shop-hookahs",
-   "key": "hookah-hookah-hand-painted-cone-base-traditional-stem#navy-and-gunmetal",
-   "status": "active",
-   "assigned": "2026-11-29"
-  },
-  "OSS-140115": {
-   "supplier": "shop-hookahs",
-   "key": "hookah-hookah-hand-painted-cone-base-traditional-stem#green-and-copper",
-   "status": "active",
-   "assigned": "2026-11-29"
-  },
-  "OSS-140116": {
-   "supplier": "shop-hookahs",
-   "key": "hookah-hookah-matte-cobalt-vase-stem#cobalt",
-   "status": "active",
-   "assigned": "2026-11-29"
-  },
-  "OSS-140117": {
-   "supplier": "shop-hookahs",
-   "key": "hookah-hookah-cobalt-painted-base-chrome-stem#cobalt-and-gold",
-   "status": "active",
-   "assigned": "2026-11-29"
-  },
-  "OSS-140118": {
-   "supplier": "shop-hookahs",
-   "key": "hookah-hookah-cobalt-painted-base-chrome-stem#cobalt-and-silver",
-   "status": "active",
-   "assigned": "2026-11-29"
-  },
-  "OSS-140119": {
-   "supplier": "shop-hookahs",
-   "key": "hookah-hookah-cobalt-base-silver-band#cobalt-and-silver",
-   "status": "active",
-   "assigned": "2026-11-29"
-  },
-  "OSS-140120": {
-   "supplier": "shop-hookahs",
-   "key": "hookah-hookah-rainbow-iridescent#rainbow",
-   "status": "active",
-   "assigned": "2026-11-29"
-  },
-  "OSS-140121": {
-   "supplier": "shop-hookahs",
-   "key": "hookah-hookah-blue-and-gold-dome-base#blue-and-gold",
-   "status": "active",
-   "assigned": "2026-11-29"
-  },
-  "OSS-140122": {
-   "supplier": "shop-hookahs",
-   "key": "hookah-hookah-mirrored-base-chrome-ringed-stem#chrome",
-   "status": "active",
-   "assigned": "2026-11-29"
+   "assigned": "2026-11-29",
+   "pinned": true
   },
   "OSS-140123": {
    "supplier": "shop-hookahs",
+   "key": "hookah-hookah-stepped-swirl-base-ribbed-steel-stem#black-and-white",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140130": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-cobalt-base-silver-filigree#cobalt-and-silver",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140131": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-iridescent-teardrop-base-blue-genie-stem#blue",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140132": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-iridescent-teardrop-base-ribbed-steel-stem#iridescent-blue",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140137": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-cobalt-ribbed-base-teal-textured-stem#cobalt-and-teal",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140146": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-amy-deluxe-hookah-mauve-leaf-base-red-stem#mauve-and-red",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140151": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-black-star-cut-base-lime-heat-shield-stem#black-and-lime",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140171": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-sculpted-skull-base#antique-silver",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140172": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-all-steel-traditional#steel",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140173": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-black-star-cut-base-chrome-stem#black-and-chrome",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140174": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-hand-painted-cone-base-traditional-stem#navy-and-gunmetal",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140175": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-hand-painted-cone-base-traditional-stem#green-and-copper",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140176": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-matte-cobalt-vase-stem#cobalt",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140177": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-cobalt-painted-base-chrome-stem#cobalt-and-gold",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140180": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-cobalt-painted-base-chrome-stem#cobalt-and-silver",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140184": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-cobalt-base-silver-band#cobalt-and-silver",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140196": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-rainbow-iridescent#rainbow",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140199": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-blue-and-gold-dome-base#blue-and-gold",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140208": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-mirrored-base-chrome-ringed-stem#chrome",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140209": {
+   "supplier": "shop-hookahs",
    "key": "hookah-hookah-mirrored-base-chrome-coil-stem#chrome",
    "status": "active",
-   "assigned": "2026-11-29"
+   "assigned": "2026-11-29",
+   "pinned": true
   },
-  "OSS-140124": {
+  "OSS-140210": {
    "supplier": "shop-hookahs",
    "key": "hookah-hookah-mirrored-base-short-chrome-stem#chrome",
    "status": "active",
-   "assigned": "2026-11-29"
+   "assigned": "2026-11-29",
+   "pinned": true
   }
  }
 }

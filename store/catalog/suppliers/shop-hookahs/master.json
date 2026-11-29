@@ -7571,7 +7571,7 @@
    ],
    "variants": [
     {
-     "sku": "OSS-140103",
+     "sku": "OSS-140122",
      "key": "hookah-hookah-stepped-swirl-base-ribbed-steel-stem#blue-and-white",
      "swatch_hex": {
       "v": "#2f5fc0",
@@ -7623,7 +7623,7 @@
      }
     },
     {
-     "sku": "OSS-140104",
+     "sku": "OSS-140123",
      "key": "hookah-hookah-stepped-swirl-base-ribbed-steel-stem#black-and-white",
      "swatch_hex": {
       "v": "#1f1b18",
@@ -7703,7 +7703,7 @@
    ],
    "variants": [
     {
-     "sku": "OSS-140105",
+     "sku": "OSS-140130",
      "key": "hookah-hookah-cobalt-base-silver-filigree#cobalt-and-silver",
      "swatch_hex": {
       "v": "#b8bcc0",
@@ -7783,7 +7783,7 @@
    ],
    "variants": [
     {
-     "sku": "OSS-140106",
+     "sku": "OSS-140131",
      "key": "hookah-hookah-iridescent-teardrop-base-blue-genie-stem#blue",
      "swatch_hex": {
       "v": "#2f5fc0",
@@ -7863,7 +7863,7 @@
    ],
    "variants": [
     {
-     "sku": "OSS-140107",
+     "sku": "OSS-140132",
      "key": "hookah-hookah-iridescent-teardrop-base-ribbed-steel-stem#iridescent-blue",
      "swatch_hex": {
       "v": "#4a4fa0",
@@ -7943,7 +7943,7 @@
    ],
    "variants": [
     {
-     "sku": "OSS-140108",
+     "sku": "OSS-140137",
      "key": "hookah-hookah-cobalt-ribbed-base-teal-textured-stem#cobalt-and-teal",
      "swatch_hex": {
       "v": "#2a8a8f",
@@ -8023,7 +8023,7 @@
    ],
    "variants": [
     {
-     "sku": "OSS-140109",
+     "sku": "OSS-140146",
      "key": "hookah-amy-deluxe-hookah-mauve-leaf-base-red-stem#mauve-and-red",
      "swatch_hex": {
       "v": "#8a6a7a",
@@ -8103,7 +8103,7 @@
    ],
    "variants": [
     {
-     "sku": "OSS-140110",
+     "sku": "OSS-140151",
      "key": "hookah-hookah-black-star-cut-base-lime-heat-shield-stem#black-and-lime",
      "swatch_hex": {
       "v": "#a6c83a",
@@ -8183,7 +8183,7 @@
    ],
    "variants": [
     {
-     "sku": "OSS-140111",
+     "sku": "OSS-140171",
      "key": "hookah-hookah-sculpted-skull-base#antique-silver",
      "swatch_hex": {
       "v": "#9a9a96",
@@ -8263,7 +8263,7 @@
    ],
    "variants": [
     {
-     "sku": "OSS-140112",
+     "sku": "OSS-140172",
      "key": "hookah-hookah-all-steel-traditional#steel",
      "swatch_hex": {
       "v": "#b8bcc0",
@@ -8343,7 +8343,7 @@
    ],
    "variants": [
     {
-     "sku": "OSS-140113",
+     "sku": "OSS-140173",
      "key": "hookah-hookah-black-star-cut-base-chrome-stem#black-and-chrome",
      "swatch_hex": {
       "v": "#141414",
@@ -8423,7 +8423,7 @@
    ],
    "variants": [
     {
-     "sku": "OSS-140114",
+     "sku": "OSS-140174",
      "key": "hookah-hookah-hand-painted-cone-base-traditional-stem#navy-and-gunmetal",
      "swatch_hex": {
       "v": "#1f2a4f",
@@ -8475,7 +8475,7 @@
      }
     },
     {
-     "sku": "OSS-140115",
+     "sku": "OSS-140175",
      "key": "hookah-hookah-hand-painted-cone-base-traditional-stem#green-and-copper",
      "swatch_hex": {
       "v": "#2f7a3a",
@@ -8555,7 +8555,7 @@
    ],
    "variants": [
     {
-     "sku": "OSS-140116",
+     "sku": "OSS-140176",
      "key": "hookah-hookah-matte-cobalt-vase-stem#cobalt",
      "swatch_hex": {
       "v": "#1f3f9f",
@@ -8635,7 +8635,7 @@
    ],
    "variants": [
     {
-     "sku": "OSS-140117",
+     "sku": "OSS-140177",
      "key": "hookah-hookah-cobalt-painted-base-chrome-stem#cobalt-and-gold",
      "swatch_hex": {
       "v": "#c9a54a",
@@ -8687,7 +8687,7 @@
      }
     },
     {
-     "sku": "OSS-140118",
+     "sku": "OSS-140180",
      "key": "hookah-hookah-cobalt-painted-base-chrome-stem#cobalt-and-silver",
      "swatch_hex": {
       "v": "#b8bcc0",
@@ -8767,7 +8767,7 @@
    ],
    "variants": [
     {
-     "sku": "OSS-140119",
+     "sku": "OSS-140184",
      "key": "hookah-hookah-cobalt-base-silver-band#cobalt-and-silver",
      "swatch_hex": {
       "v": "#b8bcc0",
@@ -8847,7 +8847,7 @@
    ],
    "variants": [
     {
-     "sku": "OSS-140120",
+     "sku": "OSS-140196",
      "key": "hookah-hookah-rainbow-iridescent#rainbow",
      "swatch_hex": {
       "v": "#7a5ab0",
@@ -8927,7 +8927,7 @@
    ],
    "variants": [
     {
-     "sku": "OSS-140121",
+     "sku": "OSS-140199",
      "key": "hookah-hookah-blue-and-gold-dome-base#blue-and-gold",
      "swatch_hex": {
       "v": "#2f5fc0",
@@ -9007,7 +9007,7 @@
    ],
    "variants": [
     {
-     "sku": "OSS-140122",
+     "sku": "OSS-140208",
      "key": "hookah-hookah-mirrored-base-chrome-ringed-stem#chrome",
      "swatch_hex": {
       "v": "#c4c8cc",
@@ -9087,7 +9087,7 @@
    ],
    "variants": [
     {
-     "sku": "OSS-140123",
+     "sku": "OSS-140209",
      "key": "hookah-hookah-mirrored-base-chrome-coil-stem#chrome",
      "swatch_hex": {
       "v": "#c4c8cc",
@@ -9167,7 +9167,7 @@
    ],
    "variants": [
     {
-     "sku": "OSS-140124",
+     "sku": "OSS-140210",
      "key": "hookah-hookah-mirrored-base-short-chrome-stem#chrome",
      "swatch_hex": {
       "v": "#c4c8cc",

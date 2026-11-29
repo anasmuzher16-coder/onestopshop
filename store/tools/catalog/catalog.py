@@ -249,7 +249,7 @@ def build_hookahs(reg, day):
             live.add(v["key"])
             img = v.pop("img")
             have = (pc / (img + ".webp")).exists()
-            f["variants"].append({"sku": C.sku_for(reg, "shop-hookahs", v["key"], day), "key": v["key"], "swatch_hex": v["swatch_hex"],
+            f["variants"].append({"sku": C.sku_for(reg, "shop-hookahs", v["key"], day, pinned=v.get("sku_pin")), "key": v["key"], "swatch_hex": v["swatch_hex"],
                                   "colour": v["colour"], "confirm": v["confirm"],
                                   # an EXACT hookah: the web photo of that model and colour, no label; else the shop's original
                                   # as taken, full tile, "Photo to be replaced"

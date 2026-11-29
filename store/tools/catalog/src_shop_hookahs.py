@@ -243,6 +243,16 @@ BATCH_3 = [
 ]
 HOOKAHS = HOOKAHS + BATCH_2 + BATCH_3
 UPRIGHT = {photo for _n, _f, _w, shots, _y, _g in BATCH_2 for photo, _c, _p in shots}
+# Each batch-3 colour's SKU, pinned to the number C:\dev\oss-work\batch2\PLAN.csv gave it (its photo, Gemini source and audit
+# files are named by it), so a product's SKU never depends on its place in this list (catlib.sku_for pinned=).
+B3_SKU = {"PXL_20261128_230231015": "OSS-140122", "PXL_20261128_230339552": "OSS-140123", "PXL_20261128_231715445": "OSS-140130",
+          "PXL_20261128_231806399": "OSS-140131", "PXL_20261128_231853205": "OSS-140132", "PXL_20261128_233216379": "OSS-140137",
+          "PXL_20261128_234911215": "OSS-140146", "PXL_20261129_000052659": "OSS-140151", "PXL_20261129_005600605": "OSS-140171",
+          "PXL_20261129_005635523": "OSS-140172", "PXL_20261129_005701989": "OSS-140173", "PXL_20261129_004105908": "OSS-140174",
+          "PXL_20261129_005731459": "OSS-140175", "PXL_20261129_005826977": "OSS-140176", "PXL_20261129_005936554": "OSS-140177",
+          "PXL_20261129_010605464.MP": "OSS-140180", "PXL_20261129_011341051": "OSS-140184", "PXL_20261129_013041803": "OSS-140196",
+          "PXL_20261129_013422924": "OSS-140199", "PXL_20261129_014437306": "OSS-140208", "PXL_20261129_014507133.MP": "OSS-140209",
+          "PXL_20261129_014527142": "OSS-140210"}
 # the third batch's photos that passed the audit: cut out and framed, put in under the item's photo name (no tag). Not in
 # CLEANED: those are originals cleaned later by a hookah-clean file; these rows go in clean from the start (batch3 file).
 CUT_B3 = {photo for _n, _f, _w, shots, _y, _g in BATCH_3 for photo, _c, _p in shots}
@@ -295,7 +305,7 @@ def families():
         variants = []
         for photo, colour, web in shots:
             reason = why
-            variants.append({"key": f"{fid}#{slug(colour)}", "photo_file": photo, "web": web, "clean": photo in CLEANED or photo in CUT_B3, "gen": photo in CLEANED_GEN, "cut": photo in CUT_B3,
+            variants.append({"key": f"{fid}#{slug(colour)}", "photo_file": photo, "web": web, "clean": photo in CLEANED or photo in CUT_B3, "gen": photo in CLEANED_GEN, "cut": photo in CUT_B3, "sku_pin": B3_SKU.get(photo),
                              "colour": cell(colour, f"photo:{photo} (the shop's own photo)" + (f"; web:{web}" if web else "")),
                              "swatch_hex": cell(HEX[colour], f"rule: chip colour for '{colour}'"),
                              "confirm": cell(reason, RULE if reason else None),
