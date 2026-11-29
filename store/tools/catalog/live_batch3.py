@@ -57,12 +57,14 @@ def header(skus: list[str]) -> str:
 -- brand only where printed on the piece, otherwise a plain description; every one is on the back office's Needs info list
 -- to rename and check. More of the batch joins this file as each photo passes.
 -- Exactly the lines `catalog.py seed` writes for these SKUs (store/tools/catalog/live_batch3.py; test_catalog.py TestBatch3
--- checks they still match). Not applied live yet. Safe to run twice: each row is inserted once and its UPDATE only fires where
--- a value differs. No existing row is touched (the seed's whole-supplier 'dropped' sweep and import row are left out).
+-- checks they still match), except that each row's 'dropped' guard also needs the row on view (active or listed), so a row
+-- retired on purpose (switched off and dropped) stays retired. Not applied live yet. Each row is inserted once; no row outside
+-- these SKUs is touched (the seed's whole-supplier 'dropped' sweep and import row are left out).
+-- Running it again is how a grown batch goes in, but each row's UPDATE rewrites img and facts_known to the master whole: run
+-- hookah-gen-b3-2026-11-29.sql, and any later photo file for these SKUs, after it every time (breaker, 2026-11-29).
 -- Needs store/public/img/pc/hookah/, store/public/img/pc/bowl/ and store/src/img-versions.json deployed with the same commit.
--- Order: run after drive2-2026-11-28.sql and the hookah-clean and gen files. Never re-run shop-hookahs-2026-11-27.sql or a
--- shop-bowls seed after this file: their whole-supplier sweep hides these rows ('dropped'); if that happens, run this file
--- again (its last line per row puts them back).
+-- Order: run after drive2-2026-11-28.sql and the hookah-clean and gen files. Never re-run shop-hookahs-2026-11-27.sql,
+-- shop-photos-2026-11-27.sql or a shop-bowls seed after this file: their whole-supplier sweep hides these rows ('dropped').
 -- The SKUs (S below):
 {listing}
 -- Rollback. First check nothing has been sold: SELECT COUNT(*) FROM order_items WHERE sku IN (S);

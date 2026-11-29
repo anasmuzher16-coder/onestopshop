@@ -930,8 +930,9 @@ class TestShopPhotosForAce(Base):
         mine = [l for l in live if l.startswith("UPDATE products SET supplier_id = 'ace'")]
         seed = [l for l in K.seed_sql("ace", C.load_master("ace")).splitlines()
                 if l.startswith("UPDATE products SET supplier_id = 'ace'") and "WHERE sku = 'OSS-100150'" in l]
-        # the Rose's measured chip colour came later, in hookah-glass-2026-11-27.sql (test_live_hookah_glass_targets_photo_keys)
-        self.assertEqual(mine, [re.sub(r'"photo_hex": "#[0-9a-f]{6}", ', "", l) for l in seed])
+        # the Rose's measured chip colour came later, in hookah-glass-2026-11-27.sql (test_live_hookah_glass_targets_photo_keys);
+        # the run-once guard is the file's own (TestShopPhotosRunOnce)
+        self.assertEqual([l.replace(SHOP_PHOTOS_GUARD, ";") for l in mine], [re.sub(r'"photo_hex": "#[0-9a-f]{6}", ', "", l) for l in seed])
 
     def test_tsar_uses_the_shop_photos(self):
         """Green and blue get their own shop photo, no label; red and yellow still say "Shown in blue", now on the shop's photo."""
@@ -1833,6 +1834,97 @@ class Drop9116(unittest.TestCase):
         body = [l for l in sql.splitlines() if l and not l.startswith("--")]
         self.assertNotIn("DELETE", "\n".join(body))
         self.assertFalse(any(" price_cents =" in l.split(" WHERE ")[0] or " stock =" in l.split(" WHERE ")[0] for l in body if l.startswith("UPDATE")))
+
+
+SHOP_PHOTOS_GUARD = " AND NOT EXISTS (SELECT 1 FROM products WHERE sku = 'OSS-130029');"
+
+
+class TestShopPhotosRunOnce(Base):
+    """shop-photos-2026-11-27.sql is never re-run: a re-run after missing-items hid 39 rows (OSS-120032, 120033, 130029-130065)
+    and rewrote photos later files had moved (breakers, 2026-11-28/29). Every UPDATE waits on OSS-130029, which missing-items
+    brings, so the first run still does its work and a second run after missing-items changes nothing."""
+    def test_every_update_is_guarded(self):
+        text = (C.CATALOG / "live" / LIVE_SHOP).read_text(encoding="utf-8")
+        body = [l for l in text.splitlines() if not l.startswith("--")]
+        self.assertTrue(body)
+        for l in body:
+            self.assertFalse(l.startswith("DELETE"), l[:80])
+            if l.startswith("UPDATE"):
+                self.assertTrue(l.endswith(SHOP_PHOTOS_GUARD), l[:100])
+            else:
+                self.assertTrue(l.startswith("INSERT OR IGNORE INTO "), l[:100])   # a row already there is left alone
+        self.assertIn("NEVER RE-RUN THIS FILE", text)
+
+    def test_second_run_after_missing_items_changes_nothing(self):
+        con = self.con
+        live = lambda f: (C.CATALOG / "live" / f).read_text(encoding="utf-8")
+        con.executescript(live(LIVE_SHOP))   # the first run, as live: the 28 bowls come in, the Starbuzz hoses get their length
+        self.assertEqual(con.execute("SELECT COUNT(*) FROM products WHERE supplier_id = 'shop-bowls'").fetchone()[0], 28)
+        self.assertEqual(con.execute("SELECT COUNT(*) FROM products WHERE sku BETWEEN 'OSS-120021' AND 'OSS-120024' AND json_extract(facts_known, '$.length') IS NOT NULL").fetchone()[0], 4)
+        for f in (LIVE_HOOKAHS, LIVE_MISSING, "drive2-2026-11-28.sql"):   # then what came after it live
+            con.executescript(live(f))
+        cols = "sku, name, price_cents, stock, active, listed, availability, img, family, variant_label, facts_known, updated_at"
+        before = {r[0]: r for r in con.execute(f"SELECT {cols} FROM products")}
+        hidden = ["OSS-120032", "OSS-120033"] + [f"OSS-1300{n}" for n in range(29, 66)]
+        self.assertEqual(len(hidden), 39)
+        self.assertEqual([s for s in hidden if before[s][6] == "dropped"], [])
+        n = con.total_changes
+        con.executescript(live(LIVE_SHOP))   # the re-run the breaker found
+        self.assertEqual(con.total_changes - n, 0)
+        self.assertEqual({r[0]: r for r in con.execute(f"SELECT {cols} FROM products")}, before)
+
+
+class TestUndropKeepsRetired(Base):
+    """drive2's and batch3's per-row 'dropped' guards bring back a row a sweep hid (still on view), never one retired on purpose
+    (switched off and dropped, as drop-9116-2026-11-29.sql does; breaker, 2026-11-29)."""
+    def test_guards_need_the_row_on_view(self):
+        con = self.con
+        for f in ("drive2-2026-11-28.sql", "batch3-2026-11-29.sql"):
+            text = (C.CATALOG / "live" / f).read_text(encoding="utf-8")
+            guards = [l for l in text.splitlines() if l.startswith("UPDATE products SET availability = ")]
+            self.assertTrue(guards, f)
+            for l in guards:
+                self.assertTrue(l.endswith("AND availability = 'dropped' AND (active <> 0 OR listed <> 0);"), l[:120])
+            self.assertNotIn("Safe to run twice", text, f)
+        con.executescript(live_sections(LIVE_HOOKAHS)["shop-hookahs"])
+        con.executescript(live_sections(LIVE_MISSING)["shop-hoses"])
+        text = (C.CATALOG / "live" / "drive2-2026-11-28.sql").read_text(encoding="utf-8")
+        con.executescript(text)
+        con.execute("UPDATE products SET availability = 'dropped' WHERE sku = 'OSS-140028'")                            # a sweep hid it
+        con.execute("UPDATE products SET availability = 'dropped', active = 0, listed = 0 WHERE sku = 'OSS-140029'")   # retired on purpose
+        con.executescript("\n".join(l for l in text.splitlines() if l.startswith("UPDATE products SET availability = ")))
+        got = dict(con.execute("SELECT sku, availability FROM products WHERE sku IN ('OSS-140028', 'OSS-140029')").fetchall())
+        self.assertEqual(got, {"OSS-140028": "in_store_uncounted", "OSS-140029": "dropped"})
+        # the header's one recovery statement does the same
+        head = [l[4:].strip() for l in text.splitlines()[:60] if l.startswith("--   UPDATE products SET availability") or l.startswith("--     AND ((sku BETWEEN")]
+        self.assertEqual(len(head), 2)
+        con.execute("UPDATE products SET availability = 'dropped' WHERE sku = 'OSS-140028'")
+        con.execute(" ".join(head).rstrip(";"))
+        got = dict(con.execute("SELECT sku, availability FROM products WHERE sku IN ('OSS-140028', 'OSS-140029')").fetchall())
+        self.assertEqual(got, {"OSS-140028": "in_store_uncounted", "OSS-140029": "dropped"})
+
+
+class TestHosePhotoGuard(unittest.TestCase):
+    """photos_hoses.py never publishes a counter shot (owner rule 2026-11-28): only a hose's own IMG_NNNN shot passes; the
+    IMG_20261125_* counter photos and the "Star_buzz_are..." file are skipped, never opened (breaker, 2026-11-29)."""
+    def test_only_own_shots_pass(self):
+        import photos_hoses as P
+        import src_shop_hoses as H
+        self.assertTrue(P.own_shot("IMG_0565"))
+        for name in ("IMG_20261125_213739_415", "IMG_20261125_213800_001", "Star_buzz_are_76.5_inches", "IMG_12345", "IMG_05a5", "PXL_0565"):
+            self.assertFalse(P.own_shot(name), name)
+        shots = [photo for *_x, shots, _w in H.HOSES for photo, _c, _n in shots]
+        self.assertIn("IMG_20261125_213739_415", shots)   # the green Simba's counter shot is listed, so the guard is what stops it
+        for photo in shots:
+            if photo in H.GENERATED or "20261125" in photo or not photo.startswith("IMG_"):
+                self.assertFalse(P.own_shot(photo), photo)
+
+    def test_counter_shot_is_never_opened(self):
+        import photos_hoses as P
+        with tempfile.TemporaryDirectory() as d:   # no crops at all: opening one would raise FileNotFoundError, not this refusal
+            with self.assertRaises(SystemExit) as e:
+                P.main(Path(d), {"IMG_20261125_213739_415"})
+            self.assertIn("not a hose photo", str(e.exception))
 
 
 if __name__ == "__main__":

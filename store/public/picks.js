@@ -8,6 +8,10 @@
 // cannot, and never leads.
 export const shelfOf = list => list.filter(p => !p.family || p.lead);
 export const ticked = p => !!(p.facts && p.facts.stamp && p.facts.stamp !== "none");
+// The hookahs the Hookahs page lists, out of the section's shelf (one card per family): the shop's ticked pieces only; null where
+// the section has no catalogue families (the page then lists its whole shelf). The page and its filters both use this one list
+// (app.js shopGrid, find.js listOf), so ?kind= never keeps a hookah the page does not show (tools/test-find.mjs checks it).
+export const hookahsListed = list => { const fams = list.filter(p => p.family); return fams.length ? fams.filter(ticked) : null; };
 export const orderable = p => !!p && p.state === "sale" && p.stock !== 0;
 // a cut-out photo of the piece itself: never a stand-in original (photo_full, the hero shows no tag), a full-tile upload or a dark resin shot
 export const cutOut = p => !p.dark && !p.photo && !!p.img && !(p.facts && p.facts.photo_full);

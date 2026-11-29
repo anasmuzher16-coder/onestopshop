@@ -128,6 +128,7 @@ export function toStorefront(cat) {
     if (weighed && p.family) facts.item_weight_g = p.weight_g;
     // a catalogue item whose pack weight is not known yet cannot be priced for a carrier: pickup or local delivery until it is
     const weightTbd = weightUnknown(p);
+    const more = morePhotos(p);   // read once: it parses img_more and checks every file
     return { sku: p.sku, name: p.name, cat: p.category_id,
       // "sale": can go in the cart. "soon": priced and on view, not switched on yet. "tbd": waiting for the shop's price.
       state: sale ? "sale" : p.price_cents > 0 ? "soon" : "tbd",
@@ -136,7 +137,7 @@ export function toStorefront(cat) {
       kg: (!weighed && p.weight_g <= 1 && facts.weight_g > 0 ? facts.weight_g : p.weight_g) / 1000, box: p.box_id, glass: !!p.glass,
       height: p.height_cm, note: p.note, ...(p.photo_ver ? { img: `/api/photo/${p.sku}?v=${p.photo_ver}`, photo: true, dark: false } : { img: p.img, dark: !!p.img_dark, lw: p.img_lw ?? undefined, ...(IMG_VERSIONS[p.img] ? { iv: IMG_VERSIONS[p.img] } : {}) }),
       // more photos of this item (products.img_more, 2026-11-28): the extra angles shot for this colour, after the main photo; only with a main photo
-      ...(morePhotos(p).length ? { more: morePhotos(p) } : {}),
+      ...(more.length ? { more } : {}),
       // an unpriced hookah is not sold at all, so it carries no "pickup only" line; once priced without a weight, it is pickup or local only
       // an unpriced Ace accessory is the same: shown, not sold, so no pickup line until it is priced (then pickup or local until weighed)
       ship: coal || (weightTbd && (sale || !(grouped(p) || p.family.startsWith("acc-")))) ? "pickup_only" : p.ship_class, stock: sale ? p.stock : 0, details,

@@ -38,6 +38,20 @@ ok(pp.length > 5 && pp.every((x, i) => !i || x >= pp[i - 1]), "price per piece g
 // hookahs: one card per family, colour picks the card's colour
 const fams = new Set(hk.filter(p => p.family).map(p => p.family));
 ok(F.cards(hk).filter(p => p.family).length === fams.size, "one hookah card per family");
+// Kind keeps only what the Hookahs page lists (breaker, 2026-11-29): a hookah with no family, or an unticked one, is "full" to
+// kindOf, but the page lists neither, so the filter must not keep them either. Made-up rows beside a ticked one, through the
+// same list the page and the filters share (picks.js hookahsListed; app.js hands it to find.js as listed)
+const Pk = await import(new URL("../public/picks.js", import.meta.url));
+const fake = [{ sku: "T-1", cat: "hookahs", family: "f1", lead: true, name: "Ticked", facts: { stamp: "p12" } },
+  { sku: "T-2", cat: "hookahs", family: "f2", lead: true, name: "Unticked", facts: { stamp: "none" } },
+  { sku: "T-3", cat: "hookahs", family: "f3", lead: true, name: "No stamp", facts: {} },
+  { sku: "T-4", cat: "hookahs", name: "No family", facts: {} }];
+ok(fake.every(p => F.kindOf(p) === "full"), "kindOf reads every made-up hookah as full size (so only the list can keep them out)");
+const fakeListed = Pk.hookahsListed(fake);
+ok(JSON.stringify(F.apply("hookahs", fakeListed, { kind: ["full"] }).map(p => p.sku)) === '["T-1"]', "Kind Full size keeps only the ticked hookah the page lists: " + F.apply("hookahs", fakeListed, { kind: ["full"] }).map(p => p.sku));
+ok(Pk.hookahsListed(fake.filter(p => !p.family)) === null, "a Hookahs section with no families lists its whole shelf (null: the filter falls back to it too)");
+const app = (await import("node:fs")).readFileSync(new URL("../public/app.js", import.meta.url), "utf8");
+ok(/listed: listedFor\b/.test(app) && /const shown = cat === "hookahs" \? hookahsListed\(list\)/.test(app) && /hookahsListed\(SHELF\.filter/.test(app), "the page and the filters both list hookahs through picks.js hookahsListed");
 const black = F.apply("hookahs", hk, { colour: ["black"] });
 ok(!F.groupsFor("hookahs", hk).some(g => g.key === "colour") || (black.length > 0 && black.every(p => F.colourOf(p) === "black")), "colour filter shows that colour");
 // zero results: every drop row leads somewhere real

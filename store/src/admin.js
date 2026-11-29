@@ -150,6 +150,10 @@ export function needsInfo(p) {
     f.fulfilment === "ships" && weightUnknown(p) && !isCharcoalRow(p) && d.charcoal !== true && "weight"].filter(Boolean);
 }
 
+// A row that is one colour of a family (an Ace hookah, or one of the shop's own hoses, bowls or hookahs): its colours name that
+// one colour. One rule for the save (itemInfo) and the open edit panel (ownColours, family_row), so a bowl is treated the same
+// in both (breaker, 2026-11-29: the panel left bowls out while the save counted them).
+const FAMILY_ROW = /^(ace|hose|bowl|hookah)-/;
 // The item editor's save (PUT /api/admin/products/<sku>/info), shared with the preview's open edit (/api/open-edit/<sku>,
 // src/preview.js). The same rules whoever calls it: the session decides the name in the log and whether a price may change.
 async function itemInfo(db, sku, request, session, path, parsed) {
@@ -195,7 +199,7 @@ async function itemInfo(db, sku, request, session, path, parsed) {
       if (colours.length) { d.colours = colours.map(c => c.name); if (Object.keys(hex).length) d.colour_hex = hex; }
       // A hookah family's row is one colour of that hookah: its colours become its chip name ("Black and Gold"), unless the
       // shop already typed a name for it in the full form (that name is kept; only a name this editor wrote is replaced).
-      if (/^(ace|hose|bowl|hookah)-/.test(String(before.family || ""))) {   // a hookah colour, or a colour of one of the shop's hoses, bowls or hookahs
+      if (FAMILY_ROW.test(String(before.family || ""))) {   // a hookah colour, or a colour of one of the shop's hoses, bowls or hookahs
         const ours = !had.colour || (Array.isArray(had.colours) && had.colour === joinColours(had.colours));
         if (ours) { if (colours.length) d.colour = joinColours(d.colours); else delete d.colour; }
         if (ours && colours.length && d.colour.length > 40) return json({ error: "Check: colours (a colour's name is up to 40 letters; pick fewer)." }, 400);
@@ -254,7 +258,7 @@ const OPEN_COLS = "sku, name, category_id, price_cents, weight_g, stock, active,
 // what its page shows (details.colour, or the family chip name), so the panel matches the page.
 function ownColours(d, p) {
   const saved = (Array.isArray(d.colours) ? d.colours : []).filter(n => typeof n === "string");
-  if (saved.length || !/^(ace|hose|hookah)-/.test(String(p.family || ""))) return saved;
+  if (saved.length || !FAMILY_ROW.test(String(p.family || ""))) return saved;
   const own = String(d.colour || p.variant_label || "").split(/,| and /).map(s => s.replace(/\s+/g, " ").trim()).filter(s => /^[\p{L}][\p{L} &/'-]{0,23}$/u.test(s));
   return [...new Set(own)].slice(0, 4);
 }
@@ -298,7 +302,7 @@ export async function openEdit(request, env, url, onShop) {
   const hex = d.colour_hex && typeof d.colour_hex === "object" ? d.colour_hex : {};
   return json({ sku: p.sku, editable: true, name: p.name, price_cents: p.price_cents > 0 ? p.price_cents : null, stock: p.stock, counted: p.availability === "counted", on_sale: p.active === 1 && p.price_cents > 0,
     colours: ownColours(d, p).map(n => Object.hasOwn(hex, n) && /^#[0-9a-f]{6}$/i.test(hex[n]) ? { name: n, hex: hex[n] } : { name: n }),
-    hookah_row: /^(ace|hookah)-/.test(String(p.family || "")), family_row: /^(ace|hose|hookah)-/.test(String(p.family || "")), needs, weight_g: knownWeightG(p), ...(isCharcoalRow(p) || d.charcoal === true ? { charcoal: true } : {}), ...(hasLen ? { length: curLen || "", has_length: true } : {}), ...(needs.includes("check") ? { check: true } : {}), next: next ? next.sku : null, left, scope: openScope(env) });
+    hookah_row: /^(ace|hookah)-/.test(String(p.family || "")), family_row: FAMILY_ROW.test(String(p.family || "")), needs, weight_g: knownWeightG(p), ...(isCharcoalRow(p) || d.charcoal === true ? { charcoal: true } : {}), ...(hasLen ? { length: curLen || "", has_length: true } : {}), ...(needs.includes("check") ? { check: true } : {}), next: next ? next.sku : null, left, scope: openScope(env) });
 }
 // why an unsure item needs its name and length checked (back office only; the storefront never sees facts_known's notes)
 const checkWhy = s => { try { const w = (JSON.parse(s || "{}") || {}).confirm_why; return typeof w === "string" ? w.slice(0, 300) : ""; } catch { return ""; } };

@@ -90,6 +90,9 @@ if (MODE) {
     ok(hg.has_length === true && typeof hg.length === "string" && hg.length && hg.check === true && hg.needs.includes("check") && !("confirm_why" in hg) && !JSON.stringify(hg).includes("recording"), `${MODE}: a hose reads its length and that it needs a check, no internal notes`, JSON.stringify(hg));
     ok(lg.has_length === true && lg.length === "" && lg.needs.includes("length") && !("check" in lg && lg.check === false), `${MODE}: a hose with no length reads it empty`, JSON.stringify(lg));
     ok(hg.family_row === true && Array.isArray(hg.colours) && hg.colours.length >= 1, `${MODE}: a hose's panel starts on its own colour`, JSON.stringify(hg.colours));
+    // a shop bowl is one colour of its family too, in the panel as in the save (breaker, 2026-11-29: the panel left bowls out)
+    { const bw = (await req("/api/open-edit/OSS-130001")).data;
+      ok(bw.editable === true && bw.family_row === true && bw.hookah_row === false && JSON.stringify(bw.colours.map(c => c.name)) === '["Green"]', `${MODE}: a shop bowl's panel starts on its own colour`, JSON.stringify(bw)); }
     ok(t && (await req(`/api/open-edit/${t.sku}`)).data.has_length === undefined, `${MODE}: an item without a length gets no length field`);
     ok((await req(`/api/open-edit/${t.sku}`, { method: "PUT", body: { length: "5 feet" } })).status === 400, `${MODE}: a length on an item that has none is refused`);
     for (const bad of ["x".repeat(31), "<b>5</b>", "", 5]) ok((await req(`/api/open-edit/${hoseL.sku}`, { method: "PUT", body: { length: bad } })).status === 400, `${MODE}: bad length refused: ${String(bad).slice(0, 12)}`);

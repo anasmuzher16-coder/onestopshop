@@ -3,7 +3,7 @@ import { route, navigate, navInfo, spotHere, canGoBack, setQuery, setSpotAnchor,
 import { parsePostal, pack, quote, money, days, MAX_QTY, fuelOn, orderTotals, taxRate, taxLabel, localArea, localDue, localEta, FREE_LOCAL_CENTS, SHOP_HOURS } from "./rates.js";
 import { accountView, afterRender, rewardCents, rewardRow, rewardFlag, rewardGone } from "./account.js";
 import { visitSource } from "./source.js";   // where the visit came from, sent with the order (back office report)
-import { shelfOf, ticked, heroPicks, orderable, cutOut, byTurns, distinct } from "./picks.js";
+import { shelfOf, ticked, hookahsListed, heroPicks, orderable, cutOut, byTurns, distinct } from "./picks.js";
 import * as find from "./find.js";
 import * as finder from "./search.js";
 import { shopBand, soonBand, openLine, nowInWindsor, h12, DAYS } from "./band.js";   // the section band, the same markup the Worker writes into the HTML
@@ -450,8 +450,8 @@ function viewHome() {
 // Hookahs: the shop's ticked pieces, grouped by kind. A tick means it is in the shop, in stock; nothing is ordered in, so an
 // unticked catalogue page is never shown (owner, 2026-11-26), and there is no "In the shop" / "From the catalogue" split.
 // null where the section has no catalogue families (it then lists its whole shelf). The filters count and keep exactly this
-// list (find.js listOf), so a hookah the page does not list (no family, or not ticked) is never kept by ?kind= (breaker, 2026-11-28).
-const hookahsListed = list => { const fams = list.filter(p => p.family); return fams.length ? fams.filter(ticked) : null; };
+// list (find.js listOf, picks.js hookahsListed), so a hookah the page does not list (no family, or not ticked) is never kept by ?kind=
+// (breaker, 2026-11-28).
 const listedFor = cat => cat === "hookahs" ? hookahsListed(SHELF.filter(p => p.cat === "hookahs")) : null;
 function shopGrid(cat) {
   const c = catById[cat] || null, list = c ? SHELF.filter(p => p.cat === c.id) : SHELF;

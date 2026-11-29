@@ -123,6 +123,23 @@ exception: an item gone from the catalogue gets `availability = 'dropped'` (neve
 A weight typed in the item editor (2026-11-27) is written to `weight_g` (whole grams) and marked `details.weighed = true`;
 that makes it the item's known shipping weight (src/catalog.js `weightUnknown`), even when it equals an import placeholder.
 
+### Live files that are never re-run (`catalog/live/`)
+
+A whole-supplier seed ends with a sweep that marks every row of that supplier not on its own list `dropped`, and every seed's
+UPDATE rewrites `img` and `facts_known` whole. Once the live database has these, running one again hides rows added since or
+undoes later photo files, so they are never re-run:
+
+- `shop-hookahs-2026-11-27.sql`, `hoses-2026-11-27.sql`, `missing-items-2026-11-27.sql`: sweeps.
+- `shop-photos-2026-11-27.sql`: sweeps (a re-run after the full seed hid 39 rows: OSS-120032, 120033, 130029 to 130065).
+  Enforced: every UPDATE in it waits on OSS-130029, which missing-items brings, so a second run is a no-op.
+- `drive2-2026-11-28.sql`: no sweep, but its UPDATE rewrites the Drive rows' photos and facts, undoing the hookah-clean, gen
+  and special files. Rows a sweep hid come back with the one guarded statement in its header, never with the file.
+- `batch3-2026-11-29.sql` is re-run only to add newly passed rows, and `hookah-gen-b3-2026-11-29.sql` (and any later photo
+  file for those SKUs) is run again after it every time.
+
+Their per-row `dropped` guards (drive2, batch3) only bring back a row still on view (`active` or `listed`): a row retired on
+purpose is switched off as well as dropped (`drop-9116-2026-11-29.sql`) and stays retired.
+
 ## Commands (from the repo root)
 
 ```
