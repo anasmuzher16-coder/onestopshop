@@ -1,10 +1,36 @@
-// Which hookahs stand in the home page's first screen. The page and the Worker both use this, so the picture the
+// Which pieces stand in the home page's first screen. The page and the Worker both use this, so the picture the
 // Worker tells the browser to fetch early is always the one the page shows first.
-// One piece per family, ones with their own photo, the shop's ticked (in-store) pieces before the rest of the catalogue.
+// Something a shopper can order leads (design review, 2026-11-28: the hero was five "Price TBD" hookahs nobody could buy):
+// priced, in-stock pieces with a cut-out photo first, hookahs among them first, then one from each other section in turn so the
+// row is never five tins of one thing. Shisha (details.tobacco) is never in the first screen: tobacco promotion rules are
+// not checked yet (docs/SHIPPING.md), so the hero stays with charcoal and foil; shisha is still listed everywhere else.
+// A "Price TBD" hookah (one per family, its own photo, the shop's ticked ones first) only fills a place the orderable pieces
+// cannot, and never leads.
 export const shelfOf = list => list.filter(p => !p.family || p.lead);
 export const ticked = p => !!(p.facts && p.facts.stamp && p.facts.stamp !== "none");
+export const orderable = p => !!p && p.state === "sale" && p.stock !== 0;
+// a cut-out photo of the piece itself: never a stand-in original (photo_full, the hero shows no tag), a full-tile upload or a dark resin shot
+export const cutOut = p => !p.dark && !p.photo && !!p.img && !(p.facts && p.facts.photo_full);
+// one from each section in turn (sections in the order they first appear in the list), each section's own order kept
+export function byTurns(list) {
+  const secs = new Map(); for (const p of list) { if (!secs.has(p.cat)) secs.set(p.cat, []); secs.get(p.cat).push(p); }
+  const lists = [...secs.values()], out = [], most = Math.max(0, ...lists.map(l => l.length));
+  for (let i = 0; i < most; i++) for (const l of lists) if (l[i]) out.push(l[i]);
+  return out;
+}
+// pieces of a brand not seen yet in that section first, then the rest: never two tins of one maker side by side while another
+// maker waits (design review, 2026-11-28: three Zanobia tubs and two Starbuzz boxes in one row)
+// taken: pieces already on the page, whose makers count as seen
+const makerKey = p => p.cat + "|" + ((p.facts && p.facts.brand) || (p.details && p.details.brand) || p.sku);
+export function distinct(list, taken = []) {
+  const seen = new Set(taken.filter(Boolean).map(makerKey)), first = [], rest = [];
+  for (const p of list) { const k = makerKey(p); (seen.has(k) ? rest : first).push(p); seen.add(k); }
+  return [...first, ...rest];
+}
+const ownHookah = p => p.cat === "hookahs" && (p.family ? p.facts.photo === "own" : true);
 export function heroPicks(products, n = 5) {
-  const ok = p => p.cat === "hookahs" && !p.dark && !p.photo && !!p.img && !(p.facts && p.facts.photo_full) && (p.family ? p.facts.photo === "own" : p.state === "sale" && p.stock !== 0);   // never a stand-in original (photo_full): the hero shows no tag
-  const list = shelfOf(products).filter(ok);
-  return [...list.filter(ticked), ...list.filter(p => !ticked(p))].slice(0, n);
+  const shelf = shelfOf(products).filter(cutOut), hk = shelf.filter(ownHookah);
+  const hkSale = hk.filter(orderable), hkWait = hk.filter(p => !orderable(p) && p.family);
+  return [...hkSale.filter(ticked), ...hkSale.filter(p => !ticked(p)), ...byTurns(distinct(shelf.filter(p => p.cat !== "hookahs" && orderable(p) && !(p.details && p.details.tobacco)))),
+    ...hkWait.filter(ticked), ...hkWait.filter(p => !ticked(p))].slice(0, n);
 }
