@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { SEED_FILES, seedPath } from "./seed-files.mjs";
 const B = process.env.BASE || "http://127.0.0.1:4420";
 // hoses whose drawn-bag photo is approved (store/catalog/live/hose-drawnbag-2026-11-27.sql, hose-zanobia-2026-11-28.sql): those lose the "to be replaced" tag
-const DRAWN = new Set(await (async () => { const fs = await import("node:fs"); return ["hose-drawnbag-2026-11-27.sql", "hose-zanobia-2026-11-28.sql"].flatMap(f => (fs.readFileSync(new URL("../catalog/live/" + f, import.meta.url), "utf8").match(/^UPDATE products SET details[^\n]*WHERE sku IN \(([^)]*)\)/m)?.[1] || "").match(/OSS-\d+/g) || []); })());
+const DRAWN = new Set(await (async () => { const fs = await import("node:fs"); return ["hose-drawnbag-2026-11-27.sql", "hose-zanobia-2026-11-28.sql", "hose-gen-2026-11-28.sql"].flatMap(f => (fs.readFileSync(new URL("../catalog/live/" + f, import.meta.url), "utf8").match(/^UPDATE products SET details[^\n]*WHERE sku IN \(([^)]*)\)/m)?.[1] || "").match(/OSS-\d+/g) || []); })());
 // the shop hookahs whose cleaned photo the seed puts in (the hookah-clean files): no tag, framed like the Ace hookahs
 const CLEANED = new Set(SEED_FILES.filter(f => /\/hookah-(clean|gen)/.test(f))   // hookah-gen: held photos re-rendered by image generation, also untagged
   .flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^UPDATE products .* WHERE sku = '(OSS-14\d{4})'/gm)].map(m => m[1])));
@@ -71,10 +71,10 @@ ok(m.PRODUCTS.length === 69 + 1 + 15 + 47 + 91 + 39 + 33 + 65 + 102 && m.CATEGOR
   ok(hk.filter(p => p.lead).length === 78 && hk.find(p => p.family === "ace-rose")?.lead === false, "one card per shop hookah family; the blue Rose is a chip on the red Rose's card");
   for (const p of hk) for (const suf of ["", "-s"]) { const r = await fetch(B + `/img/pc/${p.img}${suf}.webp`); ok(r.status === 200, `photo ${p.img}${suf}.webp: ${r.status}`); }
   const hose = m.PRODUCTS.filter(p => /^hose-/.test(p.family || ""));
-  // 33 hoses: each photographed one carries the tag until its drawn-bag photo is approved (DRAWN); the light blue Starbuzz
-  // (OSS-120032) and the green Simba (OSS-120033, 2026-11-28) have no photo until the shop photographs them; counter shots are never used ("Photo coming soon"), so it never carries the tag
+  // 33 hoses, every one with a photo: each carries the tag until its drawn-bag photo is approved (DRAWN); the light blue Starbuzz
+  // (OSS-120032) and the green Simba (OSS-120033) have a generated studio version made from the counter shot (owner 2026-11-28), approved by hose-gen
   const shot = hose.filter(p => p.img), waiting = shot.filter(p => !DRAWN.has(p.sku));
-  ok(DRAWN.size > 0 && hose.length === 33 && hose.every(p => DRAWN.has(p.sku) ? !p.facts.photo_label : p.img ? p.facts.photo_label === "replace" : ["OSS-120032", "OSS-120033"].includes(p.sku) && !p.facts.photo_label),
+  ok(DRAWN.size > 0 && hose.length === 33 && hose.every(p => p.img && (DRAWN.has(p.sku) ? !p.facts.photo_label : p.facts.photo_label === "replace")) && ["OSS-120032", "OSS-120033"].every(s => DRAWN.has(s)),
     `every photographed hose is tagged "to be replaced" until its drawn-bag photo is approved: ${waiting.filter(p => p.facts.photo_label === "replace").length}/${waiting.length} tagged, ${DRAWN.size} approved, of ${hose.length}`);
   const tagged = m.PRODUCTS.filter(p => p.facts?.photo_label === "replace").map(p => p.sku);
   ok(tagged.length === 98 - CLEANED.size + waiting.length && tagged.every(s => /^OSS-1[24]\d{4}$/.test(s)), `only the shop hookahs and hoses carry the tag: ${tagged.length}`); }

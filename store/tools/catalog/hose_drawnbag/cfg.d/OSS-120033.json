@@ -1,0 +1,61 @@
+{
+ "crop": [
+  0,
+  0,
+  1408,
+  1760
+ ],
+ "source": "generated studio render (Gemini redo, 2026-11-28) made from the shop's counter photo IMG_20261125_213739_415 (owner 2026-11-28: counter shots may be the source for a regenerated photo; C:/dev/oss-work/gen/OSS-120033.jpg, Lanczos to 1418x1760, 5 px trimmed each side); cut: gencut.py OSS-120033 120 200 14; gen_dark: the left black handle (the render wraps its top in crumpled film): kept whole, film streaks inpainted",
+ "gen_dark": [
+  [
+   [
+    350,
+    308
+   ],
+   [
+    396,
+    308
+   ],
+   [
+    398,
+    370
+   ],
+   [
+    406,
+    385
+   ],
+   [
+    406,
+    420
+   ],
+   [
+    398,
+    430
+   ],
+   [
+    397,
+    775
+   ],
+   [
+    347,
+    775
+   ],
+   [
+    347,
+    430
+   ],
+   [
+    339,
+    420
+   ],
+   [
+    339,
+    385
+   ],
+   [
+    348,
+    370
+   ]
+  ]
+ ]
+}

@@ -3948,7 +3948,7 @@
      "key": "acc-p99",
      "photo": {
       "img": "acc/acc-p99",
-      "status": "CHECK",
+      "status": "ready",
       "src": "photo manifest store/catalog/suppliers/ace-acc/photos.json"
      },
      "shop": {

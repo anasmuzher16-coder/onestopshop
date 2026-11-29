@@ -25,11 +25,11 @@ def main(crops: Path, only: set[str] | None = None):
         for photo, colour, _ in shots:
             if only and photo not in only:
                 continue
-            # owner rule 2026-11-28: never a counter shot (hoses on top of the glass counter). Counter shots are the IMG_20261125_*
-            # group photos (and the "Star_buzz_are..." named file); the hoses' own shots are IMG_0NNN (breaker, 2026-11-28: the old
-            # startswith("IMG_") test let IMG_20261125_213739_415, the green Simba's counter shot, through). An allowlist of the
-            # hoses' own shot names, so a counter shot from any other day is skipped too.
-            if not (len(photo) == 8 and photo.startswith("IMG_") and photo[4:].isdigit()):
+            # owner rule 2026-11-28: never a counter shot (hoses on top of the glass counter) as a photo. Counter shots are the
+            # IMG_20261125_* group photos (and the "Star_buzz_are..." named file); the hoses' own shots are IMG_NNNN, so only those
+            # pass (breaker, 2026-11-28: a startswith("IMG_") test let the green Simba's counter shot through). A generated render
+            # made from a counter shot goes in by hose_drawnbag (gencut.py), never here.
+            if not (len(photo) == 8 and photo.startswith("IMG_") and photo[4:].isdigit()) or photo in src_shop_hoses.GENERATED:
                 print(f"skipped {name} {colour}: {photo} is a counter shot, never published (no photo of its own yet)")
                 continue
             im = Image.open(crops / f"{photo}.png").convert("RGBA")

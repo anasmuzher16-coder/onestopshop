@@ -546,6 +546,22 @@ def before_drive2(m):
     return m
 
 
+def before_hose_gen(m):
+    """A shop-hoses master as it was before the counter-shot hoses got their generated photo (hose-gen-2026-11-28.sql): no
+    photo, and the stock-check note's old photo clause."""
+    from hose_drawnbag.gen_sql_gen import OLD, NEW
+    m = copy.deepcopy(m)
+    for f in m["families"]:
+        for v in f["variants"]:
+            src = v["photo"]["src"] or ""
+            p = next((p for p in OLD if src.startswith(f"photo:{p} ") and "a generated studio version made from it" in src), None)
+            if p:
+                v["photo"] = {"img": None, "status": "none", "src": None}
+                v["confirm"]["v"] = v["confirm"]["v"].replace(NEW, OLD[p])
+                f["flags"] = [x.replace(NEW, OLD[p]) if x.startswith(f"NEEDS SHOP: {v['colour']['v']}: ") else x for x in f["flags"]]
+    return m
+
+
 class TestShopHoses(Base):
     """The shop's own hanging hoses (2026-11-27): every one on view, Price TBD, in the shop, never from Ace."""
     @classmethod
@@ -589,24 +605,27 @@ class TestShopHoses(Base):
             self.assertTrue(r["sup"]["family"].startswith("hose-"))
             self.assertIsNone(f["weight_g"])
             self.assertIn("length", f)
-            # the light blue (OSS-120032) and the green Simba (OSS-120033) have no photo of their own yet: "Photo coming soon"
-            self.assertTrue(r["sup"]["img"].startswith("hose/") or (r["sku"] in ("OSS-120032", "OSS-120033") and r["sup"]["img"] == "" and f["photo"] == "none"), r["sku"])
+            # every hose has a photo; the light blue (OSS-120032) and the green Simba (OSS-120033) a generated studio version made
+            # from the shop's counter photo (owner 2026-11-28), never the counter shot itself
+            self.assertTrue(r["sup"]["img"].startswith("hose/") and f["photo"] == "own", r["sku"])
             unsure += bool(f.get("needs_confirm"))
             self.assertEqual(bool(f.get("needs_confirm")), bool(f.get("confirm_why")), r["sku"])
         self.assertEqual(unsure, 21)   # 12 captioned for sure, 21 marked for the shop to check (medium matches, Babylon, no caption, the light blue and the green Simba from counter photos)
 
     def test_photos_exist(self):
-        self.assertEqual([v["sku"] for _, v in C.iter_variants(self.hoses) if v["photo"]["status"] == "none"], ["OSS-120033", "OSS-120032"])   # master order: the Simba card comes before the Starbuzz
+        self.assertEqual([v["sku"] for _, v in C.iter_variants(self.hoses) if v["photo"]["status"] == "none"], [])   # every hose has its photo
+        gen = {v["sku"]: v["photo"]["src"] for _, v in C.iter_variants(self.hoses) if "generated studio version" in (v["photo"]["src"] or "")}
+        self.assertEqual(sorted(gen), ["OSS-120032", "OSS-120033"])   # made from the counter shots, and saying so
+        for s, src in gen.items():
+            self.assertIn("(the shop's counter photo; a generated studio version made from it, laid in the drawn bag)", src, s)
         for f, v in C.iter_variants(self.hoses):
-            if v["photo"]["status"] == "none":
-                continue
             for suf in ("", "-m", "-s"):
                 self.assertTrue((C.STORE / "public" / "img" / "pc" / (v["photo"]["img"] + suf + ".webp")).exists(), v["photo"]["img"])
 
     def test_live_file_matches_master(self):
         # hoses-2026-11-27.sql is the first upload (kept as it was applied); missing-items-2026-11-27.sql carries the seed as it
         # was before the Drive folder's green Simba (drive2-2026-11-28.sql adds that row alone, TestDrive2)
-        self.assertEqual(live_sections(LIVE_MISSING)["shop-hoses"], K.seed_sql("shop-hoses", before_drive2(self.hoses)))
+        self.assertEqual(live_sections(LIVE_MISSING)["shop-hoses"], K.seed_sql("shop-hoses", before_hose_gen(before_drive2(self.hoses))))
 
     def test_every_hose_photo_to_be_replaced(self):
         # owner 2026-11-27: "put a photo to be changed tag on all the hoses"; the photos themselves stay as they are
@@ -614,9 +633,8 @@ class TestShopHoses(Base):
         self.assertEqual(len(rows), 33)
         for r in rows:
             f = json.loads(r["sup"]["facts_known"])
-            # the light blue (OSS-120032) has no photo yet, so nothing to tag: it shows "Photo coming soon"
-            want = ("none", None) if r["sku"] in ("OSS-120032", "OSS-120033") else ("own", "replace")
-            self.assertEqual((f["photo"], f.get("photo_label")), want, r["sku"])
+            # every hose, the generated light blue and green Simba too, until hose-gen-2026-11-28.sql approves it live
+            self.assertEqual((f["photo"], f.get("photo_label")), ("own", "replace"), r["sku"])
 
     def test_live_tag_over_applied_hoses_changes_only_the_label(self):
         """Over hoses as shop-photos-2026-11-27.sql left them, the new live file changes facts_known only (the tag), and a
@@ -635,6 +653,57 @@ class TestShopHoses(Base):
         n = con.total_changes
         con.executescript(live_sections(LIVE_MISSING)["shop-hoses"])
         self.assertEqual(con.total_changes - n, 0)
+
+    def test_hose_gen_gives_the_generated_photos_and_approves(self):
+        """hose-gen-2026-11-28.sql over the live hose rows (missing-items, then drive2's green Simba row): the light blue and the
+        green Simba get their generated photo (img, photo 'own', the note's photo clause), every listed hose is approved and
+        untagged, nothing else moves; safe twice; the photo rollback puts the empty photo back."""
+        from hose_drawnbag import gen_sql_gen as G
+        live = C.CATALOG / "live" / "hose-gen-2026-11-28.sql"
+        with tempfile.TemporaryDirectory() as d:   # the committed file is what the generator writes from the master
+            out = Path(d) / "hg.sql"
+            import subprocess
+            subprocess.run([sys.executable, str(Path(G.__file__)), str(out), "OSS-120016", "OSS-120017", "OSS-120032", "OSS-120033"], check=True, capture_output=True)
+            self.assertEqual(live.read_text(encoding="utf-8"), out.read_text(encoding="utf-8"))
+        con = self.con
+        con.executescript(live_sections(LIVE_MISSING)["shop-hoses"])
+        con.executescript((C.CATALOG / "live" / "drive2-2026-11-28.sql").read_text(encoding="utf-8"))
+        # live, drive2 went in before the green Simba had a photo: its row as that drive2 inserted it (img '', photo 'none')
+        old = {r["sku"]: r for r in K.desired_rows("shop-hoses", before_hose_gen(self.hoses))}["OSS-120033"]
+        con.execute("UPDATE products SET img = ?, facts_known = ? WHERE sku = 'OSS-120033'", (old["sup"]["img"] or "", old["sup"]["facts_known"]))
+        cols = "sku, name, price_cents, stock, active, listed, family, variant_label, img, facts_known, details"
+        q = f"SELECT {cols} FROM products WHERE supplier_id = 'shop-hoses'"
+        before = {r[0]: r for r in con.execute(q)}
+        for s in ("OSS-120032", "OSS-120033"):
+            self.assertEqual(before[s][8] or "", "", s)                         # no photo live before this file
+        sql = live.read_text(encoding="utf-8")
+        con.executescript(sql)
+        after = {r[0]: r for r in con.execute(q)}
+        want = {r["sku"]: r for r in K.desired_rows("shop-hoses", self.hoses)}
+        for s in before:
+            if s in ("OSS-120032", "OSS-120033"):
+                self.assertEqual(after[s][:8], before[s][:8], s)
+                self.assertEqual(after[s][8], want[s]["sup"]["img"], s)
+                self.assertTrue((C.STORE / "public" / "img" / "pc" / (after[s][8] + ".webp")).exists(), s)
+                got, w = json.loads(after[s][9]), json.loads(want[s]["sup"]["facts_known"])
+                w.pop("photo_label")                                                # approved: no tag
+                self.assertEqual(got, w, s)
+                self.assertEqual(json.loads(after[s][10]).get("photo"), "approved", s)
+            elif s in ("OSS-120016", "OSS-120017"):   # photo already on the row (120017: the generated render itself, owner 2026-11-28)
+                self.assertEqual(after[s][:9], before[s][:9], s)
+                self.assertNotIn("photo_label", json.loads(after[s][9]))
+                self.assertEqual(json.loads(after[s][10]).get("photo"), "approved", s)
+            else:
+                self.assertEqual(after[s], before[s], s)
+        n = con.total_changes
+        con.executescript(sql)
+        self.assertEqual(con.total_changes - n, 0)                              # safe twice
+        for ln in [x[4:] for x in sql.splitlines() if x.startswith("--   UPDATE products SET img = ''")]:
+            con.executescript(ln)
+        for s in ("OSS-120032", "OSS-120033"):
+            row = con.execute(q + " AND sku = ?", (s,)).fetchone()
+            self.assertEqual((row[8], json.loads(row[9])["photo"], json.loads(row[9])["confirm_why"]),
+                             ("", "none", json.loads(before[s][9])["confirm_why"]), s)
 
     def test_apply_twice_is_stable(self):
         p1 = K.apply_supplier(self.con, "shop-hoses", self.hoses)
@@ -1163,7 +1232,9 @@ class TestDrive2(Base):
     def test_green_simba_joins_the_simba_card(self):
         h = C.load_master("shop-hoses")
         f, v = next((f, v) for f, v in C.iter_variants(h) if v["sku"] == "OSS-120033")
-        self.assertEqual((f["family_id"], v["colour"]["v"], v["photo"]["status"]), ("hose-simba-disposable-hose", "Green", "none"))
+        self.assertEqual((f["family_id"], v["colour"]["v"], v["photo"]["status"], v["photo"]["img"]),
+                         ("hose-simba-disposable-hose", "Green", "replace", "hose/simba-disposable-hose-green"))   # its generated photo (hose-gen)
+        self.assertTrue((C.STORE / "public" / "img" / "pc" / "hose" / "simba-disposable-hose-green.webp").exists())
 
 
 class TestShopCharcoal(Base):

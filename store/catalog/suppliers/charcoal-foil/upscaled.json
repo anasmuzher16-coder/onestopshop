@@ -14,6 +14,70 @@
     "oss-9301-s.webp": "624cf891333cfb888802c6f52c9837e6c3f4b96e324c83a4b309496c5f648c0e",
     "oss-9301-l.webp": "216a0d30e71bf688def3fd135620b72c0f8cbb80a567fb2640c542de21856844"
    }
+  },
+  "oss-9105": {
+   "sku": "OSS-9105",
+   "method": "generated studio render of the live photo (image generation), rembg birefnet-general-lite cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-28",
+   "lw": 1440,
+   "review": "atelier:design-reviewer SHIP: every word and number letter-for-letter against the live photo; clean cut-out",
+   "files": {
+    "oss-9105.webp": "701e6da276fec372c7ac629a1afdc74cedb9d43af1429ded703a8e5d622de17e",
+    "oss-9105-m.webp": "cf211fedc593eae92c3ac9a14ae7394146b7e1ef162e7937e991cea27e1ad6da",
+    "oss-9105-s.webp": "8d83e5aa65544aac05910a14aeb35625e3204a6a77edbb81614081ff7d6b8b8d",
+    "oss-9105-l.webp": "c5d630b932b934641b9d96d05c6eb26c760522456df0967a557c38b458538762"
+   }
+  },
+  "oss-9107": {
+   "sku": "OSS-9107",
+   "method": "generated studio render of the live photo (image generation), rembg birefnet-general-lite cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-28",
+   "lw": 1440,
+   "review": "atelier:design-reviewer SHIP: every word and number letter-for-letter against the live photo; clean cut-out",
+   "files": {
+    "oss-9107.webp": "4608889becf6782bb5c98bdc0f920cf858148c2857000de4efb1a8fa374eae70",
+    "oss-9107-m.webp": "3cdb0a4e2bcfbd9ed99e5dd7adba89bdd7827fb3c95458315e611a1efd0b723f",
+    "oss-9107-s.webp": "73aa926b5d82b45b5e4987399c430c6c986d472e722c1ea8eb7830a9a81070f3",
+    "oss-9107-l.webp": "9ff50a96c9bd1c6d4806a83446ad81e3bd7e56e78bdec9d0074b1b6e79a92c7b"
+   }
+  },
+  "oss-9138": {
+   "sku": "OSS-9138",
+   "method": "generated studio render of the live photo (image generation), rembg birefnet-general-lite cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-28",
+   "lw": 1440,
+   "review": "atelier:design-reviewer SHIP: every word and number letter-for-letter against the live photo; clean cut-out",
+   "files": {
+    "oss-9138.webp": "8ecdf24aac0241a227638706e21e53a52aaac1dce8f034c0bf6c1277349b1aa4",
+    "oss-9138-m.webp": "5f5932034dafd19f0eac7bbc68e6c45733bb741982886eefc7f0099ff1ec3c0c",
+    "oss-9138-s.webp": "422f8e1439facd6c54a5c924bff21bdadddadeba19afa4a80d3c880b52ad0067",
+    "oss-9138-l.webp": "4a51df8875aee3dfe7f2af5d5f4e262582457790a5dcf7caffd04193e02785c2"
+   }
+  },
+  "oss-9305": {
+   "sku": "OSS-9305",
+   "method": "generated studio render of the live photo (image generation), rembg birefnet-general-lite cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-28",
+   "lw": 1440,
+   "review": "atelier:design-reviewer SHIP: every word and number letter-for-letter against the live photo; clean cut-out",
+   "files": {
+    "oss-9305.webp": "4e1a28e1a0e388f13945e1e3956a802b24173eab76d2747e0723c6a500132a8d",
+    "oss-9305-m.webp": "42553176af028445963134927f55b9309b44ee8f77cc143b8ac6bd8d8c2a66ec",
+    "oss-9305-s.webp": "b9414ca49309bdff97272ab1261d37be2459f4e9a8b50bc2d93ae529897481c7",
+    "oss-9305-l.webp": "7ae09d1c018ecc79f109f12998d98d6d56ee04a948757acd5419b8b790fc0608"
+   }
+  },
+  "oss-9661": {
+   "sku": "OSS-9661",
+   "method": "generated studio render of the shop's photo IMG_0510 (the old photo was the wrong tin), rembg cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-28",
+   "lw": null,
+   "review": "atelier:design-reviewer SHIP: KARIZMA, TOBACCO FREE MOLASSES, GUAVA GOYAVE, 250 gram match IMG_0510",
+   "files": {
+    "oss-9661.webp": "0c90fea22a64b21600e5b780d083450a89075512c955628a4770dea6617af64c",
+    "oss-9661-m.webp": "67a48bde58863c38b12aff0ef6e770eb4b63f4caab6eeb7b1520041a26c48227",
+    "oss-9661-s.webp": "06e067fb5251ea696238241bb416bde0556543074a842cfafcd40da410383914"
+   }
   }
  },
  "rejected_after_review": {

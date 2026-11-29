@@ -217,7 +217,11 @@ CLEANED_C12 = {"IMG_0680", "IMG_0675", "IMG_0672", "IMG_0692"}   # crew 12, Driv
 CLEANED_SP = {"IMG_0727", "IMG_0737"}   # council special-cases lens: crew 6's held OSS-140083 and 140085, one local defect each fixed (2026-11-28): hookah-clean-special-2026-11-28.sql
 CLEANED_GEN = {"PXL_20261128_005254462", "PXL_20261128_005129760", "PXL_20261128_005343131", "PXL_20261128_011555355",
                "PXL_20261128_010441354", "PXL_20261128_005523706", "PXL_20261128_011247784.MP",
-               "IMG_0757"}   # owner's choice (2026-11-28): held photos re-rendered by image generation on a plain studio background from the shop's own photo, checked against it, cut out and framed (frame_cutouts.py --kind hookah): hookah-gen-2026-11-28.sql
+               "IMG_0757", "PXL_20261128_011750125",
+               "PXL_20261128_001954528", "PXL_20261128_002137729", "PXL_20261128_010051374", "PXL_20261128_011934455",
+               "PXL_20261128_010014453", "PXL_20261128_010659855", "PXL_20261128_010607074", "PXL_20261128_010629514",
+               "PXL_20261128_010735826", "PXL_20261128_012145739", "IMG_0759",
+               "PXL_20261128_005704432"}   # owner's choice (2026-11-28): held photos re-rendered by image generation on a plain studio background from the shop's own photo, checked against it, cut out and framed (frame_cutouts.py --kind hookah): hookah-gen-2026-11-28.sql
 CLEANED = CLEANED_FIRST | CLEANED_A | CLEANED_B | CLEANED_A3 | CLEANED_A2 | CLEANED_C1 | CLEANED_C2 | CLEANED_CREW3 | CLEANED_C5 | CLEANED_C6 | CLEANED_C7 | CLEANED_C8 | CLEANED_C9 | CLEANED_C10 | CLEANED_C11 | CLEANED_C12 | CLEANED_SP | CLEANED_GEN
 
 
