@@ -37,33 +37,47 @@ EDGE_T = 14.0     # a pixel differing from the backdrop by more than this is pro
 DARK_L = 110.0    # the glass's own darkest tone over the backdrop (a wall seen edge-on): a pixel this dark is opaque glass
 DARK_KEEP = 70.0
 NOISE_D, NOISE_H = 3.0, 3.0    # levels of difference from the backdrop read as nothing (dark side, bright side)
+RING_A = 0.5      # the foot ring's own pixels kept at up to this opacity (more reads as milky glass)
 HI_K = 1.0        # a reflection's white layer at most this strong
 
-# Pixels of each photo as received (gen/OSS-*.png): glass rows [y0, y1], the downstem box [x0, y0, x1, y1] and the
-# base's axis cx (the downstem's centre). Read off the photo with a grid overlay.
+# Pixels of each photo as received (gen/OSS-*.png): glass rows [y0, y1], the downstem box [x0, y0, x1, y1], the
+# base's axis cx (the downstem's centre) and the thick foot ring's height in px. Read off the photo with a grid overlay.
 PHOTOS = {
-    "OSS-100093": {"glass": [1240, 2278], "stem": [400, 1385, 496, 1882], "cx": 448},
-    "OSS-100096": {"glass": [918, 1714], "stem": [662, 1018, 738, 1408], "cx": 700},
+    "OSS-100093": {"glass": [1240, 2278], "stem": [400, 1385, 496, 1882], "cx": 448, "ring": 95},
+    "OSS-100096": {"glass": [918, 1714], "stem": [662, 1018, 738, 1408], "cx": 700, "ring": 72},
 }
+BOTTOM = 160      # rows at the foot where the outline follows the photo closely
 GRAD_T = 2.0      # the glass's outer wall: the first column, from outside in, whose brightness changes this fast
 
 
 def glass_profile(P: np.ndarray, cfg: dict) -> np.ndarray:
     """The clear base's outline. Its walls are nearly the backdrop's colour, so they are found by their edge (the
-    brightness gradient), not their colour. The left wall reads cleanly in these photos and the base is round, so the
-    outline is the left wall mirrored about the axis cx, each row's half-width median-filtered over 41 rows."""
+    brightness gradient), not their colour: on each side of the axis cx, the outermost column whose brightness changes
+    faster than GRAD_T. Each side's half-width is median-filtered over 91 rows and smoothed, so a shadow or a speck on
+    the table cannot pull the outline out; the two sides are measured apart (the photo is not quite square on). Where a
+    side reads nothing, it takes the other side's width."""
     h, w = P.shape[:2]
     y0, y1 = cfg["glass"]; cx = cfg["cx"]
     Lg = nd.gaussian_filter(lum(P), 1.5)
     g = np.hypot(nd.sobel(Lg, 0), nd.sobel(Lg, 1)) / 8
-    half = np.zeros(y1 - y0)
+    hl, hr = np.zeros(y1 - y0), np.zeros(y1 - y0)
     for i, y in enumerate(range(y0, y1)):
         xs = np.flatnonzero(g[y, max(0, cx - 520):cx - 20] > GRAD_T)
-        half[i] = cx - (max(0, cx - 520) + xs[0]) if len(xs) else 0
-    half = nd.gaussian_filter1d(nd.median_filter(half, 61, mode="nearest"), 12, mode="nearest")
+        hl[i] = cx - (max(0, cx - 520) + xs[0]) if len(xs) else 0
+        xs = np.flatnonzero(g[y, cx + 20:min(w, cx + 520)] > GRAD_T)
+        hr[i] = xs[-1] + 20 if len(xs) else 0
+    hl = np.where(hl > 0, hl, hr); hr = np.where(hr > 0, hr, hl)
+    # coarse smoothing up the body; near the bottom the foot curves in fast, so the last BOTTOM rows follow a finer
+    # smoothing (blended in), and the curve is not cut off flat
+    n = y1 - y0
+    q = np.clip((np.arange(n) - (n - BOTTOM)) / (BOTTOM / 2), 0, 1)
+    sm = lambda v: (1 - q) * nd.gaussian_filter1d(nd.median_filter(v, 91, mode="nearest"), 16, mode="nearest")         + q * nd.gaussian_filter1d(nd.median_filter(v, 9, mode="nearest"), 3, mode="nearest")
+    hl, hr = sm(hl), sm(hr)
+    k = max(0, n - BOTTOM)                     # down the foot the outline only ever comes in (a shadow cannot push it out)
+    hl[k:] = np.minimum.accumulate(hl[k:]); hr[k:] = np.minimum.accumulate(hr[k:])
     xx = np.arange(w)[None, :]
     m = np.zeros((h, w), bool)
-    m[y0:y1] = np.abs(xx - cx) <= half[:, None]
+    m[y0:y1] = ((xx <= cx) & (cx - xx <= hl[:, None])) | ((xx > cx) & (xx - cx <= hr[:, None]))
     return m
 
 
@@ -140,18 +154,38 @@ def cut(P: np.ndarray, cfg: dict) -> np.ndarray:
     t = np.clip((0.025 - A) / 0.025, 0, 1)
     Cg = Cg * (1 - t[..., None]) + B * t[..., None]
     A = np.maximum(A, 0.025)
+    rw = np.zeros((h, w))
+    if cfg.get("ring", 0) > 0:          # the thick foot ring: solid glass seen edge-on, as bright as the photo shows it.
+        T = cfg["ring"]                  # A band T px tall that follows the base's bottom edge column by column (eased in
+        Si = nd.binary_erosion(S, iterations=4)   # over its top third), kept 30 px in from the sides (the outline there
+        Sx = nd.binary_erosion(S, structure=np.ones((1, 61)))   # may hold backdrop); only in the glass rows
+        has = Si.any(0)
+        yb = np.where(has, h - 1 - np.argmax(Si[::-1], axis=0), -1).astype(float)
+        yb = nd.median_filter(yb, 15)
+        up = yb[None, :] - np.arange(h, dtype=float)[:, None]          # px above the bottom edge
+        rw = RING_A * np.clip(up / 4, 0, 1) * np.clip((T - up) / (T / 3), 0, 1) * nd.gaussian_filter(Sx.astype(float), 6) * rows
+        rw = nd.gaussian_filter(rw, 2.0) * nd.binary_erosion(S, iterations=3)   # never past the outline
     out_rgb = P * (1 - gw[..., None]) + Cg * gw[..., None]
     out_a = (1 - gw) + A * gw
     out_a = out_a * sil
     out = np.dstack([out_rgb.clip(0, 255), (out_a * 255).clip(0, 255)]).round().astype(np.uint8)
     out[out[..., 3] == 0] = 0
-    return out
+    return out, rw
 
 
 def run(src: Path, cfg: dict) -> tuple[np.ndarray, dict]:
     P = np.asarray(Image.open(src).convert("RGB"), float)
-    rgba = cut(P, cfg)
-    return GL.legible(rgba)
+    rgba, rw = cut(P, cfg)
+    out, st = GL.legible(rgba)
+    # the foot ring goes on last, over glass_legible's result, so it neither changes that tool's reading of the glass
+    # nor gets lifted by it: the photo's own brightness at up to RING_A over whatever the glass is there
+    A = out[..., 3].astype(float) / 255
+    C = out[..., :3].astype(float)
+    A2 = 1 - (1 - A) * (1 - rw)
+    Pl = np.repeat(lum(P)[..., None], 3, axis=2)                 # its brightness only: the backdrop shows through, not a tint
+    C2 = (C * (A * (1 - rw))[..., None] + Pl * rw[..., None]) / np.maximum(A2, 1e-4)[..., None]
+    out = np.dstack([np.where(A2[..., None] > 0, C2, 0).clip(0, 255), (A2 * 255).clip(0, 255)]).round().astype(np.uint8)
+    return out, st
 
 
 if __name__ == "__main__":

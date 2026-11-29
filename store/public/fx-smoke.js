@@ -83,6 +83,13 @@ void main(){
   float a = 1.0 - exp(-k * T);                                   // thickness to opacity: never a flat white slab
   float lit = clamp(0.5 + (T - T2) * 2.8, 0.0, 1.0);             // 1 where the smoke thins toward the light: a bright rim
   float kk = clamp(lit + (1.0 - smoothstep(0.3, 1.0, a)) * 0.25, 0.0, 1.0);
+  // a hookah's own column: no shaded core in its lower half, which sits right behind the clear glass base and showed
+  // through it as a grey patch (owner, 2026-11-28: "the bases are basically impossible to see"); the smoke there is its
+  // warm white, so the glass reads on it by its own edges. Only behind and round the piece: about its base's width either
+  // side of the column, widening on the floor below the base so the pool there has no grey core either; further out,
+  // the haze, the bank and the hero keep their shading.
+  if (mode < 0.5 && gain > 1.0) { float hw = mix(0.6, 0.32, smoothstep(-0.06, 0.08, uv.y - src.y));
+    kk = max(kk, (1.0 - smoothstep(0.15, 0.55, (uv.y - src.y) / (1.0 - src.y))) * (1.0 - smoothstep(0.5 * hw, hw, abs(uv.x - src.x) * asp))); }
   vec3 c = mix(vec3(0.87, 0.80, 0.795), vec3(1.0, 0.985, 0.955), kk);   // shaded core .. warm white edge
   a = clamp(a * amax + (h(gl_FragCoord.xy) - 0.5) / 255.0, 0.0, 1.0) * step(0.004, a);   // one level of fixed grain so the upscale does not band
   gl_FragColor = vec4(c * a, a);                                  // premultiplied
