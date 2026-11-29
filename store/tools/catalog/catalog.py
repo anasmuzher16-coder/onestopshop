@@ -287,6 +287,7 @@ def build(args):
     old = C.load_master("shop-bowls")
     m, retired = build_bowls(reg, day)
     C.carry_shop(old, m)
+    C.carry_truth(old, m)   # the shop photo wins (owner 2026-11-28)
     C.validate_master(m, reg)
     summary["shop-bowls"] = {"families": len(m["families"]), "variants": sum(len(f["variants"]) for f in m["families"]),
                              "newly_retired": retired, "written": C.write_json(C.master_path("shop-bowls"), m)}
@@ -294,6 +295,7 @@ def build(args):
     old = C.load_master("shop-hookahs")
     m, retired = build_hookahs(reg, day)
     C.carry_shop(old, m)
+    C.carry_truth(old, m)   # the shop photo wins (owner 2026-11-28)
     C.validate_master(m, reg)
     summary["shop-hookahs"] = {"families": len(m["families"]), "variants": sum(len(f["variants"]) for f in m["families"]),
                                "newly_retired": retired, "written": C.write_json(C.master_path("shop-hookahs"), m)}
@@ -301,6 +303,7 @@ def build(args):
     old = C.load_master("shop-charcoal")
     m, retired = build_shop_charcoal(reg, day)
     C.carry_shop(old, m)
+    C.carry_truth(old, m)   # the shop photo wins (owner 2026-11-28)
     C.validate_master(m, reg)
     summary["shop-charcoal"] = {"families": len(m["families"]), "variants": sum(len(f["variants"]) for f in m["families"]),
                                 "newly_retired": retired, "written": C.write_json(C.master_path("shop-charcoal"), m)}
@@ -308,6 +311,7 @@ def build(args):
     old = C.load_master("shop-hoses")
     m, retired = build_hoses(reg, day)
     C.carry_shop(old, m)
+    C.carry_truth(old, m)   # the shop photo wins (owner 2026-11-28)
     C.validate_master(m, reg)
     summary["shop-hoses"] = {"families": len(m["families"]), "variants": sum(len(f["variants"]) for f in m["families"]),
                              "newly_retired": retired, "written": C.write_json(C.master_path("shop-hoses"), m)}
@@ -332,6 +336,7 @@ def build(args):
              "families": fams,
              "retired": {s: reg["skus"][s] for s in sorted(reg["skus"]) if reg["skus"][s]["supplier"] == "ace" and reg["skus"][s]["status"] == "retired"}}
         C.carry_shop(old, m)
+        C.carry_truth(old, m)   # the shop photo wins (owner 2026-11-28)
         C.carry_web_facts(old, m)
         m["photo_labels"] = photo_labels(m)
         C.validate_master(m, reg)
@@ -355,6 +360,7 @@ def build(args):
              "families": fams,
              "retired": {s: reg["skus"][s] for s in sorted(reg["skus"]) if reg["skus"][s]["supplier"] == "ace-acc" and reg["skus"][s]["status"] == "retired"}}
         C.carry_shop(old, m)
+        C.carry_truth(old, m)   # the shop photo wins (owner 2026-11-28)
         C.carry_web_facts(old, m)
         C.validate_master(m, reg)
         wrote = C.write_json(C.master_path("ace-acc"), m)
@@ -389,6 +395,7 @@ def build(args):
                          "nothing about ID or age on the customer side; staff check in person"],
              "families": fams, "retired": retired_map}
         C.carry_shop(old, m)
+        C.carry_truth(old, m)   # the shop photo wins (owner 2026-11-28)
         C.validate_master(m, reg)
         wrote = C.write_json(C.master_path("charcoal-foil"), m)
         summary["charcoal-foil"] = {"families": len(fams), "variants": len(fams), "written": wrote}
@@ -419,6 +426,7 @@ def build(args):
                          "no health claims; 'tobacco-free, nicotine-free' only with the certificate behind it"],
              "families": fams, "retired": {}}
         C.carry_shop(old if old and old.get("families") else None, m)
+        C.carry_truth(old if old and old.get("families") else None, m)   # the shop photo wins (owner 2026-11-28)
         C.validate_master(m, reg)
         wrote = C.write_json(C.master_path("shisha"), m)
         summary["shisha"] = {"families": len(fams), "variants": sum(len(f["variants"]) for f in fams), "written": wrote}

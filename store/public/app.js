@@ -973,6 +973,8 @@ function pickColour(btn, focus) {
   stage.dataset.stage = v.sku;
   paintColour(stage, v, v.colour ? `${v.name}, ${v.colour}` : v.name);
   setGallery(stage, v);   // the extra angles belong to the colour they were shot for: the new colour's own, from its first photo
+  // a colour may carry its own description (read off the shop's photo of that colour, 2026-11-28): the words follow the colour shown
+  const desc = $(".pdp__desc"); if (desc) { desc.innerHTML = v.details?.description ? escN(v.details.description) : ""; desc.hidden = !v.details?.description; }
   const name = $("[data-colour-name]"); if (name) { name.textContent = v.named ? v.colour : ""; name.hidden = !v.named;   /* a colour the shop has not confirmed is never named as fact */ name.nextElementSibling.textContent = `${familyOf(v).indexOf(v) + 1} of ${familyOf(v).length}`; }
   // the address and the share link name the colour (set above); the page itself is the same piece, so history gets no new entry
 }
