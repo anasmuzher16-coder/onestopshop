@@ -11,7 +11,7 @@ const toks = s => norm(s).split(" ").filter(Boolean).map(stem);
 export const SYNONYMS = `hookah, hooka, hookha, huka, hukka, shisha pipe, nargile, nargileh, narghile, narguile, argileh, argila, arghileh, hubbly, hubbly bubbly, waterpipe, water pipe
 shisha, sheesha, shesha, molasses, flavour, flavor, tobacco free, herbal, muassel, moassel, maassel
 charcoal, coal, coals, coalz, char, briquette, coconut coal, hookah coal
-coconut, coco, coconut shell, natural
+coconut, coco, coconut shell
 quick light, quicklight, quick lite, instant light, self light, self lighting, easy light
 cube, cubes, cubic, cubette, square
 tablet, tablets, disc, disk, round, puck

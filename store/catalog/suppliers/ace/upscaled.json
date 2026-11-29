@@ -50,7 +50,7 @@
   "ace/ace-techno-yellow": {
    "sku": "OSS-100107",
    "method": "generated studio render of the Ace PDF p35 image (image generation, audited 1:1 against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind hookah",
-   "was": "CHECK",
+   "was": "CHECK (web photo, shishazone.ca; the Ace cut before it needs_original)",
    "was_scale": 2.207,
    "date": "2026-11-29",
    "lw": 1440,
@@ -73,7 +73,7 @@
   "ace/ace-techno-red": {
    "sku": "OSS-100108",
    "method": "generated studio render of the Ace PDF p35 image (image generation, audited 1:1 against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind hookah",
-   "was": "CHECK",
+   "was": "CHECK (web photo, shishazone.ca; the Ace cut before it needs_original)",
    "was_scale": 2.201,
    "date": "2026-11-29",
    "lw": 1440,
@@ -96,7 +96,7 @@
   "ace/ace-techno-blue": {
    "sku": "OSS-100109",
    "method": "generated studio render of the Ace PDF p35 image (image generation, audited 1:1 against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind hookah",
-   "was": "CHECK",
+   "was": "CHECK (web photo, shishazone.ca; the Ace cut before it needs_original)",
    "was_scale": 2.213,
    "date": "2026-11-29",
    "lw": 1440,
@@ -113,7 +113,7 @@
     "ace-techno-blue-m.webp": "014ecabc80d88fbe9cbad454addb5f882a30b81ffb14ea95f2ff81fcf694c7fe",
     "ace-techno-blue-s.webp": "4eb22a5c6b57a2d7e20fefae3e56f259379856c67f0afc99aa82686415ffcb3a"
    },
-   "review": "accuracy audit ACCURATE (oss-work/gen/audit/AUDIT.csv); deploy 6 check on coal, bone and cobalt; owner option B (best effort), tray items rebuilt at the source's sizes; audit MINOR, not WRONG",
+   "review": "owner option B (best effort), tray items rebuilt at the source's sizes; accuracy audit MINOR, not WRONG (oss-work/gen/audit/AUDIT.csv); deploy 6 check on coal, bone and cobalt",
    "source_sha256": "569b9fe06ca7a352ebe12742252c623820d31bc811781bb6b6f6d0d035120c2e"
   }
  }
