@@ -74,6 +74,8 @@ export const SEED_FILES = [
   "catalog/live/pack-gen2-2026-11-28.sql",       // run twice: proves it is safe twice
   "catalog/live/pack-gen3-2026-11-28.sql",       // OSS-9601, 9645, 9502 re-rendered: 1440 photo on, 'upscale' -> 'approved'; guarded on img
   "catalog/live/pack-gen3-2026-11-28.sql",       // run twice: proves it is safe twice
+  "catalog/live/pack-gen4-2026-11-28.sql",       // OSS-9681, 9609, 9140, 9504: 1440 photo on where a -l exists, 'upscale' -> 'approved'; guarded on img
+  "catalog/live/pack-gen4-2026-11-28.sql",       // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 

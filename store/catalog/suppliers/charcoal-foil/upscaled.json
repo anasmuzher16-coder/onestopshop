@@ -117,6 +117,57 @@
     "oss-9502-s.webp": "c2c0437a62a6c7646ab9156c76367a91034ccfe21b3688f769cbf35d82471de9",
     "oss-9502-l.webp": "e3843256244baf4cd0de89c4f2c616dcefb89e00ebe85742c2552325cf822357"
    }
+  },
+  "oss-9681-h": {
+   "sku": "OSS-9681",
+   "method": "generated studio render of the live photo (image generation, measured against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-28",
+   "lw": 1440,
+   "review": "accuracy audit ACCURATE at strict 1:1 (oss-work/gen/audit/AUDIT.csv)",
+   "files": {
+    "oss-9681-h.webp": "7785cecb4759efbae7349bb8e1e00647b145f2c54979a92f0e4be786fd43698e",
+    "oss-9681-h-m.webp": "967d2d8987decc48e66038fc92ab621047129d5bdfc55553dedad1f5059b2d54",
+    "oss-9681-h-s.webp": "9743a6045dbc87e5af39d24455456fadab0a76f7da747d3c06db29d6df7eb631",
+    "oss-9681-h-l.webp": "97577da1daf4aa93aaeb63fd52c51fc0cb0504ec84f33a3972892f3e4ee99e42"
+   }
+  },
+  "oss-9609": {
+   "sku": "OSS-9609",
+   "method": "generated studio render of the live photo (image generation, measured against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-28",
+   "lw": 1440,
+   "review": "accuracy audit ACCURATE at strict 1:1 (oss-work/gen/audit/AUDIT.csv)",
+   "files": {
+    "oss-9609.webp": "57f8c11a5a808935cab2479ac0f9dde97f24217fdad9b187bef76d161e0dc1e7",
+    "oss-9609-m.webp": "23bea92c22ba217dc32b38a5cc717c37fa71aa91bc30b4289f9c3bb63bca5cd8",
+    "oss-9609-s.webp": "111abc02954169db6a978532ba7a5997d9cd8ff422c8b88f2ae3f9b97496fb5c",
+    "oss-9609-l.webp": "156fdf16c3260e0e53c711c895169ddb03bc2272a99d69988dc60623c82d3ced"
+   }
+  },
+  "oss-9140": {
+   "sku": "OSS-9140",
+   "method": "generated studio render of the live photo (image generation, measured against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind pack; printed black inside the box filled back where the cut had opened holes",
+   "date": "2026-11-28",
+   "lw": 1440,
+   "review": "accuracy audit ACCURATE at strict 1:1 (oss-work/gen/audit/AUDIT.csv)",
+   "files": {
+    "oss-9140.webp": "3d207372b541590f2d9c3ed1224374b3587089c5252c09d475d10d9bdaa07e79",
+    "oss-9140-m.webp": "011ddfe5866cd430364f78275131f6a7f677e0ab4f128cd02024a76b18576c18",
+    "oss-9140-s.webp": "47d8d92733b9500611bb374659b6d1eefb5b5eb39c295c4fe19834a9ec8b9c9c",
+    "oss-9140-l.webp": "7e635abc84474bc64478efbafda65a2638a4856360fe283f259e2b2a7ea7b914"
+   }
+  },
+  "oss-9504": {
+   "sku": "OSS-9504",
+   "method": "generated studio render of the live photo (image generation, measured against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-28",
+   "lw": null,
+   "review": "accuracy audit ACCURATE at strict 1:1 (oss-work/gen/audit/AUDIT.csv)",
+   "files": {
+    "oss-9504.webp": "eacbcd4e061a20416110f880d9ade05a6a8a0eb5cd47bcb7cd285620df042945",
+    "oss-9504-m.webp": "820688b1ac2e234af58bc0db92f0a4704741b0777b532271dddc38d2bab75b56",
+    "oss-9504-s.webp": "e1658ef5f109c2008f21e2fa0c2534e7ffe75f289bf9b265dd2ab95387c58663"
+   }
   }
  },
  "rejected_after_review": {
