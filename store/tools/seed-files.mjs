@@ -12,7 +12,7 @@ export const SEED_FILES = [
   "catalog/out/seed-shop-hoses.sql",            // the shop's own hoses, Price TBD (catalog.py seed --supplier shop-hoses, or plain seed)
   "catalog/live/hoses-2026-11-27.sql",          // the same hoses as the live database gets them (after seed-shop-hoses.sql, so the hose rows go in twice: proves it is safe)
   "catalog/out/seed-shop-bowls.sql",            // the shop's own bowls, Price TBD (catalog.py seed --supplier shop-bowls, or plain seed)
-  "catalog/live/shop-photos-2026-11-27.sql",    // hoses' Starbuzz length + the shop's bowls, as the live database got them: a no-op here, its run-once guard (OSS-130029 is already in from seed-shop-bowls.sql) proves a re-run changes nothing
+  "catalog/live/shop-photos-2026-11-27.sql",    // hoses' Starbuzz length + the shop's bowls, as the live database got them: a no-op here (its run-once guard: OSS-130029 is already in from seed-shop-bowls.sql); its first run is tested in test_catalog.TestShopPhotosRunOnce
   "catalog/live/hookah-glass-2026-11-27.sql",   // the Tsar Molotov's shop photos (glass cleared), as the live database gets them (run twice)
   "catalog/out/seed-shop-hookahs.sql",          // the shop's own hookahs, Price TBD, original photos (catalog.py seed --supplier shop-hookahs)
   "catalog/live/shop-hookahs-2026-11-27.sql",   // the same hookahs + every hose's "Photo to be replaced" tag, as the live database gets them (run twice)

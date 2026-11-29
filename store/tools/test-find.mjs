@@ -51,6 +51,8 @@ const fakeListed = Pk.hookahsListed(fake);
 ok(JSON.stringify(F.apply("hookahs", fakeListed, { kind: ["full"] }).map(p => p.sku)) === '["T-1"]', "Kind Full size keeps only the ticked hookah the page lists: " + F.apply("hookahs", fakeListed, { kind: ["full"] }).map(p => p.sku));
 ok(Pk.hookahsListed(fake.filter(p => !p.family)) === null, "a Hookahs section with no families lists its whole shelf (null: the filter falls back to it too)");
 const app = (await import("node:fs")).readFileSync(new URL("../public/app.js", import.meta.url), "utf8");
+const findSrc = (await import("node:fs")).readFileSync(new URL("../public/find.js", import.meta.url), "utf8");
+ok(/const listOf = cat => X\.listed\?\.\(cat\) \|\|/.test(findSrc), "the filters (find.js listOf) take the page's list first");
 ok(/listed: listedFor\b/.test(app) && /const shown = cat === "hookahs" \? hookahsListed\(list\)/.test(app) && /hookahsListed\(SHELF\.filter/.test(app), "the page and the filters both list hookahs through picks.js hookahsListed");
 const black = F.apply("hookahs", hk, { colour: ["black"] });
 ok(!F.groupsFor("hookahs", hk).some(g => g.key === "colour") || (black.length > 0 && black.every(p => F.colourOf(p) === "black")), "colour filter shows that colour");

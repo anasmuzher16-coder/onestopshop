@@ -131,7 +131,8 @@ undoes later photo files, so they are never re-run:
 
 - `shop-hookahs-2026-11-27.sql`, `hoses-2026-11-27.sql`, `missing-items-2026-11-27.sql`: sweeps.
 - `shop-photos-2026-11-27.sql`: sweeps (a re-run after the full seed hid 39 rows: OSS-120032, 120033, 130029 to 130065).
-  Enforced: every UPDATE in it waits on OSS-130029, which missing-items brings, so a second run is a no-op.
+  Enforced: every UPDATE in it (and its import record) waits on OSS-130029, which missing-items brings, so a second run is
+  a no-op, unless missing-items' bowls have been rolled back (deleted).
 - `drive2-2026-11-28.sql`: no sweep, but its UPDATE rewrites the Drive rows' photos and facts, undoing the hookah-clean, gen
   and special files. Rows a sweep hid come back with the one guarded statement in its header, never with the file.
 - `batch3-2026-11-29.sql` is re-run only to add newly passed rows, and `hookah-gen-b3-2026-11-29.sql` (and any later photo

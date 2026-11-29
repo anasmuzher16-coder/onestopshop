@@ -1849,11 +1849,12 @@ class TestShopPhotosRunOnce(Base):
         self.assertTrue(body)
         for l in body:
             self.assertFalse(l.startswith("DELETE"), l[:80])
-            if l.startswith("UPDATE"):
-                self.assertTrue(l.endswith(SHOP_PHOTOS_GUARD), l[:100])
+            if l.startswith("UPDATE") or l.startswith("INSERT OR IGNORE INTO catalog_imports"):
+                self.assertTrue(l.endswith(SHOP_PHOTOS_GUARD.replace(" AND ", " WHERE ", 1) if l.startswith("INSERT") else SHOP_PHOTOS_GUARD), l[:100])
             else:
                 self.assertTrue(l.startswith("INSERT OR IGNORE INTO "), l[:100])   # a row already there is left alone
         self.assertIn("NEVER RE-RUN THIS FILE", text)
+        self.assertNotIn("Safe to run twice", text)
 
     def test_second_run_after_missing_items_changes_nothing(self):
         con = self.con
