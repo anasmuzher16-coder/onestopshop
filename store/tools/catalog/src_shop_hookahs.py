@@ -467,7 +467,7 @@ CLEANED_GEN = {"PXL_20261128_005254462", "PXL_20261128_005129760", "PXL_20261128
                "PXL_20261128_010735826", "PXL_20261128_012145739", "IMG_0759",
                "PXL_20261128_005704432", "IMG_0756", "PXL_20261128_011052595",
                "PXL_20261128_005212636", "IMG_0735", "IMG_0682", "PXL_20261128_011508060",
-               "PXL_20261128_004355270", "PXL_20261128_005618124", "PXL_20261128_010859808"}   # owner's choice (2026-11-28): held photos re-rendered by image generation on a plain studio background from the shop's own photo, checked against it, cut out and framed (frame_cutouts.py --kind hookah): hookah-gen-2026-11-28.sql
+               "PXL_20261128_005618124"}   # owner's choice (2026-11-28): held photos re-rendered by image generation on a plain studio background from the shop's own photo, checked against it, cut out and framed (frame_cutouts.py --kind hookah): hookah-gen-2026-11-28.sql
 # Audit 2 (2026-11-29): the maker's web photos did not match the shop's own units (OSS-140001: silver base with black
 # stripes; OSS-140004: frosted white base, single side port), so the shop's photos replace them: rembg cut, the display mat
 # masked off below the base (oss-work/audit2fix/demat.py), framed --kind hookah: photos7-2026-11-29.sql

@@ -662,8 +662,9 @@ class TestAudit2Photos(unittest.TestCase):
         self.assertNotIn("colours", json.loads(r["OSS-110021"][8]))   # the shop's own save stands
         for sku in ("OSS-140001", "OSS-140004"):
             self.assertEqual((r[sku][5], json.loads(r[sku][9])), (1440, {"photo": "own", "stamp": "shelf"}))
-        for sku in ("OSS-140041", "OSS-140055", "OSS-140070"):
-            self.assertEqual(json.loads(r[sku][9]), {"photo": "own", "stamp": "shelf"})
+        self.assertEqual(json.loads(r["OSS-140055"][9]), {"photo": "own", "stamp": "shelf"})
+        for sku in ("OSS-140041", "OSS-140070"):   # held by design review (clear glass reads solid): untouched
+            self.assertEqual(json.loads(r[sku][9]), {"photo": "own", "photo_full": True, "photo_label": "replace", "stamp": "shelf"})
         self.assertEqual(r["OSS-110016"][2:4], (None, 0))   # price and stock as they were
         # the rollback headers put the photo columns back as they were live
         for t in files:

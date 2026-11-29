@@ -3045,9 +3045,9 @@
      },
      "photo": {
       "img": "hookah/hookah-smoky-base-steel-stem-in-a-clear-column-silver",
-      "status": "shop",
+      "status": "replace",
       "large": true,
-      "src": "photo:PXL_20261128_004355270 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
+      "src": "photo:PXL_20261128_004355270 (the shop's own photo, as taken: to be replaced)"
      },
      "shop": {
       "price_cents": {
@@ -5085,9 +5085,9 @@
      },
      "photo": {
       "img": "hookah/hookah-clear-base-slim-bronze-stem-bronze",
-      "status": "shop",
+      "status": "replace",
       "large": true,
-      "src": "photo:PXL_20261128_010859808 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
+      "src": "photo:PXL_20261128_010859808 (the shop's own photo, as taken: to be replaced)"
      },
      "shop": {
       "price_cents": {
