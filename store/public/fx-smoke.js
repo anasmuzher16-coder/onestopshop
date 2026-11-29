@@ -194,7 +194,9 @@ let ready = false, calming = false, chain = 0;   // calming: a deferred make is 
 // below are for it alone: Chromium compiles this shader in 1-5 ms, and deferring it there moved the context's creation into the taps
 // (allwaves, Chromium, final proof 2026-11-28: one wave stuck in each of 2 runs; the earlier timing passed). Elsewhere it keeps the
 // earlier timing: at once on a smoke page, otherwise once the air has started, never during a wave.
-const SLOW = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|OPR/.test(navigator.userAgent);
+// "Chrome/" is in every Chromium browser's agent (Edge, Opera, Samsung, Android WebView, headless) and in none on an iPhone: a bare
+// "Edg" also matched Edge for iPhone (EdgiOS), which is Safari's engine (breaker, 2026-11-28).
+const SLOW = /AppleWebKit/.test(navigator.userAgent) && !/Chrome\//.test(navigator.userAgent);
 function init() {
   if (ready) return; ready = true;
   if (!setup()) still();
