@@ -49,8 +49,8 @@
   },
   "ace/ace-techno-yellow": {
    "sku": "OSS-100107",
-   "method": "generated studio render of the Ace PDF p35 image (image generation, audited 1:1 against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind hookah",
-   "was": "CHECK (web photo, shishazone.ca; the Ace cut before it needs_original)",
+   "method": "generated studio render of the shop's own photo of this hookah (IMG_0771; batch 2 b2-P005, image generation, audited 1:1 against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind hookah",
+   "was": "generated studio render of the Ace PDF p35 image (deploy 6): Ace's amber base, not the shop's olive-green base (audit 2, 2026-11-29)",
    "was_scale": 2.207,
    "date": "2026-11-29",
    "lw": 1440,
@@ -62,12 +62,12 @@
     380
    ],
    "files": {
-    "ace-techno-yellow-l.webp": "8de53cd0dde117db0673475e05c4f3de790591ca96784bc489e953f801e2f3d9",
-    "ace-techno-yellow.webp": "da2d2566879d453df542ddb718982046fb84feb0ee4c2361f57dc774405f76a4",
-    "ace-techno-yellow-m.webp": "b165e8ab97c0df04f027b03b4bb869bc638e20b7021d7aea3ce277de2fec80eb",
-    "ace-techno-yellow-s.webp": "ed24c6c621b883a22be33b122085f07779474034fa2e8a9327f61608bf508328"
+    "ace-techno-yellow-l.webp": "41ce697c936fbbc933a2ab6e066e610324d7ba4b1d00433d3761bf20e8b117fe",
+    "ace-techno-yellow.webp": "6ffbace89ce429e488fcc0da71f10e80687c4ba8482e68266ce3d9b56750ccae",
+    "ace-techno-yellow-m.webp": "6a3b4a31ab38eeecfec07c1d1b0648973e4542ea26c334b3dbb18a2eadd76068",
+    "ace-techno-yellow-s.webp": "644b5d9e58ebe2272c868a2a00dad4b1e634c1d41880b0d51c2bc7fed77a3edd"
    },
-   "review": "accuracy audit ACCURATE (oss-work/gen/audit/AUDIT.csv); deploy 6 check on coal, bone and cobalt",
+   "review": "accuracy audit ACCURATE (oss-work/gen/audit/batch2/AUDIT-batch2.csv); audit 2 check on cobalt, chartreuse, coal and bone",
    "source_sha256": "569b9fe06ca7a352ebe12742252c623820d31bc811781bb6b6f6d0d035120c2e"
   },
   "ace/ace-techno-red": {

@@ -1562,6 +1562,45 @@ class TestTruthFixes(unittest.TestCase):
         for skip in ("OSS-140049", "OSS-9661", "OSS-9662", "OSS-9663", "OSS-9664", "OSS-140013", "OSS-140073", "OSS-120025"):
             self.assertNotIn(skip, "\n".join(body))
 
+    def test_audit2_file_is_the_generator_output_and_touches_no_price_stock_or_switch(self):
+        text = self.T.OUT2.read_text(encoding="utf-8")
+        self.assertEqual(text, self.T.live_sql2())
+        body = [l for l in text.splitlines() if l and not l.startswith("--")]
+        for l in body:
+            if l.startswith("UPDATE"):
+                self.assertNotRegex(l.split(" WHERE ")[0], r"\b(price_cents|stock|active|listed|availability|weight_g|cost_cents)\s*=")
+        self.assertNotIn("DELETE", "\n".join(body))
+        for skip in ("OSS-9661", "OSS-9662", "OSS-9663", "OSS-9664", "OSS-9117", "OSS-9312"):   # left for the owner
+            self.assertNotIn(skip, "\n".join(body))
+        self.assertTrue(all(" tin" not in new for _, new, _ in self.T.DESC2.values()))
+        rows = {r["sku"]: r for r in K.desired_rows("charcoal-foil", self.m["charcoal-foil"])}
+        self.assertEqual(rows["OSS-9126"]["shop"]["name"], "Coco Nara Charcoal Cubes, 120 pieces")
+        self.assertEqual(json.loads(rows["OSS-9126"]["sup"]["facts_known"])["shape"], "Cube")
+        self.assertEqual(rows["OSS-9126"]["shop"]["price_cents"], 1499)   # the price is not touched
+
+    def test_audit2_file_runs_twice_and_leaves_shop_saves(self):
+        db = sqlite3.connect(":memory:")
+        db.execute("CREATE TABLE products (sku TEXT PRIMARY KEY, name TEXT, note TEXT, supplier_ref TEXT, variant_label TEXT, details TEXT, facts_known TEXT, updated_at TEXT)")
+        db.execute("CREATE TABLE audit_log (id INTEGER PRIMARY KEY, actor TEXT, action TEXT, target TEXT, before TEXT, after TEXT, at TEXT)")
+        D = self.T.DESC2
+        db.execute("INSERT INTO products VALUES ('OSS-9126', 'Coco Nara Charcoal, 120 tablets', 'Box of 120 charcoal tablets', 'Coco Nara Charcoal, 120 tablets', '120 tablets', ?, ?, '')",
+                   (json.dumps({"variant": "120 tablets", "shape": "Tablet", "description": D["OSS-9126"][0]}), json.dumps({"shape": "Tablet"})))
+        db.execute("INSERT INTO products VALUES ('OSS-9641', 'Laziz', '', '', '', ?, '{}', '')", (json.dumps({"description": D["OSS-9641"][0]}),))
+        db.execute("INSERT INTO products VALUES ('OSS-9642', 'Laziz', '', '', '', ?, '{}', '')", (json.dumps({"description": "The shop's own words"}),))
+        db.execute("INSERT INTO audit_log (actor, action, target, after) VALUES ('shop', 'product.info', 'OSS-9126', '{\"note\": \"Box of 120 charcoal tablets\"}')")
+        sql = self.T.OUT2.read_text(encoding="utf-8")
+        db.executescript(sql)
+        first = db.execute("SELECT * FROM products ORDER BY sku").fetchall()
+        n = db.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0]
+        db.executescript(sql)
+        self.assertEqual([r[:7] for r in db.execute("SELECT * FROM products ORDER BY sku").fetchall()], [r[:7] for r in first])
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0], n)
+        r = {x[0]: x for x in first}
+        self.assertEqual(r["OSS-9126"][1:5], ("Coco Nara Charcoal Cubes, 120 pieces", "Box of 120 charcoal tablets", "Coco Nara Charcoal Cubes, 120 pieces", "120 pieces"))   # the shop's note stays
+        self.assertEqual(json.loads(r["OSS-9126"][5])["shape"], "Cube")
+        self.assertEqual(json.loads(r["OSS-9641"][5])["description"], D["OSS-9641"][1])
+        self.assertEqual(json.loads(r["OSS-9642"][5])["description"], "The shop's own words")
+
     def test_live_file_fixes_old_rows_leaves_shop_edits_and_runs_twice(self):
         db = sqlite3.connect(":memory:")
         db.execute("CREATE TABLE products (sku TEXT PRIMARY KEY, name TEXT, note TEXT, supplier_id TEXT, supplier_ref TEXT, variant_label TEXT, img TEXT, img_lw INTEGER, details TEXT, facts_known TEXT, swatch_hex TEXT, photo_ver INTEGER, price_cents INTEGER, stock INTEGER, active INTEGER, updated_at TEXT)")

@@ -86,6 +86,10 @@ export const SEED_FILES = [
   "catalog/live/photos6-2026-11-29.sql",         // run twice: proves it is safe twice
   "catalog/live/truth-fixes-2026-11-28.sql",     // the shop photos are the truth: facts read off the shop's photos (names, notes, labels, descriptions; OSS-9116's 33 mm box photo); guarded on the old values
   "catalog/live/truth-fixes-2026-11-28.sql",     // run twice: proves it is safe twice
+  "catalog/live/audit2-fixes-2026-11-29.sql",    // audit 2: OSS-9126 cubes, 120 pieces; Laziz descriptions say a clear plastic jar, not a tin; guarded on the old values
+  "catalog/live/audit2-fixes-2026-11-29.sql",    // run twice: proves it is safe twice
+  "catalog/live/photos7-2026-11-29.sql",         // audit 2 photos: six Ace bowls get the shop's cut-out as main photo; 140041/55/70 hookah-gen lines; Steamulation 140001/140004 shop photos; guarded on img
+  "catalog/live/photos7-2026-11-29.sql",         // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 

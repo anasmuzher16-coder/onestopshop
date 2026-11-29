@@ -135,10 +135,10 @@ W_MINI = "https://www.5starhookah.com/products/steamulation-mini-gen-2-hookah"
 # (name, family id or None, where the name comes from, [(photo, colour, web page or None)], reason, group or None)
 HOOKAHS = [
     ("Steamulation Mini Gen II", None, "Steamulation Mini engraved on the collar",
-     [("IMG_0686", "Silver Metallic", W_MINI), ("IMG_0693", "Gold Metallic", W_MINI),
+     [("IMG_0686", "Silver Metallic", None), ("IMG_0693", "Gold Metallic", W_MINI),
       ("IMG_0694", "White Matt", "https://www.thepremiumway.com.au/products/steamulation-mini-gen-2-white-matt")], EXACT, None),
     ("Steamulation Pro X II", None, "PRO X engraved on the stem, S logo on the base",
-     [("IMG_0711", "White Matt", "https://www.hookahvault.com/products/steamulation-pro-x-2-white-matt")], EXACT, None),
+     [("IMG_0711", "White Matt", None)], EXACT, None),
     ("Contraband Kingpin", None, "CONTRABAND on the collar; the red veined stem matched to the maker's Kingpin",
      [("IMG_0701", "Red", None)], EXACT, None),
     ("Contraband Scarface", None, "SCARFACE on the stem, CONTRABAND on the collar",
@@ -466,8 +466,13 @@ CLEANED_GEN = {"PXL_20261128_005254462", "PXL_20261128_005129760", "PXL_20261128
                "PXL_20261128_010014453", "PXL_20261128_010659855", "PXL_20261128_010607074", "PXL_20261128_010629514",
                "PXL_20261128_010735826", "PXL_20261128_012145739", "IMG_0759",
                "PXL_20261128_005704432", "IMG_0756", "PXL_20261128_011052595",
-               "PXL_20261128_005212636", "IMG_0735", "IMG_0682", "PXL_20261128_011508060"}   # owner's choice (2026-11-28): held photos re-rendered by image generation on a plain studio background from the shop's own photo, checked against it, cut out and framed (frame_cutouts.py --kind hookah): hookah-gen-2026-11-28.sql
-CLEANED = CLEANED_FIRST | CLEANED_A | CLEANED_B | CLEANED_A3 | CLEANED_A2 | CLEANED_C1 | CLEANED_C2 | CLEANED_CREW3 | CLEANED_C5 | CLEANED_C6 | CLEANED_C7 | CLEANED_C8 | CLEANED_C9 | CLEANED_C10 | CLEANED_C11 | CLEANED_C12 | CLEANED_SP | CLEANED_GEN
+               "PXL_20261128_005212636", "IMG_0735", "IMG_0682", "PXL_20261128_011508060",
+               "PXL_20261128_004355270", "PXL_20261128_005618124", "PXL_20261128_010859808"}   # owner's choice (2026-11-28): held photos re-rendered by image generation on a plain studio background from the shop's own photo, checked against it, cut out and framed (frame_cutouts.py --kind hookah): hookah-gen-2026-11-28.sql
+# Audit 2 (2026-11-29): the maker's web photos did not match the shop's own units (OSS-140001: silver base with black
+# stripes; OSS-140004: frosted white base, single side port), so the shop's photos replace them: rembg cut, the display mat
+# masked off below the base (oss-work/audit2fix/demat.py), framed --kind hookah: photos7-2026-11-29.sql
+CLEANED_AUDIT2 = {"IMG_0686", "IMG_0711"}
+CLEANED = CLEANED_AUDIT2 | CLEANED_FIRST | CLEANED_A | CLEANED_B | CLEANED_A3 | CLEANED_A2 | CLEANED_C1 | CLEANED_C2 | CLEANED_CREW3 | CLEANED_C5 | CLEANED_C6 | CLEANED_C7 | CLEANED_C8 | CLEANED_C9 | CLEANED_C10 | CLEANED_C11 | CLEANED_C12 | CLEANED_SP | CLEANED_GEN
 
 
 def photo_name(name: str, colour: str) -> str:
@@ -484,7 +489,7 @@ def families():
         for photo, colour, web in shots:
             reason = why
             variants.append({"key": f"{fid}#{slug(colour)}", "photo_file": photo, "web": web, "clean": photo in CLEANED or photo in CUT_B3 or photo in GEN_B3 or photo in GEN_REPLACE_B3,
-                             "gen": photo in CLEANED_GEN or photo in GEN_B3 or photo in GEN_REPLACE_B3, "cut": photo in CUT_B3, "sku_pin": B3_SKU.get(f"{photo}#{colour}", B3_SKU.get(photo)),
+                             "gen": photo in CLEANED_GEN or photo in GEN_B3 or photo in GEN_REPLACE_B3, "cut": photo in CUT_B3 or photo in CLEANED_AUDIT2, "sku_pin": B3_SKU.get(f"{photo}#{colour}", B3_SKU.get(photo)),
                              "colour": cell(colour, f"photo:{photo} (the shop's own photo)" + (f"; web:{web}" if web else "")),
                              "swatch_hex": cell(HEX[colour], f"rule: chip colour for '{colour}'"),
                              "confirm": cell(reason, RULE if reason else None),

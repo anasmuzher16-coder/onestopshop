@@ -49,6 +49,18 @@ MASTER = [
     ("shop-hoses", "hose-khalil-maamoon-disposable-hose", "OSS-120003", ("colour",), "Red", COLOUR_120003, T120003),
     ("shop-hoses", "hose-khalil-maamoon-disposable-hose", "OSS-120003", ("swatch_hex",), "#c2262e", "#f3f1ea", T120003 + "; the chip draws the clear white tube"),
 ]
+# Audit 2 (2026-11-29, C:\\dev\\oss-work\\audit2\\ISSUES.csv, one sheet per SKU beside it): the clear-cut fact fixes the owner's
+# brief named, written to catalog/live/audit2-fixes-2026-11-29.sql (the 2026-11-28 file is already live and stays as it ran)
+OUT2 = C.CATALOG / "live" / "audit2-fixes-2026-11-29.sql"
+ACTION2 = "audit2-fixes-2026-11-29"
+T9126 = f"truth:OSS-9126 box photo (box art shows cubes; reads '120 PIECES OF ART'); {RULING}"
+MASTER2 = [
+    ("charcoal-foil", "charcoal-oss-9126", None, ("supplier_ref",), "Coco Nara Charcoal, 120 tablets", "Coco Nara Charcoal Cubes, 120 pieces", T9126),
+    ("charcoal-foil", "charcoal-oss-9126", None, ("facts", "shape"), "Tablet", "Cube", T9126),
+    ("charcoal-foil", "charcoal-oss-9126", "OSS-9126", ("label",), "120 tablets", "120 pieces", T9126),
+    ("charcoal-foil", "charcoal-oss-9126", "OSS-9126", ("shop", "display_name"), "Coco Nara Charcoal, 120 tablets", "Coco Nara Charcoal Cubes, 120 pieces", T9126),
+    ("charcoal-foil", "charcoal-oss-9126", "OSS-9126", ("shop", "note"), "Box of 120 charcoal tablets. In-store pickup only.", "Box of 120 charcoal cubes. In-store pickup only.", T9126),
+]
 # the family's flags: the answered question goes, what the photo settled is said, and what it raised is asked
 FLAGS = {("charcoal-foil", "charcoal-oss-9116"): (
     ["NEEDS SHOP: Confirm 38 mm"],
@@ -61,13 +73,15 @@ _IDN, _IDE = "shop:intake display name, verified (UNVERIFIED)", "shop:intake des
 WAS_SRC = [_L9116, _L9116, _L9116, _IDN, _IDE, _L9125, _L9125, _L9125, _IDN, _IDE,
            "shop:recording 2026-11-25 caption 'Zanobia disposable ice hose 63 inch'", "photo:IMG_0561 (the shop's shelf photo)",
            "rule: chip colour for 'Red'"]
+_L9126 = "list:oss-list-2026-11-23#lines 156, 158:text"
+WAS_SRC2 = [_L9126, _L9126, _L9126, "shop:intake display name, verified (VERIFIED x3)", _IDE]
 
 
 def before_truth(m):
     """A master as it was before this file's corrections (for tests that check earlier live files against the masters)."""
     import copy
     m = copy.deepcopy(m)
-    for (sup, fam, sku, path, old, new, src), was in zip(MASTER, WAS_SRC):
+    for (sup, fam, sku, path, old, new, src), was in zip(MASTER + MASTER2, WAS_SRC + WAS_SRC2):
         if sup == m["supplier"]["id"]:
             _, o, k = cell_at(m, fam, sku, path)
             o[k] = C.cell(old, was)
@@ -100,6 +114,32 @@ DESC = {
     "OSS-120003": (None, "A clear white disposable hose with a red handle, sealed in a red Khalil Maamoon bag.", "IMG_0561"),
 }
 
+# Laziz comes in a clear 250 g plastic jar with a black screw lid (the shop's photos, IMG_0506 and each pack photo): the word
+# 'tin' goes, nothing else in the writer's text changes
+LAZIZ_JAR = "the shop's Laziz jar photos (IMG_0506 and each flavour's pack photo)"
+DESC2 = {
+    "OSS-9126": ("Coco Nara charcoal, 120 pieces per box. One of our larger counts for people who go through coal quickly.",
+                 "Coco Nara charcoal cubes, 120 pieces per box. One of our larger counts for people who go through coal quickly.", "OSS-9126 box photo"),
+    "OSS-9641": ("Laziz Cherry, a sweet single-fruit flavour in tobacco-free herbal molasses. It comes in a round 250 g tin.",
+                 "Laziz Cherry, a sweet single-fruit flavour in tobacco-free herbal molasses. It comes in a clear 250 g plastic jar with a black screw lid.", LAZIZ_JAR),
+    "OSS-9642": ("Blackberry from Laziz's herbal range, tobacco-free. Packed in a 250 g tin.",
+                 "Blackberry from Laziz's herbal range, tobacco-free. Packed in a clear 250 g plastic jar.", LAZIZ_JAR),
+    "OSS-9643": ("Three Way Berries mixes three berry flavours into one Laziz herbal molasses. Tobacco-free, in a round 250 g tin.",
+                 "Three Way Berries mixes three berry flavours into one Laziz herbal molasses. Tobacco-free, in a clear 250 g plastic jar.", LAZIZ_JAR),
+    "OSS-9644": ("Laziz Mint, a straightforward mint in tobacco-free herbal molasses. The round tin holds 250 g.",
+                 "Laziz Mint, a straightforward mint in tobacco-free herbal molasses. The clear plastic jar holds 250 g.", LAZIZ_JAR),
+    "OSS-9645": ("Honeydew melon from Laziz, in the brand's tobacco-free herbal molasses. Sold in a 250 g tin.",
+                 "Honeydew melon from Laziz, in the brand's tobacco-free herbal molasses. Sold in a clear 250 g plastic jar.", LAZIZ_JAR),
+    "OSS-9646": ("Lemon Ice pairs lemon with a cool finish, from Laziz's tobacco-free herbal range. A 250 g round tin.",
+                 "Lemon Ice pairs lemon with a cool finish, from Laziz's tobacco-free herbal range. A clear 250 g plastic jar.", LAZIZ_JAR),
+    "OSS-9647": ("Margarita Lemon from Laziz, a cocktail-inspired citrus flavour. Tobacco-free herbal molasses in a 250 g tin.",
+                 "Margarita Lemon from Laziz, a cocktail-inspired citrus flavour. Tobacco-free herbal molasses in a clear 250 g plastic jar.", LAZIZ_JAR),
+    "OSS-9648": ("Laziz Vanilla, a soft, sweet single flavour in tobacco-free herbal molasses. The tin holds 250 g.",
+                 "Laziz Vanilla, a soft, sweet single flavour in tobacco-free herbal molasses. The clear plastic jar holds 250 g.", LAZIZ_JAR),
+    "OSS-9650": ("Grape with mint from Laziz, made as a tobacco-free herbal molasses. Packed in a 250 g tin.",
+                 "Grape with mint from Laziz, made as a tobacco-free herbal molasses. Packed in a clear 250 g plastic jar.", LAZIZ_JAR),
+}
+
 
 def q(v):
     return K.q(v)
@@ -116,7 +156,7 @@ def cell_at(m, fam, sku, path):
 def masters():
     """Write the truth cells into the masters. Each cell must hold the old value (or already the new one with its truth source)."""
     changed = {}
-    for sup, fam, sku, path, old, new, src in MASTER:
+    for sup, fam, sku, path, old, new, src in MASTER + MASTER2:
         m = changed.get(sup) or C.load_master(sup)
         _, o, k = cell_at(m, fam, sku, path)
         if o[k]["v"] == new and o[k]["src"] == src:
@@ -144,7 +184,7 @@ def masters():
 def descriptions(path=DESC_FILE):
     rows = json.loads(Path(path).read_text(encoding="utf-8"))
     by = {r["sku"]: r for r in rows}
-    for sku, (old, new, photo) in DESC.items():
+    for sku, (old, new, photo) in {**DESC, **DESC2}.items():
         r = by.get(sku)
         if r is None:
             r = {"sku": sku, "category": "truth", "description": new}
@@ -330,11 +370,77 @@ def live_sql():
     return head + "\n".join(statements()) + "\n-- Fields left alone: the shop's word (empty: every fix landed)\n" + report_select() + "\n"
 
 
+NOTE_9126 = {"Box of 120 charcoal tablets": "Box of 120 charcoal cubes",
+             "Box of 120 charcoal tablets. In-store pickup only.": "Box of 120 charcoal cubes. In-store pickup only."}
+NAME_9126 = ("Coco Nara Charcoal, 120 tablets", "Coco Nara Charcoal Cubes, 120 pieces")
+
+
+def statements2():
+    s = ["-- OSS-9126 Coco Nara: cubes, '120 PIECES' as printed on the box (the box photo shows three cubes)"]
+    s += [x.replace("'truth-fixes-2026-11-28'", q(ACTION2)) for x in rename("OSS-9126", *NAME_9126)]
+    for old, new in NOTE_9126.items():
+        s.append(upd("OSS-9126", f"note = {q(new)}", f"note = {q(old)}", shop=("note",)))
+    s.append(upd("OSS-9126", jset("details", "variant", "120 pieces"), f"json_valid(details) AND {js('details', 'variant')} = '120 tablets'"))
+    s.append(upd("OSS-9126", jset("details", "shape", "Cube"), f"json_valid(details) AND {js('details', 'shape')} = 'Tablet'"))
+    s.append(upd("OSS-9126", f"supplier_ref = {q(NAME_9126[1])}", f"supplier_ref = {q(NAME_9126[0])}"))
+    s.append(upd("OSS-9126", "variant_label = '120 pieces'", "variant_label = '120 tablets'"))
+    s.append(upd("OSS-9126", jset("facts_known", "shape", "Cube"), f"json_valid(facts_known) AND {js('facts_known', 'shape')} = 'Tablet'"))
+    s.append("-- Descriptions: OSS-9126 says cubes; Laziz OSS-9641..9648 and 9650 come in a clear plastic jar, not a tin (the wording only)")
+    for sku in DESC2:
+        s.append(upd(sku, jset("details", "description", DESC2[sku][1]), f"json_valid(details) AND {js('details', 'description')} = {q(DESC2[sku][0])}"))
+    return s
+
+
+def report_select2():
+    d = js("details", "description")
+    checks = [
+        ("OSS-9126", "name", f"(name IS NOT {q(NAME_9126[1])} OR {saved('OSS-9126', 'name')})"),
+        ("OSS-9126", "note", f"(note NOT IN ({', '.join(q(x) for x in NOTE_9126.values())}) OR {saved('OSS-9126', 'note')})"),
+        ("OSS-9126", "shape", f"{js('details', 'shape')} IS NOT 'Cube'"),
+        *[(sku, "description", f"{d} IS NOT {q(DESC2[sku][1])}") for sku in DESC2],
+    ]
+    cases = " || ".join(f"CASE WHEN sku = {q(sku)} AND {cond} THEN {q(field + ' ')} ELSE '' END" for sku, field, cond in checks)
+    skus = ", ".join(q(x) for x in dict.fromkeys(c[0] for c in checks))
+    return (f"SELECT sku, trim(fields) AS fields_left_alone FROM (SELECT sku, {cases} AS fields FROM products WHERE sku IN ({skus})) "
+            "WHERE fields <> '' ORDER BY sku;")
+
+
+HEADER2 = """-- Audit 2 (2026-11-29): the clear-cut fact fixes from the site-wide inaccuracy audit (C:\\dev\\oss-work\\audit2\\ISSUES.csv, one
+-- sheet per SKU beside it). Owner's rules: the shop's own photos are the truth, 1:1 products, no false advertising, never a
+-- price or a stock count, never an invented fact. Written by store/tools/catalog/live_truth.py, which also writes the same
+-- facts into the charcoal master (source 'truth:...', kept over a rebuild by catlib.carry_truth) and the writer's descriptions.
+--   OSS-9126    Coco Nara: the box shows cubes and reads '120 PIECES': name 'Coco Nara Charcoal Cubes, 120 pieces', note,
+--               label, shape Cube (the Shape filter), and the description says cubes. Same pattern as OSS-9125
+--               (truth-fixes-2026-11-28.sql).
+--   OSS-9641..9648, 9650  Laziz: 'tin' -> a clear 250 g plastic jar (as OSS-9649 already says): the description's wording only.
+-- Not here (asked of the owner): OSS-9661..9664 tin or tub, and every other audit row the brief left out.
+-- Names, descriptions and fields only: never a price, a stock count or an on/off switch. Every UPDATE holds only while the
+-- field still has the old value, and a name or note only while the shop has never saved that field in the back office
+-- (audit_log): the shop's word always stands. The SELECT at the end lists each field left alone ("fields_left_alone";
+-- empty = every fix landed). Safe to run twice: a second run changes nothing.
+--
+-- Rollback (unguarded: run only to undo this file; updated_at moves on):
+%s
+"""
+
+
+def rollback2():
+    r = [f"UPDATE products SET name = {q(NAME_9126[0])}, note = replace(note, 'charcoal cubes', 'charcoal tablets'), supplier_ref = {q(NAME_9126[0])}, variant_label = '120 tablets', details = json_set(details, '$.variant', '120 tablets', '$.shape', 'Tablet'), facts_known = json_set(facts_known, '$.shape', 'Tablet') WHERE sku = 'OSS-9126' AND name = {q(NAME_9126[1])};"]
+    for sku in DESC2:
+        r.append(f"UPDATE products SET details = json_set(details, '$.description', {q(DESC2[sku][0])}) WHERE sku = {q(sku)} AND json_extract(details, '$.description') = {q(DESC2[sku][1])};")
+    return "\n".join("--   " + x for x in r)
+
+
+def live_sql2():
+    return HEADER2 % rollback2() + "\n".join(statements2()) + "\n-- Fields left alone: the shop's word (empty: every fix landed)\n" + report_select2() + "\n"
+
+
 def main():
     sup = masters()
     n = descriptions()
     OUT.write_text(live_sql(), encoding="utf-8", newline="\n")
-    print(f"masters changed: {sup or 'none (already done)'}; descriptions.sql: {n} descriptions; wrote {OUT}")
+    OUT2.write_text(live_sql2(), encoding="utf-8", newline="\n")
+    print(f"masters changed: {sup or 'none (already done)'}; descriptions.sql: {n} descriptions; wrote {OUT} and {OUT2}")
 
 
 if __name__ == "__main__":

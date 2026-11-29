@@ -11,7 +11,7 @@
    "id": "shop-hookahs-2026-11-27",
    "kind": "shop photos",
    "file": "IMG_0670..IMG_0715 (hookahs on the counter) + the 2026-11-28 batch (IMG_0672..IMG_0759, PXL_20261128_*, standing) + the One stop batch 2 folder (PXL_20261128_23*, PXL_20261129_*, standing)",
-   "sha256": "3c9ed176c966495f1328d8006a26d9c2ba64761b2c12f1fa8313ff4dd81eab16",
+   "sha256": "e0a0826ad8d7b2bb3a172085305fb3ea6de829b7d813e292539a81891394eb79",
    "products": 193,
    "edition": "Shop hookah photos on the counter, Google Drive 2026-11-27",
    "received": "2026-11-27"
@@ -59,7 +59,7 @@
      },
      "colour": {
       "v": "Silver Metallic",
-      "src": "photo:IMG_0686 (the shop's own photo); web:https://www.5starhookah.com/products/steamulation-mini-gen-2-hookah"
+      "src": "photo:IMG_0686 (the shop's own photo)"
      },
      "confirm": {
       "v": "identified by the hookah council (brand on the piece, model and colour matched to the maker's photo): check model and colour",
@@ -67,10 +67,9 @@
      },
      "photo": {
       "img": "hookah/steamulation-mini-gen-ii-silver-metallic",
-      "status": "ready",
-      "large": false,
-      "src": "web:https://www.5starhookah.com/products/steamulation-mini-gen-2-hookah (cut out, framed like the Ace hookahs)",
-      "web_src": "https://www.5starhookah.com/products/steamulation-mini-gen-2-hookah"
+      "status": "shop",
+      "large": true,
+      "src": "photo:IMG_0686 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
      },
      "shop": {
       "price_cents": {
@@ -246,7 +245,7 @@
      },
      "colour": {
       "v": "White Matt",
-      "src": "photo:IMG_0711 (the shop's own photo); web:https://www.hookahvault.com/products/steamulation-pro-x-2-white-matt"
+      "src": "photo:IMG_0711 (the shop's own photo)"
      },
      "confirm": {
       "v": "identified by the hookah council (brand on the piece, model and colour matched to the maker's photo): check model and colour",
@@ -254,10 +253,9 @@
      },
      "photo": {
       "img": "hookah/steamulation-pro-x-ii-white-matt",
-      "status": "ready",
-      "large": false,
-      "src": "web:https://www.hookahvault.com/products/steamulation-pro-x-2-white-matt (cut out, framed like the Ace hookahs)",
-      "web_src": "https://www.hookahvault.com/products/steamulation-pro-x-2-white-matt"
+      "status": "shop",
+      "large": true,
+      "src": "photo:IMG_0711 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
      },
      "shop": {
       "price_cents": {
@@ -3047,9 +3045,9 @@
      },
      "photo": {
       "img": "hookah/hookah-smoky-base-steel-stem-in-a-clear-column-silver",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:PXL_20261128_004355270 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:PXL_20261128_004355270 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
      },
      "shop": {
       "price_cents": {
@@ -4027,9 +4025,9 @@
      },
      "photo": {
       "img": "hookah/hookah-green-ribbed-base-chrome-stem-green",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:PXL_20261128_005618124 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:PXL_20261128_005618124 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
      },
      "shop": {
       "price_cents": {
@@ -5087,9 +5085,9 @@
      },
      "photo": {
       "img": "hookah/hookah-clear-base-slim-bronze-stem-bronze",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:PXL_20261128_010859808 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:PXL_20261128_010859808 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
      },
      "shop": {
       "price_cents": {

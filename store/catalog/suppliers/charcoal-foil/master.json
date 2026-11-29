@@ -4004,8 +4004,8 @@
    "family_id": "charcoal-oss-9126",
    "category": "charcoal",
    "supplier_ref": {
-    "v": "Coco Nara Charcoal, 120 tablets",
-    "src": "list:oss-list-2026-11-23#lines 156, 158:text"
+    "v": "Coco Nara Charcoal Cubes, 120 pieces",
+    "src": "truth:OSS-9126 box photo (box art shows cubes; reads '120 PIECES OF ART'); owner 2026-11-28: the shop photos are the truth"
    },
    "supplier_price_cents": {
     "v": null,
@@ -4029,8 +4029,8 @@
      "src": null
     },
     "shape": {
-     "v": "Tablet",
-     "src": "list:oss-list-2026-11-23#lines 156, 158:text"
+     "v": "Cube",
+     "src": "truth:OSS-9126 box photo (box art shows cubes; reads '120 PIECES OF ART'); owner 2026-11-28: the shop photos are the truth"
     },
     "material": {
      "v": null,
@@ -4059,8 +4059,8 @@
      "sku": "OSS-9126",
      "key": "legacy:OSS-9126",
      "label": {
-      "v": "120 tablets",
-      "src": "list:oss-list-2026-11-23#lines 156, 158:text"
+      "v": "120 pieces",
+      "src": "truth:OSS-9126 box photo (box art shows cubes; reads '120 PIECES OF ART'); owner 2026-11-28: the shop photos are the truth"
      },
      "photo": {
       "img": "oss-9126",
@@ -4073,8 +4073,8 @@
        "src": "shop:price list afc44477-text_2.txt lines 156, 158"
       },
       "display_name": {
-       "v": "Coco Nara Charcoal, 120 tablets",
-       "src": "shop:intake display name, verified (VERIFIED x3)"
+       "v": "Coco Nara Charcoal Cubes, 120 pieces",
+       "src": "truth:OSS-9126 box photo (box art shows cubes; reads '120 PIECES OF ART'); owner 2026-11-28: the shop photos are the truth"
       },
       "stock": {
        "v": 10,
@@ -4093,8 +4093,8 @@
        "src": "shop:it is on the shop's own price list"
       },
       "note": {
-       "v": "Box of 120 charcoal tablets. In-store pickup only.",
-       "src": "shop:intake description"
+       "v": "Box of 120 charcoal cubes. In-store pickup only.",
+       "src": "truth:OSS-9126 box photo (box art shows cubes; reads '120 PIECES OF ART'); owner 2026-11-28: the shop photos are the truth"
       }
      }
     }
