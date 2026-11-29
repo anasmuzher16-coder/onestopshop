@@ -3,7 +3,7 @@ import { route, navigate, navInfo, spotHere, canGoBack, setQuery, setSpotAnchor,
 import { parsePostal, pack, quote, money, days, MAX_QTY, fuelOn, orderTotals, taxRate, taxLabel, localArea, localDue, localEta, FREE_LOCAL_CENTS, SHOP_HOURS } from "./rates.js";
 import { accountView, afterRender, rewardCents, rewardRow, rewardFlag, rewardGone } from "./account.js";
 import { visitSource } from "./source.js";   // where the visit came from, sent with the order (back office report)
-import { shelfOf, ticked, heroPicks } from "./picks.js";
+import { shelfOf, ticked, heroPicks, orderable, cutOut, byTurns, distinct } from "./picks.js";
 import * as find from "./find.js";
 import * as finder from "./search.js";
 import { shopBand, soonBand, openLine, nowInWindsor, h12, DAYS } from "./band.js";   // the section band, the same markup the Worker writes into the HTML
@@ -84,7 +84,17 @@ function photoLabel(v) {
 // a number and its unit never part at the end of a line ("250 g", "72 cm"): one non-breaking space between them
 const nb = s => String(s).replace(/(\d)\s+(g|kg|cm|mm|ml|in|pcs?|sheets?)\b/gi, "$1 $2");
 const escN = s => nb(esc(s));
-const colourShot = (v, o = {}) => { const l = photoLabel(v); return shot(v, { ...o, alt: o.alt ? (l ? `${o.alt}. ${l}` : o.alt) : "" }) + (l ? `<span class="shot__tag shot__tag--tbd" aria-hidden="true">${esc(l)}</span>` : ""); };
+// A colour with no photo of its own shows the family's main photo (or the nearest colour that has one), labelled "Shown in
+// <colour>" the way a family photo already is, never an empty tile (design review, 2026-11-28: a photo-less colour blanked the
+// product photo). The stand-in keeps the colour's own sku, name, price and stock; only the picture is borrowed.
+function standIn(v) {
+  if (!v || v.img || !v.family) return null;
+  const fam = familyOf(v), at = fam.indexOf(v), withImg = fam.filter(x => x.img);
+  const from = withImg.find(x => x.lead) || withImg.sort((a, b) => Math.abs(fam.indexOf(a) - at) - Math.abs(fam.indexOf(b) - at))[0];
+  return from ? { ...v, img: from.img, lw: from.lw, iv: from.iv, photo: from.photo, dark: from.dark, more: [], facts: { ...(from.facts || {}) }, details: { ...(v.details || {}), photo: "", box_sku: "" }, shownIn: from.facts && from.facts.photo === "family" ? from.facts.shown_in || "another colour" : from.named && from.colour ? from.colour : "another colour", replace: photoLabel(from) === "Photo to be replaced" } : null;
+}
+const pictured = v => standIn(v) || v;   // what the tile actually shows (its photo-full look follows the borrowed photo)
+const colourShot = (v, o = {}) => { const s = standIn(v); if (s) v = s; const l = s ? `Shown in ${s.shownIn}${s.replace ? ", photo to be replaced" : ""}` : photoLabel(v); return shot(v,{ ...o, alt: o.alt ? (l ? `${o.alt}. ${l}` : o.alt) : "" }) + (l ? `<span class="shot__tag shot__tag--tbd" aria-hidden="true">${esc(l)}</span>` : ""); };
 function cleanCart(x) {
   if (!Array.isArray(x)) return [];
   const qty = new Map();
@@ -300,7 +310,7 @@ function cardHTML(p, i = 9) {
   return `
   <article class="card" data-tone="${tone}" ${p.family ? `data-family="${p.sku}"` : ""}>
     <a class="card__a" href="/p/${p.sku}" data-piece="${p.sku}">
-      <div class="tile ${fullTile(p) ? "tile--photo" : ""}">${colourShot(p, { small: true, eager: i < 2 })}${sticker(p)}</div>
+      <div class="tile ${fullTile(pictured(p)) ? "tile--photo" : ""}">${colourShot(p, { small: true, eager: i < 2 })}${sticker(p)}</div>
       <h3 class="card__name">${sh ? `${esc(sh.flavour)}<span class="sr">, ${escN(sh.line)}</span>` : escN(p.name)}</h3>${sh ? `<p class="card__maker" aria-hidden="true">${escN(sh.line)}</p>` : ""}
     </a>
     ${cardMeta(p)}${localOnly(p) && !PICKUP_ONLY ? `<p class="card__pick">Pickup or local delivery only</p>` : ""}
@@ -351,10 +361,21 @@ function soonShelf({ tone, obj, title = "Coming soon to the site.", lead }) {
 }
 const soonSection = c => soonShelf({ tone: c.tone, obj: c.id, lead: `Our ${SOON_NOUN[c.id] || c.name.toLowerCase()} are not online yet. Call the counter and we will check the shelf for you.` });
 function viewHome() {
-  // the first screen and the counter picks: the shop's ticked (in-store) hookahs with their own photo, one per family (public/picks.js, the Worker preloads the same first one)
-  // Counter picks show names, so a catalogue piece still waiting for its real name ("Hookah No. 26") is never one of them (design review, 2026-11-26)
-  const ranked = heroPicks(PRODUCTS, 40), stars = ranked.slice(0, 5), picks = ranked.slice(5).filter(realName).slice(0, 8);
-  for (const p of SHELF.filter(x => x.cat === "hookahs" && !x.dark && realName(x))) { if (picks.length >= 8) break; if (!picks.includes(p) && !stars.includes(p)) picks.push(p); }
+  // the first screen: what can be ordered leads, a "Price TBD" piece only fills in behind it (public/picks.js, the Worker preloads the same first one)
+  // Counter picks: the same rule, the pieces the first screen did not show, one from each section in turn; "Price TBD" hookahs
+  // only fill places nothing orderable can (design review, 2026-11-28). They show names, so a catalogue piece still waiting
+  // for its real name ("Hookah No. 26") is never one of them (design review, 2026-11-26)
+  const stars = heroPicks(PRODUCTS, 5);
+  // the section tiles: sections with something to order first (the big tile), "Price TBD" sections after; each shows a piece
+  // the first screen did not (design review, 2026-11-28: the same three photos ran hero, tiles and picks)
+  const tiles = CATEGORIES.map(shelfNow).filter(([, n]) => n).sort((a, b) => (b[2] > 0) - (a[2] > 0)).map(([c, n]) => {
+    const own = SHELF.filter(p => p.cat === c.id && !p.dark), lead = own.find(p => orderable(p) && cutOut(p) && !stars.includes(p)) || own.find(p => orderable(p) && cutOut(p)) || (c.id === "hookahs" && heroPicks(PRODUCTS.filter(p => p.cat === "hookahs"), 1)[0]) || own.find(p => p.img) || own[0];
+    return [c, n, lead]; });
+  const named = p => realName(p) && !stars.includes(p) && !tiles.some(t => t[2] === p) && !p.dark;
+  const picks = [...byTurns(distinct(SHELF.filter(p => named(p) && orderable(p) && cutOut(p)), [...stars, ...tiles.map(t => t[2])])), ...SHELF.filter(p => named(p) && orderable(p) && !cutOut(p)),
+    ...heroPicks(PRODUCTS, 40).filter(p => named(p) && !forSale(p)), ...SHELF.filter(p => named(p) && p.cat === "hookahs" && !forSale(p))].filter((p, i, l) => l.indexOf(p) === i).slice(0, 8);
+  // the first action goes to the section of the first piece in the first screen, when that piece can be ordered
+  const go = (forSale(stars[0]) && catById[stars[0].cat]) || CATEGORIES.map(shelfNow).find(([, n, sale]) => n && sale)?.[0] || catById.hookahs;
   const resin = SHELF.filter(p => p.dark && forSale(p));
   const SLABS = ["gilt", "cobalt", "ruby", "emerald", "teal"];
   const priceWord = p => p.state === "tbd" ? "price TBD" : whole(p.price);
@@ -364,25 +385,25 @@ function viewHome() {
     <div class="hero__stage">
       <div class="hero__slabs" aria-hidden="true">${stars.map((p, i) => `<span data-tone="${SLABS[i]}"></span>`).join("")}</div>
       <p class="hero__word" aria-hidden="true">Hookahs,</p>
-      <div class="hero__pieces">${stars.map((p, i) => `<a class="piece" href="/p/${p.sku}" style="--cm:${p.height || 72};--i:${i}" aria-label="${esc(p.name)}, ${priceWord(p)}">${shot(p, { eager: i < 3, use: "slab" })}${sticker(p)}</a>`).join("")}</div>
+      <div class="hero__pieces">${stars.map((p, i) => `<a class="piece${p.cat === "hookahs" ? "" : " piece--counter"}" href="/p/${p.sku}" style="--cm:${p.height || (p.cat === "hookahs" ? 72 : 34)};--i:${i}" aria-label="${esc(p.name)}, ${priceWord(p)}">${shot(p, { eager: i < 3, use: "slab" })}${sticker(p)}</a>`).join("")}</div>
       <p class="hero__word hero__word--comma" aria-hidden="true"><span>Hookahs</span>,</p>
     </div>
     <div class="hero__in">
       <h1 class="hero__h"><span class="hero__lead">Hookahs,</span> <span class="hero__rest">and everything that goes with them.</span></h1>
       <div class="hero__side">
         <p class="hero__p">${homeLine()}</p>
-        <div class="hero__cta"><a class="btn" href="/shop/hookahs">Shop hookahs</a><a class="btn btn--ghost" href="/shop">All ${SHELF.length} pieces</a></div>
+        <div class="hero__cta"><a class="btn" href="/shop/${go.id}">Shop ${esc(go.name.toLowerCase())}</a><a class="btn btn--ghost" href="/shop">All ${SHELF.length} pieces</a></div>
       </div>
     </div>
   </section>
   <section class="cats" aria-label="Shop by category">
-    ${defer(() => CATEGORIES.filter(c => SHELF.some(p => p.cat === c.id)).map((c, i) => { const n = SHELF.filter(p => p.cat === c.id).length; const lead = (c.id === "hookahs" && stars[0]) || SHELF.find(p => p.cat === c.id && !p.dark && p.img) || SHELF.find(p => p.cat === c.id && !p.dark);
+    ${defer(() => tiles.map(([c, n, lead], i) => {
       return `<a class="cat" data-tone="${c.tone}" href="/shop/${c.id}">${shot(lead, { small: i > 0, use: i ? "cat" : "cat1", cls: "cat__img" })}<span class="cat__name">${c.name}</span><span class="cat__n num">${n}</span></a>`; }).join(""))}
   </section>
   ${(() => { const waiting = CATEGORIES.filter(c => !SHELF.some(p => p.cat === c.id));   // sections whose stock is not on the site yet: one quiet line, never a tile (2026-11-24)
     const names = waiting.map(c => `<a class="link" href="/shop/${c.id}">${esc(c.name)}</a>`), list = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names.at(-1) : names[0];
     return waiting.length ? `<p class="cats__soon">${list}: no pieces online yet. Call <a class="link" href="tel:+15192552222">519-255-2222</a> and we will check the shelf for you.</p>` : ""; })()}  <section class="shelf">
-    <header class="shelf__head"><h2 class="h2">Counter picks</h2><a class="link" href="/shop/hookahs">All ${SHELF.filter(p => p.cat === "hookahs").length} hookahs</a></header>
+    <header class="shelf__head"><h2 class="h2">Counter picks</h2>${picks.every(p => p.cat === "hookahs") ? `<a class="link" href="/shop/hookahs">All ${SHELF.filter(p => p.cat === "hookahs").length} hookahs</a>` : `<a class="link" href="/shop">All ${SHELF.length} pieces</a>`}</header>
     <div class="grid">${picks.map((p, i) => card(p, i + 8)).join("")}</div>
   </section>
   ${tall.length >= 3 ? `<section class="lineup" aria-labelledby="lu-h">
@@ -502,7 +523,7 @@ function factsSpec(p, fam) {
           ${p.acc ? `${f.item_weight_g > 0 ? `<div><dt>Weight</dt><dd><span class="num">${f.item_weight_g < 1000 ? `${Math.round(f.item_weight_g)}&nbsp;g` : `${+(f.item_weight_g / 1000).toFixed(2)}&nbsp;kg`}</span></dd></div>` : ""}${f.material ? `<div><dt>Material</dt><dd>${esc(f.material)}</dd></div>` : ""}${f.features ? `<div><dt>Features</dt><dd>${esc(f.features)}</dd></div>` : ""}` : ""}
           ${catItem(p) && ticked(p) ? `<div><dt>Availability</dt><dd>In the shop</dd></div>` : ""}
           ${shopCols(p) ? `<div><dt>${p.family ? "In the shop" : "Colours"}</dt><dd>${esc(p.details.colours.join(", "))}</dd></div>` : ""}
-          ${!p.img ? `<div><dt>Photo</dt><dd>Photo coming soon</dd></div>` : p.family && f.photo === "family" ? `<div><dt>Photo</dt><dd>Shows another colour of this ${p.cat === "hookahs" ? "hookah" : "piece"}.</dd></div>` : ""}
+          ${!p.img ? `<div><dt>Photo</dt><dd>${standIn(p) ? `Shows another colour of this ${p.cat === "hookahs" ? "hookah" : "piece"}. This colour's photo is coming.` : "Photo coming soon"}</dd></div>` : p.family && f.photo === "family" ? `<div><dt>Photo</dt><dd>Shows another colour of this ${p.cat === "hookahs" ? "hookah" : "piece"}.</dd></div>` : ""}
           ${aceItem(p) ? `<div><dt>Supplier</dt><dd>Ace Hookah</dd></div>` : ""}
           <div><dt>Item</dt><dd class="num">${p.sku}</dd></div>
         </dl>
@@ -527,7 +548,7 @@ function viewProduct(sku) {
   const gi = galIndex(p), gn = photosOf(p).length, gp = photosOf(p)[gi];   // the photo shown (more photos of one item: products.img_more)
   return `
   <article class="pdp" data-tone="${toneOf(p)}" data-cat="${p.cat}">
-    <div data-stage="${p.sku}" class="pdp__tile tile ${fullTile(gp) ? "tile--photo" : ""}"${gn > 1 ? ` data-gal="${gi}"` : ""}>${colourShot(gp, { eager: true, alt: gi ? `${photoAlt(p)}, photo ${gi + 1} of ${gn}` : photoAlt(p) })}${sticker(p, { big: true })}${galleryHtml(p, gi)}</div>
+    <div data-stage="${p.sku}" class="pdp__tile tile ${fullTile(pictured(gp)) ? "tile--photo" : ""}"${gn > 1 ? ` data-gal="${gi}"` : ""}>${colourShot(gp, { eager: true, alt: gi ? `${photoAlt(p)}, photo ${gi + 1} of ${gn}` : photoAlt(p) })}${sticker(p, { big: true })}${galleryHtml(p, gi)}</div>
     <div class="pdp__info">
       <p class="crumb"><a href="/shop/${p.cat}">${c.name}</a></p>
       <h1 class="pdp__name${p.name.length > 30 ? " pdp__name--long" : ""}">${escN(p.name)}</h1>
@@ -623,7 +644,7 @@ function viewSet() {
         <h2 class="h3" id="pick-${slot}"><span class="num">${i + 1}</span> ${label}</h2>
         ${!setOpts(cat).length && slot === "hookah" ? `<p class="pick__none">Hookahs join sets once the shop sets their prices. <a class="link" href="/shop/hookahs">See the hookahs</a></p>`
           : !setOpts(cat).length && !OPTIONAL.has(slot) ? `<p class="pick__none">${esc(catById[cat]?.name || label)}: coming soon to the site. <a class="link" href="tel:+15192552222">Call the counter</a></p>` : ""}
-        <div class="pick__row" role="group" aria-label="${label}">${setOpts(cat).map(p => `<button class="pick__opt" type="button" data-set="${slot}" data-sku="${p.sku}" aria-pressed="${picks[i]?.sku === p.sku}" data-tone="${toneOf(p)}"><span class="tile">${shot(p, { small: true, use: "thumb" })}${sticker(p)}</span><span class="pick__name">${esc(p.name)}</span></button>`).join("")}</div>
+        <div class="pick__row" role="group" aria-label="${label}">${setOpts(cat).map(p => `<button class="pick__opt" type="button" data-set="${slot}" data-sku="${p.sku}" aria-pressed="${picks[i]?.sku === p.sku}" data-tone="${toneOf(p)}"><span class="tile">${colourShot(p, { small: true, use: "thumb" })}${sticker(p)}</span><span class="pick__name">${esc(p.name)}</span></button>`).join("")}</div>
       </section>`).join("")}</div>
     <aside class="set__sum" data-set-summary>${setSummary()}</aside>
   </div>`;
@@ -758,7 +779,7 @@ function viewCart() {
     ${news}
     <ul class="lines">${lines.map(({ product: p, qty }) => `
       <li class="line" data-tone="${toneOf(p)}">
-        <a class="line__tile tile ${fullTile(p) ? "tile--photo" : ""}" href="/p/${p.sku}" aria-label="${esc(p.name)}">${shot(p, { small: true, use: "thumb" })}</a>
+        <a class="line__tile tile ${fullTile(pictured(p)) ? "tile--photo" : ""}" href="/p/${p.sku}" aria-label="${esc(p.name)}">${colourShot(p, { small: true, use: "thumb" })}</a>
         <div class="line__body"><a class="line__name" href="/p/${p.sku}">${esc(p.name)}</a><p class="line__meta num">${p.sku}${PICKUP_ONLY ? "" : ` &middot; ${counterPay(p) ? `<b class="line__pick">Pickup only, paid in the shop</b>` : localOnly(p) ? `<b class="line__pick">${atCounter ? "Pickup with this order" : "Pickup or local delivery only"}</b>` : `${p.kg} kg`}`}${stockShort(p, qty) ? ` &middot; only ${stockFor(p)} in stock` : qty >= LINE_MAX && PICKUP_ONLY ? ` &middot; ${LINE_MAX} is the most for one online order` : ""}</p>
           <div class="qty"><button type="button" aria-label="One less ${esc(p.name)}" data-qty="${p.sku}" data-n="${qty - 1}">&minus;</button><span class="num" aria-live="polite">${qty}</span><button type="button" aria-label="One more ${esc(p.name)}" data-qty="${p.sku}" data-n="${qty + 1}" ${qty >= stockFor(p) ? "disabled" : ""}>+</button></div></div>
         <p class="line__price num">${money(p.price * qty)}</p>
@@ -923,7 +944,7 @@ function paintColour(tile, v, alt) {
   // label off early would resize the old photo while the new one decodes
   const done = () => { if (tile._paint !== token || !tile.isConnected) return;
     const olds = [...tile.querySelectorAll(":scope > .shot")], last = olds[olds.length - 1], had = olds.includes(document.activeElement);
-    tile.querySelectorAll(":scope > .shot__tag").forEach(t => t.remove()); tile.classList.toggle("tile--photo", fullTile(v)); img.classList.add("shot--in"); last.after(img); if (tag) img.after(tag);
+    tile.querySelectorAll(":scope > .shot__tag").forEach(t => t.remove()); tile.classList.toggle("tile--photo", fullTile(pictured(v))); img.classList.add("shot--in"); last.after(img); if (tag) img.after(tag);
     // the product photo is the zoom's button (fx-zoom.js arm): the new one keeps that, and keeps the keyboard's place
     const zoomable = img.matches("img.shot:not(.shot--drawn)");   // the zoom never opens a drawn stand-in (fx-zoom.js)
     if (zoomable && last.hasAttribute("tabindex")) { img.tabIndex = 0; img.setAttribute("role", "button"); img.setAttribute("aria-label", "Enlarge photo: " + img.alt); }
@@ -952,9 +973,16 @@ function pickColour(btn, focus) {
   stage.dataset.stage = v.sku;
   paintColour(stage, v, v.colour ? `${v.name}, ${v.colour}` : v.name);
   setGallery(stage, v);   // the extra angles belong to the colour they were shot for: the new colour's own, from its first photo
+  // a colour may carry its own description (read off the shop's photo of that colour, 2026-11-28): the words follow the colour shown
+  const desc = $(".pdp__desc"); if (desc) { desc.innerHTML = v.details?.description ? escN(v.details.description) : ""; desc.hidden = !v.details?.description; }
   const name = $("[data-colour-name]"); if (name) { name.textContent = v.named ? v.colour : ""; name.hidden = !v.named;   /* a colour the shop has not confirmed is never named as fact */ name.nextElementSibling.textContent = `${familyOf(v).indexOf(v) + 1} of ${familyOf(v).length}`; }
   // the address and the share link name the colour (set above); the page itself is the same piece, so history gets no new entry
 }
+// PHOTO_GUARD: product photos get no right-click menu and cannot be dragged off the page (owner, 2026-11-28). Only these pictures;
+// text and links elsewhere keep the browser's menu. Trade-off taken: a photo inside a link (cards, hero pieces, tiles) loses the
+// link's own menu ("open in new tab") on right-click and long-press too, since a menu there would also offer "Save image". The same pictures carry -webkit-touch-callout:none (styles.css).
+const PHOTO_GUARD = "img.shot, .gal__t img, .lu__img, .zoom__img";
+for (const t of ["contextmenu", "dragstart"]) document.addEventListener(t, e => { if (e.target.closest?.(PHOTO_GUARD)) e.preventDefault(); });
 // Arrow keys move through the colours like any radio group; Home and End jump to the ends.
 document.addEventListener("keydown", e => {
   const btn = e.target.closest?.("[role=radio][data-swatch]"); if (!btn) return;
@@ -1646,6 +1674,6 @@ window.addEventListener("routechange", () => {
   if (!navInfo().instant && document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const vt = document.startViewTransition(go); vt.ready.catch(() => {}); vt.finished.catch(() => {}); vt.updateCallbackDone?.catch(() => {}); } else go();
 });
 find.init({ PRODUCTS, esc, card, render, navigate, grid: shopGrid, defer, listed: listedFor });
-finder.init({ PRODUCTS, CATEGORIES, esc, shot, sticker, nowLedger, setQ: q => { state.q = q; } });
+finder.init({ PRODUCTS, CATEGORIES, esc, shot: (p, o) => standIn(p) ? colourShot(p, o) : shot(p, o), sticker, nowLedger, setQ: q => { state.q = q; } });
 render();
 if (spotHere()) putScroll(spotHere());   // a reload, or Back from another site, lands where you were

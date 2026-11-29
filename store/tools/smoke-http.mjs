@@ -19,6 +19,20 @@ const want = { "/": 200, "/shop": 200, "/shop/hookahs": 200, "/shop/nope": 404, 
   "/api/x": 404, "/admin": 200, "/privacy": 200, "/terms": 200, "/checkout": 200, "/order/WABC234": 200, "/order/nope": 404, "/app.js": 200, "/route.js": 200, "/img/pc/hookah00.webp": 200, "/nothing.png": 404 };
 for (const [p, code] of Object.entries(want)) { const { r } = await get(p); ok(r.status === code, `${p} gave ${r.status}, wanted ${code}`); }
 
+// product photos may not be embedded by other sites (owner, 2026-11-28; src/worker.js photoRefOk): a foreign Referer gets a 403,
+// no Referer (a direct visit, crawlers, link preview bots), this site, the store's workers.dev copies and search engines get the photo
+{ const pic = async ref => { const r = await fetch(B + "/img/pc/hookah00.webp", { headers: ref ? { Referer: ref } : {}, signal: AbortSignal.timeout(15000) }); await r.arrayBuffer(); return r; };
+  for (const [ref, code] of [["", 200], [B + "/p/OSS-100024", 200], ["https://onestopshop-store.anas-dev.workers.dev/", 200], ["https://abc12345-onestopshop-store.anas-dev.workers.dev/shop", 200],
+    ["https://www.google.com/", 200], ["https://images.google.ca/", 200], ["https://www.bing.com/images", 200],
+    ["https://example.com/stolen.html", 403], ["https://onestopshop-store.evil.workers.dev/", 403], ["https://anas-dev.workers.dev.evil.com/", 403], ["https://google.com.evil.net/", 403], ["https://google.attacker.com/", 403], ["https://www.google.co.uk/", 200], ["android-app://com.google.android.gm/", 200], ["not a url", 403]]) {
+    const r = await pic(ref); ok(r.status === code, `photo with Referer "${ref}" gave ${r.status}, wanted ${code}`);
+    if (code === 200) ok(/immutable/.test(r.headers.get("cache-control") || "") && /image\/webp/.test(r.headers.get("content-type") || ""), `photo with Referer "${ref}" keeps its year-long caching and type: ${r.headers.get("cache-control")} ${r.headers.get("content-type")}`); }
+  const other = await fetch(B + "/img/smoke-a.webp", { headers: { Referer: "https://example.com/" }, signal: AbortSignal.timeout(15000) }); await other.arrayBuffer();
+  ok(other.status === 200, "only product photos are guarded: a page image with a foreign Referer still loads: " + other.status);
+  const up = await fetch(B + "/api/photo/OSS-100024", { headers: { Referer: "https://example.com/" }, signal: AbortSignal.timeout(15000) }); await up.arrayBuffer();
+  ok(up.status === 403, "a back-office upload (/api/photo) is guarded the same way: " + up.status);
+  const fake = await fetch(B + "/img/pc/nope-not-here.webp", { signal: AbortSignal.timeout(15000) }); await fake.arrayBuffer(); ok(fake.status === 404, "a missing product photo is a 404: " + fake.status); }
+
 // the shop's questionnaire (2026-11-25): its private page, and a Send that only takes JSON, never a GET
 { const q = await get("/intake/ij9A2jg3vBRk"); ok(q.r.status === 200 && /Before the site goes live/.test(q.t) && q.r.headers.get("x-robots-tag") === "noindex, nofollow", "intake page: " + q.r.status);
   ok((await get("/intake/nope")).r.status === 404, "a wrong intake link is a 404");
@@ -132,8 +146,18 @@ ok(coal.every(p => p.ship === "pickup_only" && p.details.charcoal === true) && l
 ok(dura && dura.state === "tbd" && dura.price === null && dura.stock === 0 && dura.ship === "pickup_only" && dura.img === "shop/duracubes-coconut-charcoal-cubes-72-cubes" && dura.facts.photo === "own" && !("needs_confirm" in dura.facts) && !("confirm_why" in dura.facts),
   `the Duracubes 72 box: Price TBD, not counted, pickup only, the shop's photo, no internal notes: ${JSON.stringify(dura && { s: dura.state, p: dura.price, st: dura.stock, img: dura.img })}`);
 // (a stand-in photo of a similar pack, "Photo to be replaced", as live: tools/fixtures/pack-mains-live-2026-11-28.sql)
-// since catalog/live/pack-photos-2026-11-28.sql: 37 (the shop's own photos replaced 3 stand-ins and gave 6 boxes their first photo)
-ok(listed.filter(p => p.img && p.details.photo === "approved").length === 37 && listed.every(p => p.img ? ["approved", "replace"].includes(p.details.photo) : p.details.photo === "coming"), "37 charcoal photos on the listed items, stand-ins marked, the rest carry photo status coming");
+// since catalog/live/pack-photos-2026-11-28.sql: 37 (the shop's own photos replaced 3 stand-ins and gave 6 boxes their first photo);
+// since photos5-2026-11-28.sql: 38 (OSS-9142 Coco Fuego Jumbo Hexastar gets the shop's photo; its other mains are guarded on live stand-ins the seed does not hold);
+// since catalog/live/truth-fixes-2026-11-28.sql: 39 (OSS-9116 gets the shop's photo of its 33 mm box)
+ok(listed.filter(p => p.img && p.details.photo === "approved").length === 39 && listed.every(p => p.img ? ["approved", "replace"].includes(p.details.photo) : p.details.photo === "coming"), "39 charcoal photos on the listed items, stand-ins marked, the rest carry photo status coming");
+// the shop photos are the truth (owner 2026-11-28; catalog/live/truth-fixes-2026-11-28.sql): the facts read off the shop's photos
+{ const by = s => m.PRODUCTS.find(p => p.sku === s), z = by("OSS-9116"), c = by("OSS-9125"), k = by("OSS-120003");
+  ok(z && z.name === "Zanobia Charcoal Tablets, 100 tablets, 33 mm" && z.facts.size === "33 mm" && z.img === "oss-9116-33" && /33 mm/.test(z.details.description) && !/38/.test(z.name + z.note + z.details.description + z.details.variant),
+    `OSS-9116 is the 33 mm box, with the shop's photo of it: ${JSON.stringify(z && { n: z.name, s: z.facts.size, img: z.img })}`);
+  ok(c && c.name === "Cleopatra Charcoal Cubes, 72 pieces, 1 kg" && c.facts.shape === "Cube" && !/tablet/i.test(c.name + c.note + c.details.description), `OSS-9125 Cleopatra is cubes, 72 pieces, 1 kg: ${JSON.stringify(c && { n: c.name, s: c.facts.shape })}`);
+  const ice = ["OSS-120017", "OSS-120018", "OSS-120019"].map(by);
+  ok(ice.every(p => p && p.name === "Zanobia Disposable Hose"), "the Zanobia disposable hoses carry no 'Ice' (the bag has none): " + ice.map(p => p && p.name).join(" | "));
+  ok(k && k.colour === "Clear white with red handle" && /clear white/i.test(k.details?.description || ""), `OSS-120003's hose is clear white with a red handle, not red: ${JSON.stringify(k && { c: k.colour, d: k.details?.description })}`); }
 for (const p of coal.filter(x => x.img)) { const r = await fetch(B + `/img/pc/${p.img}-s.webp`); ok(r.status === 200, `photo ${p.img}-s.webp: ${r.status}`); }
 ok((await fetch(B + "/img/pc/coming-charcoal.svg")).status === 200, "the drawn stand-in is served");
 // every promise follows the card switch (2026-11-27): with card payment off (this suite's mode, the live demo's) every order is a

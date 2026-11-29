@@ -45,12 +45,13 @@
     379
    ],
    "files": {
-    "acc-p99.webp": "f06793528120bf50c50be3829b185d55fa91b78076b77db82ecd272786159b64",
-    "acc-p99-l.webp": "9571494e20283eac8aecbdf2cf5b5ddf14ff5793661c8c4e06d5842f5366e431",
-    "acc-p99-m.webp": "7b6d7fe40626c5f0f4e5ee5b0fc804c5689b44f9375158be4de6e33c19422b42",
-    "acc-p99-s.webp": "cc5ec3e6244600b42feb6b3bf9d879c1224c8d94057289f5a8521c7f39472851"
+    "acc-p99.webp": "fc04c108a40e947a2a5538a66eac2fdcff8e7aefd317fce20106f63fa304a82b",
+    "acc-p99-m.webp": "744783f71953d5684a7017876cc714d8c2dcf562476ea9fb92637f853574afd0",
+    "acc-p99-s.webp": "884a1f0cfec221faa23a2c965420669879c5b022932832dbc75c8aeaeab918ba",
+    "acc-p99-l.webp": "d27a9064c52dbf438c8d4b12aae113679378b6ffc27bfc2865ee278244067982"
    },
-   "source_sha256": "200ff2f8e963786ad1e7048a6b4d6419e3d9b2bfb238f5bda88adb5316ee8c18"
+   "source_sha256": "200ff2f8e963786ad1e7048a6b4d6419e3d9b2bfb238f5bda88adb5316ee8c18",
+   "review": "2026-11-28 v2 (neck fixed, measured against the source, audited ACCURATE): re-cut, one pin hole in the glass filled from the render"
   },
   "acc/acc-p52": {
    "sku": "OSS-110019",

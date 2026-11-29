@@ -2998,8 +2998,8 @@
    "family_id": "charcoal-oss-9116",
    "category": "charcoal",
    "supplier_ref": {
-    "v": "Zanobia Charcoal Tablets, 100 tablets, 38 mm",
-    "src": "list:oss-list-2026-11-23#lines 110, 115:text"
+    "v": "Zanobia Charcoal Tablets, 100 tablets, 33 mm",
+    "src": "truth:IMG_0525 (the shop's box photo reads 33mm; the only 38MM print in the shop's photos is the single roll, IMG_0523); owner 2026-11-28: the shop photos are the truth; owner ruled 33 mm for OSS-9116"
    },
    "supplier_price_cents": {
     "v": null,
@@ -3019,8 +3019,8 @@
      "src": "list:oss-list-2026-11-23#lines 110, 115:text"
     },
     "size": {
-     "v": "38 mm",
-     "src": "list:oss-list-2026-11-23#lines 110, 115:text"
+     "v": "33 mm",
+     "src": "truth:IMG_0525 (the shop's box photo reads 33mm; the only 38MM print in the shop's photos is the single roll, IMG_0523); owner 2026-11-28: the shop photos are the truth; owner ruled 33 mm for OSS-9116"
     },
     "shape": {
      "v": "Tablet",
@@ -3044,16 +3044,17 @@
     }
    },
    "flags": [
-    "NEEDS SHOP: Confirm 38 mm",
-    "Zanobia quick-light charcoal is listed without a size: https://shishamart.ca/product/zanobia/"
+    "Zanobia quick-light charcoal is listed without a size: https://shishamart.ca/product/zanobia/",
+    "Owner 2026-11-28: 33 mm, as the shop's box photo reads (IMG_0525); it was listed as 38 mm",
+    "NEEDS SHOP: OSS-9116 now reads the same as OSS-9115 (Zanobia, 100 tablets, 33 mm) at a different price: one box or two? Its single roll OSS-9508 is the 38 mm roll (IMG_0523 reads 38MM), still linked to this box"
    ],
    "variants": [
     {
      "sku": "OSS-9116",
      "key": "legacy:OSS-9116",
      "label": {
-      "v": "100 tablets, 38 mm",
-      "src": "list:oss-list-2026-11-23#lines 110, 115:text"
+      "v": "100 tablets, 33 mm",
+      "src": "truth:IMG_0525 (the shop's box photo reads 33mm; the only 38MM print in the shop's photos is the single roll, IMG_0523); owner 2026-11-28: the shop photos are the truth; owner ruled 33 mm for OSS-9116"
      },
      "photo": {
       "img": null,
@@ -3066,8 +3067,8 @@
        "src": "shop:price list afc44477-text_2.txt lines 110, 115"
       },
       "display_name": {
-       "v": "Zanobia Charcoal Tablets, 100 tablets, 38 mm",
-       "src": "shop:intake display name, verified (UNVERIFIED)"
+       "v": "Zanobia Charcoal Tablets, 100 tablets, 33 mm",
+       "src": "truth:IMG_0525 (the shop's box photo reads 33mm; the only 38MM print in the shop's photos is the single roll, IMG_0523); owner 2026-11-28: the shop photos are the truth; owner ruled 33 mm for OSS-9116"
       },
       "stock": {
        "v": 10,
@@ -3086,12 +3087,21 @@
        "src": "shop:it is on the shop's own price list"
       },
       "note": {
-       "v": "Box of 100 charcoal tablets, 38 mm. In-store pickup only.",
-       "src": "shop:intake description"
+       "v": "Box of 100 charcoal tablets, 33 mm. In-store pickup only.",
+       "src": "truth:IMG_0525 (the shop's box photo reads 33mm; the only 38MM print in the shop's photos is the single roll, IMG_0523); owner 2026-11-28: the shop photos are the truth; owner ruled 33 mm for OSS-9116"
       }
      }
     }
-   ]
+   ],
+   "truth_flags": {
+    "drop": [
+     "NEEDS SHOP: Confirm 38 mm"
+    ],
+    "add": [
+     "Owner 2026-11-28: 33 mm, as the shop's box photo reads (IMG_0525); it was listed as 38 mm",
+     "NEEDS SHOP: OSS-9116 now reads the same as OSS-9115 (Zanobia, 100 tablets, 33 mm) at a different price: one box or two? Its single roll OSS-9508 is the 38 mm roll (IMG_0523 reads 38MM), still linked to this box"
+    ]
+   }
   },
   {
    "family_id": "charcoal-oss-9117",
@@ -3894,8 +3904,8 @@
    "family_id": "charcoal-oss-9125",
    "category": "charcoal",
    "supplier_ref": {
-    "v": "Cleopatra Charcoal, 72 tablets",
-    "src": "list:oss-list-2026-11-23#lines 150, 154:text"
+    "v": "Cleopatra Charcoal Cubes, 72 pieces, 1 kg",
+    "src": "truth:IMG_0530 (box art shows cubes; reads '72 PIECES', 'POIDS NET 1KG - 2.2LB'); owner 2026-11-28: the shop photos are the truth"
    },
    "supplier_price_cents": {
     "v": null,
@@ -3919,8 +3929,8 @@
      "src": null
     },
     "shape": {
-     "v": "Tablet",
-     "src": "list:oss-list-2026-11-23#lines 150, 154:text"
+     "v": "Cube",
+     "src": "truth:IMG_0530 (box art shows cubes; reads '72 PIECES', 'POIDS NET 1KG - 2.2LB'); owner 2026-11-28: the shop photos are the truth"
     },
     "material": {
      "v": null,
@@ -3949,8 +3959,8 @@
      "sku": "OSS-9125",
      "key": "legacy:OSS-9125",
      "label": {
-      "v": "72 tablets",
-      "src": "list:oss-list-2026-11-23#lines 150, 154:text"
+      "v": "72 pieces, 1 kg",
+      "src": "truth:IMG_0530 (box art shows cubes; reads '72 PIECES', 'POIDS NET 1KG - 2.2LB'); owner 2026-11-28: the shop photos are the truth"
      },
      "photo": {
       "img": null,
@@ -3963,8 +3973,8 @@
        "src": "shop:price list afc44477-text_2.txt lines 150, 154"
       },
       "display_name": {
-       "v": "Cleopatra Charcoal, 72 tablets",
-       "src": "shop:intake display name, verified (UNVERIFIED)"
+       "v": "Cleopatra Charcoal Cubes, 72 pieces, 1 kg",
+       "src": "truth:IMG_0530 (box art shows cubes; reads '72 PIECES', 'POIDS NET 1KG - 2.2LB'); owner 2026-11-28: the shop photos are the truth"
       },
       "stock": {
        "v": 10,
@@ -3983,8 +3993,8 @@
        "src": "shop:it is on the shop's own price list"
       },
       "note": {
-       "v": "Box of 72 charcoal tablets. In-store pickup only.",
-       "src": "shop:intake description"
+       "v": "Box of 72 charcoal cubes, 1 kg. In-store pickup only.",
+       "src": "truth:IMG_0530 (box art shows cubes; reads '72 PIECES', 'POIDS NET 1KG - 2.2LB'); owner 2026-11-28: the shop photos are the truth"
       }
      }
     }

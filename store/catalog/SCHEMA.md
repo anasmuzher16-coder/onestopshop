@@ -86,6 +86,14 @@ The shop rows without a supplier photo pipeline (charcoal, foil, shisha: `OSS-9N
 and the storefront drop it). Owner 2026-11-27: "if we can find a better photo of the product online we are going to use that
 photo even if it's from another shop". Web sweep: `catalog/live/web-sweep-2026-11-27.sql`.
 
+The shop photos are the truth (owner 2026-11-28: when a listing fact disagrees with the shop's own photo, the photo wins). A cell
+read off the shop's photo carries the source `truth:<photo> ...`; `catlib.carry_truth` keeps it over any rebuild (family name,
+supplier_ref and facts; a variant's label, colour, swatch_hex and shop cells), and a family's `truth_flags` ({drop, add}) is
+applied to the rebuilt flags. Written by `tools/catalog/live_truth.py`, which also updates the writer's descriptions (a colour of
+an Ace family may get its own line after the family's) and writes `catalog/live/truth-fixes-2026-11-28.sql`: each statement
+guarded on the old value and on the shop never having saved that field in the back office (audit_log `product.info` /
+`product.edit`), no uploaded photo (`photo_ver`) replaced, and a closing SELECT listing every field left as the shop wrote it.
+
 ## SKUs: OSS-SSNNNN
 
 `SS` is the supplier block (10 Ace, 11 Ace accessories, 12 the shop's own hoses, 20 charcoal and foil, 30 shisha), `NNNN` a sequence. `registry.json` maps each
@@ -93,6 +101,10 @@ SKU to `(supplier, key)`: the key is what makes an item the same item next month
 for example `ace-tsar-molotov#5271ff`). Rules, enforced by `validate_registry` and the tests:
 - an item keeps its number forever, including when it leaves and comes back;
 - a retired number stays in the registry and is never issued again (block counters only go up);
+- a number promised before its item went in (the Drive folder "One stop batch 2": C:\dev\oss-work\batch2\PLAN.csv, whose
+  photos and audit files are named by it) is `pinned`: taken as given when the item goes in (`catlib.sku_for(pinned=)`),
+  never by list order. The block counter moves past every promised number up front (`src_shop_hookahs.RESERVE_NEXT`), so
+  an unpinned item can never be given one;
 - the charcoal intake's earlier 4-digit numbers (OSS-9101, OSS-9501, ...) are kept as they are (`legacy`), because
   the site already uses them;
 - the back office makes its own 4-digit numbers only (`admin.js` ignores 6-digit SKUs when counting).

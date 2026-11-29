@@ -244,7 +244,8 @@ BATCH_3 = [
 HOOKAHS = HOOKAHS + BATCH_2 + BATCH_3
 UPRIGHT = {photo for _n, _f, _w, shots, _y, _g in BATCH_2 for photo, _c, _p in shots}
 # Each batch-3 colour's SKU, pinned to the number C:\dev\oss-work\batch2\PLAN.csv gave it (its photo, Gemini source and audit
-# files are named by it), so a product's SKU never depends on its place in this list (catlib.sku_for pinned=).
+# files are named by it), so a product's SKU never depends on its place in this list (catlib.sku_for pinned=). Keyed by the
+# photo, or "photo#colour" where one group shot holds several items.
 B3_SKU = {"PXL_20261128_230231015": "OSS-140122", "PXL_20261128_230339552": "OSS-140123", "PXL_20261128_231715445": "OSS-140130",
           "PXL_20261128_231806399": "OSS-140131", "PXL_20261128_231853205": "OSS-140132", "PXL_20261128_233216379": "OSS-140137",
           "PXL_20261128_234911215": "OSS-140146", "PXL_20261129_000052659": "OSS-140151", "PXL_20261129_005600605": "OSS-140171",
@@ -253,6 +254,9 @@ B3_SKU = {"PXL_20261128_230231015": "OSS-140122", "PXL_20261128_230339552": "OSS
           "PXL_20261129_010605464.MP": "OSS-140180", "PXL_20261129_011341051": "OSS-140184", "PXL_20261129_013041803": "OSS-140196",
           "PXL_20261129_013422924": "OSS-140199", "PXL_20261129_014437306": "OSS-140208", "PXL_20261129_014507133.MP": "OSS-140209",
           "PXL_20261129_014527142": "OSS-140210"}
+# Every number PLAN.csv promised (shop hookahs up to OSS-140210, the two Quasar bowls OSS-130066/130067), held back from
+# unpinned items: the block counters start past them (catalog.py build); the rest are pinned as their photos pass.
+RESERVE_NEXT = {"14": 211, "13": 68}
 # the third batch's photos that passed the audit: cut out and framed, put in under the item's photo name (no tag). Not in
 # CLEANED: those are originals cleaned later by a hookah-clean file; these rows go in clean from the start (batch3 file).
 CUT_B3 = {photo for _n, _f, _w, shots, _y, _g in BATCH_3 for photo, _c, _p in shots}
@@ -288,7 +292,7 @@ CLEANED_GEN = {"PXL_20261128_005254462", "PXL_20261128_005129760", "PXL_20261128
                "PXL_20261128_010014453", "PXL_20261128_010659855", "PXL_20261128_010607074", "PXL_20261128_010629514",
                "PXL_20261128_010735826", "PXL_20261128_012145739", "IMG_0759",
                "PXL_20261128_005704432", "IMG_0756", "PXL_20261128_011052595",
-               "PXL_20261128_005212636"}   # owner's choice (2026-11-28): held photos re-rendered by image generation on a plain studio background from the shop's own photo, checked against it, cut out and framed (frame_cutouts.py --kind hookah): hookah-gen-2026-11-28.sql
+               "PXL_20261128_005212636", "IMG_0735", "IMG_0682"}   # owner's choice (2026-11-28): held photos re-rendered by image generation on a plain studio background from the shop's own photo, checked against it, cut out and framed (frame_cutouts.py --kind hookah): hookah-gen-2026-11-28.sql
 CLEANED = CLEANED_FIRST | CLEANED_A | CLEANED_B | CLEANED_A3 | CLEANED_A2 | CLEANED_C1 | CLEANED_C2 | CLEANED_CREW3 | CLEANED_C5 | CLEANED_C6 | CLEANED_C7 | CLEANED_C8 | CLEANED_C9 | CLEANED_C10 | CLEANED_C11 | CLEANED_C12 | CLEANED_SP | CLEANED_GEN
 
 
@@ -305,7 +309,7 @@ def families():
         variants = []
         for photo, colour, web in shots:
             reason = why
-            variants.append({"key": f"{fid}#{slug(colour)}", "photo_file": photo, "web": web, "clean": photo in CLEANED or photo in CUT_B3, "gen": photo in CLEANED_GEN, "cut": photo in CUT_B3, "sku_pin": B3_SKU.get(photo),
+            variants.append({"key": f"{fid}#{slug(colour)}", "photo_file": photo, "web": web, "clean": photo in CLEANED or photo in CUT_B3, "gen": photo in CLEANED_GEN, "cut": photo in CUT_B3, "sku_pin": B3_SKU.get(f"{photo}#{colour}", B3_SKU.get(photo)),
                              "colour": cell(colour, f"photo:{photo} (the shop's own photo)" + (f"; web:{web}" if web else "")),
                              "swatch_hex": cell(HEX[colour], f"rule: chip colour for '{colour}'"),
                              "confirm": cell(reason, RULE if reason else None),

@@ -2463,9 +2463,9 @@
      },
      "photo": {
       "img": "hookah/led-hookah-acrylic-frame-blue",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:IMG_0735 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:IMG_0735 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
      },
      "shop": {
       "price_cents": {
@@ -5647,9 +5647,9 @@
      },
      "photo": {
       "img": "hookah/hookah-cut-glass-base-black-and-gold-stem-black-and-gold",
-      "status": "replace",
+      "status": "shop",
       "large": true,
-      "src": "photo:IMG_0682 (the shop's own photo, as taken: to be replaced)"
+      "src": "photo:IMG_0682 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
      },
      "shop": {
       "price_cents": {
