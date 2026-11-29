@@ -14,6 +14,11 @@ SRC_ID = "oss-list-2026-11-23"
 STOCK_RULING = "shop:ruling 2026-11-24 via Jamal: start every item at 10 and update as items sell"
 CHARCOAL_RULE = "shop:ruling 2026-11-24 (owner): charcoal is pickup or local delivery only, never shipped"
 FOIL_RULE = "shop:ruling 2026-11-23 (owner): foil can be shipped"
+# Items the owner took off the shop's list after the intake. A rebuild skips them (so the catalogue never brings them back:
+# the registry retires them and the seed's sweep marks them 'dropped'), lists them under 'retired', and a single roll that
+# named one as its box loses that link (it is still sold on its own).
+DROP_9116 = "shop:owner ruling 2026-11-29 ('No there isn't a 38'): the shop has no 38 mm Zanobia box; OSS-9115 (33 mm) is the real one"
+OWNER_DROPPED = {"OSS-9116": DROP_9116}
 
 
 def load(intake: Path):
@@ -26,6 +31,8 @@ def load(intake: Path):
 def families(data, photos, source_file: str):
     fams = []
     for r in data["rows"]:
+        if r["sku"] in OWNER_DROPPED:
+            continue
         p = f"list:{SRC_ID}#lines {r['source_line']}"
         is_charcoal = r["category"] == "charcoal"
         sku = r["sku"]
@@ -81,6 +88,9 @@ def families(data, photos, source_file: str):
             flags.append(v["flags"])
         if price is None:
             flags.append("NEEDS SHOP: single-roll price is blank in the list")
+        dropped_box = OWNER_DROPPED.get(v["box_sku"])
+        if dropped_box:
+            flags.append(f"Its box {v['box_sku']} is off the shop's list (owner 2026-11-29): the roll is sold on its own, linked to no box")
         shop = {
             "price_cents": cell(price, f"shop:price list {source_file} lines {v['source_line']}" if price else None),
             "display_name": cell(v["roll_name"], "shop:intake roll name"),
@@ -97,7 +107,8 @@ def families(data, photos, source_file: str):
             "supplier_price_cents": cell(None, None),
             "price_basis": cell("shop shelf price, before tax (assumed, same as the box)", p + ":tax note"),
             "facts": {"brand": cell(v.get("brand"), p + ":text"),
-                      "box_sku": cell(v["box_sku"], f"intake:catalogue-verified.json variants {v['roll_sku']}"),
+                      "box_sku": cell(None, dropped_box) if dropped_box else
+                                 cell(v["box_sku"], f"intake:catalogue-verified.json variants {v['roll_sku']}"),
                       "fulfilment": cell("pickup_or_local_delivery", CHARCOAL_RULE),
                       "weight_g": cell(None, None)},
             "flags": flags,
@@ -107,4 +118,7 @@ def families(data, photos, source_file: str):
         })
     retired = {r["sku"]: {"merged_into": r["merged_into"], "name": r["display_name"],
                           "src": "DECISIONS.md 2026-11-23: duplicates are the same product"} for r in data["retired"]}
+    for r in data["rows"]:
+        if r["sku"] in OWNER_DROPPED:
+            retired[r["sku"]] = {"dropped": True, "name": r["display_name"], "src": OWNER_DROPPED[r["sku"]]}
     return fams, retired
