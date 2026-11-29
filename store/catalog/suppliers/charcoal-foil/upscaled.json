@@ -78,6 +78,45 @@
     "oss-9661-m.webp": "67a48bde58863c38b12aff0ef6e770eb4b63f4caab6eeb7b1520041a26c48227",
     "oss-9661-s.webp": "06e067fb5251ea696238241bb416bde0556543074a842cfafcd40da410383914"
    }
+  },
+  "oss-9601": {
+   "sku": "OSS-9601",
+   "method": "generated studio render of the photo on the site (image generation), rembg birefnet-general-lite cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-28",
+   "lw": 1440,
+   "review": "accuracy audit ACCURATE (oss-work/gen/audit/AUDIT.csv)",
+   "files": {
+    "oss-9601.webp": "d6e298ad7d2c7e61202ea3c3a8e151065a637aaa5748bd9668bf4330c8d6044d",
+    "oss-9601-m.webp": "fdc9a13129ff9a54249b14168c9c038741f01cdddcb1ad7833f025c28d6a1c5e",
+    "oss-9601-s.webp": "393834eb8ba5e19506eb90666e9088487f638fd033cbb5956bc0b925132d4cfd",
+    "oss-9601-l.webp": "935206d2a485f116a72cd5a8a7758da03b7d64d3d8c29dd68ee94aefa89fefde"
+   }
+  },
+  "oss-9645": {
+   "sku": "OSS-9645",
+   "method": "generated studio render of the photo on the site (image generation), rembg birefnet-general-lite cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-28",
+   "lw": 1440,
+   "review": "accuracy audit ACCURATE (oss-work/gen/audit/AUDIT.csv)",
+   "files": {
+    "oss-9645.webp": "0dbd9a52245692e32e56dc91b47c29ecfc0b3f8e41f6c38200db8b04cb30255e",
+    "oss-9645-m.webp": "6a91212b6a34781e7bf354abe3080a00175c1540ab66a516fccb1f698bc6b2ac",
+    "oss-9645-s.webp": "fdca6c622c7f7237dddc0bc0640cbd80a9202b4efdc66286bb063100d6e9b4aa",
+    "oss-9645-l.webp": "0db14fac42f6c017ac78b0430458a1ab5308a6338df9e827a8c67393c13a437c"
+   }
+  },
+  "oss-9502": {
+   "sku": "OSS-9502",
+   "method": "generated studio render of the live photo (third version: plain barcode bars, red band blurred like the source) (image generation), rembg birefnet-general-lite cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-28",
+   "lw": 1440,
+   "review": "accuracy audit ACCURATE (oss-work/gen/audit/AUDIT.csv)",
+   "files": {
+    "oss-9502.webp": "61a701df358c5b20fbb1e21eb316a4bb8f7269fa65f2eb699a21cc69f2b5f963",
+    "oss-9502-m.webp": "68a24bffd029a7a3d0f41f0fb643cc0743d33b507bde436918f3ecdbcdaad5d5",
+    "oss-9502-s.webp": "c2c0437a62a6c7646ab9156c76367a91034ccfe21b3688f769cbf35d82471de9",
+    "oss-9502-l.webp": "e3843256244baf4cd0de89c4f2c616dcefb89e00ebe85742c2552325cf822357"
+   }
   }
  },
  "rejected_after_review": {

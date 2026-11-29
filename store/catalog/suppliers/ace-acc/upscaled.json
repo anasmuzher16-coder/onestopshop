@@ -54,7 +54,7 @@
   },
   "acc/acc-p52": {
    "sku": "OSS-110019",
-   "method": "generated studio render of the Ace accessories PDF p52 image (image generation, checked side by side by atelier:design-reviewer), rembg birefnet-general-lite cut, frame_cutouts.py --kind bowl",
+   "method": "generated studio render of the Ace accessories PDF p52 image (image generation, checked side by side by atelier:design-reviewer), rembg birefnet-general-lite cut, frame_cutouts.py --kind bowl; reframed with a margin 2026-11-28 (version 2, audit ACCURATE: the right rim no longer touches the edge)",
    "date": "2026-11-28",
    "was": "ready",
    "was_scale": 0.794,
@@ -67,10 +67,10 @@
     581
    ],
    "files": {
-    "acc-p52.webp": "7e0ef1196a2167761760777ac66f9dde6942b59768a375de54ed80024b355b5a",
-    "acc-p52-l.webp": "8a3ef9cd92c3855b01c4310d2c02efe513e7703ec06df3ab588ea8e9b790973e",
-    "acc-p52-m.webp": "d32e7c288a99e0c165c1276c14ea2b0c79b6d561030dcf1cdccb823d101e8cf8",
-    "acc-p52-s.webp": "3eb1c991aa5f106c1cd9f11199ebca0dd2a52cbc27a81b3fd5c63e54d4a13442"
+    "acc-p52.webp": "1f24a423a11b8033a6587b1aa4e5363927164ebe66c9db189a0c6af84f0ebc9b",
+    "acc-p52-l.webp": "3745e68cf1844a86b71e2e41795cf602a12eb6a71a4e8683dfdd6971cf84b26b",
+    "acc-p52-m.webp": "e8e4daa7f515406de628ab2bdb745a837ddf06a5f506fb7610714848df91d53d",
+    "acc-p52-s.webp": "b8978914bc1b764b7009c71496b38f9347c9bb681e0a7f5ac5dbcff32c6e2be0"
    },
    "source_sha256": "200ff2f8e963786ad1e7048a6b4d6419e3d9b2bfb238f5bda88adb5316ee8c18"
   }
