@@ -86,6 +86,14 @@ The shop rows without a supplier photo pipeline (charcoal, foil, shisha: `OSS-9N
 and the storefront drop it). Owner 2026-11-27: "if we can find a better photo of the product online we are going to use that
 photo even if it's from another shop". Web sweep: `catalog/live/web-sweep-2026-11-27.sql`.
 
+The shop photos are the truth (owner 2026-11-28: when a listing fact disagrees with the shop's own photo, the photo wins). A cell
+read off the shop's photo carries the source `truth:<photo> ...`; `catlib.carry_truth` keeps it over any rebuild (family name,
+supplier_ref and facts; a variant's label, colour, swatch_hex and shop cells), and a family's `truth_flags` ({drop, add}) is
+applied to the rebuilt flags. Written by `tools/catalog/live_truth.py`, which also updates the writer's descriptions (a colour of
+an Ace family may get its own line after the family's) and writes `catalog/live/truth-fixes-2026-11-28.sql`: each statement
+guarded on the old value and on the shop never having saved that field in the back office (audit_log `product.info` /
+`product.edit`), no uploaded photo (`photo_ver`) replaced, and a closing SELECT listing every field left as the shop wrote it.
+
 ## SKUs: OSS-SSNNNN
 
 `SS` is the supplier block (10 Ace, 11 Ace accessories, 12 the shop's own hoses, 20 charcoal and foil, 30 shisha), `NNNN` a sequence. `registry.json` maps each

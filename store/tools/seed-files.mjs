@@ -74,6 +74,8 @@ export const SEED_FILES = [
   "catalog/live/pack-gen2-2026-11-28.sql",       // run twice: proves it is safe twice
   "catalog/live/pack-gen3-2026-11-28.sql",       // OSS-9601, 9645, 9502 re-rendered: 1440 photo on, 'upscale' -> 'approved'; guarded on img
   "catalog/live/pack-gen3-2026-11-28.sql",       // run twice: proves it is safe twice
+  "catalog/live/truth-fixes-2026-11-28.sql",     // the shop photos are the truth: facts read off the shop's photos (names, notes, labels, descriptions; OSS-9116's 33 mm box photo); guarded on the old values
+  "catalog/live/truth-fixes-2026-11-28.sql",     // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 

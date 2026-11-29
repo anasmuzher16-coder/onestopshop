@@ -546,6 +546,12 @@ def before_drive2(m):
     return m
 
 
+def before_truth(m):
+    """A master as it was before the shop-photo facts of 2026-11-28 (live_truth.py) went in."""
+    import live_truth
+    return live_truth.before_truth(m)
+
+
 def before_hose_gen(m):
     """A shop-hoses master as it was before the counter-shot hoses got their generated photo (hose-gen-2026-11-28.sql): no
     photo, and the stock-check note's old photo clause."""
@@ -579,6 +585,7 @@ class TestShopHoses(Base):
         reg = copy.deepcopy(self.reg)
         m, retired = K.build_hoses(reg, "2099-01-01")
         C.carry_shop(self.hoses, m)
+        C.carry_truth(self.hoses, m)   # as catalog.py build does: the shop photo's facts win (2026-11-28)
         self.assertEqual(retired, [])
         self.assertEqual(C.dumps(m), C.dumps(self.hoses))   # the committed master is what the source builds
         self.assertEqual(reg, self.reg)                     # no new numbers issued
@@ -625,7 +632,7 @@ class TestShopHoses(Base):
     def test_live_file_matches_master(self):
         # hoses-2026-11-27.sql is the first upload (kept as it was applied); missing-items-2026-11-27.sql carries the seed as it
         # was before the Drive folder's green Simba (drive2-2026-11-28.sql adds that row alone, TestDrive2)
-        self.assertEqual(live_sections(LIVE_MISSING)["shop-hoses"], K.seed_sql("shop-hoses", before_hose_gen(before_drive2(self.hoses))))
+        self.assertEqual(live_sections(LIVE_MISSING)["shop-hoses"], K.seed_sql("shop-hoses", before_truth(before_hose_gen(before_drive2(self.hoses)))))
 
     def test_every_hose_photo_to_be_replaced(self):
         # owner 2026-11-27: "put a photo to be changed tag on all the hoses"; the photos themselves stay as they are
@@ -1276,6 +1283,168 @@ class TestShopCharcoal(Base):
         self.assertEqual(p1["added"], ["OSS-150001"])
         p2 = K.apply_supplier(self.con, "shop-charcoal", self.coal)
         self.assertEqual((len(p2["added"]), len(p2["changed"]), len(p2["retired"])), (0, 0, 0))
+
+
+class TestTruthFixes(unittest.TestCase):
+    """The shop photos are the truth (owner 2026-11-28): the high-confidence facts read off the shop's photos, in the masters
+    (kept over a rebuild), and a live file that only replaces the old wrong value and never a field the shop has changed."""
+    @classmethod
+    def setUpClass(cls):
+        import live_truth as T
+        cls.T = T
+        cls.m = {s: C.load_master(s) for s in ("charcoal-foil", "shop-hoses")}
+
+    def cell(self, sup, fam, sku, path):
+        _, o, k = self.T.cell_at(self.m[sup], fam, sku, path)
+        return o[k]
+
+    def test_masters_hold_the_photo_facts_and_keep_their_keys(self):
+        for sup, fam, sku, path, old, new, src in self.T.MASTER:
+            c = self.cell(sup, fam, sku, path)
+            self.assertEqual((c["v"], c["src"]), (new, src), f"{sku or fam} {path}")
+            self.assertTrue(src.startswith(C.TRUTH))
+        reg = C.load_registry()
+        self.assertEqual(reg["skus"]["OSS-120003"]["key"], "hose-khalil-maamoon-disposable-hose#red")   # the colour's name changed, never its number
+        for sku in self.T.ZANOBIA:
+            self.assertTrue(reg["skus"][sku]["key"].startswith("hose-zanobia-disposable-ice-hose#"))
+        f = next(f for f in self.m["charcoal-foil"]["families"] if f["family_id"] == "charcoal-oss-9116")
+        self.assertNotIn("NEEDS SHOP: Confirm 38 mm", f["flags"])
+        self.assertTrue(any("OSS-9115" in x and x.startswith("NEEDS SHOP:") for x in f["flags"]))
+        self.assertEqual(f["truth_flags"]["drop"], ["NEEDS SHOP: Confirm 38 mm"])
+        v = f["variants"][0]["shop"]
+        self.assertEqual((v["price_cents"]["v"], v["stock"]["v"], v["active"]["v"]), (1299, 10, True))   # prices, stock and on/off untouched
+
+    def test_truth_survives_a_rebuild(self):
+        for sup, m in self.m.items():
+            new = copy.deepcopy(m)   # what a rebuild from the list or the recording gives: the old facts and flags back
+            for s, fam, sku, path, old, _, _ in self.T.MASTER:
+                if s == sup:
+                    _, o, k = self.T.cell_at(new, fam, sku, path)
+                    o[k] = C.cell(old, "list:rebuilt")
+            for (s, fam), (drop, add) in self.T.FLAGS.items():
+                if s == sup:
+                    f = next(f for f in new["families"] if f["family_id"] == fam)
+                    f["flags"] = [x for x in f["flags"] if x not in add] + drop
+                    f.pop("truth_flags")
+            C.carry_truth(m, new)
+            self.assertEqual(C.dumps(new), C.dumps(m), sup)
+        # a flag a later rebuild adds is kept (only the answered question stays answered)
+        new = copy.deepcopy(self.m["charcoal-foil"])
+        f = next(f for f in new["families"] if f["family_id"] == "charcoal-oss-9116")
+        f["flags"] = ["NEEDS SHOP: Confirm 38 mm", "a new flag from the list"]
+        C.carry_truth(self.m["charcoal-foil"], new)
+        self.assertIn("a new flag from the list", f["flags"]); self.assertNotIn("NEEDS SHOP: Confirm 38 mm", f["flags"])
+
+    def test_seed_rows_carry_the_new_facts(self):
+        rows = {r["sku"]: r for s in self.m for r in K.desired_rows(s, self.m[s])}
+        self.assertEqual(rows["OSS-9116"]["shop"]["name"], "Zanobia Charcoal Tablets, 100 tablets, 33 mm")
+        self.assertEqual(json.loads(rows["OSS-9116"]["sup"]["facts_known"])["size"], "33 mm")
+        self.assertEqual(json.loads(rows["OSS-9125"]["sup"]["facts_known"])["shape"], "Cube")
+        self.assertIsNone(json.loads(rows["OSS-9125"]["sup"]["facts_known"])["weight_g"])   # the shipping weight is not a photo fact here
+        for sku in self.T.ZANOBIA:
+            self.assertEqual(rows[sku]["shop"]["name"], "Zanobia Disposable Hose")
+            self.assertTrue(rows[sku]["sup"]["img"].startswith("hose/zanobia-disposable-ice-hose-"))   # same photo files
+        self.assertEqual((rows["OSS-120003"]["sup"]["variant_label"], rows["OSS-120003"]["sup"]["img"]),
+                         ("Clear white with red handle", "hose/khalil-maamoon-disposable-hose-red"))
+        self.assertEqual(rows["OSS-120003"]["sup"]["swatch_hex"], "#f3f1ea")
+
+    def test_descriptions_sql_gives_each_colour_its_own_line_after_the_family(self):
+        lines = (C.OUT / "descriptions.sql").read_text(encoding="utf-8").splitlines()
+        at = lambda needle: next(i for i, l in enumerate(lines) if needle in l)
+        for sku, (old, new, _) in self.T.DESC.items():
+            self.assertIn(K.q(new), lines[at(f"WHERE sku = '{sku}';")])
+        self.assertLess(at("WHERE family = 'ace-tsar-molotov'"), at("WHERE sku = 'OSS-100081'"))
+        self.assertLess(at("WHERE family = 'ace-makloud-gold'"), at("WHERE sku = 'OSS-100266'"))
+
+    def test_live_file_is_the_generator_output_and_touches_no_price_stock_or_switch(self):
+        text = self.T.OUT.read_text(encoding="utf-8")
+        self.assertEqual(text, self.T.live_sql())
+        body = [l for l in text.splitlines() if l and not l.startswith("--")]
+        for l in body:
+            if l.startswith("UPDATE"):
+                sets = l.split(" WHERE ")[0]
+                self.assertNotRegex(sets, r"\b(price_cents|stock|active|listed|availability|weight_g|cost_cents)\s*=")
+        self.assertNotIn("DELETE", "\n".join(body))
+        self.assertNotIn("OSS-100114", "\n".join(body))   # its colour row was medium confidence: left for the owner
+        for skip in ("OSS-140049", "OSS-9661", "OSS-9662", "OSS-9663", "OSS-9664", "OSS-140013", "OSS-140073", "OSS-120025"):
+            self.assertNotIn(skip, "\n".join(body))
+
+    def test_live_file_fixes_old_rows_leaves_shop_edits_and_runs_twice(self):
+        db = sqlite3.connect(":memory:")
+        db.execute("CREATE TABLE products (sku TEXT PRIMARY KEY, name TEXT, note TEXT, supplier_id TEXT, supplier_ref TEXT, variant_label TEXT, img TEXT, img_lw INTEGER, details TEXT, facts_known TEXT, swatch_hex TEXT, photo_ver INTEGER, price_cents INTEGER, stock INTEGER, active INTEGER, updated_at TEXT)")
+        db.execute("CREATE TABLE audit_log (id INTEGER PRIMARY KEY, actor TEXT, action TEXT, target TEXT, before TEXT, after TEXT, at TEXT)")
+        D = self.T.DESC
+        rows = [
+            ("OSS-9116", "Zanobia Charcoal Tablets, 100 tablets, 38 mm", "Box of 100 charcoal tablets, 38 mm. In-store pickup only.", "charcoal-foil",
+             "Zanobia Charcoal Tablets, 100 tablets, 38 mm", "100 tablets, 38 mm", "oss-9116-r12", None,
+             {"variant": "100 tablets, 38 mm", "photo": "replace", "charcoal": True, "description": D["OSS-9116"][0]}, {"size": "38 mm", "brand": "Zanobia"}),
+            # the shop retyped Cleopatra's note in the full form: the note stays the shop's, the rest is fixed
+            ("OSS-9125", "Cleopatra Charcoal, 72 tablets", "Shop's own words", "charcoal-foil", "Cleopatra Charcoal, 72 tablets", "72 tablets", "oss-9125", None,
+             {"variant": "72 tablets", "shape": "Tablet", "photo": "approved", "description": D["OSS-9125"][0]}, {"shape": "Tablet"}),
+            ("OSS-9649", "Laziz Herbal Molasses Guava, 250 g", "", "shisha", "Laziz Herbal Molasses", "Guava", "", None, {"description": D["OSS-9649"][0]}, {}),
+            ("OSS-120017", "Zanobia Disposable Ice Hose", "", "shop-hoses", "x", "White", "hose/a", None, {}, {}),
+            ("OSS-120018", "Green Zanobia (shop's name)", "", "shop-hoses", "x", "Green", "hose/b", None, {}, {}),   # renamed by the shop
+            ("OSS-120019", "Zanobia Disposable Ice Hose", "", "shop-hoses", "x", "Yellow", "hose/c", None, {}, {}),
+            ("OSS-120003", "Khalil Maamoon Disposable Hose", "", "shop-hoses", "x", "Red", "hose/d", None, None, {}),
+            ("OSS-100081", "Tsar Molotov X/X+", "", "ace", "TSAR MOLOTOV", "blue", "shop/x", None, {"description": D["OSS-100081"][0]}, {}),
+            ("OSS-100084", "Tsar Molotov X/X+", "", "ace", "TSAR MOLOTOV", "green", "shop/y", None, {"description": D["OSS-100084"][0]}, {}),
+            ("OSS-100266", "Hookah No. 76", "", "ace", "MAKLOUD GOLD", "gold", "ace/z", None, {"description": D["OSS-100266"][0]}, {}),
+            # bystanders: the other Tsar colours keep the family's words; the 33 mm box keeps its own row
+            ("OSS-100079", "Tsar Molotov X/X+", "", "ace", "TSAR MOLOTOV", "red", "shop/x", None, {"description": D["OSS-100081"][0]}, {}),
+            ("OSS-9115", "Zanobia Charcoal Tablets, 100 tablets, 33 mm", "Box of 100 charcoal tablets, 33 mm", "charcoal-foil", "Zanobia Charcoal Tablets, 100 tablets, 33 mm", "100 tablets, 33 mm", "oss-9115", None, {"variant": "100 tablets, 33 mm"}, {"size": "33 mm"}),
+        ]
+        for r in rows:
+            db.execute("INSERT INTO products VALUES (?,?,?,?,?,?,?,?,?,?,?, 0, 999, 7, 1, NULL)", (*r[:8], None if r[8] is None else json.dumps(r[8]), json.dumps(r[9]), "#c2262e" if r[0] == "OSS-120003" else None))
+        # the shop saved OSS-120019's name in the full form without changing it (product.edit logs every field it sends)
+        db.execute("""INSERT INTO audit_log (actor, action, target, before, after) VALUES ('owner', 'product.edit', 'OSS-120019', '{"name":"Zanobia Disposable Ice Hose"}', '{"name":"Zanobia Disposable Ice Hose","note":""}')""")
+        sql = self.T.OUT.read_text(encoding="utf-8")
+        db.executescript(sql)
+        snap = lambda: db.execute("SELECT * FROM products ORDER BY sku").fetchall()
+        once, logs = snap(), db.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0]
+        db.executescript(sql)
+        self.assertEqual(snap(), once)   # a second run changes nothing
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0], logs)
+        self.assertEqual(logs, 4 + 1)   # renamed 9116, 9125, 120017 (120018: the shop's own name; 120019: saved by the shop) + 9116's old photo + the shop's save
+        p = {r[0]: r for r in db.execute("SELECT sku, name, note, supplier_ref, variant_label, img, details, facts_known, price_cents, stock, active, updated_at FROM products")}
+        d = lambda s: json.loads(p[s][6])
+        self.assertEqual(p["OSS-9116"][1:6], ("Zanobia Charcoal Tablets, 100 tablets, 33 mm", "Box of 100 charcoal tablets, 33 mm. In-store pickup only.",
+                                              "Zanobia Charcoal Tablets, 100 tablets, 33 mm", "100 tablets, 33 mm", "oss-9116-33"))
+        self.assertEqual((d("OSS-9116")["variant"], d("OSS-9116")["photo"], d("OSS-9116")["charcoal"], d("OSS-9116")["description"]),
+                         ("100 tablets, 33 mm", "approved", True, D["OSS-9116"][1]))
+        self.assertEqual(json.loads(p["OSS-9116"][7]), {"size": "33 mm", "brand": "Zanobia"})
+        self.assertEqual((p["OSS-9125"][1], p["OSS-9125"][2], p["OSS-9125"][4]), ("Cleopatra Charcoal Cubes, 72 pieces, 1 kg", "Shop's own words", "72 pieces, 1 kg"))
+        self.assertEqual((d("OSS-9125")["shape"], json.loads(p["OSS-9125"][7])["shape"], d("OSS-9125")["description"]), ("Cube", "Cube", D["OSS-9125"][1]))
+        self.assertEqual(d("OSS-9649")["description"], D["OSS-9649"][1])
+        self.assertEqual([p[s][1] for s in self.T.ZANOBIA], ["Zanobia Disposable Hose", "Green Zanobia (shop's name)", "Zanobia Disposable Ice Hose"])
+        self.assertEqual((p["OSS-120003"][4], d("OSS-120003")), ("Clear white with red handle", {"description": D["OSS-120003"][1]}))
+        for s in ("OSS-100081", "OSS-100084", "OSS-100266"):
+            self.assertEqual(d(s)["description"], D[s][1])
+        self.assertEqual(d("OSS-100079")["description"], D["OSS-100081"][0])
+        self.assertIsNone(p["OSS-9115"][11])   # untouched
+        self.assertTrue(all(r[8:11] == (999, 7, 1) for r in p.values()))   # no price, stock or switch moved
+        left = sorted(db.execute(self.T.report_select()).fetchall())
+        self.assertEqual(left, [("OSS-120018", "name"), ("OSS-120019", "name"), ("OSS-9125", "note")])
+        # the rollback in the header puts OSS-9116's photo back from the audit_log line written before the swap
+        rb = [l[5:] for l in sql.splitlines() if l.startswith("--   UPDATE products SET (img, img_lw, details)")]
+        self.assertEqual(len(rb), 1)
+        db.execute(rb[0])
+        self.assertEqual(db.execute("SELECT img, img_lw, json_extract(details, '$.photo') FROM products WHERE sku = 'OSS-9116'").fetchone(), ("oss-9116-r12", None, "replace"))
+        db.executescript(sql)   # and the file puts the shop's photo back on
+        self.assertEqual(db.execute("SELECT img FROM products WHERE sku = 'OSS-9116'").fetchone()[0], "oss-9116-33")
+        # a photo the shop changed since (not one of the 38 mm pictures) is left, and listed
+        db.execute("UPDATE products SET img = 'oss-9116-shop-upload' WHERE sku = 'OSS-9116'")
+        db.executescript(sql)
+        self.assertIn(("OSS-9116", "photo"), db.execute(self.T.report_select()).fetchall())
+        self.assertEqual(db.execute("SELECT img FROM products WHERE sku = 'OSS-9116'").fetchone()[0], "oss-9116-shop-upload")
+        # so is a photo the shop uploaded (photo_ver), even over an old img; and a colour the shop named keeps the hose red
+        db.execute("UPDATE products SET img = 'oss-9116-r12', photo_ver = 2 WHERE sku = 'OSS-9116'")
+        db.execute("""UPDATE products SET variant_label = 'Red', swatch_hex = '#c2262e', details = '{"colour":"Red"}' WHERE sku = 'OSS-120003'""")
+        db.executescript(sql)
+        self.assertEqual(db.execute("SELECT img FROM products WHERE sku = 'OSS-9116'").fetchone()[0], "oss-9116-r12")
+        self.assertEqual(db.execute("SELECT variant_label, swatch_hex, details FROM products WHERE sku = 'OSS-120003'").fetchone(), ("Red", "#c2262e", '{"colour":"Red"}'))
+        left = db.execute(self.T.report_select()).fetchall()
+        left = dict(left)
+        self.assertEqual((left["OSS-9116"], left["OSS-120003"]), ("photo", "colour description"))
 
 
 if __name__ == "__main__":

@@ -126,8 +126,17 @@ ok(coal.every(p => p.ship === "pickup_only" && p.details.charcoal === true) && l
 ok(dura && dura.state === "tbd" && dura.price === null && dura.stock === 0 && dura.ship === "pickup_only" && dura.img === "shop/duracubes-coconut-charcoal-cubes-72-cubes" && dura.facts.photo === "own" && !("needs_confirm" in dura.facts) && !("confirm_why" in dura.facts),
   `the Duracubes 72 box: Price TBD, not counted, pickup only, the shop's photo, no internal notes: ${JSON.stringify(dura && { s: dura.state, p: dura.price, st: dura.stock, img: dura.img })}`);
 // (a stand-in photo of a similar pack, "Photo to be replaced", as live: tools/fixtures/pack-mains-live-2026-11-28.sql)
-// since catalog/live/pack-photos-2026-11-28.sql: 37 (the shop's own photos replaced 3 stand-ins and gave 6 boxes their first photo)
-ok(listed.filter(p => p.img && p.details.photo === "approved").length === 37 && listed.every(p => p.img ? ["approved", "replace"].includes(p.details.photo) : p.details.photo === "coming"), "37 charcoal photos on the listed items, stand-ins marked, the rest carry photo status coming");
+// since catalog/live/pack-photos-2026-11-28.sql: 37 (the shop's own photos replaced 3 stand-ins and gave 6 boxes their first photo);
+// since catalog/live/truth-fixes-2026-11-28.sql: 38 (OSS-9116 gets the shop's photo of its 33 mm box)
+ok(listed.filter(p => p.img && p.details.photo === "approved").length === 38 && listed.every(p => p.img ? ["approved", "replace"].includes(p.details.photo) : p.details.photo === "coming"), "38 charcoal photos on the listed items, stand-ins marked, the rest carry photo status coming");
+// the shop photos are the truth (owner 2026-11-28; catalog/live/truth-fixes-2026-11-28.sql): the facts read off the shop's photos
+{ const by = s => m.PRODUCTS.find(p => p.sku === s), z = by("OSS-9116"), c = by("OSS-9125"), k = by("OSS-120003");
+  ok(z && z.name === "Zanobia Charcoal Tablets, 100 tablets, 33 mm" && z.facts.size === "33 mm" && z.img === "oss-9116-33" && /33 mm/.test(z.details.description) && !/38/.test(z.name + z.note + z.details.description + z.details.variant),
+    `OSS-9116 is the 33 mm box, with the shop's photo of it: ${JSON.stringify(z && { n: z.name, s: z.facts.size, img: z.img })}`);
+  ok(c && c.name === "Cleopatra Charcoal Cubes, 72 pieces, 1 kg" && c.facts.shape === "Cube" && !/tablet/i.test(c.name + c.note + c.details.description), `OSS-9125 Cleopatra is cubes, 72 pieces, 1 kg: ${JSON.stringify(c && { n: c.name, s: c.facts.shape })}`);
+  const ice = ["OSS-120017", "OSS-120018", "OSS-120019"].map(by);
+  ok(ice.every(p => p && p.name === "Zanobia Disposable Hose"), "the Zanobia disposable hoses carry no 'Ice' (the bag has none): " + ice.map(p => p && p.name).join(" | "));
+  ok(k && k.colour === "Clear white with red handle" && /clear white/i.test(k.details?.description || ""), `OSS-120003's hose is clear white with a red handle, not red: ${JSON.stringify(k && { c: k.colour, d: k.details?.description })}`); }
 for (const p of coal.filter(x => x.img)) { const r = await fetch(B + `/img/pc/${p.img}-s.webp`); ok(r.status === 200, `photo ${p.img}-s.webp: ${r.status}`); }
 ok((await fetch(B + "/img/pc/coming-charcoal.svg")).status === 200, "the drawn stand-in is served");
 // every promise follows the card switch (2026-11-27): with card payment off (this suite's mode, the live demo's) every order is a

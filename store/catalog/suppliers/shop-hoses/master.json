@@ -218,12 +218,12 @@
      "sku": "OSS-120003",
      "key": "hose-khalil-maamoon-disposable-hose#red",
      "swatch_hex": {
-      "v": "#c2262e",
-      "src": "rule: chip colour for 'Red'"
+      "v": "#f3f1ea",
+      "src": "truth:IMG_0561 (the hose tube is clear white; red only on the handle and the bag); owner 2026-11-28: the shop photos are the truth; the chip draws the clear white tube"
      },
      "colour": {
-      "v": "Red",
-      "src": "photo:IMG_0561 (the shop's shelf photo)"
+      "v": "Clear white with red handle",
+      "src": "truth:IMG_0561 (the hose tube is clear white; red only on the handle and the bag); owner 2026-11-28: the shop photos are the truth"
      },
      "confirm": {
       "v": null,
@@ -1263,8 +1263,8 @@
    "order": 12,
    "category": "hoses",
    "name": {
-    "v": "Zanobia Disposable Ice Hose",
-    "src": "shop:recording 2026-11-25 caption 'Zanobia disposable ice hose 63 inch'"
+    "v": "Zanobia Disposable Hose",
+    "src": "truth:IMG_0557, IMG_0548, IMG_0556 (the bag reads ZANOBIA HOSE / DISPOSABLE HOOKAH HOSE, no 'Ice'); owner 2026-11-28: the shop photos are the truth"
    },
    "supplier_ref": {
     "v": "Zanobia disposable ice hose 63 inch",

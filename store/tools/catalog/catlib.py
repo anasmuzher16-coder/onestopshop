@@ -312,6 +312,45 @@ def carry_web_facts(old_master, new_master):
                 f["facts"][k] = c
 
 
+TRUTH = "truth:"   # a fact read off the shop's own photo (owner 2026-11-28: "the shop photos are the truth")
+
+
+def carry_truth(old_master, new_master):
+    """A cell corrected from the shop's own photo (source 'truth:<photo> ...', written by tools/catalog/live_truth.py) wins
+    over whatever a rebuild read from the list, the catalogue or the recording: owner 2026-11-28, "the shop photos are the
+    truth", and when a listing fact disagrees with the shop photo, the photo wins. Copied across by family (name,
+    supplier_ref, facts) and by SKU (label, colour, swatch_hex, shop cells). A family's 'truth_flags' ({drop, add}) is kept
+    and applied to the rebuilt flags: the question the photo answered stays answered, every other flag comes from the rebuild."""
+    if not old_master:
+        return
+    is_t = lambda c: isinstance(c, dict) and (c.get("src") or "").startswith(TRUTH)
+    old_f = {f["family_id"]: f for f in old_master.get("families", [])}
+    old_v = {v["sku"]: v for f in old_master.get("families", []) for v in f["variants"]}
+    for f in new_master.get("families", []):
+        of = old_f.get(f["family_id"]) or {}
+        for k in ("name", "supplier_ref"):
+            if is_t(of.get(k)):
+                f[k] = of[k]
+        for k, c in (of.get("facts") or {}).items():
+            if is_t(c):
+                f.setdefault("facts", {})[k] = c
+        for v in f["variants"]:
+            ov = old_v.get(v["sku"])
+            if not ov:
+                continue
+            for k in ("label", "colour", "swatch_hex"):
+                if is_t(ov.get(k)):
+                    v[k] = ov[k]
+            for k, c in (ov.get("shop") or {}).items():
+                if is_t(c):
+                    v["shop"][k] = c
+        tf = of.get("truth_flags")
+        if tf:
+            f["truth_flags"] = tf
+            flags = [x for x in f.get("flags", []) if x not in tf["drop"]]
+            f["flags"] = flags + [x for x in tf["add"] if x not in flags]
+
+
 def iter_variants(m):
     for f in m.get("families", []):
         for v in f["variants"]:
