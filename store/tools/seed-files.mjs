@@ -76,7 +76,7 @@ export const SEED_FILES = [
   "catalog/live/pack-gen3-2026-11-28.sql",       // run twice: proves it is safe twice
   "catalog/live/pack-gen4-2026-11-28.sql",       // OSS-9681, 9609, 9140, 9504: 1440 photo on where a -l exists, 'upscale' -> 'approved'; guarded on img
   "catalog/live/pack-gen4-2026-11-28.sql",       // run twice: proves it is safe twice
-  "catalog/live/photos5-2026-11-28.sql",         // deploy 5: shop photos and ACCURATE renders as mains, labels off; 140033/140079/140077 hookah-gen lines; 13 extra angles; guarded on img
+  "catalog/live/photos5-2026-11-28.sql",         // deploy 5: shop photos and ACCURATE renders as mains, labels off; 140033/140077 hookah-gen lines; 13 extra angles; guarded on img
   "catalog/live/photos5-2026-11-28.sql",         // run twice: proves it is safe twice
   "catalog/live/truth-fixes-2026-11-28.sql",     // the shop photos are the truth: facts read off the shop's photos (names, notes, labels, descriptions; OSS-9116's 33 mm box photo); guarded on the old values
   "catalog/live/truth-fixes-2026-11-28.sql",     // run twice: proves it is safe twice

@@ -5807,9 +5807,9 @@
      },
      "photo": {
       "img": "hookah/smokah-hookah-frosted-print-base",
-      "status": "shop",
+      "status": "replace",
       "large": true,
-      "src": "photo:IMG_0704 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
+      "src": "photo:IMG_0704 (the shop's own photo, as taken: to be replaced)"
      },
      "shop": {
       "price_cents": {
