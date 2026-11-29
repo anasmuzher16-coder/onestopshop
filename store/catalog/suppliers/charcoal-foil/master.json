@@ -2995,115 +2995,6 @@
    ]
   },
   {
-   "family_id": "charcoal-oss-9116",
-   "category": "charcoal",
-   "supplier_ref": {
-    "v": "Zanobia Charcoal Tablets, 100 tablets, 33 mm",
-    "src": "truth:IMG_0525 (the shop's box photo reads 33mm; the only 38MM print in the shop's photos is the single roll, IMG_0523); owner 2026-11-28: the shop photos are the truth; owner ruled 33 mm for OSS-9116"
-   },
-   "supplier_price_cents": {
-    "v": null,
-    "src": null
-   },
-   "price_basis": {
-    "v": "shop shelf price, before tax",
-    "src": "intake meta: before tax unless flagged"
-   },
-   "facts": {
-    "brand": {
-     "v": "Zanobia",
-     "src": "list:oss-list-2026-11-23#lines 110, 115:text"
-    },
-    "count": {
-     "v": 100,
-     "src": "list:oss-list-2026-11-23#lines 110, 115:text"
-    },
-    "size": {
-     "v": "33 mm",
-     "src": "truth:IMG_0525 (the shop's box photo reads 33mm; the only 38MM print in the shop's photos is the single roll, IMG_0523); owner 2026-11-28: the shop photos are the truth; owner ruled 33 mm for OSS-9116"
-    },
-    "shape": {
-     "v": "Tablet",
-     "src": "list:oss-list-2026-11-23#lines 110, 115:text"
-    },
-    "material": {
-     "v": null,
-     "src": null
-    },
-    "weight_g": {
-     "v": null,
-     "src": null
-    },
-    "fulfilment": {
-     "v": "pickup_or_local_delivery",
-     "src": "shop:ruling 2026-11-24 (owner): charcoal is pickup or local delivery only, never shipped"
-    },
-    "verification": {
-     "v": "UNVERIFIED",
-     "src": "intake:catalogue-verified.json OSS-9116"
-    }
-   },
-   "flags": [
-    "Zanobia quick-light charcoal is listed without a size: https://shishamart.ca/product/zanobia/",
-    "Owner 2026-11-28: 33 mm, as the shop's box photo reads (IMG_0525); it was listed as 38 mm",
-    "NEEDS SHOP: OSS-9116 now reads the same as OSS-9115 (Zanobia, 100 tablets, 33 mm) at a different price: one box or two? Its single roll OSS-9508 is the 38 mm roll (IMG_0523 reads 38MM), still linked to this box"
-   ],
-   "variants": [
-    {
-     "sku": "OSS-9116",
-     "key": "legacy:OSS-9116",
-     "label": {
-      "v": "100 tablets, 33 mm",
-      "src": "truth:IMG_0525 (the shop's box photo reads 33mm; the only 38MM print in the shop's photos is the single roll, IMG_0523); owner 2026-11-28: the shop photos are the truth; owner ruled 33 mm for OSS-9116"
-     },
-     "photo": {
-      "img": null,
-      "status": "needs_store_photo",
-      "src": "NEEDS STORE PHOTO"
-     },
-     "shop": {
-      "price_cents": {
-       "v": 1299,
-       "src": "shop:price list afc44477-text_2.txt lines 110, 115"
-      },
-      "display_name": {
-       "v": "Zanobia Charcoal Tablets, 100 tablets, 33 mm",
-       "src": "truth:IMG_0525 (the shop's box photo reads 33mm; the only 38MM print in the shop's photos is the single roll, IMG_0523); owner 2026-11-28: the shop photos are the truth; owner ruled 33 mm for OSS-9116"
-      },
-      "stock": {
-       "v": 10,
-       "src": "shop:ruling 2026-11-24 via Jamal: start every item at 10 and update as items sell"
-      },
-      "active": {
-       "v": true,
-       "src": "shop:owner ruling 2026-11-24, charcoal in Heat"
-      },
-      "colour_confirmed": {
-       "v": null,
-       "src": null
-      },
-      "in_stock_here": {
-       "v": true,
-       "src": "shop:it is on the shop's own price list"
-      },
-      "note": {
-       "v": "Box of 100 charcoal tablets, 33 mm. In-store pickup only.",
-       "src": "truth:IMG_0525 (the shop's box photo reads 33mm; the only 38MM print in the shop's photos is the single roll, IMG_0523); owner 2026-11-28: the shop photos are the truth; owner ruled 33 mm for OSS-9116"
-      }
-     }
-    }
-   ],
-   "truth_flags": {
-    "drop": [
-     "NEEDS SHOP: Confirm 38 mm"
-    ],
-    "add": [
-     "Owner 2026-11-28: 33 mm, as the shop's box photo reads (IMG_0525); it was listed as 38 mm",
-     "NEEDS SHOP: OSS-9116 now reads the same as OSS-9115 (Zanobia, 100 tablets, 33 mm) at a different price: one box or two? Its single roll OSS-9508 is the 38 mm roll (IMG_0523 reads 38MM), still linked to this box"
-    ]
-   }
-  },
-  {
    "family_id": "charcoal-oss-9117",
    "category": "charcoal",
    "supplier_ref": {
@@ -8074,8 +7965,8 @@
      "src": "list:oss-list-2026-11-23#lines 110, 115:text"
     },
     "box_sku": {
-     "v": "OSS-9116",
-     "src": "intake:catalogue-verified.json variants OSS-9508"
+     "v": null,
+     "src": "shop:owner ruling 2026-11-29 ('No there isn't a 38'): the shop has no 38 mm Zanobia box; OSS-9115 (33 mm) is the real one"
     },
     "fulfilment": {
      "v": "pickup_or_local_delivery",
@@ -8088,7 +7979,8 @@
    },
    "flags": [
     "Single roll: only the rolls on the shop's list are real (shop, 2026-11-24)",
-    "Tablets per roll not stated."
+    "Tablets per roll not stated.",
+    "Its box OSS-9116 is off the shop's list (owner 2026-11-29): the roll is sold on its own, linked to no box"
    ],
    "variants": [
     {
@@ -8482,8 +8374,44 @@
    "merged_into": "OSS-9142",
    "name": "Coco Fuego Jumbo Hexastar, 60 pcs",
    "src": "DECISIONS.md 2026-11-23: duplicates are the same product"
+  },
+  "OSS-9116": {
+   "dropped": true,
+   "name": "Zanobia Charcoal Tablets, 100 tablets, 38 mm",
+   "src": "shop:owner ruling 2026-11-29 ('No there isn't a 38'): the shop has no 38 mm Zanobia box; OSS-9115 (33 mm) is the real one"
   }
  },
  "shop_answers": [],
- "retired_shop": {}
+ "retired_shop": {
+  "OSS-9116": {
+   "price_cents": {
+    "v": 1299,
+    "src": "shop:price list afc44477-text_2.txt lines 110, 115"
+   },
+   "display_name": {
+    "v": "Zanobia Charcoal Tablets, 100 tablets, 38 mm",
+    "src": "shop:intake display name, verified (UNVERIFIED)"
+   },
+   "stock": {
+    "v": 10,
+    "src": "shop:ruling 2026-11-24 via Jamal: start every item at 10 and update as items sell"
+   },
+   "active": {
+    "v": true,
+    "src": "shop:owner ruling 2026-11-24, charcoal in Heat"
+   },
+   "colour_confirmed": {
+    "v": null,
+    "src": null
+   },
+   "in_stock_here": {
+    "v": true,
+    "src": "shop:it is on the shop's own price list"
+   },
+   "note": {
+    "v": "Box of 100 charcoal tablets, 38 mm. In-store pickup only.",
+    "src": "shop:intake description"
+   }
+  }
+ }
 }

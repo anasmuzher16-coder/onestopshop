@@ -84,7 +84,7 @@ class TestMasters(Base):
 
     def test_charcoal_rules(self):
         fams = self.char["families"]
-        self.assertEqual(len(fams), 87)   # 75 products + 12 single rolls
+        self.assertEqual(len(fams), 86)   # 75 products + 12 single rolls, less OSS-9116 (owner 2026-11-29: no 38 mm box)
         for f in fams:
             v = f["variants"][0]
             self.assertEqual(v["shop"]["stock"]["v"], 10)
@@ -93,7 +93,7 @@ class TestMasters(Base):
         for f in fams:
             sku = f["variants"][0]["sku"]
             self.assertEqual(rows[sku]["shop"]["ship_class"], "pickup_only" if f["category"] == "charcoal" else "standard")
-        self.assertEqual(set(self.char["retired"]), {"OSS-9137", "OSS-9159"})
+        self.assertEqual(set(self.char["retired"]), {"OSS-9137", "OSS-9159", "OSS-9116"})
 
     def test_shisha_all_off(self):
         m = C.load_master("shisha")
@@ -1500,12 +1500,9 @@ class TestTruthFixes(unittest.TestCase):
         self.assertEqual(reg["skus"]["OSS-120003"]["key"], "hose-khalil-maamoon-disposable-hose#red")   # the colour's name changed, never its number
         for sku in self.T.ZANOBIA:
             self.assertTrue(reg["skus"][sku]["key"].startswith("hose-zanobia-disposable-ice-hose#"))
-        f = next(f for f in self.m["charcoal-foil"]["families"] if f["family_id"] == "charcoal-oss-9116")
-        self.assertNotIn("NEEDS SHOP: Confirm 38 mm", f["flags"])
-        self.assertTrue(any("OSS-9115" in x and x.startswith("NEEDS SHOP:") for x in f["flags"]))
-        self.assertEqual(f["truth_flags"]["drop"], ["NEEDS SHOP: Confirm 38 mm"])
-        v = f["variants"][0]["shop"]
-        self.assertEqual((v["price_cents"]["v"], v["stock"]["v"], v["active"]["v"]), (1299, 10, True))   # prices, stock and on/off untouched
+        # OSS-9116's 33 mm rename was superseded (owner 2026-11-29: there is no 38 mm box): it is retired, not renamed
+        self.assertFalse(any("9116" in json.dumps(r) for r in self.T.MASTER))
+        self.assertFalse(any(f["family_id"] == "charcoal-oss-9116" for f in self.m["charcoal-foil"]["families"]))
 
     def test_truth_survives_a_rebuild(self):
         for sup, m in self.m.items():
@@ -1522,16 +1519,19 @@ class TestTruthFixes(unittest.TestCase):
             C.carry_truth(m, new)
             self.assertEqual(C.dumps(new), C.dumps(m), sup)
         # a flag a later rebuild adds is kept (only the answered question stays answered)
+        old = copy.deepcopy(self.m["charcoal-foil"])
+        of = next(f for f in old["families"] if f["family_id"] == "charcoal-oss-9125")
+        of["truth_flags"] = {"drop": ["NEEDS SHOP: an answered question"], "add": ["Answered from the photo"]}
         new = copy.deepcopy(self.m["charcoal-foil"])
-        f = next(f for f in new["families"] if f["family_id"] == "charcoal-oss-9116")
-        f["flags"] = ["NEEDS SHOP: Confirm 38 mm", "a new flag from the list"]
-        C.carry_truth(self.m["charcoal-foil"], new)
-        self.assertIn("a new flag from the list", f["flags"]); self.assertNotIn("NEEDS SHOP: Confirm 38 mm", f["flags"])
+        f = next(f for f in new["families"] if f["family_id"] == "charcoal-oss-9125")
+        f["flags"] = ["NEEDS SHOP: an answered question", "a new flag from the list"]
+        C.carry_truth(old, new)
+        self.assertIn("a new flag from the list", f["flags"]); self.assertNotIn("NEEDS SHOP: an answered question", f["flags"])
+        self.assertIn("Answered from the photo", f["flags"])
 
     def test_seed_rows_carry_the_new_facts(self):
         rows = {r["sku"]: r for s in self.m for r in K.desired_rows(s, self.m[s])}
-        self.assertEqual(rows["OSS-9116"]["shop"]["name"], "Zanobia Charcoal Tablets, 100 tablets, 33 mm")
-        self.assertEqual(json.loads(rows["OSS-9116"]["sup"]["facts_known"])["size"], "33 mm")
+        self.assertNotIn("OSS-9116", rows)   # off the catalogue (owner 2026-11-29)
         self.assertEqual(json.loads(rows["OSS-9125"]["sup"]["facts_known"])["shape"], "Cube")
         self.assertIsNone(json.loads(rows["OSS-9125"]["sup"]["facts_known"])["weight_g"])   # the shipping weight is not a photo fact here
         for sku in self.T.ZANOBIA:
@@ -1609,7 +1609,7 @@ class TestTruthFixes(unittest.TestCase):
         rows = [
             ("OSS-9116", "Zanobia Charcoal Tablets, 100 tablets, 38 mm", "Box of 100 charcoal tablets, 38 mm. In-store pickup only.", "charcoal-foil",
              "Zanobia Charcoal Tablets, 100 tablets, 38 mm", "100 tablets, 38 mm", "oss-9116-r12", None,
-             {"variant": "100 tablets, 38 mm", "photo": "replace", "charcoal": True, "description": D["OSS-9116"][0]}, {"size": "38 mm", "brand": "Zanobia"}),
+             {"variant": "100 tablets, 38 mm", "photo": "replace", "charcoal": True, "description": OLD_9116_DESC}, {"size": "38 mm", "brand": "Zanobia"}),
             # the shop retyped Cleopatra's note in the full form: the note stays the shop's, the rest is fixed
             ("OSS-9125", "Cleopatra Charcoal, 72 tablets", "Shop's own words", "charcoal-foil", "Cleopatra Charcoal, 72 tablets", "72 tablets", "oss-9125", None,
              {"variant": "72 tablets", "shape": "Tablet", "photo": "approved", "description": D["OSS-9125"][0]}, {"shape": "Tablet"}),
@@ -1636,14 +1636,15 @@ class TestTruthFixes(unittest.TestCase):
         db.executescript(sql)
         self.assertEqual(snap(), once)   # a second run changes nothing
         self.assertEqual(db.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0], logs)
-        self.assertEqual(logs, 4 + 1)   # renamed 9116, 9125, 120017 (120018: the shop's own name; 120019: saved by the shop) + 9116's old photo + the shop's save
+        self.assertEqual(logs, 2 + 1)   # renamed 9125, 120017 (120018: the shop's own name; 120019: saved by the shop) + the shop's save
         p = {r[0]: r for r in db.execute("SELECT sku, name, note, supplier_ref, variant_label, img, details, facts_known, price_cents, stock, active, updated_at FROM products")}
         d = lambda s: json.loads(p[s][6])
-        self.assertEqual(p["OSS-9116"][1:6], ("Zanobia Charcoal Tablets, 100 tablets, 33 mm", "Box of 100 charcoal tablets, 33 mm. In-store pickup only.",
-                                              "Zanobia Charcoal Tablets, 100 tablets, 33 mm", "100 tablets, 33 mm", "oss-9116-33"))
-        self.assertEqual((d("OSS-9116")["variant"], d("OSS-9116")["photo"], d("OSS-9116")["charcoal"], d("OSS-9116")["description"]),
-                         ("100 tablets, 33 mm", "approved", True, D["OSS-9116"][1]))
-        self.assertEqual(json.loads(p["OSS-9116"][7]), {"size": "33 mm", "brand": "Zanobia"})
+        # OSS-9116 is left exactly as it was: its 33 mm rename was superseded by drop-9116-2026-11-29.sql
+        self.assertEqual(p["OSS-9116"][1:6], ("Zanobia Charcoal Tablets, 100 tablets, 38 mm", "Box of 100 charcoal tablets, 38 mm. In-store pickup only.",
+                                              "Zanobia Charcoal Tablets, 100 tablets, 38 mm", "100 tablets, 38 mm", "oss-9116-r12"))
+        self.assertEqual((d("OSS-9116")["description"], d("OSS-9116")["photo"], json.loads(p["OSS-9116"][7])), (OLD_9116_DESC, "replace", {"size": "38 mm", "brand": "Zanobia"}))
+        self.assertIsNone(p["OSS-9116"][11])
+        self.assertNotIn("OSS-9116", "\n".join(l for l in sql.splitlines() if not l.startswith("--")))
         self.assertEqual((p["OSS-9125"][1], p["OSS-9125"][2], p["OSS-9125"][4]), ("Cleopatra Charcoal Cubes, 72 pieces, 1 kg", "Shop's own words", "72 pieces, 1 kg"))
         self.assertEqual((d("OSS-9125")["shape"], json.loads(p["OSS-9125"][7])["shape"], d("OSS-9125")["description"]), ("Cube", "Cube", D["OSS-9125"][1]))
         self.assertEqual(d("OSS-9649")["description"], D["OSS-9649"][1])
@@ -1656,27 +1657,89 @@ class TestTruthFixes(unittest.TestCase):
         self.assertTrue(all(r[8:11] == (999, 7, 1) for r in p.values()))   # no price, stock or switch moved
         left = sorted(db.execute(self.T.report_select()).fetchall())
         self.assertEqual(left, [("OSS-120018", "name"), ("OSS-120019", "name"), ("OSS-9125", "note")])
-        # the rollback in the header puts OSS-9116's photo back from the audit_log line written before the swap
-        rb = [l[5:] for l in sql.splitlines() if l.startswith("--   UPDATE products SET (img, img_lw, details)")]
-        self.assertEqual(len(rb), 1)
-        db.execute(rb[0])
-        self.assertEqual(db.execute("SELECT img, img_lw, json_extract(details, '$.photo') FROM products WHERE sku = 'OSS-9116'").fetchone(), ("oss-9116-r12", None, "replace"))
-        db.executescript(sql)   # and the file puts the shop's photo back on
-        self.assertEqual(db.execute("SELECT img FROM products WHERE sku = 'OSS-9116'").fetchone()[0], "oss-9116-33")
-        # a photo the shop changed since (not one of the 38 mm pictures) is left, and listed
-        db.execute("UPDATE products SET img = 'oss-9116-shop-upload' WHERE sku = 'OSS-9116'")
-        db.executescript(sql)
-        self.assertIn(("OSS-9116", "photo"), db.execute(self.T.report_select()).fetchall())
-        self.assertEqual(db.execute("SELECT img FROM products WHERE sku = 'OSS-9116'").fetchone()[0], "oss-9116-shop-upload")
-        # so is a photo the shop uploaded (photo_ver), even over an old img; and a colour the shop named keeps the hose red
-        db.execute("UPDATE products SET img = 'oss-9116-r12', photo_ver = 2 WHERE sku = 'OSS-9116'")
+        # a colour the shop named keeps the hose red
         db.execute("""UPDATE products SET variant_label = 'Red', swatch_hex = '#c2262e', details = '{"colour":"Red"}' WHERE sku = 'OSS-120003'""")
         db.executescript(sql)
-        self.assertEqual(db.execute("SELECT img FROM products WHERE sku = 'OSS-9116'").fetchone()[0], "oss-9116-r12")
         self.assertEqual(db.execute("SELECT variant_label, swatch_hex, details FROM products WHERE sku = 'OSS-120003'").fetchone(), ("Red", "#c2262e", '{"colour":"Red"}'))
-        left = db.execute(self.T.report_select()).fetchall()
-        left = dict(left)
-        self.assertEqual((left["OSS-9116"], left["OSS-120003"]), ("photo", "colour description"))
+        self.assertEqual(dict(db.execute(self.T.report_select()).fetchall())["OSS-120003"], "colour description")
+
+
+OLD_9116_DESC = "The larger Zanobia tablet, 38 mm across, in a box of 100. Also sold one roll at a time."
+P_COLS = "CREATE TABLE products (sku TEXT PRIMARY KEY, name TEXT, note TEXT DEFAULT '', price_cents INTEGER, stock INTEGER, active INTEGER, listed INTEGER, availability TEXT, details TEXT, facts_known TEXT, updated_at TEXT)"
+A_COLS = "CREATE TABLE audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, actor TEXT, action TEXT, target TEXT, before TEXT, after TEXT, at TEXT)"
+
+
+class Drop9116(unittest.TestCase):
+    """Owner 2026-11-29 ("No there isn't a 38"): OSS-9116 comes off the shop; its roll OSS-9508 stays, linked to no box."""
+    SQL = C.CATALOG / "live" / "drop-9116-2026-11-29.sql"
+
+    def test_rebuild_skips_it_and_unlinks_the_roll(self):
+        import src_charcoal as S
+        data, photos = S.load(C.INTAKE)
+        fams, retired = S.families(data, photos, data["meta"]["source"])
+        skus = {v["sku"] for f in fams for v in f["variants"]}
+        self.assertNotIn("OSS-9116", skus)
+        self.assertIn("OSS-9115", skus); self.assertIn("OSS-9508", skus)
+        self.assertTrue(retired["OSS-9116"]["dropped"])
+        roll = next(f for f in fams if f["family_id"] == "charcoal-roll-oss-9508")
+        self.assertIsNone(roll["facts"]["box_sku"]["v"])
+        self.assertFalse(any(f["facts"].get("box_sku", {}).get("v") == "OSS-9116" for f in fams))
+        m = C.load_master("charcoal-foil")
+        self.assertEqual(C.dumps(next(f for f in m["families"] if f["family_id"] == "charcoal-roll-oss-9508")), C.dumps(roll))
+        self.assertEqual(m["retired"]["OSS-9116"], retired["OSS-9116"])
+        self.assertEqual((m["retired_shop"]["OSS-9116"]["price_cents"]["v"], m["retired_shop"]["OSS-9116"]["display_name"]["v"]),
+                         (1299, "Zanobia Charcoal Tablets, 100 tablets, 38 mm"))   # parked as it was, should it ever come back
+        self.assertEqual(C.load_registry()["skus"]["OSS-9116"]["status"], "retired")
+        self.assertNotIn("OSS-9116", (C.OUT / "descriptions.sql").read_text(encoding="utf-8"))
+
+    def fresh(self, rows):
+        db = sqlite3.connect(":memory:")
+        db.execute(P_COLS); db.execute(A_COLS)
+        db.executemany("INSERT INTO products (sku, name, price_cents, stock, active, listed, availability, details, facts_known) VALUES (?,?,?,?,?,?,?,?,?)", rows)
+        db.execute("UPDATE products SET note = 'Single roll from the Zanobia Charcoal Tablets box' WHERE sku LIKE 'OSS-950_'")
+        return db
+
+    def test_live_file_retires_once_unlinks_the_roll_and_rolls_back(self):
+        rows = [("OSS-9116", "Zanobia Charcoal Tablets, 100 tablets, 38 mm", 1299, 10, 1, 0, "counted", '{"brand":"Zanobia","variant":"100 tablets, 38 mm"}', '{"size":"38 mm"}'),
+                ("OSS-9115", "Zanobia Charcoal Tablets, 100 tablets, 33 mm", 999, 10, 1, 0, "counted", '{"brand":"Zanobia"}', '{"size":"33 mm"}'),
+                ("OSS-9508", "Zanobia Charcoal Tablets, single roll, 38 mm", 150, 10, 1, 0, "counted", '{"brand":"Zanobia","variant":"single roll","box_sku":"OSS-9116"}', '{"box_sku":"OSS-9116","brand":"Zanobia"}'),
+                ("OSS-9507", "Zanobia Charcoal Tablets, single roll, 33 mm", 100, 10, 1, 0, "counted", '{"box_sku":"OSS-9115"}', '{"box_sku":"OSS-9115"}')]
+        db = self.fresh(rows)
+        sql = self.SQL.read_text(encoding="utf-8")
+        db.executescript(sql)
+        snap = lambda: db.execute("SELECT sku, name, price_cents, stock, active, listed, availability, details, facts_known, updated_at FROM products ORDER BY sku").fetchall()
+        once, logs = snap(), db.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0]
+        db.executescript(sql)
+        self.assertEqual((snap(), db.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0]), (once, logs))   # safe twice
+        self.assertEqual(logs, 3)
+        notes = dict(db.execute("SELECT sku, note FROM products WHERE sku LIKE 'OSS-950_'").fetchall())
+        self.assertEqual(notes, {"OSS-9508": "Single roll of Zanobia charcoal tablets", "OSS-9507": "Single roll from the Zanobia Charcoal Tablets box"})
+        p = {r[0]: r for r in once}
+        self.assertEqual(p["OSS-9116"][1:7], ("Zanobia Charcoal Tablets, 100 tablets, 38 mm", 1299, 10, 0, 0, "dropped"))   # off; price, stock, name kept
+        self.assertEqual(p["OSS-9116"][7:9], rows[0][7:9])
+        self.assertEqual(json.loads(p["OSS-9508"][7]), {"brand": "Zanobia", "variant": "single roll"})
+        self.assertEqual(json.loads(p["OSS-9508"][8]), {"box_sku": None, "brand": "Zanobia"})   # as the rebuilt catalogue writes it
+        self.assertEqual(p["OSS-9508"][1:7], rows[2][1:7])   # still on sale, nothing else moved
+        for s, r in (("OSS-9115", rows[1]), ("OSS-9507", rows[3])):
+            self.assertEqual(p[s][:9], r)   # the 33 mm box and its roll untouched
+            self.assertIsNone(p[s][9])
+        # a 9116 that is not the row it was (repriced since) is left alone
+        db2 = self.fresh([("OSS-9116", "Zanobia Charcoal Tablets, 100 tablets, 38 mm", 1399, 10, 1, 0, "counted", "{}", "{}")])
+        db2.executescript(sql)
+        self.assertEqual(db2.execute("SELECT active, availability FROM products").fetchone(), (1, "counted"))
+        # the rollback in the header puts both back
+        rb = [l[5:] for l in sql.splitlines() if l.startswith("--   UPDATE products")]
+        self.assertEqual(len(rb), 2)
+        for l in rb:
+            db.execute(l)
+        p = {r[0]: r for r in snap()}
+        self.assertEqual(p["OSS-9116"][4:7], (1, 0, "counted"))
+        self.assertEqual(json.loads(p["OSS-9508"][7])["box_sku"], "OSS-9116")
+        self.assertEqual(json.loads(p["OSS-9508"][8])["box_sku"], "OSS-9116")
+        self.assertEqual(db.execute("SELECT note FROM products WHERE sku = 'OSS-9508'").fetchone()[0], "Single roll from the Zanobia Charcoal Tablets box")
+        body = [l for l in sql.splitlines() if l and not l.startswith("--")]
+        self.assertNotIn("DELETE", "\n".join(body))
+        self.assertFalse(any(" price_cents =" in l.split(" WHERE ")[0] or " stock =" in l.split(" WHERE ")[0] for l in body if l.startswith("UPDATE")))
 
 
 if __name__ == "__main__":

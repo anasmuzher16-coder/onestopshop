@@ -2011,9 +2011,16 @@
   "OSS-9116": {
    "supplier": "charcoal-foil",
    "key": "legacy:OSS-9116",
-   "status": "active",
+   "status": "retired",
    "assigned": "2026-11-24",
-   "legacy": true
+   "legacy": true,
+   "history": [
+    {
+     "at": "2026-11-29",
+     "event": "retired",
+     "why": "shop:owner ruling 2026-11-29 ('No there isn't a 38'): the shop has no 38 mm Zanobia box; OSS-9115 (33 mm) is the real one"
+    }
+   ]
   },
   "OSS-9117": {
    "supplier": "charcoal-foil",

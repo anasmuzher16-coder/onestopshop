@@ -27,7 +27,6 @@ OUT = C.CATALOG / "live" / "truth-fixes-2026-11-28.sql"
 RULING = "owner 2026-11-28: the shop photos are the truth"
 NOW = "strftime('%Y-%m-%dT%H:%M:%SZ','now')"
 
-T9116 = f"truth:IMG_0525 (the shop's box photo reads 33mm; the only 38MM print in the shop's photos is the single roll, IMG_0523); {RULING}; owner ruled 33 mm for OSS-9116"
 T9125 = f"truth:IMG_0530 (box art shows cubes; reads '72 PIECES', 'POIDS NET 1KG - 2.2LB'); {RULING}"
 TZAN = f"truth:IMG_0557, IMG_0548, IMG_0556 (the bag reads ZANOBIA HOSE / DISPOSABLE HOOKAH HOSE, no 'Ice'); {RULING}"
 COLOUR_120003 = "Clear white with red handle"
@@ -35,11 +34,6 @@ T120003 = f"truth:IMG_0561 (the hose tube is clear white; red only on the handle
 
 # (supplier, family_id, sku or None, path inside the family (or the variant when sku is given), old value, new value, source)
 MASTER = [
-    ("charcoal-foil", "charcoal-oss-9116", None, ("supplier_ref",), "Zanobia Charcoal Tablets, 100 tablets, 38 mm", "Zanobia Charcoal Tablets, 100 tablets, 33 mm", T9116),
-    ("charcoal-foil", "charcoal-oss-9116", None, ("facts", "size"), "38 mm", "33 mm", T9116),
-    ("charcoal-foil", "charcoal-oss-9116", "OSS-9116", ("label",), "100 tablets, 38 mm", "100 tablets, 33 mm", T9116),
-    ("charcoal-foil", "charcoal-oss-9116", "OSS-9116", ("shop", "display_name"), "Zanobia Charcoal Tablets, 100 tablets, 38 mm", "Zanobia Charcoal Tablets, 100 tablets, 33 mm", T9116),
-    ("charcoal-foil", "charcoal-oss-9116", "OSS-9116", ("shop", "note"), "Box of 100 charcoal tablets, 38 mm. In-store pickup only.", "Box of 100 charcoal tablets, 33 mm. In-store pickup only.", T9116),
     ("charcoal-foil", "charcoal-oss-9125", None, ("supplier_ref",), "Cleopatra Charcoal, 72 tablets", "Cleopatra Charcoal Cubes, 72 pieces, 1 kg", T9125),
     ("charcoal-foil", "charcoal-oss-9125", None, ("facts", "shape"), "Tablet", "Cube", T9125),
     ("charcoal-foil", "charcoal-oss-9125", "OSS-9125", ("label",), "72 tablets", "72 pieces, 1 kg", T9125),
@@ -62,15 +56,13 @@ MASTER2 = [
     ("charcoal-foil", "charcoal-oss-9126", "OSS-9126", ("shop", "note"), "Box of 120 charcoal tablets. In-store pickup only.", "Box of 120 charcoal cubes. In-store pickup only.", T9126),
 ]
 # the family's flags: the answered question goes, what the photo settled is said, and what it raised is asked
-FLAGS = {("charcoal-foil", "charcoal-oss-9116"): (
-    ["NEEDS SHOP: Confirm 38 mm"],
-    ["Owner 2026-11-28: 33 mm, as the shop's box photo reads (IMG_0525); it was listed as 38 mm",
-     "NEEDS SHOP: OSS-9116 now reads the same as OSS-9115 (Zanobia, 100 tablets, 33 mm) at a different price: one box or two? "
-     "Its single roll OSS-9508 is the 38 mm roll (IMG_0523 reads 38MM), still linked to this box"])}
+# OSS-9116 was here (38 mm -> 33 mm); superseded 2026-11-29: the owner ruled there is no 38 mm box at all ("No there isn't a
+# 38"), so the item is retired instead (src_charcoal.OWNER_DROPPED, catalog/live/drop-9116-2026-11-29.sql) and its rename is out
+FLAGS = {}
 # the source each corrected cell had before (MASTER order), so a test can rebuild the master as earlier live files saw it
-_L9116, _L9125 = "list:oss-list-2026-11-23#lines 110, 115:text", "list:oss-list-2026-11-23#lines 150, 154:text"
+_L9125 = "list:oss-list-2026-11-23#lines 150, 154:text"
 _IDN, _IDE = "shop:intake display name, verified (UNVERIFIED)", "shop:intake description"
-WAS_SRC = [_L9116, _L9116, _L9116, _IDN, _IDE, _L9125, _L9125, _L9125, _IDN, _IDE,
+WAS_SRC = [_L9125, _L9125, _L9125, _IDN, _IDE,
            "shop:recording 2026-11-25 caption 'Zanobia disposable ice hose 63 inch'", "photo:IMG_0561 (the shop's shelf photo)",
            "rule: chip colour for 'Red'"]
 _L9126 = "list:oss-list-2026-11-23#lines 156, 158:text"
@@ -93,8 +85,7 @@ def before_truth(m):
     return m
 
 
-HEAD_FLAGS = {("charcoal-foil", "charcoal-oss-9116"): ["NEEDS SHOP: Confirm 38 mm",
-                                                       "Zanobia quick-light charcoal is listed without a size: https://shishamart.ca/product/zanobia/"]}
+HEAD_FLAGS = {}
 
 DESC_FILE = C.INTAKE / "descriptions" / "descriptions.json"
 OLD_MOLOTOV = "A pale stem over a clear, tapered base. Six colour options are listed."
@@ -102,8 +93,6 @@ OLD_MAKLOUD = "Sculpted detail runs up the stem, over a patterned base, pictured
 # sku: (description before, description now, the photo it was read from). A SKU of an Ace family gets its own line after the
 # family's (descriptions_sql writes them in file order), so only that colour changes.
 DESC = {
-    "OSS-9116": ("The larger Zanobia tablet, 38 mm across, in a box of 100. Also sold one roll at a time.",
-                 "Zanobia charcoal tablets in a box of 100, each 33 mm across, as printed on the box.", "IMG_0525"),
     "OSS-9125": ("Cleopatra charcoal in a box of 72 tablets. Ask us about the size at the counter and we'll show you the box.",
                  "Cleopatra charcoal cubes, 72 pieces in a 1 kg box. Ask us about the cube size at the counter and we'll show you the box.", "IMG_0530"),
     "OSS-9649": ("Guava from Laziz, a tropical fruit flavour in tobacco-free herbal molasses. Comes in a round 250 g tin.",
@@ -231,36 +220,15 @@ def rename(sku, old, new):
             upd(sku, f"name = {q(new)}", f"name = {q(old)}", shop=("name",))]
 
 
-# Charcoal photos that showed the 38 mm box (a web picture) or none: the shop's own 33 mm box photo replaces only these, and
-# never a photo the shop uploaded in the back office (photo_ver set, served from /api/photo)
-PHOTO_9116_OLD = ("", "oss-9116", "oss-9116-r12")
-PHOTO_9116_WHERE = (f"img IN ({', '.join(q(x) for x in PHOTO_9116_OLD)}) AND (photo_ver IS NULL OR photo_ver = 0) "
-                    "AND (details IS NULL OR details = '' OR (json_valid(details) AND json_type(details) = 'object'))")
-NOTE_9116 = {"Box of 100 charcoal tablets, 38 mm": "Box of 100 charcoal tablets, 33 mm",
-             "Box of 100 charcoal tablets, 38 mm. In-store pickup only.": "Box of 100 charcoal tablets, 33 mm. In-store pickup only."}
 NOTE_9125 = {"Box of 72 charcoal tablets": "Box of 72 charcoal cubes, 1 kg",
              "Box of 72 charcoal tablets. In-store pickup only.": "Box of 72 charcoal cubes, 1 kg. In-store pickup only."}
 ZANOBIA = ("OSS-120017", "OSS-120018", "OSS-120019")
-SKUS = ("OSS-9116", "OSS-9125", "OSS-9649", *ZANOBIA, "OSS-120003", "OSS-100081", "OSS-100084", "OSS-100266")
+SKUS = ("OSS-9125", "OSS-9649", *ZANOBIA, "OSS-120003", "OSS-100081", "OSS-100084", "OSS-100266")
 NO_SHOP_COLOUR = f"{js('details', 'colour')} IS NULL AND {js('details', 'colours')} IS NULL"
 
 
 def statements():
-    s = ["-- OSS-9116 Zanobia 100 tablets: 33 mm, not 38 mm (IMG_0525; owner ruled 33 mm), and the shop's photo of that box"]
-    s += rename("OSS-9116", "Zanobia Charcoal Tablets, 100 tablets, 38 mm", "Zanobia Charcoal Tablets, 100 tablets, 33 mm")
-    for old, new in NOTE_9116.items():
-        s.append(upd("OSS-9116", f"note = {q(new)}", f"note = {q(old)}", shop=("note",)))
-    s.append(upd("OSS-9116", jset("details", "variant", "100 tablets, 33 mm"), f"json_valid(details) AND {js('details', 'variant')} = '100 tablets, 38 mm'"))
-    s.append(upd("OSS-9116", "supplier_ref = 'Zanobia Charcoal Tablets, 100 tablets, 33 mm'", "supplier_ref = 'Zanobia Charcoal Tablets, 100 tablets, 38 mm'"))
-    s.append(upd("OSS-9116", "variant_label = '100 tablets, 33 mm'", "variant_label = '100 tablets, 38 mm'"))
-    s.append(upd("OSS-9116", jset("facts_known", "size", "33 mm"), f"json_valid(facts_known) AND {js('facts_known', 'size')} = '38 mm'"))
-    # the photo it replaces goes into audit_log first (img, img_lw, photo status), so the rollback can put it back exactly
-    s.append("INSERT INTO audit_log (actor, action, target, before, after) SELECT 'owner-ruling', 'truth-fixes-2026-11-28', sku, "
-             f"json_object('img', img, 'img_lw', img_lw, 'photo', {js('details', 'photo')}), json_object('img', 'oss-9116-33', 'img_lw', NULL, 'photo', 'approved') "
-             f"FROM products WHERE sku = 'OSS-9116' AND {PHOTO_9116_WHERE};")
-    s.append(upd("OSS-9116", "img = 'oss-9116-33', img_lw = NULL, " + jset("details", "photo", "approved"), PHOTO_9116_WHERE,
-                 "IMG_0525 cut out (drive3/ready/OSS-9115.png), framed like the charcoal boxes; replaces the 38 mm web picture or no photo"))
-    s.append(upd("OSS-9116", jset("details", "description", DESC["OSS-9116"][1]), f"json_valid(details) AND {js('details', 'description')} = {q(DESC['OSS-9116'][0])}"))
+    s = []
     s.append("-- OSS-9125 Cleopatra: cubes, 72 pieces, 1 kg, as printed on the box (IMG_0530)")
     s += rename("OSS-9125", "Cleopatra Charcoal, 72 tablets", "Cleopatra Charcoal Cubes, 72 pieces, 1 kg")
     for old, new in NOTE_9125.items():
@@ -294,10 +262,6 @@ def report_select():
     photo was not one of the old ones. Read the list after a run; an empty result means every fix landed."""
     d = js("details", "description")
     checks = [
-        ("OSS-9116", "name", f"(name IS NOT 'Zanobia Charcoal Tablets, 100 tablets, 33 mm' OR {saved('OSS-9116', 'name')})"),
-        ("OSS-9116", "note", f"(note NOT IN ({', '.join(q(x) for x in NOTE_9116.values())}) OR {saved('OSS-9116', 'note')})"),
-        ("OSS-9116", "photo", "(img IS NOT 'oss-9116-33' OR photo_ver > 0)"),
-        ("OSS-9116", "description", f"{d} IS NOT {q(DESC['OSS-9116'][1])}"),
         ("OSS-9125", "name", f"(name IS NOT 'Cleopatra Charcoal Cubes, 72 pieces, 1 kg' OR {saved('OSS-9125', 'name')})"),
         ("OSS-9125", "note", f"(note NOT IN ({', '.join(q(x) for x in NOTE_9125.values())}) OR {saved('OSS-9125', 'note')})"),
         ("OSS-9125", "description", f"{d} IS NOT {q(DESC['OSS-9125'][1])}"),
@@ -320,11 +284,8 @@ HEADER = """-- The shop photos are the truth (owner 2026-11-28: "the shop photos
 -- writes the same facts into the catalogue masters (source 'truth:<photo>', kept over a rebuild by catlib.carry_truth) and the
 -- writer's descriptions. The sweep marked some of these medium (9125 shape, 120003 colour, 120017-19 name, 100081/84 and
 -- 100266 descriptions); each was checked against its picture and the brief names it.
---   OSS-9116    Zanobia 100 tablets: 38 mm -> 33 mm (owner ruled; IMG_0525 reads 33mm), name, note, label, size fact,
---               description; main photo -> the shop's 33 mm box (oss-9116-33, from IMG_0525).
---               FOR THE OWNER: it now reads like OSS-9115 (100 tablets, 33 mm) at another price, and its single roll OSS-9508 is
---               the 38 mm roll (IMG_0523), still linked to this box (details.box_sku). Asked in the master's flags; prices and
---               the roll left as they are.
+--   OSS-9116    Superseded 2026-11-29, taken out of this file: the owner ruled there is no 38 mm Zanobia box ("No there
+--               isn't a 38"), so OSS-9116 is retired (catalog/live/drop-9116-2026-11-29.sql), not renamed to 33 mm.
 --   OSS-9125    Cleopatra: tablets -> cubes, '72 tablets' -> '72 pieces, 1 kg' (as printed on the box, IMG_0530): name, note,
 --               label, shape fact (the Shape filter), description. The shipping weight (weight_g) is not touched.
 --   OSS-9649    Laziz Guava: 'round 250 g tin' -> a clear 250 g plastic jar with a black screw lid (IMG_0506): description.
@@ -343,19 +304,15 @@ HEADER = """-- The shop photos are the truth (owner 2026-11-28: "the shop photos
 -- (audit_log), and the photo only where no photo was uploaded: so the shop's word always stands. The SELECT at the end lists
 -- each field left alone ("fields_left_alone"; empty = every fix landed). The shop's saves on these items:
 --   SELECT target, action, actor, after, at FROM audit_log WHERE action IN ('product.info', 'product.edit') AND target IN (%s);
--- Needs store/public/img/pc/oss-9116-33{,-m,-s}.webp and store/src/img-versions.json deployed with the same commit.
 -- Safe to run twice: every statement is guarded, so a second run changes nothing (each audit_log line fires with its change only).
 --
--- Rollback (unguarded: run only to undo this file; updated_at moves on). OSS-9116's photo comes back from the audit_log line
--- written just before it was swapped:
+-- Rollback (unguarded: run only to undo this file; updated_at moves on):
 %s
 """
 
 
 def rollback():
     r = []
-    r.append("UPDATE products SET name = 'Zanobia Charcoal Tablets, 100 tablets, 38 mm', note = replace(note, '33 mm', '38 mm'), supplier_ref = 'Zanobia Charcoal Tablets, 100 tablets, 38 mm', variant_label = '100 tablets, 38 mm', details = json_set(details, '$.variant', '100 tablets, 38 mm', '$.description', " + q(DESC["OSS-9116"][0]) + "), facts_known = json_set(facts_known, '$.size', '38 mm') WHERE sku = 'OSS-9116' AND name = 'Zanobia Charcoal Tablets, 100 tablets, 33 mm';")
-    r.append("UPDATE products SET (img, img_lw, details) = (SELECT json_extract(a.before, '$.img'), json_extract(a.before, '$.img_lw'), CASE WHEN json_extract(a.before, '$.photo') IS NULL THEN json_remove(products.details, '$.photo') ELSE json_set(products.details, '$.photo', json_extract(a.before, '$.photo')) END FROM audit_log a WHERE a.target = 'OSS-9116' AND a.action = 'truth-fixes-2026-11-28' AND json_extract(a.after, '$.img') = 'oss-9116-33' ORDER BY a.id DESC LIMIT 1) WHERE sku = 'OSS-9116' AND img = 'oss-9116-33' AND EXISTS (SELECT 1 FROM audit_log a WHERE a.target = 'OSS-9116' AND a.action = 'truth-fixes-2026-11-28' AND json_extract(a.after, '$.img') = 'oss-9116-33');")
     r.append("UPDATE products SET name = 'Cleopatra Charcoal, 72 tablets', note = replace(note, 'charcoal cubes, 1 kg', 'charcoal tablets'), supplier_ref = 'Cleopatra Charcoal, 72 tablets', variant_label = '72 tablets', details = json_set(details, '$.variant', '72 tablets', '$.shape', 'Tablet', '$.description', " + q(DESC["OSS-9125"][0]) + "), facts_known = json_set(facts_known, '$.shape', 'Tablet') WHERE sku = 'OSS-9125' AND name = 'Cleopatra Charcoal Cubes, 72 pieces, 1 kg';")
     r.append("UPDATE products SET details = json_set(details, '$.description', " + q(DESC["OSS-9649"][0]) + ") WHERE sku = 'OSS-9649' AND json_extract(details, '$.description') = " + q(DESC["OSS-9649"][1]) + ";")
     r.append("UPDATE products SET name = 'Zanobia Disposable Ice Hose' WHERE sku IN ('OSS-120017', 'OSS-120018', 'OSS-120019') AND name = 'Zanobia Disposable Hose';")
