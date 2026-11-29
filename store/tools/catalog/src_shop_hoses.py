@@ -45,8 +45,9 @@ HOSES = [
     ("Simba Disposable Hose", "Simba disposable hose 60.5 inches", "60.5 inches", "Simba",
      [("IMG_0579", "Purple", None), ("IMG_0545", "White", "the white hose is in a differently printed Simba bag and is not in the recording's photo: check the caption covers it"),
       # owner 2026-11-28: every item the shop carries goes up. Only in the shop's counter photo of 2026-11-25 (Drive), beside
-      # the purple one in the same Simba bag; no photo of its own yet ("Photo coming soon"), like the light blue Starbuzz
-      ("IMG_20261125_213739_415", "Green", "only in the shop's counter photo IMG_20261125_213739_415 (Drive, 2026-11-28 manifest), beside the purple: check it is still in stock; no photo of its own yet")], None),
+      # the purple one in the same Simba bag. Owner 2026-11-28: a counter shot may be the source for a regenerated studio photo
+      # (never the photo itself): GENERATED below
+      ("IMG_20261125_213739_415", "Green", "only in the shop's counter photo IMG_20261125_213739_415 (Drive, 2026-11-28 manifest), beside the purple: check it is still in stock; its photo is a generated studio version made from that counter photo")], None),
     ("Crown Disposable Hose", "Crown disposable hose 60.5 inches", "60.5 inches", "Crown", [("IMG_0577", "Orange", None)], None),
     ("Platinum Disposable Hose", "Platinum disposable hose 60.5 inch", "60.5 inch", "Platinum",
      [("IMG_0575", "Yellow", None), ("IMG_0576", "Black", None), ("IMG_0578", "Green", None)], None),
@@ -63,7 +64,7 @@ HOSES = [
     ("Starbuzz Ribbed Hose", None, None, "Starbuzz",
      [("IMG_0543", "Red", None), ("IMG_0549", "Teal", None), ("IMG_0551", "Pink", None), ("IMG_0555", "Grey", None),
       # owner 2026-11-27: all of the store's items on the site. Only in the shop's counter photo of five Starbuzz bags.
-      ("Star_buzz_are_76.5_inches", "Light blue", "only in the shop's counter photo 'Star buzz are 76.5 inches' (fifth bag), not on the hanging rack: check it is still in stock; no photo of its own yet (in that photo it lies in a group, cut off at the edge)")],
+      ("Star_buzz_are_76.5_inches", "Light blue", "only in the shop's counter photo 'Star buzz are 76.5 inches' (fifth bag), not on the hanging rack: check it is still in stock; its photo is a generated studio version made from that counter photo")],
      "not in the recording: name read from the bag (Starbuzz Tobacco); length from the shop's photo caption"),
     ("Al Ataa Disposable Hose", None, None, "Al Ataa", [("IMG_0544", "Black", None)], UNCAPTIONED + " (bag: Alataa, disposable)"),
     ("Zanobia Washable Hose", None, None, "Zanobia", [("IMG_0559", "Yellow", None), ("IMG_0560", "Green", None)], UNCAPTIONED + " (bag: Zanobia, Washable)"),
@@ -87,6 +88,12 @@ def photo_name(name: str, colour: str) -> str:
     return f"hose/{s}" if s.endswith("-" + slug(colour)) else f"hose/{s}-{slug(colour)}"
 
 
+# Owner 2026-11-28 (inventory-2026-11-23/DECISIONS.md): the counter shots may be the SOURCE for an AI-regenerated studio
+# photo, never a photo or cut-out themselves. These hoses' photos are such renders, cut and laid in the drawn bag
+# (hose_drawnbag/gencut.py, compose.py); hose-gen-2026-11-28.sql puts them live.
+GENERATED = {"Star_buzz_are_76.5_inches", "IMG_20261125_213739_415"}
+
+
 def families():
     out = []
     for i, (name, caption, length, brand, shots, why) in enumerate(HOSES):
@@ -95,7 +102,7 @@ def families():
         variants = []
         for photo, colour, vwhy in shots:
             reason = "; ".join(r for r in (why, vwhy) if r) or None
-            variants.append({"key": f"{fid}#{slug(colour)}", "photo_file": photo, "colour": cell(colour, f"photo:{photo} (the shop's shelf photo)"),
+            variants.append({"key": f"{fid}#{slug(colour)}", "photo_file": photo, "gen": photo in GENERATED, "colour": cell(colour, f"photo:{photo} (the shop's shelf photo)"),
                              "swatch_hex": cell(HEX[colour], f"rule: chip colour for '{colour}'"),
                              "confirm": cell(reason, RULE if reason else None),
                              "img": photo_name(name, colour)})

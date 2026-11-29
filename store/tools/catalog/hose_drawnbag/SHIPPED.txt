@@ -41,5 +41,14 @@ Still not shipped: Zanobia ICE black (0553: the hose is not visible in the hangi
 Generated (owner, 2026-11-28: held photos may be re-rendered by image generation from the shop's own photo): OSS-120016 Zanobia
   ICE black from a generated studio render of IMG_0553 (C:/dev/oss-work/gen/OSS-120016.png): rembg bag cut, then gencut.py (hose and
   card kept, film dropped; cfg.d/OSS-120016.json gen_fill/gen_drop_light), compose.py OSS-120016. Live state: hose-gen-2026-11-28.sql.
-  Not yet: 120017 (white hose under white film: not separable from the bag by colour), 120032/120033 (counter-shot sources, now
+  Not yet (then): 120017 (white hose under white film: not separable from the bag by colour), 120032/120033 (counter-shot sources, now
   allowed; they have no img yet, so wiring them moves img, the master and drive2/TestShopHoses expectations: a separate change).
+Generated, 2026-11-28 (second round): OSS-120032 light blue Starbuzz and OSS-120033 green Simba, from Gemini redos of the counter
+  shots (owner: counter shots may be the source of a regenerated photo, never a photo themselves; C:/dev/oss-work/gen/OSS-1200xx.jpg,
+  Lanczos to 1418x1760, 5 px trimmed each side): rembg bag cut, gencut.py (120032: 120 200 6 with the badge filled whole and the
+  barcode's last line dropped; 120033: 120 200 14), compose.py. Live state: hose-gen-2026-11-28.sql. (120017: below.)
+  OSS-120033's left black handle: the render wrapped its top in crumpled film; cfg.d gen_dark keeps the handle whole and inpaints
+  the film streaks from the handle's own dark pixels (gencut.py "gen_dark").
+OSS-120017 Zanobia disposable ICE white (owner, 2026-11-28: approved; "just use the generated photo as its main image"): not on the
+  drawn bag. The rembg cut of the whole generated render (bag and print as rendered, C:/dev/oss-work/gen/OSS-120017.png, dark
+  backdrop) framed like the store's photos (photos.frame: 810 px tall, 45 px foot) under its existing name; approved by hose-gen.

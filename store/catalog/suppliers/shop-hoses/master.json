@@ -11,7 +11,7 @@
    "id": "shop-hoses-2026-11-25",
    "kind": "shop photos and recording",
    "file": "IMG_0543..IMG_0579 (hanging rack) + recording captions",
-   "sha256": "1f070532a61583642a13a381ce51791e79a4742020ec9d584997acffb563cffc",
+   "sha256": "f0be7462e6e95632a1d24e26534b2fa84074eeef08571e277792900d4000f5a9",
    "products": 33,
    "edition": "Shop shelf photos and recording captions, 2026-11-25",
    "received": "2026-11-25"
@@ -621,7 +621,7 @@
    },
    "flags": [
     "NEEDS SHOP: White: the white hose is in a differently printed Simba bag and is not in the recording's photo: check the caption covers it",
-    "NEEDS SHOP: Green: only in the shop's counter photo IMG_20261125_213739_415 (Drive, 2026-11-28 manifest), beside the purple: check it is still in stock; no photo of its own yet"
+    "NEEDS SHOP: Green: only in the shop's counter photo IMG_20261125_213739_415 (Drive, 2026-11-28 manifest), beside the purple: check it is still in stock; its photo is a generated studio version made from that counter photo"
    ],
    "variants": [
     {
@@ -738,13 +738,13 @@
       "src": "photo:IMG_20261125_213739_415 (the shop's shelf photo)"
      },
      "confirm": {
-      "v": "only in the shop's counter photo IMG_20261125_213739_415 (Drive, 2026-11-28 manifest), beside the purple: check it is still in stock; no photo of its own yet",
+      "v": "only in the shop's counter photo IMG_20261125_213739_415 (Drive, 2026-11-28 manifest), beside the purple: check it is still in stock; its photo is a generated studio version made from that counter photo",
       "src": "rule 2026-11-27 (owner: match them up to the best of your ability)"
      },
      "photo": {
-      "img": null,
-      "status": "none",
-      "src": null
+      "img": "hose/simba-disposable-hose-green",
+      "status": "replace",
+      "src": "photo:IMG_20261125_213739_415 (the shop's counter photo; a generated studio version made from it, laid in the drawn bag)"
      },
      "shop": {
       "price_cents": {
@@ -1554,7 +1554,7 @@
    },
    "flags": [
     "NEEDS SHOP: not in the recording: name read from the bag (Starbuzz Tobacco); length from the shop's photo caption",
-    "NEEDS SHOP: Light blue: not in the recording: name read from the bag (Starbuzz Tobacco); length from the shop's photo caption; only in the shop's counter photo 'Star buzz are 76.5 inches' (fifth bag), not on the hanging rack: check it is still in stock; no photo of its own yet (in that photo it lies in a group, cut off at the edge)"
+    "NEEDS SHOP: Light blue: not in the recording: name read from the bag (Starbuzz Tobacco); length from the shop's photo caption; only in the shop's counter photo 'Star buzz are 76.5 inches' (fifth bag), not on the hanging rack: check it is still in stock; its photo is a generated studio version made from that counter photo"
    ],
    "variants": [
     {
@@ -1773,13 +1773,13 @@
       "src": "photo:Star_buzz_are_76.5_inches (the shop's shelf photo)"
      },
      "confirm": {
-      "v": "not in the recording: name read from the bag (Starbuzz Tobacco); length from the shop's photo caption; only in the shop's counter photo 'Star buzz are 76.5 inches' (fifth bag), not on the hanging rack: check it is still in stock; no photo of its own yet (in that photo it lies in a group, cut off at the edge)",
+      "v": "not in the recording: name read from the bag (Starbuzz Tobacco); length from the shop's photo caption; only in the shop's counter photo 'Star buzz are 76.5 inches' (fifth bag), not on the hanging rack: check it is still in stock; its photo is a generated studio version made from that counter photo",
       "src": "rule 2026-11-27 (owner: match them up to the best of your ability)"
      },
      "photo": {
-      "img": null,
-      "status": "none",
-      "src": null
+      "img": "hose/starbuzz-ribbed-hose-light-blue",
+      "status": "replace",
+      "src": "photo:Star_buzz_are_76.5_inches (the shop's counter photo; a generated studio version made from it, laid in the drawn bag)"
      },
      "shop": {
       "price_cents": {

@@ -25,7 +25,8 @@ def main(crops: Path, only: set[str] | None = None):
         for photo, colour, _ in shots:
             if only and photo not in only:
                 continue
-            if not photo.startswith("IMG_"):   # owner rule 2026-11-28: never a counter shot (hoses on top of the glass counter)
+            if not photo.startswith("IMG_") or photo in src_shop_hoses.GENERATED:   # owner rule 2026-11-28: never a counter shot
+                # (hoses on top of the glass counter) as a photo; a generated render made from one goes in by hose_drawnbag (gencut.py)
                 print(f"skipped {name} {colour}: {photo} is a counter shot, never published (no photo of its own yet)")
                 continue
             im = Image.open(crops / f"{photo}.png").convert("RGBA")

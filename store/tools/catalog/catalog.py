@@ -153,7 +153,9 @@ def build_hoses(reg, day):
                                   "colour": v["colour"], "confirm": v["confirm"],
                                   # owner 2026-11-27: "put a photo to be changed tag on all the hoses": status replace
                                   "photo": {"img": img if have else None, "status": "replace" if have else "none",
-                                            "src": f"photo:{v['photo_file']} (the shop's shelf photo, cut out, bag kept as film)" if have else None},
+                                            "src": (f"photo:{v['photo_file']} (the shop's counter photo; a generated studio version made from it, laid in the drawn bag)"
+                                                    if v.get("gen") else
+                                                    f"photo:{v['photo_file']} (the shop's shelf photo, cut out, bag kept as film)") if have else None},
                                   "shop": C.blank_shop()})
     retired = C.retire_missing(reg, "shop-hoses", live, day, "not on the shop's hose list any more")
     m = {"schema": C.SCHEMA_ID, "supplier": SUPPLIER_META["shop-hoses"],

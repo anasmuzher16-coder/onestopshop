@@ -5,7 +5,7 @@ for compose.py. Owner, 2026-11-28: held photos may be re-rendered by image gener
   python gencut.py SKU [dark_L chroma_white_dL chroma]   (OSS-120016: 120 200 14)
 Kept: pixels darker than dark_L (cv2 Lab L, 0..255), or more colourful than the background plate by chroma, or brighter by
 white_dL; closed, holes filled, specks dropped; cfg.d/<SKU>.json "gen_fill"/"gen_drop" polygons (generated-image pixels)
-are taken whole or removed (a printed card's light edge); "gen_drop_light" boxes [x0,y0,x1,y1] remove only light neutral pixels."""
+are taken whole or removed (a printed card's light edge); "gen_drop_light" boxes [x0,y0,x1,y1] remove only light neutral pixels; "gen_hole_max" (fraction of the bag, default 0.06) caps the enclosed gaps that are filled."""
 import sys, numpy as np, cv2
 from PIL import Image
 from scipy import ndimage as nd
@@ -32,10 +32,13 @@ prod = cv2.morphologyEx(prod.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuri
 lab, n = nd.label(prod)
 if n:
     sz = nd.sum(prod, lab, range(1, n + 1)); prod = np.isin(lab, [i + 1 for i, z in enumerate(sz) if z >= 0.002 * M.sum()])
+import json as _j, os as _o
+_cf = str(__import__('pathlib').Path(__file__).parent / 'cfg.d' / f'{s}.json')
+HOLE = _j.load(open(_cf)).get('gen_hole_max', 0.06) if _o.path.exists(_cf) else 0.06
 holes = nd.binary_fill_holes(prod) & ~prod
 hl, hn = nd.label(holes)
 if hn:
-    hs = nd.sum(holes, hl, range(1, hn + 1)); prod |= np.isin(hl, [i + 1 for i, z in enumerate(hs) if z < 0.06 * M.sum()])
+    hs = nd.sum(holes, hl, range(1, hn + 1)); prod |= np.isin(hl, [i + 1 for i, z in enumerate(hs) if z < HOLE * M.sum()])
 import json, os
 fj = str(__import__('pathlib').Path(__file__).parent / 'cfg.d' / f'{s}.json')
 if os.path.exists(fj):
@@ -49,6 +52,16 @@ if os.path.exists(fj):
     for x0, y0, x1, y1 in json.load(open(fj)).get('gen_drop_light', []):   # light neutral pixels only (a pale strip, backdrop)
         z = np.zeros_like(prod); z[y0:y1, x0:x1] = True
         prod &= ~(z & (LA > 150) & (dC < 15))
+    dk = Image.new('L', (w, h), 0); d = ImageDraw.Draw(dk)   # "gen_dark": a dark part the render wrapped in film: kept whole, its light film streaks inpainted from the part around them
+    for p in json.load(open(fj)).get('gen_dark', []): d.polygon([tuple(q) for q in p], fill=255)
+    dk = np.asarray(dk) > 0
+    if dk.any():
+        prod |= dk; M = M | dk
+        ys, xs = np.nonzero(dk); y0, y1, x0, x1 = max(ys.min() - 20, 0), ys.max() + 21, max(xs.min() - 20, 0), xs.max() + 21
+        sub = dk[y0:y1, x0:x1]; film = sub & (LA[y0:y1, x0:x1] > 60)   # only the part's own dark pixels are the known ones
+        unk = (~sub | cv2.dilate(film.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)).astype(np.uint8) * 255
+        fix = cv2.inpaint(np.ascontiguousarray(I[y0:y1, x0:x1]), unk, 6, cv2.INPAINT_TELEA)
+        I = I.copy(); I[y0:y1, x0:x1][sub] = fix[sub]
 a = cv2.GaussianBlur((prod & M).astype(np.float32), (0, 0), 1.2)
 out = np.dstack([I, (np.clip(a, 0, 1) * 255).astype(np.uint8)])
 Image.fromarray(out, "RGBA").save(f"{H}/hose-drawnbag/cut/{s}.png")
