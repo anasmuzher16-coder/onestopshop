@@ -10,9 +10,9 @@
   {
    "id": "shop-bowls-2026-11-27",
    "kind": "shop photos",
-   "file": "IMG_0584..IMG_0665 (bowls on a white sweep)",
-   "sha256": "cae87ffa2ec04a92331ff16427f9d082f91113abed0b76df7744a1b01d6b4690",
-   "products": 65,
+   "file": "IMG_0584..IMG_0665 (bowls on a white sweep) + the One stop batch 2 folder (PXL_20261129_015010565, _015205142)",
+   "sha256": "f94e717635aca69209e50c4cdbcf115af438e4f71c4c4eb34947dcc111b602de",
+   "products": 67,
    "edition": "Shop bowl photos on a white sweep, Google Drive 2026-11-27",
    "received": "2026-11-27"
   }
@@ -4159,6 +4159,138 @@
       "status": "ready",
       "large": true,
       "src": "photo:IMG_0665 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-quasar-bowl-with-heat-management-device",
+   "order": 28,
+   "category": "bowls",
+   "name": {
+    "v": "Quasar Bowl with Heat Management Device",
+    "src": "photo:PXL_20261129_015010565 (QUASAR printed on the glass and the box, RAAS on both silicone rings); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (QUASAR printed on the glass and the box, RAAS on both silicone rings)",
+    "src": "photo:PXL_20261129_015010565"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: QUASAR on the glass and box, RAAS on both rings: which is the maker and which the model is not printed; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130066",
+     "key": "bowl-quasar-bowl-with-heat-management-device#grey",
+     "swatch_hex": {
+      "v": "#6e6e6e",
+      "src": "rule: chip colour for 'Grey'"
+     },
+     "colour": {
+      "v": "Grey",
+      "src": "photo:PXL_20261129_015010565 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "QUASAR on the glass and box, RAAS on both rings: which is the maker and which the model is not printed; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/quasar-bowl-with-heat-management-device-grey",
+      "status": "ready",
+      "large": true,
+      "src": "photo:PXL_20261129_015010565 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-130067",
+     "key": "bowl-quasar-bowl-with-heat-management-device#black",
+     "swatch_hex": {
+      "v": "#141414",
+      "src": "rule: chip colour for 'Black'"
+     },
+     "colour": {
+      "v": "Black",
+      "src": "photo:PXL_20261129_015205142 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "QUASAR on the glass and box, RAAS on both rings: which is the maker and which the model is not printed; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/quasar-bowl-with-heat-management-device-black",
+      "status": "ready",
+      "large": true,
+      "src": "photo:PXL_20261129_015205142 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
      },
      "shop": {
       "price_cents": {

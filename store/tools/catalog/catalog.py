@@ -184,15 +184,16 @@ def build_bowls(reg, day):
             live.add(v["key"])
             img = v.pop("img")
             have = (pc / (img + ".webp")).exists()
-            f["variants"].append({"sku": C.sku_for(reg, "shop-bowls", v["key"], day), "key": v["key"], "swatch_hex": v["swatch_hex"],
+            f["variants"].append({"sku": C.sku_for(reg, "shop-bowls", v["key"], day, pinned=v.get("sku_pin")), "key": v["key"], "swatch_hex": v["swatch_hex"],
                                   "colour": v["colour"], "confirm": v["confirm"],
                                   "photo": {"img": img if have else None, "status": "ready" if have else "none",
                                             "large": have and (pc / (img + "-l.webp")).exists(),
-                                            "src": f"photo:{v['photo_file']} (the shop's own photo, cut off the white sweep)" if have else None},
+                                            "src": (f"photo:{v['photo_file']} (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
+                                                    if v.get("gen") else f"photo:{v['photo_file']} (the shop's own photo, cut off the white sweep)") if have else None},
                                   "shop": C.blank_shop()})
     retired = C.retire_missing(reg, "shop-bowls", live, day, "not on the shop's bowl list any more")
     m = {"schema": C.SCHEMA_ID, "supplier": SUPPLIER_META["shop-bowls"],
-         "sources": [{"id": src_shop_bowls.SRC_ID, "kind": "shop photos", "file": "IMG_0584..IMG_0665 (bowls on a white sweep)",
+         "sources": [{"id": src_shop_bowls.SRC_ID, "kind": "shop photos", "file": "IMG_0584..IMG_0665 (bowls on a white sweep) + the One stop batch 2 folder (PXL_20261129_015010565, _015205142)",
                       "sha256": C.sha256_text(json.dumps(src_shop_bowls.ALL_BOWLS, ensure_ascii=False)), "products": len(live),
                       "edition": src_shop_bowls.EDITION, "received": src_shop_bowls.RECEIVED}],
          "rulings": ["owner 2026-11-27: put the photographed bowls on the site",
@@ -651,8 +652,10 @@ def desired_rows(supplier: str, m):
                    "family": f["family_id"], "variant_label": v["colour"]["v"], "swatch_hex": v["swatch_hex"]["v"],
                    "img": v["photo"]["img"] or "", "img_lw": 1440 if v["photo"].get("large") else None, "height_cm": None,
                    "facts_known": json.dumps(facts, sort_keys=True, ensure_ascii=False)}
-            shopcols = {"name": shop["display_name"]["v"] or f["name"]["v"], "category_id": "hookahs",
-                        "price_cents": shop["price_cents"]["v"] or 0, "weight_g": 1, "box_id": "T", "glass": 1, "ship_class": "standard",
+            # a card that is a base on its own (src_shop_hookahs.B3_CATEGORY) goes in Bases, in a small box like the Ace bases
+            shopcols = {"name": shop["display_name"]["v"] or f["name"]["v"], "category_id": f.get("category") or "hookahs",
+                        "price_cents": shop["price_cents"]["v"] or 0, "weight_g": 1,
+                        "box_id": "S" if f.get("category") == "bases" else "T", "glass": 0 if f.get("glass") is False else 1, "ship_class": "standard",
                         "note": "", "stock": shop["stock"]["v"] or 0, "low_stock_at": 1,
                         "active": 1 if (shop["active"]["v"] and shop["price_cents"]["v"]) else 0,
                         "sort": 5600 + i, "availability": "in_store_uncounted", "listed": 1}

@@ -4357,6 +4357,503 @@
    "status": "active",
    "assigned": "2026-11-29",
    "pinned": true
+  },
+  "OSS-130066": {
+   "supplier": "shop-bowls",
+   "key": "bowl-quasar-bowl-with-heat-management-device#grey",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130067": {
+   "supplier": "shop-bowls",
+   "key": "bowl-quasar-bowl-with-heat-management-device#black",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140103": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-clear-base-blue-aluminium-stem#blue",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140104": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-cage-stem#red",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140106": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-cage-stem#black",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140105": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-all-steel-tube-body#brushed-steel",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140107": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-deezer-hookah-diamond-chain-stem#blue",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140113": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-deezer-hookah-diamond-chain-stem#red",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140108": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-alpha-hookah-red-striped-stem#red-and-black",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140109": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-amy-deluxe-hookah-bronze-stem#bronze",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140110": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-deezer-hookah-marbled-stem#orange-yellow-and-purple",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140111": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-orange-glass-base-swirled-resin-stem#orange-and-red",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140112": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-iridescent-base-pink-bamboo-stem#pink",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140115": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-skull-base-black-stem#clear",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140178": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-skull-base-black-stem#pink",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140116": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-cut-crystal-base-silver-stem-with-glass-window#silver",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140117": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-cut-crystal-base-chrome-column-stem#chrome",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140118": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-mazaya-glass-hookah-crystal-base#clear",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140119": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-ace-hookah-paint-splatter-stem#black-yellow-and-purple",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140120": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-smoky-bulb-base-bronze-bamboo-stem#bronze",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140121": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-faceted-champagne-base-champagne-steel-stem#champagne",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140124": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-fluted-clear-base-engraved-black-green-stem#black-green",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140125": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-black-textured-base-steel-stem#black",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140126": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-ace-hookah-wood-spider-stem-clear-fluted-base#clear-and-natural-wood",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140127": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-contraband-hookah-red-resin-stem#red",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140128": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-alpha-hookah-cube-base#clear-black-and-steel",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140129": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-clear-base-black-and-cream-wood-stem#black-and-cream",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140133": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-iridescent-base-carbon-wrap-stem#purple-and-pink",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140141": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-iridescent-base-carbon-wrap-stem#blue",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140134": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-ace-hookah-aqua-pyramid-base-gunmetal-stem#aqua-blue",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140135": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-champagne-lustre-base-ribbed-steel-stem#champagne",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140136": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-seeded-glass-base-blue-ombre-stem#blue-and-white",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140138": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-ace-hookah-lime-and-black-stem-fluted-base#lime-and-black",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140139": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-cut-crystal-base-carbon-and-spring-stem#lime",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140142": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-cut-crystal-base-carbon-and-spring-stem#yellow",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140140": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-smokah-hookah-glass-hourglass#clear-and-bronze",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140143": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-crystal-bottle-base-dark-green-stem#dark-green",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140144": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-clear-base-copper-resin-stem#copper",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140145": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-deezer-phunnel-hookah-on-stand#gold",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140147": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-acrylic-cube-base-gold-flakes#clear-and-gold",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140148": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-iridescent-orange-base-red-carbon-stem#orange-purple-and-red",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140153": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-amber-lion-head-base-black-stem#amber-and-gold",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140154": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-amy-deluxe-hookah-cobalt-base-blue-marble-stem#blue",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140156": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-zanobia-glass-hookah#clear",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140157": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-al-fakher-glass-hookah-amber-bell-base#amber",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140158": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-cup-hookah-base#orange",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140179": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-mazaya-travel-hookah-cup#pink",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140181": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-bronze-twisted-stem-clear-base#bronze",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140182": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-khalil-maamoon-hookah-gold-twisted-stem#gold",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140183": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-gold-rifle-stem-gold-base#gold",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140185": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-square-red-base-enamel-brass-stem#red-and-brass",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140186": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-orange-base-enamel-brass-stem#orange-and-brass",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140187": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-amy-deluxe-hookah-gold-band-base-wood-stem#gold",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140188": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-blue-striped-base-etched-brass-stem#blue-and-brass",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140189": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-crest-base-mixed-metal-stem#brass-copper-and-chrome",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140190": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-frosted-amber-base-chrome-and-copper-stem#amber",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140191": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-crest-base-copper-stem#copper",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140192": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-smoky-painted-base-brass-stem#amber-and-brass",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140193": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-three-ball-stem-gold-band-base#black-copper-and-brass",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140194": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-painted-clear-base-brass-and-chrome-stem#gold-and-brass",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140195": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-grey-paisley-base-brass-stem#grey-and-brass",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140197": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-smoky-blue-base-gold-and-blue-stem#blue-and-gold",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140198": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-iridescent-band-base-gold-stem#gold-and-blue-purple",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140200": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-yellow-base-gold-stem-key-pattern-tray#yellow-and-gold",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140201": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-amy-deluxe-hookah-gold-stem#smoke-and-gold",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140202": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-amy-deluxe-hookah-gold-stem#clear-and-gold",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140203": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-smoke-base-chrome-leaf-stem#smoke-and-chrome",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140204": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-khalil-maamoon-hookah-gold-band-base-gold-faceted-stem#gold",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140205": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-smoke-base-gold-stem#smoke-and-gold",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140206": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-iridescent-band-base-bronze-stem#bronze-and-blue-purple",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140207": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-light-smoke-base-bronze-stem#bronze",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
   }
  }
 }

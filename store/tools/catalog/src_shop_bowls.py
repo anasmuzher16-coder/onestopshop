@@ -101,7 +101,18 @@ PLAIN_BOWLS = [
     ("Glass Bowl with Screen", None, "cut-glass cup with a metal screen on top", [("IMG_0664", "Clear", None)], PLAIN),
     ("Silicone Bowl with Metal Insert", None, "silicone body holding a metal insert with a centre spike", [("IMG_0665", "Blue", None)], PLAIN),
 ]
-ALL_BOWLS = BOWLS + PLAIN_BOWLS
+# The Drive folder "One stop batch 2" (2026-11-29, C:\dev\oss-work\batch2\PLAN.csv): the Quasar bowl with its heat
+# management device, grey and black, shot with its box on a white shelf. QUASAR and RAAS are both printed and neither says
+# which is the maker, so the brand stays unset and the name carries the word printed on the bowl itself. The photo is the
+# shop's photo re-rendered on a studio background by image generation, audited against it (ACCURATE), cut out and framed
+# (--kind bowl); each colour keeps the number PLAN.csv gave it (pinned, catlib.sku_for).
+BATCH2_BOWLS = [
+    ("Quasar Bowl with Heat Management Device", None, "QUASAR printed on the glass and the box, RAAS on both silicone rings", [("PXL_20261129_015010565", "Grey", None), ("PXL_20261129_015205142", "Black", None)],
+     "QUASAR on the glass and box, RAAS on both rings: which is the maker and which the model is not printed; check the name"),
+]
+B2_BOWL_SKU = {"PXL_20261129_015010565": "OSS-130066", "PXL_20261129_015205142": "OSS-130067"}
+GEN_BOWLS = set(B2_BOWL_SKU)
+ALL_BOWLS = BOWLS + PLAIN_BOWLS + BATCH2_BOWLS
 
 
 def photo_name(name: str, colour: str) -> str:
@@ -119,6 +130,7 @@ def families():
         for photo, colour, vwhy in shots:
             reason = "; ".join(r for r in (why, vwhy) if r) or None
             variants.append({"key": f"{fid}#{slug(colour)}", "photo_file": photo, "colour": cell(colour, f"photo:{photo} (the shop's own photo)"),
+                             "sku_pin": B2_BOWL_SKU.get(photo), "gen": photo in GEN_BOWLS,
                              "swatch_hex": cell(HEX[colour], f"rule: chip colour for '{colour}'"),
                              "confirm": cell(reason, rule if reason else None),
                              "img": photo_name(name, colour)})
