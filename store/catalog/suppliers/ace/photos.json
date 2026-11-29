@@ -1197,10 +1197,9 @@
    ],
    "variant_key": "ace-techno##ff1616",
    "sku": "OSS-100108",
-   "status": "CHECK",
+   "status": "ready",
    "out": "ace/ace-techno-red",
-   "note": "enlarged 2.20x from a small source: needs Ace's original; replaced 2026-11-27 by a web photo (shishazone.ca, 1.368x), was needs_original 2.201x",
-   "photo_src": "https://shishazone.ca/product/techno-hookah/"
+   "note": "enlarged 2.20x from a small source: needs Ace's original; upscaled 4x (generated studio render of the Ace PDF p35 image (image generation, audited 1:1 against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind hookah) 2026-11-29, was needs_original 2.201x"
   },
   {
    "page": 35,
@@ -1287,10 +1286,9 @@
    ],
    "variant_key": "ace-techno##ffde59",
    "sku": "OSS-100107",
-   "status": "CHECK",
+   "status": "ready",
    "out": "ace/ace-techno-yellow",
-   "note": "enlarged 2.21x from a small source: needs Ace's original; replaced 2026-11-27 by a web photo (shishazone.ca, 1.378x), was needs_original 2.207x",
-   "photo_src": "https://shishazone.ca/product/techno-hookah/"
+   "note": "enlarged 2.21x from a small source: needs Ace's original; upscaled 4x (generated studio render of the Ace PDF p35 image (image generation, audited 1:1 against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind hookah) 2026-11-29, was needs_original 2.207x"
   },
   {
    "page": 35,
@@ -1317,10 +1315,9 @@
    ],
    "variant_key": "ace-techno##5271ff",
    "sku": "OSS-100109",
-   "status": "CHECK",
+   "status": "ready",
    "out": "ace/ace-techno-blue",
-   "note": "enlarged 2.21x from a small source: needs Ace's original; replaced 2026-11-27 by a web photo (shishazone.ca, 1.382x), was needs_original 2.213x",
-   "photo_src": "https://shishazone.ca/product/techno-hookah/"
+   "note": "enlarged 2.21x from a small source: needs Ace's original; upscaled 4x (generated studio render of the Ace PDF p35 image (image generation, audited 1:1 against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind hookah) 2026-11-29, was needs_original 2.213x"
   },
   {
    "page": 36,
@@ -1463,9 +1460,9 @@
    ],
    "variant_key": "ace-glass##a6a6a6",
    "sku": "OSS-100128",
-   "status": "CHECK",
+   "status": "ready",
    "out": "ace/ace-glass-silver",
-   "note": "split from a row of colours at a gap in the mask"
+   "note": "split from a row of colours at a gap in the mask; upscaled 4x (generated studio render of the Ace PDF p40 image (image generation, audited 1:1 against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind hookah) 2026-11-29, was CHECK 1.317x"
   },
   {
    "page": 40,

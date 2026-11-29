@@ -23,6 +23,98 @@
     "ace-connoisseur-bronze-s.webp": "6c958aa93fc83d48c5f1e9adff8b5e5bd2f93a2fe4628508082220516d5a3f2f"
    },
    "source_sha256": "569b9fe06ca7a352ebe12742252c623820d31bc811781bb6b6f6d0d035120c2e"
+  },
+  "ace/ace-glass-silver": {
+   "sku": "OSS-100128",
+   "method": "generated studio render of the Ace PDF p40 image (image generation, audited 1:1 against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind hookah",
+   "was": "CHECK",
+   "was_scale": 1.317,
+   "date": "2026-11-29",
+   "lw": 1440,
+   "xref": 3291,
+   "crop": [
+    487,
+    132,
+    733,
+    747
+   ],
+   "files": {
+    "ace-glass-silver-l.webp": "46094967c70fca1a5b5db234eec97e882195e36aaacbe8a4f834dce2155984c5",
+    "ace-glass-silver.webp": "77598520fb39a34fd9a791bca0fb8ad71d27b208b49cc4658780029fa7bf4ed5",
+    "ace-glass-silver-m.webp": "496eb526a93bed1a403894eb7673944e2db0487a9ab16b77757369d7e29d0a47",
+    "ace-glass-silver-s.webp": "1e390fadd3d9cd7ea57ea078d0f67c07488540efb532b6a509e5fc6f47b95f5f"
+   },
+   "review": "accuracy audit ACCURATE (oss-work/gen/audit/AUDIT.csv); deploy 6 check on coal, bone and cobalt",
+   "source_sha256": "569b9fe06ca7a352ebe12742252c623820d31bc811781bb6b6f6d0d035120c2e"
+  },
+  "ace/ace-techno-yellow": {
+   "sku": "OSS-100107",
+   "method": "generated studio render of the Ace PDF p35 image (image generation, audited 1:1 against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind hookah",
+   "was": "CHECK",
+   "was_scale": 2.207,
+   "date": "2026-11-29",
+   "lw": 1440,
+   "xref": 3113,
+   "crop": [
+    487,
+    13,
+    637,
+    380
+   ],
+   "files": {
+    "ace-techno-yellow-l.webp": "8de53cd0dde117db0673475e05c4f3de790591ca96784bc489e953f801e2f3d9",
+    "ace-techno-yellow.webp": "da2d2566879d453df542ddb718982046fb84feb0ee4c2361f57dc774405f76a4",
+    "ace-techno-yellow-m.webp": "b165e8ab97c0df04f027b03b4bb869bc638e20b7021d7aea3ce277de2fec80eb",
+    "ace-techno-yellow-s.webp": "ed24c6c621b883a22be33b122085f07779474034fa2e8a9327f61608bf508328"
+   },
+   "review": "accuracy audit ACCURATE (oss-work/gen/audit/AUDIT.csv); deploy 6 check on coal, bone and cobalt",
+   "source_sha256": "569b9fe06ca7a352ebe12742252c623820d31bc811781bb6b6f6d0d035120c2e"
+  },
+  "ace/ace-techno-red": {
+   "sku": "OSS-100108",
+   "method": "generated studio render of the Ace PDF p35 image (image generation, audited 1:1 against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind hookah",
+   "was": "CHECK",
+   "was_scale": 2.201,
+   "date": "2026-11-29",
+   "lw": 1440,
+   "xref": 3113,
+   "crop": [
+    6,
+    11,
+    155,
+    379
+   ],
+   "files": {
+    "ace-techno-red-l.webp": "e61498a4903802b342828a827dbc4666032cdf1f1554b46e7bc52b3c37970db0",
+    "ace-techno-red.webp": "642ffb2ec45b869e5f2ade8c4877cf6dbbfcc7bd18ae4f9b81aad220d3c8c961",
+    "ace-techno-red-m.webp": "ab7ca2602615a0bba54389953b591c86dd171ce8e5dff504e465a8888608bc52",
+    "ace-techno-red-s.webp": "76a520daf643627bf04651b0925878e75717fd3172b0fc6ddf8adcb22a721d31"
+   },
+   "review": "accuracy audit ACCURATE (oss-work/gen/audit/AUDIT.csv); deploy 6 check on coal, bone and cobalt",
+   "source_sha256": "569b9fe06ca7a352ebe12742252c623820d31bc811781bb6b6f6d0d035120c2e"
+  },
+  "ace/ace-techno-blue": {
+   "sku": "OSS-100109",
+   "method": "generated studio render of the Ace PDF p35 image (image generation, audited 1:1 against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind hookah",
+   "was": "CHECK",
+   "was_scale": 2.213,
+   "date": "2026-11-29",
+   "lw": 1440,
+   "xref": 3113,
+   "crop": [
+    642,
+    14,
+    791,
+    380
+   ],
+   "files": {
+    "ace-techno-blue-l.webp": "6c92336d5e58e832cef29d8a11e8914603baa0e932e015b4bd074288e297db7a",
+    "ace-techno-blue.webp": "8a7f170eb46d65f7542e320bb9d4fb5e58b395db679c9ce5efd77c66c8927299",
+    "ace-techno-blue-m.webp": "014ecabc80d88fbe9cbad454addb5f882a30b81ffb14ea95f2ff81fcf694c7fe",
+    "ace-techno-blue-s.webp": "4eb22a5c6b57a2d7e20fefae3e56f259379856c67f0afc99aa82686415ffcb3a"
+   },
+   "review": "accuracy audit ACCURATE (oss-work/gen/audit/AUDIT.csv); deploy 6 check on coal, bone and cobalt; owner option B (best effort), tray items rebuilt at the source's sizes; audit MINOR, not WRONG",
+   "source_sha256": "569b9fe06ca7a352ebe12742252c623820d31bc811781bb6b6f6d0d035120c2e"
   }
  }
 }

@@ -347,7 +347,7 @@
    "scale": 0.794,
    "status": "ready",
    "out": "acc/acc-p52",
-   "note": "single cut-out; upscaled 4x (generated studio render of the Ace accessories PDF p52 image (image generation, checked side by side by atelier:design-reviewer), rembg birefnet-general-lite cut, frame_cutouts.py --kind bowl) 2026-11-28, was ready 0.794x"
+   "note": "single cut-out; upscaled 4x (generated studio render of the Ace accessories PDF p52 image (image generation, checked side by side by atelier:design-reviewer), rembg birefnet-general-lite cut, frame_cutouts.py --kind bowl; reframed with a margin 2026-11-28 (version 2, audit ACCURATE: the right rim no longer touches the edge)) 2026-11-28, was ready 0.794x"
   },
   {
    "page": 58,
@@ -527,9 +527,9 @@
     377
    ],
    "scale": 1.547,
-   "status": "CHECK",
+   "status": "ready",
    "out": "acc/acc-p79",
-   "note": "single cut-out"
+   "note": "single cut-out; upscaled 4x (generated studio render of the Ace accessories PDF p79 image (image generation, audited 1:1 against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind bowl) 2026-11-29, was CHECK 1.547x"
   },
   {
    "page": 80,
@@ -584,9 +584,9 @@
     233
    ],
    "scale": 3.152,
-   "status": "needs_original",
+   "status": "ready",
    "out": "acc/acc-p82",
-   "note": "single cut-out; enlarged 3.15x from a small source: needs Ace's original"
+   "note": "single cut-out; enlarged 3.15x from a small source: needs Ace's original; upscaled 4x (generated studio render of the Ace accessories PDF p82 image (image generation, audited 1:1 against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind bowl) 2026-11-29, was needs_original 3.152x"
   },
   {
    "page": 83,

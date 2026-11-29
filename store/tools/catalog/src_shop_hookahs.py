@@ -466,7 +466,7 @@ CLEANED_GEN = {"PXL_20261128_005254462", "PXL_20261128_005129760", "PXL_20261128
                "PXL_20261128_010014453", "PXL_20261128_010659855", "PXL_20261128_010607074", "PXL_20261128_010629514",
                "PXL_20261128_010735826", "PXL_20261128_012145739", "IMG_0759",
                "PXL_20261128_005704432", "IMG_0756", "PXL_20261128_011052595",
-               "PXL_20261128_005212636", "IMG_0735", "IMG_0682"}   # owner's choice (2026-11-28): held photos re-rendered by image generation on a plain studio background from the shop's own photo, checked against it, cut out and framed (frame_cutouts.py --kind hookah): hookah-gen-2026-11-28.sql
+               "PXL_20261128_005212636", "IMG_0735", "IMG_0682", "PXL_20261128_011508060"}   # owner's choice (2026-11-28): held photos re-rendered by image generation on a plain studio background from the shop's own photo, checked against it, cut out and framed (frame_cutouts.py --kind hookah): hookah-gen-2026-11-28.sql
 CLEANED = CLEANED_FIRST | CLEANED_A | CLEANED_B | CLEANED_A3 | CLEANED_A2 | CLEANED_C1 | CLEANED_C2 | CLEANED_CREW3 | CLEANED_C5 | CLEANED_C6 | CLEANED_C7 | CLEANED_C8 | CLEANED_C9 | CLEANED_C10 | CLEANED_C11 | CLEANED_C12 | CLEANED_SP | CLEANED_GEN
 
 

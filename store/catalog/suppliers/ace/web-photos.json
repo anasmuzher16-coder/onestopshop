@@ -299,42 +299,6 @@
     "ace-226-wood-black-s.webp": "a22b02d7b3454dec644f2d1d22abf5c39e06aa371d5851eb33fba8bcebfcc2b3"
    }
   },
-  "ace/ace-techno-red": {
-   "skus": [
-    "OSS-100108"
-   ],
-   "colour": "red",
-   "image_url": "https://shishazone.ca/wp-content/uploads/2023/01/ACE-hookah-55.png",
-   "page_url": "https://shishazone.ca/product/techno-hookah/",
-   "site": "shishazone.ca",
-   "owner": "distributor (Ace Hookah's own 5-colour product shot, the same picture as in Ace's catalogue, hosted by a retailer)",
-   "src_px": [
-    1280,
-    1280
-   ],
-   "product_px": [
-    238,
-    592
-   ],
-   "scale_720": 1.368,
-   "lw": null,
-   "status": "CHECK",
-   "date": "2026-11-27",
-   "was": "needs_original",
-   "was_scale": 2.201,
-   "xref": 3113,
-   "crop": [
-    6,
-    11,
-    155,
-    379
-   ],
-   "files": {
-    "ace-techno-red.webp": "8611e56e5df4b475824a96b31a65232711e52d9cf9a4edb14ed6e0cc5debee1b",
-    "ace-techno-red-m.webp": "4b5a2c5dcc9aee554d71b038329dfe18d62afd81991d69d929b236c5c91fedc2",
-    "ace-techno-red-s.webp": "125645eafb4da74daa91ce63a1cd6b6fa4dc131e49d0de07c3aa5604e3b5e173"
-   }
-  },
   "ace/ace-techno-black": {
    "skus": [
     "OSS-100110"
@@ -406,78 +370,6 @@
     "ace-techno-grey.webp": "7e2d50da3aa02bbfc6b7a13f156e80886a4b8694788ca112c8356b1409e38da5",
     "ace-techno-grey-m.webp": "7df98bfff58b7e33371b99e4895f71f99085684c5944a8be2b9015fefebd701e",
     "ace-techno-grey-s.webp": "bf498652059526ee01594d691a8d09ce2ca572f5ecfbae735a720a30f4bb71c1"
-   }
-  },
-  "ace/ace-techno-yellow": {
-   "skus": [
-    "OSS-100107"
-   ],
-   "colour": "yellow stem, smoke base",
-   "image_url": "https://shishazone.ca/wp-content/uploads/2023/01/ACE-hookah-55.png",
-   "page_url": "https://shishazone.ca/product/techno-hookah/",
-   "site": "shishazone.ca",
-   "owner": "distributor (Ace Hookah's own 5-colour product shot, the same picture as in Ace's catalogue, hosted by a retailer)",
-   "src_px": [
-    1280,
-    1280
-   ],
-   "product_px": [
-    240,
-    588
-   ],
-   "scale_720": 1.378,
-   "lw": null,
-   "status": "CHECK",
-   "date": "2026-11-27",
-   "was": "needs_original",
-   "was_scale": 2.207,
-   "xref": 3113,
-   "crop": [
-    487,
-    13,
-    637,
-    380
-   ],
-   "files": {
-    "ace-techno-yellow.webp": "830379526cf9aaea11a2b2edf71f587a9636170078452dee87ee61a1046bdabd",
-    "ace-techno-yellow-m.webp": "b62091e5231e7bb66a1c0158f15707caa212bf1245157fb697df6c31c496f419",
-    "ace-techno-yellow-s.webp": "1d4d6081403c015d823dacc846282b6f66512e59be7ae73ea6f01a141623ef79"
-   }
-  },
-  "ace/ace-techno-blue": {
-   "skus": [
-    "OSS-100109"
-   ],
-   "colour": "blue",
-   "image_url": "https://shishazone.ca/wp-content/uploads/2023/01/ACE-hookah-55.png",
-   "page_url": "https://shishazone.ca/product/techno-hookah/",
-   "site": "shishazone.ca",
-   "owner": "distributor (Ace Hookah's own 5-colour product shot, the same picture as in Ace's catalogue, hosted by a retailer)",
-   "src_px": [
-    1280,
-    1280
-   ],
-   "product_px": [
-    239,
-    586
-   ],
-   "scale_720": 1.382,
-   "lw": null,
-   "status": "CHECK",
-   "date": "2026-11-27",
-   "was": "needs_original",
-   "was_scale": 2.213,
-   "xref": 3113,
-   "crop": [
-    642,
-    14,
-    791,
-    380
-   ],
-   "files": {
-    "ace-techno-blue.webp": "aa7ba6717ac4ea4ff84cd14da47adbc0c22787c3204d1dbaad187836ea81414e",
-    "ace-techno-blue-m.webp": "0e99a53b59f7387c3c0d7475c3464fdd036f4c53816c257b235972e2e4e43d52",
-    "ace-techno-blue-s.webp": "c1ada24586cd0729d9c45bb25c46afd90b4f174ecd232bdb1cff630ed58c96bf"
    }
   }
  }

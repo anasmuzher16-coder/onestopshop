@@ -74,6 +74,52 @@
     "acc-p52-s.webp": "b8978914bc1b764b7009c71496b38f9347c9bb681e0a7f5ac5dbcff32c6e2be0"
    },
    "source_sha256": "200ff2f8e963786ad1e7048a6b4d6419e3d9b2bfb238f5bda88adb5316ee8c18"
+  },
+  "acc/acc-p79": {
+   "sku": "OSS-110029",
+   "method": "generated studio render of the Ace accessories PDF p79 image (image generation, audited 1:1 against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind bowl",
+   "was": "CHECK",
+   "was_scale": 1.547,
+   "date": "2026-11-29",
+   "lw": 1440,
+   "xref": 2623,
+   "crop": [
+    118,
+    2,
+    343,
+    377
+   ],
+   "files": {
+    "acc-p79-l.webp": "50158aaf3256423b7ab19a3b71f50ed3925d6e53dfc19347acd38239f914ec6b",
+    "acc-p79.webp": "1835720e9e51180939b8b0ba1cc60c3764156ab7d2b94ab70c935529c7cb218e",
+    "acc-p79-m.webp": "8fb38835f079759abd0448df32fdf31d17e24b038e9ba9e758af8b866c1d4b90",
+    "acc-p79-s.webp": "566e4f384e3ca86df8c76c1758548508ed7d379e469c088d0781429a0ce38afc"
+   },
+   "review": "accuracy audit ACCURATE (oss-work/gen/audit/AUDIT.csv); deploy 6 check on coal, bone and cobalt",
+   "source_sha256": "200ff2f8e963786ad1e7048a6b4d6419e3d9b2bfb238f5bda88adb5316ee8c18"
+  },
+  "acc/acc-p82": {
+   "sku": "OSS-110032",
+   "method": "generated studio render of the Ace accessories PDF p82 image (image generation, audited 1:1 against it), rembg birefnet-general-lite cut, frame_cutouts.py --kind bowl",
+   "was": "needs_original",
+   "was_scale": 3.152,
+   "date": "2026-11-29",
+   "lw": 1440,
+   "xref": 2721,
+   "crop": [
+    62,
+    49,
+    237,
+    233
+   ],
+   "files": {
+    "acc-p82-l.webp": "630909075f78dfe9ffb6016e7a49bdc68ad6e7e7e3246f02f9816a051c327d89",
+    "acc-p82.webp": "2b12b2721aff28e21c447e3e870a4a779b57bb6adca0b79e5fed264a99110aa2",
+    "acc-p82-m.webp": "e27679e53fbfa117c4406067c64994915d5c84f579678af68ccb1ee218d59d86",
+    "acc-p82-s.webp": "8dcdc90d3c831be49b59a197fcfb01a7a83a1ef0b6da74e6975c575e248757f9"
+   },
+   "review": "accuracy audit ACCURATE (oss-work/gen/audit/AUDIT.csv); deploy 6 check on coal, bone and cobalt; version 4 audited ACCURATE (ends match the uncropped Ace catalogue page 82)",
+   "source_sha256": "200ff2f8e963786ad1e7048a6b4d6419e3d9b2bfb238f5bda88adb5316ee8c18"
   }
  }
 }

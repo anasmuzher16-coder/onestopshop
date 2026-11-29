@@ -3017,7 +3017,7 @@
      "key": "acc-p79",
      "photo": {
       "img": "acc/acc-p79",
-      "status": "CHECK",
+      "status": "ready",
       "src": "photo manifest store/catalog/suppliers/ace-acc/photos.json"
      },
      "shop": {
@@ -3328,7 +3328,7 @@
      "key": "acc-p82",
      "photo": {
       "img": "acc/acc-p82",
-      "status": "needs_original",
+      "status": "ready",
       "src": "photo manifest store/catalog/suppliers/ace-acc/photos.json"
      },
      "shop": {

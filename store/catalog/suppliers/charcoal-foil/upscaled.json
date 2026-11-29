@@ -217,6 +217,84 @@
     "oss-9503-m.webp": "2ecb84f423f2089398bd6b7c04fdac40297186b961fea60c9ee0653eb2aa0131",
     "oss-9503-s.webp": "d26475809177a26dced77984f04f48e6e07cce5643c67c3227f37cbda91d0d11"
    }
+  },
+  "oss-9643": {
+   "sku": "OSS-9643",
+   "method": "generated studio render (image generation) checked 1:1 against the photo on the site, rembg birefnet-general-lite cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-29",
+   "lw": 1440,
+   "files": {
+    "oss-9643-l.webp": "df9e0dc5f4f416dbaeb42957e35a181f019b2ae2456a7d030c2dffc8a16a897d",
+    "oss-9643.webp": "68bcb7188e1ed1cd8d0136dfa39eaf643c8c8f5377dbe9b04cfb2d08603532ad",
+    "oss-9643-m.webp": "25a671e7c9a4d0cb705448f11356ac3b75cb514bc61be0e360234f88f981d04f",
+    "oss-9643-s.webp": "82128bd2ea4c0a452e4d5ab44b69ae49e94e5559c05a350276b2917d7d72d5bb"
+   },
+   "review": "accuracy audit ACCURATE (oss-work/gen/audit/AUDIT.csv); deploy 6 check on coal, bone and cobalt"
+  },
+  "oss-9644": {
+   "sku": "OSS-9644",
+   "method": "generated studio render (image generation) checked 1:1 against the photo on the site, rembg birefnet-general-lite cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-29",
+   "lw": 1440,
+   "files": {
+    "oss-9644-l.webp": "99ac34e3e8d4630d4a068428da1f0d2562c268d5d67e40fef86be96a45a9c639",
+    "oss-9644.webp": "1caf6222c82f3c0b3b46abb7820ee87ac4c2166f4061fb1798c5ad9b5cae51c2",
+    "oss-9644-m.webp": "2aa23a86d0392211e49a8101edd2d50aac4e24adc3c18d8987353b140c7fad4a",
+    "oss-9644-s.webp": "349b84a7f3aaa254c7e6fb80ba01bcd7285895b9ee9279aba21a9d9a0d914b2c"
+   },
+   "review": "accuracy audit ACCURATE (oss-work/gen/audit/AUDIT.csv); deploy 6 check on coal, bone and cobalt"
+  },
+  "oss-9646": {
+   "sku": "OSS-9646",
+   "method": "generated studio render (image generation) checked 1:1 against the photo on the site, rembg birefnet-general-lite cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-29",
+   "lw": 1440,
+   "files": {
+    "oss-9646-l.webp": "8c36867a7f175f0fc4354b54031e799d860babc3a070abd17ab5100aa346cb9b",
+    "oss-9646.webp": "7a256f9d6a0e4b549663155cff85fef106535e87e2ecdb75560525f5342d37ee",
+    "oss-9646-m.webp": "f9cbc1ac57e789319a1691091a4a0f6423927c0f5d4be3cb57da5239593f6a3c",
+    "oss-9646-s.webp": "d4d577813d95c4e47ac7a0b8491f8f468156de471ec98078774be8de0112b90a"
+   },
+   "review": "accuracy audit ACCURATE (oss-work/gen/audit/AUDIT.csv); deploy 6 check on coal, bone and cobalt"
+  },
+  "oss-9647": {
+   "sku": "OSS-9647",
+   "method": "generated studio render (image generation) checked 1:1 against the photo on the site, rembg birefnet-general-lite cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-29",
+   "lw": 1440,
+   "files": {
+    "oss-9647-l.webp": "82061b0842b45ca108408c50d89686e0d90619c21709a58081bfe469d3ebe181",
+    "oss-9647.webp": "c6ee1b931a11c867b2334a381a2b34e7e6fb2c6baef6bbb766bc77c64e349145",
+    "oss-9647-m.webp": "e7c1fc448a8b159dbd9b1d480adc594d578d2e69996bea39288ba4f65659780c",
+    "oss-9647-s.webp": "92128a8c07c0dc0204a974f4c0a9a2e797214e6617fce90c2c4f537a5ee35b85"
+   },
+   "review": "accuracy audit ACCURATE (oss-work/gen/audit/AUDIT.csv); deploy 6 check on coal, bone and cobalt"
+  },
+  "oss-9650": {
+   "sku": "OSS-9650",
+   "method": "generated studio render (image generation) checked 1:1 against the photo on the site, rembg birefnet-general-lite cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-29",
+   "lw": 1440,
+   "files": {
+    "oss-9650-l.webp": "d2fd8d5e4fa106e476d000b56a3c2ca15e7674e3bd13c463f765e1d375441c95",
+    "oss-9650.webp": "77c11c415dd9666f59b9f8ef85620fe68011da94acca12fea882c437d2d59b93",
+    "oss-9650-m.webp": "1605055b88eeadb16748281b3e98421ec9519849cd24481e638b062770051602",
+    "oss-9650-s.webp": "9d4ce5bb114de042f342d9ebb561cdce5b23d540e7b2008c60685e7d19150b7c"
+   },
+   "review": "accuracy audit ACCURATE (oss-work/gen/audit/AUDIT.csv); deploy 6 check on coal, bone and cobalt"
+  },
+  "oss-9121-r12": {
+   "sku": "OSS-9121",
+   "method": "generated studio render (image generation) checked 1:1 against the photo on the site, rembg birefnet-general-lite cut, frame_cutouts.py --kind pack",
+   "date": "2026-11-29",
+   "lw": 1440,
+   "files": {
+    "oss-9121-r12-l.webp": "574982ab8d466711119064784a19121cf68c6a83d11d2ff2a34827d8d7286d8f",
+    "oss-9121-r12.webp": "a0a5c0677a3a66f219bedf70218a9b6c0b5330d9a2ff71fc4b1ad321935707c7",
+    "oss-9121-r12-m.webp": "80b02cd6bff2fb5171f25d8545473316a0d69b54418bd5031236f9814fb2c1b6",
+    "oss-9121-r12-s.webp": "962c8e74810342cac1b6922b155ce3ff10be91afae059a09cf1469e7b6179199"
+   },
+   "review": "accuracy audit ACCURATE (oss-work/gen/audit/AUDIT.csv); deploy 6 check on coal, bone and cobalt"
   }
  },
  "rejected_after_review": {

@@ -2789,9 +2789,8 @@
      },
      "photo": {
       "img": "ace/ace-techno-yellow",
-      "status": "CHECK",
-      "src": "photo manifest store/catalog/suppliers/ace/photos.json",
-      "web_src": "https://shishazone.ca/product/techno-hookah/"
+      "status": "ready",
+      "src": "photo manifest store/catalog/suppliers/ace/photos.json"
      },
      "shop": {
       "price_cents": {
@@ -2837,9 +2836,8 @@
      },
      "photo": {
       "img": "ace/ace-techno-red",
-      "status": "CHECK",
-      "src": "photo manifest store/catalog/suppliers/ace/photos.json",
-      "web_src": "https://shishazone.ca/product/techno-hookah/"
+      "status": "ready",
+      "src": "photo manifest store/catalog/suppliers/ace/photos.json"
      },
      "shop": {
       "price_cents": {
@@ -2885,9 +2883,8 @@
      },
      "photo": {
       "img": "ace/ace-techno-blue",
-      "status": "CHECK",
-      "src": "photo manifest store/catalog/suppliers/ace/photos.json",
-      "web_src": "https://shishazone.ca/product/techno-hookah/"
+      "status": "ready",
+      "src": "photo manifest store/catalog/suppliers/ace/photos.json"
      },
      "shop": {
       "price_cents": {
@@ -3601,7 +3598,7 @@
      },
      "photo": {
       "img": "ace/ace-glass-silver",
-      "status": "CHECK",
+      "status": "ready",
       "src": "photo manifest store/catalog/suppliers/ace/photos.json"
      },
      "shop": {
@@ -18801,24 +18798,6 @@
    "shown_in": "gold"
   },
   {
-   "sku": "OSS-100107",
-   "family": "ace-techno",
-   "photo_status": "upscale",
-   "img": "ace/ace-techno-yellow"
-  },
-  {
-   "sku": "OSS-100108",
-   "family": "ace-techno",
-   "photo_status": "upscale",
-   "img": "ace/ace-techno-red"
-  },
-  {
-   "sku": "OSS-100109",
-   "family": "ace-techno",
-   "photo_status": "upscale",
-   "img": "ace/ace-techno-blue"
-  },
-  {
    "sku": "OSS-100110",
    "family": "ace-techno",
    "photo_status": "upscale",
@@ -18863,12 +18842,6 @@
    "family": "ace-glass",
    "photo_status": "upscale",
    "img": "ace/ace-glass-green"
-  },
-  {
-   "sku": "OSS-100128",
-   "family": "ace-glass",
-   "photo_status": "upscale",
-   "img": "ace/ace-glass-silver"
   },
   {
    "sku": "OSS-100153",
