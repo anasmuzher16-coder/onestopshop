@@ -280,6 +280,11 @@ All numbers here are owner-vetoable defaults; they live in src/guard.js (and DEC
 - Tests: `tools/test-open-edit.mjs`, run by tools/ci-suites.mjs three ways: `test-open-edit` (off),
   `test-open-edit+openitems`, `test-open-edit+openall` ("+openitems"/"+openall" set the var for that suite's store).
   test-admin and test-backoffice check the off state too; `test-admin+openitems` proves the wall still stands at items.
+- The price page (2026-11-30, owner: the shop's prices typed in at the counter on a phone): `/prices`, only while the switch
+  is on (off: 404, and `/prices.html` is never served). `GET /api/open-edit/prices` (src/admin.js `openPriceList`, read
+  only) lists every item the panel may change, in one fixed order (section, family, item number); each Save is the panel's
+  own `PUT /api/open-edit/<sku>` with `price_cents` alone, so it is checked and logged (`product.info`) like any item edit.
+  It opens nothing the switch did not already open. Tests: `tools/test-prices.mjs` (`test-prices`, `test-prices+openitems`).
 
 ## The audit trail (OWASP Logging)
 - Who, what, when: `audit_log` (product edits, order steps, cancels, ID ticks, staff and settings changes, sign-ins)

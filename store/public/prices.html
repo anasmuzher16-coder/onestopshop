@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1d1612">
+<title>Shop prices | One Stop Shop</title>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/prices.css">
+<script type="module" src="/prices.js"></script>
+</head>
+<body>
+<header class="pp-head">
+  <div class="pp-in">
+    <p class="pp-brand">ONE STOP <b>SHOP</b></p>
+    <h1 class="pp-h">Shop prices</h1>
+    <p class="pp-lead">Type each item's shelf price and tap Save. It shows on the site straight away. Done items get a tick. The list never moves, so you can work down it.</p>
+  </div>
+</header>
+<div class="pp-bar" data-pp-bar>
+  <div class="pp-in pp-bar__in">
+    <div class="pp-total">
+      <p class="pp-total__n" aria-live="polite"><b data-pp-done>0</b> of <span data-pp-all>0</span> priced</p>
+      <div class="pp-meter" aria-hidden="true"><i data-pp-meter></i></div>
+    </div>
+    <label class="pp-only"><input type="checkbox" data-pp-only> <span>Only not done</span></label>
+  </div>
+  <nav class="pp-jump" aria-label="Sections"><div class="pp-jump__in" data-pp-jump></div></nav>
+</div>
+<main class="pp-in pp-main" id="pp-root">
+  <noscript><p class="pp-note">This page needs JavaScript turned on.</p></noscript>
+  <p class="pp-note" data-pp-loading>Loading the shop's items...</p>
+</main>
+</body>
+</html>

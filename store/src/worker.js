@@ -4,7 +4,7 @@ import { shopCatalog, dropCatalog, catalogModule, counterRow, counterPayRow, set
 import { setPickupOnly } from "../public/band.js";
 import { seoFor, liveHere, robots, sitemap, view, SSR_STYLE, originProblem, setReady } from "./seo.js";
 import { heroPicks } from "../public/picks.js";
-import { admin, photo, signedIn, shopDevice, openEdit } from "./admin.js";
+import { admin, photo, signedIn, shopDevice, openEdit, openPriceList } from "./admin.js";
 import { openScope, openActor, previewHead, PREVIEW_SCRIPT, PREVIEW_BANNER, withPreview } from "./preview.js";
 import { accountRoute, stockAlerts, restockReminders, scrubCodes } from "./account.js";
 import { loyaltyAdmin } from "./loyalty.js";
@@ -305,6 +305,8 @@ async function route(request, env, ctx) {
       if (path.startsWith("/api/admin/")) { const r = await admin(request, env, url); if (request.method !== "GET" && r.ok) { dropCatalog(ctx); ctx.waitUntil(stockAlerts(env, url.origin)); } return r; } // a change in the back office shows in the shop at once; anything back in stock emails whoever asked
       // the preview's open edit from an item's page (src/preview.js): a 404 unless PREVIEW_OPEN_EDIT is set; a save shows in the shop at once, as a back office one does.
       // No back-in-stock emails are sent from an open save (breaker, 2026-11-27: a stranger would choose the name in their subject line).
+      // the price page's list (src/admin.js openPriceList): read only, and only while the switch is on, like the item panel
+      if (path === "/api/open-edit/prices" && openScope(env)) { if (request.method !== "GET" && request.method !== "HEAD") return json({ error: "Method not allowed" }, 405); return await openPriceList(env, await shopCatalog(env, ctx)); }
       if (path.startsWith("/api/open-edit/") && openScope(env)) { const r = await openEdit(request, env, url, new Set((await shopCatalog(env, ctx)).products.map(p => p.sku))); if (request.method !== "GET" && r.ok) dropCatalog(ctx); return r; }
       if (path.startsWith("/api/account/")) return await accountRoute(request, env, url);
       if (path === "/api/orders") { if (request.method !== "POST") return json({ error: "Method not allowed" }, 405); const r = await placeOrder(request, env, url); if (r.ok) dropCatalog(ctx); return r; }
@@ -327,6 +329,19 @@ async function route(request, env, ctx) {
       // page has one address and its canonical link is never written with a double slash (seo.js, describe() and route.js all
       // read the collapsed path); only a page route gets here, the API answers above
       if (path.includes("//")) return new Response(null, { status: 301, headers: { ...SECURITY, Location: url.origin + path.replace(/\/{2,}/g, "/") + url.search, "Cache-Control": "public, max-age=86400" } });
+      // the price page (owner, 2026-11-30): the shop types its prices in, one row per item, on a phone. Only while the preview's
+      // open edit switch is on (src/preview.js); off, the address does not exist. Its file is only served at this address.
+      if (path === "/prices" || path === "/prices/") {
+        if (!openScope(env)) return new Response("Not found", { status: 404, headers: { ...SECURITY, "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex, nofollow" } });
+        if (path !== "/prices") return new Response(null, { status: 301, headers: { ...SECURITY, Location: url.origin + "/prices" } });
+        if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+        const shell = await env.ASSETS.fetch(new URL("/prices.html", url)); if (!shell.ok) return new Response("Not found", { status: 404, headers: SECURITY });
+        const headers = new Headers(shell.headers);
+        for (const [k, v] of Object.entries(SECURITY)) headers.set(k, v);
+        headers.set("X-Robots-Tag", "noindex, nofollow"); headers.set("Cache-Control", "no-cache");
+        return withPreview(env, new Response(shell.body, { status: 200, headers }));
+      }
+      if (path === "/prices.html") return new Response("Not found", { status: 404, headers: SECURITY });   // the price page is only at /prices
       if (path === "/admin" || path.startsWith("/admin/")) {
         if (path !== "/admin") return Response.redirect(url.origin + "/admin", 302);
         const shell = await env.ASSETS.fetch(new URL("/admin.html", url)), headers = new Headers(shell.headers);

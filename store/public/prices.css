@@ -1,0 +1,93 @@
+/* The price page (/prices): the store's own ground and type (tokens.css). One column a thumb can work down: every row the same
+   shape whatever its state, so saving never moves anything; done rows read at a glance (emerald tick, tinted row). */
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--color-bg);color:var(--color-text);-webkit-text-size-adjust:100%;scroll-padding-top:var(--pp-bar,132px)}
+body{margin:0;font:400 var(--t-16)/1.45 var(--font-ui);background:var(--color-bg);color:var(--color-text);padding-bottom:max(var(--s-16),env(safe-area-inset-bottom))}
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.pp-in{max-width:720px;margin:0 auto;padding-left:max(var(--s-4),env(safe-area-inset-left));padding-right:max(var(--s-4),env(safe-area-inset-right))}
+
+.pp-head{background:var(--gilt);color:var(--ink)}
+.pp-head .pp-in{padding-block:calc(var(--s-6) + env(safe-area-inset-top)) var(--s-6)}
+.pp-brand{margin:0 0 var(--s-3);font:400 var(--t-16)/1 var(--font-display);letter-spacing:.02em}
+.pp-brand b{font-weight:400}
+.pp-h{margin:0;font:400 var(--t-d1)/1 var(--font-display);letter-spacing:-.01em}
+.pp-lead{margin:var(--s-3) 0 0;max-width:52ch;font-size:var(--t-14);font-weight:500;text-wrap:pretty}
+
+/* the bar: total, the switch, the sections; stays at the top */
+.pp-bar{position:sticky;top:0;z-index:5;background:var(--coal-1);border-bottom:1px solid var(--coal-2);box-shadow:0 6px 16px -10px oklch(0 0 0 / .7)}
+.pp-bar__in{display:flex;align-items:center;gap:var(--s-4);padding-top:var(--s-3);padding-bottom:var(--s-2)}
+.pp-total{flex:1;min-width:0}
+.pp-total__n{margin:0 0 6px;font-size:var(--t-14);color:var(--color-muted);font-variant-numeric:tabular-nums}
+.pp-total__n b{font:600 var(--t-22)/1 var(--font-ui);color:var(--color-strong);letter-spacing:-.01em}
+.pp-meter{height:6px;border-radius:3px;background:var(--coal-2);overflow:hidden}
+.pp-meter i{display:block;height:100%;background:var(--emerald);transform-origin:0 50%;transform:scaleX(0);transition:transform var(--dur-state) var(--ease-state)}
+.pp-only{display:flex;align-items:center;gap:var(--s-2);min-height:44px;padding:0 var(--s-3);border:1px solid var(--coal-2);border-radius:999px;font-size:var(--t-14);font-weight:500;color:var(--color-text);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.pp-only input{width:20px;height:20px;margin:0;accent-color:var(--emerald)}
+.pp-only:has(input:checked){border-color:var(--emerald);color:var(--color-strong)}
+.pp-only:has(input:focus-visible){outline:2px solid var(--color-focus);outline-offset:2px}
+.pp-jump{overflow:hidden}
+.pp-jump__in{display:flex;gap:var(--s-2);max-width:720px;margin:0 auto;padding:var(--s-1) max(var(--s-4),env(safe-area-inset-right)) var(--s-3) max(var(--s-4),env(safe-area-inset-left));overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pp-jump__in::-webkit-scrollbar{display:none}
+.pj{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 var(--s-3);border-radius:999px;background:var(--coal-2);color:var(--color-text);font-size:var(--t-14);font-weight:500;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.pj__n{color:var(--color-muted);font-variant-numeric:tabular-nums;font-size:var(--t-12)}
+.pj.is-here{background:var(--bone);color:var(--ink)}
+.pj.is-here .pj__n{color:var(--coal-2)}
+.pj.is-done .pj__n{color:var(--emerald)}
+.pj.is-here.is-done .pj__n{color:oklch(0.45 0.11 155)}
+.pj:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+
+.pp-note{margin:var(--s-8) 0;color:var(--color-muted)}
+.pp-main{padding-top:var(--s-2)}
+
+/* a section */
+.ps{scroll-margin-top:var(--pp-bar,132px)}
+.ps__h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-3);margin:var(--s-8) 0 var(--s-3);padding-bottom:var(--s-2);border-bottom:1px solid var(--coal-2);font:400 var(--t-22)/1.1 var(--font-display);letter-spacing:.01em;color:var(--color-strong)}
+.ps__n{font:500 var(--t-14)/1 var(--font-ui);color:var(--color-muted);font-variant-numeric:tabular-nums;letter-spacing:0}
+.ps.is-done .ps__n{color:var(--emerald)}
+.ps__done{margin:0 0 var(--s-4);padding:var(--s-3) var(--s-4);border-radius:var(--radius);background:var(--coal-1);color:var(--emerald);font-size:var(--t-14);font-weight:500}
+.ps__list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}
+
+/* a row: photo | words + tick, then the price and Save, then one status line (always there, so a state never changes the height) */
+.pr{display:grid;grid-template-columns:56px 1fr auto;grid-template-areas:"ph txt tick" "ph form form" "said said said";column-gap:var(--s-3);row-gap:var(--s-2);padding:var(--s-3);border:1px solid var(--coal-2);border-radius:var(--radius);background:var(--coal-1);scroll-margin-top:calc(var(--pp-bar,132px) + 8px);transition:background-color var(--dur-state) var(--ease-state),border-color var(--dur-state) var(--ease-state)}
+.pr.is-hidden{display:none}
+.pr__ph{grid-area:ph;align-self:start;width:56px;height:70px;border-radius:3px;background:var(--bonelt);overflow:hidden;display:grid;place-items:center}
+.pr__ph img{display:block;width:56px;height:70px;object-fit:contain}
+.pr__noph{font-size:10px;line-height:1.1;text-align:center;color:var(--coal-2);padding:2px}
+.pr__txt{grid-area:txt;min-width:0}
+.pr__txt p{margin:0}
+.pr__sku{font:500 var(--t-12)/1.3 var(--font-ui);letter-spacing:.04em;color:var(--color-muted);font-variant-numeric:tabular-nums}
+.pr__name{font-size:var(--t-16);font-weight:500;line-height:1.3;color:var(--color-strong);text-wrap:pretty}
+.pr__var{font-size:var(--t-14);color:var(--color-text)}
+.pr__tick{grid-area:tick;align-self:start;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--coal-2);color:transparent;transition:background-color var(--dur-micro) var(--ease-state),border-color var(--dur-micro) var(--ease-state),color var(--dur-micro) var(--ease-state)}
+.pr__form{grid-area:form;display:flex;gap:var(--s-2);margin:0}
+.pr__field{position:relative;flex:1;min-width:0}
+.pr__cur{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--color-muted);font-size:var(--t-18);pointer-events:none}
+.pr__in{width:100%;height:52px;padding:0 var(--s-3) 0 30px;border:1px solid var(--coal-3);border-radius:var(--radius);background:var(--coal-0);color:var(--color-strong);font:500 var(--t-22)/1 var(--font-ui);font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none}
+.pr__in::placeholder{color:var(--coal-3);opacity:1}
+.pr__in:focus{outline:2px solid var(--color-focus);outline-offset:1px;border-color:transparent}
+.pr__save{flex:none;min-width:96px;height:52px;padding:0 var(--s-4);border:0;border-radius:var(--radius);background:var(--color-action);color:var(--color-on-action);font:600 var(--t-16)/1 var(--font-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pr__save:active{background:var(--color-action-press)}
+.pr__save:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.pr__save:disabled{opacity:.6;cursor:progress}
+.pr__said{grid-area:said;display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);min-height:44px;margin:calc(var(--s-1) * -1) 0 calc(var(--s-1) * -1)}
+.pr__msg{margin:0;min-width:0;font-size:var(--t-14);color:var(--color-muted)}
+.pr__msg[data-kind="done"]{color:var(--emerald);font-weight:500}
+.pr__msg[data-kind="error"]{color:var(--ruby);font-weight:500}
+.pr__msg[data-kind="warn"]{color:var(--gilt);font-weight:500}
+.pr__copy{flex:none;min-height:44px;padding:0 var(--s-3);border:1px solid var(--coal-3);border-radius:var(--radius);background:transparent;color:var(--color-strong);font:500 var(--t-14)/1.2 var(--font-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pr__copy:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.pr__copy:disabled{opacity:.6}
+
+/* states */
+.pr.is-done{background:oklch(0.25 0.04 155);border-color:oklch(0.40 0.07 155)}
+.pr.is-done .pr__tick{background:var(--emerald);border-color:var(--emerald);color:var(--ink)}
+.pr.is-dirty .pr__in{border-color:var(--gilt)}
+.pr.is-dirty:not(.is-busy) .pr__msg:not([data-kind="error"]):not([data-kind="warn"])::after{content:" · not saved yet";color:var(--gilt)}
+.pr.is-busy .pr__save{opacity:.6}
+
+@media (min-width:720px){
+  .pr{grid-template-columns:64px minmax(0,1fr) 260px 28px;grid-template-areas:"ph txt form tick" "ph said said said";align-items:center}
+  .pr__ph,.pr__ph img{width:64px;height:80px}
+  .pr__tick{align-self:center}
+}
+@media (prefers-reduced-motion:reduce){.pr,.pr__tick,.pp-meter i{transition:none}}

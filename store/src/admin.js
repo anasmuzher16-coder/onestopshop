@@ -1,6 +1,6 @@
 import { orderShipped, pickupReady, writeEmail, resendEmail, mailReady } from "./email.js";
 import { snapshot } from "./backup.js";
-import { CHARCOAL, weightUnknown, knownWeightG, weightGrams, isCharcoalRow } from "./catalog.js";
+import { CHARCOAL, weightUnknown, knownWeightG, weightGrams, isCharcoalRow, IMG_VERSIONS } from "./catalog.js";
 import { adminPay, lowNote } from "./pay.js";
 import { sameSecret, hashPin, checkPin, pinProblem, cleanName } from "./staff.js";
 import { report, reportCsv, monthOf } from "./report.js";
@@ -262,6 +262,33 @@ function ownColours(d, p) {
   const own = String(d.colour || p.variant_label || "").split(/,| and /).map(s => s.replace(/\s+/g, " ").trim()).filter(s => /^[\p{L}][\p{L} &/'-]{0,23}$/u.test(s));
   return [...new Set(own)].slice(0, 4);
 }
+// an item the open edit may change: on view, not dropped, never a made-up sample or an unticked catalogue page. One rule for the
+// item panel (openEdit) and the price page's list (openPriceList), so the page never lists an item its save would refuse.
+const openable = p => !!p && (p.active === 1 || p.listed === 1) && p.availability !== "dropped" && !isSample(p.sku) && (!["ace", "ace-acc"].includes(p.supplier_id) || (() => { try { return (JSON.parse(p.facts_known || "{}") || {}).stamp !== "none"; } catch { return false; } })());
+// The price page's list (GET /api/open-edit/prices, owner 2026-11-30: the shop's prices typed in on a phone at the counter, "make
+// sure the layout stays consistent so it's easy to keep track"). Read only; a 404 unless the switch is on (the route checks it).
+// Every item the open edit may price, in ONE fixed order that a save never changes: the shop's section order, then each family
+// together (placed where its first colour sits in the shop's order), then the item number. Nothing private: no supplier, cost,
+// stock or notes, only what the item's own page already shows (name, colour, photo, price). The prices are saved one at a time
+// through the item panel's own save (PUT /api/open-edit/<sku>, itemInfo), so each is checked and logged like any item edit.
+// the colour or flavour as the row shows it: research notes in brackets ("(retailer)", "(Wee lists ...)") and "Not found ..."
+// lines are the catalogue's working notes, never words for the counter
+const shownVariant = v => { const t = String(v || "").replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim(); return /^not found/i.test(t) ? "" : t.slice(0, 60); };
+export async function openPriceList(env, cat) {
+  const onShop = new Set(cat.products.map(p => p.sku)), catAt = new Map(cat.categories.map((c, i) => [c.id, i]));
+  const rows = (await env.DB.prepare(`SELECT ${OPEN_COLS}, sort, img, photo_ver FROM products ORDER BY sort, sku`).all()).results
+    .filter(p => onShop.has(p.sku) && catAt.has(p.category_id) && openable(p));
+  const groupOf = p => typeof p.family === "string" && p.family ? "f:" + p.family : "s:" + p.sku;   // an item with no family is its own group
+  const first = new Map(); for (const p of rows) { const g = p.category_id + "|" + groupOf(p); if (!first.has(g)) first.set(g, p.sort ?? 0); }
+  const famSize = new Map(); for (const p of rows) { const g = p.category_id + "|" + groupOf(p); famSize.set(g, (famSize.get(g) || 0) + 1); }
+  const key = p => [catAt.get(p.category_id), first.get(p.category_id + "|" + groupOf(p)), groupOf(p)];
+  rows.sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1] - y[1] || (x[2] < y[2] ? -1 : x[2] > y[2] ? 1 : 0) || (a.sku < b.sku ? -1 : a.sku > b.sku ? 1 : 0); });
+  const photo = p => p.photo_ver ? `/api/photo/${p.sku}?v=${encodeURIComponent(p.photo_ver)}` : p.img && IMG_VERSIONS[p.img] ? `/img/pc/${p.img}-s.webp?v=${IMG_VERSIONS[p.img]}` : null;
+  const used = new Set(rows.map(p => p.category_id));
+  return json({ categories: cat.categories.filter(c => used.has(c.id)).map(c => ({ id: c.id, name: c.name })),
+    items: rows.map(p => { const g = p.category_id + "|" + groupOf(p); return { sku: p.sku, name: p.name, cat: p.category_id, variant: shownVariant(p.variant_label), photo: photo(p),
+      price_cents: p.price_cents > 0 ? p.price_cents : null, ...(famSize.get(g) > 1 ? { family: groupOf(p).slice(2) } : {}) }; }) });
+}
 export async function openEdit(request, env, url, onShop) {
   if (!openScope(env)) return json({ error: "Not found" }, 404);
   const m = url.pathname.match(/^\/api\/open-edit\/(OSS-\d{4,6})$/), method = request.method, db = env.DB;
@@ -285,7 +312,7 @@ export async function openEdit(request, env, url, onShop) {
     try { parsed = JSON.parse(raw); } catch { parsed = null; }
   }
   const p = onShop.has(m[1]) ? await db.prepare(`SELECT ${OPEN_COLS} FROM products WHERE sku = ?`).bind(m[1]).first() : null;
-  const onView = p && (p.active === 1 || p.listed === 1) && p.availability !== "dropped" && !isSample(p.sku) && (!["ace", "ace-acc"].includes(p.supplier_id) || (() => { try { return (JSON.parse(p.facts_known || "{}") || {}).stamp !== "none"; } catch { return false; } })());
+  const onView = openable(p);
   // an item a shopper can open but nobody may edit here: the page is told so (a 200, so the page logs no failed request); a save is refused
   if (!onView) return method === "GET" && p ? json({ sku: p.sku, editable: false }) : json({ error: "No such item." }, 404);
   if (method === "PUT") {
