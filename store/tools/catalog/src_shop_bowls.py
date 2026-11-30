@@ -33,7 +33,11 @@ HEX = {"Green": "#2f6b2a", "Sage": "#7fa08a", "Black": "#141414", "Yellow": "#e3
        "Red and black": "#c33a32", "Yellow and purple": "#e6dc2a",
        # PLAIN_BOWLS colours
        "Purple": "#5b3a8c", "Silver": "#b8b8b8", "Bronze": "#8c6a3a", "Grey": "#6e6e6e", "Clear": "#dfe8ec", "Olive": "#6b6a2e",
-       "Amber": "#b8822e", "Multicolour": "#d8d2c4", "Brown and cream": "#8a5f3a", "Dark brown": "#4e3420"}
+       "Amber": "#b8822e", "Multicolour": "#d8d2c4", "Brown and cream": "#8a5f3a", "Dark brown": "#4e3420",
+       # BATCH3_BOWLS colours
+       "Cream": "#e8e0c8", "Cream and blue": "#1f3a8a", "Dark green": "#1f4d2e", "Pink": "#c79a9e", "Terracotta": "#b5602f",
+       "Natural clay": "#b07a4a", "Light green": "#7fb069", "Dark green and cream": "#1f4d2e", "Red speckle": "#8a2a1a",
+       "Light terracotta": "#e0a07a", "Yellow and brown": "#b8a020", "Yellow and blue": "#e8d81f"}
 
 SHAPE = "named from the brand on the bowl; the shape word is ours (no model name is printed): check the name"
 HIDDEN = "the brand is turned away in this photo; shape and finish match the family: check it is the same bowl"
@@ -112,7 +116,78 @@ BATCH2_BOWLS = [
 ]
 B2_BOWL_SKU = {"PXL_20261129_015010565": "OSS-130066", "PXL_20261129_015205142": "OSS-130067"}
 GEN_BOWLS = set(B2_BOWL_SKU)
-ALL_BOWLS = BOWLS + PLAIN_BOWLS + BATCH2_BOWLS
+# The Drive folder "One stop batch 3" (2026-11-29, C:\dev\oss-work\batch3\PLAN.csv): 67 photos of bowls on the shop's white
+# shelf, a side view and often a top view of each. Owner, 2026-11-29: "just get all of the photos on the site right now, make
+# sure all the inventory is on the site" (prices tomorrow, then the Gemini clean-up and cropping pass). Every bowl not already
+# on the site goes up, Price TBD, under a plain name from what the side view shows; MYA only where its sticker is on the
+# bowl. Several colours share one card only where the shape is plainly the same (B3TBC flags it). The photo is the side view
+# cut out (rembg birefnet-general-lite) and framed (--kind bowl) as is: a quick cut, listed in
+# C:\dev\oss-work\allnow\CLEANUP.csv for the clean-up pass. Already on the site, not added: IMG_0815 (OSS-130060, Metallic-rim
+# Bowl, light blue). Second views of one bowl (top views): IMG_0776 0780 0782 0783 0785 0793 0795 0799 0803 0808 0811 0816
+# 0818 0820 0822 0834 0839 0845; IMG_0777 is the MYA ribbed bowl of IMG_0800 again, its sticker turned away.
+# Each colour keeps the number PLAN.csv gave it (B3B_SKU, by photo; pinned, catlib.sku_for).
+B3TBC = "; the colours look like one model: check"
+NOBI = "moulded letters on the bowl read '...NOBI...' (the rest round the curve; may be ZANOBIA): check the brand"
+STAMPED_FOOT = "a stamp on the foot reads 'LA' or 'TA' then is unreadable (may be TA$): check the brand"
+BATCH3_BOWLS = [
+    ("MYA Bowl, ribbed top", "MYA", "MYA MADE IN CHINA sticker on the stem", [("IMG_0800", "Cream and blue", None)],
+     "named from the sticker on the stem (MYA); the shape words are ours: check the name; IMG_0777 shows the same bowl with the sticker turned away"),
+    ("MYA Bowl, straight stem", "MYA", "MYA MADE IN CHINA sticker on the stem", [("IMG_0821", "Cream", None)],
+     "named from the sticker on the stem (MYA); the shape words are ours: check the name"),
+    ("Glazed Bowl, ringed stem", None, "cream glaze, round cup on a stem with two rings", [("IMG_0817", "Cream", None)], PLAIN),
+    ("Small Glazed Funnel Bowl", None, "small glazed funnel, unglazed white tip",
+     [("IMG_0778", "Yellow", None), ("IMG_0781", "Brown", None), ("IMG_0809", "Dark green", None)], PLAIN + B3TBC),
+    ("Glazed Phunnel Bowl, tall stem", None, "yellow glaze, single centre hole, tall ribbed stem", [("IMG_0784", "Yellow", None)], PLAIN),
+    ("Glazed Bowl, stacked bulb stem", None, "glossy glaze, round cup on a two-bulb stem", [("IMG_0786", "Dark green", None)], PLAIN),
+    ("Glazed Cup Bowl, bulb foot", None, "glossy glaze, multi-hole cup on a bulb foot", [("IMG_0787", "Pink", None)], PLAIN),
+    ("Clay Funnel Bowl, small", None, "unglazed clay, small multi-hole funnel", [("IMG_0789", "Terracotta", None)], PLAIN),
+    ("Glazed Cup Bowl, waisted foot", None, "glossy glaze, multi-hole cup on a waisted foot",
+     [("IMG_0790", "Brown", None), ("IMG_0833", "Dark brown", None), ("IMG_0837", "Black", None)], PLAIN + B3TBC),
+    ("Clay Bowl, ringed stem", None, "unglazed clay, multi-hole top on a ringed stem", [("IMG_0791", "Natural clay", None)], PLAIN),
+    ("Glazed Phunnel Cup Bowl", None, "glossy glaze, centre spike in a round cup", [("IMG_0792", "Light green", None)], PLAIN),
+    ("Two-tone Glazed Bowl, ringed stem", None, "dark glaze outside, cream inside, ringed stem", [("IMG_0794", "Dark green and cream", None)], PLAIN),
+    ("Clay Funnel Bowl, wide rim", None, "unglazed clay funnel with a wide flat rim", [("IMG_0796", "Terracotta", None)], PLAIN),
+    ("Metallic-rim Bowl, textured vase stem", None, "metallic glazed phunnel top on a textured vase-shaped stem",
+     [("IMG_0797", "Blue", None), ("IMG_0798", "Bronze", None)], PLAIN + B3TBC),
+    ("Phunnel Bowl, ringed stem", None, "phunnel top on a tall flared stem with rings",
+     [("IMG_0810", "Terracotta", None), ("IMG_0801", "Red speckle", None), ("IMG_0829", "Olive", None)], PLAIN + B3TBC + " (IMG_0810 is unglazed)"),
+    ("Matte Black Bowl, banded foot", None, "matte black clay, multi-hole top, banded foot", [("IMG_0804", "Black", None)], PLAIN),
+    ("Glazed Phunnel Bowl, wide rim", None, "blue glaze, centre spike, cream rim (only a top view was shot)", [("IMG_0805", "Blue", None)],
+     PLAIN + "; only a top view of this bowl is in the folder"),
+    ("Glazed Bowl, stacked stem", None, "glossy glaze, multi-hole funnel on a stacked stem", [("IMG_0807", "Light green", None)], PLAIN),
+    ("Clay Bowl, dimpled egg shape", None, "unglazed pale clay, dimpled egg-shaped body", [("IMG_0812", "Light terracotta", None)], PLAIN),
+    ("Clay Bowl, flared rim", None, "unglazed clay, multi-hole top, flared rim", [("IMG_0813", "Natural clay", None)], PLAIN),
+    ("Mottled Phunnel Bowl, tall stem", None, "mottled glaze, phunnel top on a tall flared stem", [("IMG_0814", "Yellow and brown", None)], PLAIN),
+    ("Glazed Bowl, cream rim", None, "glossy black glaze with a cream rim", [("IMG_0819", "Black", None)], PLAIN),
+    ("Matte Black Bowl, glossy inside", None, "matte black outside, glossy black inside, waisted foot", [("IMG_0823", "Black", None)], PLAIN),
+    ("Clay Bowl, patterned stem", None, "unglazed clay, multi-hole top on a patterned stem", [("IMG_0824", "Terracotta", None)], PLAIN),
+    ("Clay Bowl, helmet-shaped base", None, "matte black clay bowl on a sculpted helmet-shaped base", [("IMG_0825", "Black", None)], PLAIN),
+    ("Glazed Phunnel Bowl, stepped stem", None, "glossy glaze, phunnel top on a stepped stem", [("IMG_0826", "Dark brown", None)], PLAIN),
+    ("Clay Bowl, wide rim", None, "unglazed clay, multi-hole top with a wide rim", [("IMG_0827", "Terracotta", None)], PLAIN),
+    ("Mottled Phunnel Bowl, short stem", None, "mottled glaze, wide phunnel top on a short stem", [("IMG_0828", "Yellow and brown", None)], PLAIN),
+    ("Clay Bowl, moulded lettering", None, "unglazed pale clay, multi-hole top, moulded letters round the bowl", [("IMG_0830", "Light terracotta", None)], NOBI),
+    ("Clay Funnel Bowl, tall", None, "unglazed clay, tall multi-hole funnel", [("IMG_0831", "Terracotta", None)], PLAIN),
+    ("Textured Funnel Bowl", None, "sand-textured metallic outside, clay multi-hole inside", [("IMG_0832", "Bronze", None)], PLAIN),
+    ("Glazed Phunnel Bowl, petal centre", None, "glossy glaze, petal-shaped centre with holes", [("IMG_0835", "Amber", None)], PLAIN),
+    ("Clay Bowl, stamped foot", None, "unglazed clay, multi-hole cup, a stamp on the foot", [("IMG_0836", "Terracotta", None)], STAMPED_FOOT),
+    ("Glazed Funnel Bowl, tall", None, "glossy glaze, tall multi-hole funnel", [("IMG_0838", "Brown", None)], PLAIN),
+    ("Speckled Glaze Bowl", None, "speckled glaze, round cup on a waisted foot with a ring",
+     [("IMG_0840", "Yellow", None), ("IMG_0842", "Blue", None), ("IMG_0844", "Green", None)], PLAIN + B3TBC),
+    ("Two-tone Bowl, ribbed clay stem", None, "glossy glazed top on a ribbed unglazed stem", [("IMG_0841", "Red", None)], PLAIN),
+    ("Speckled Phunnel Bowl", None, "speckled glaze, wide phunnel top", [("IMG_0843", "Green", None)], PLAIN),
+    ("Two-tone Phunnel Bowl", None, "glossy phunnel top in one colour on a ringed stem in another", [("IMG_0846", "Yellow and blue", None)], PLAIN),
+]
+B3B_SKU = {"IMG_0778": "OSS-130068", "IMG_0781": "OSS-130069", "IMG_0784": "OSS-130070", "IMG_0786": "OSS-130071", "IMG_0787": "OSS-130072",
+           "IMG_0789": "OSS-130073", "IMG_0790": "OSS-130074", "IMG_0791": "OSS-130075", "IMG_0792": "OSS-130076", "IMG_0794": "OSS-130077",
+           "IMG_0796": "OSS-130078", "IMG_0797": "OSS-130079", "IMG_0798": "OSS-130080", "IMG_0800": "OSS-130081", "IMG_0801": "OSS-130082",
+           "IMG_0804": "OSS-130083", "IMG_0805": "OSS-130084", "IMG_0807": "OSS-130085", "IMG_0809": "OSS-130086", "IMG_0810": "OSS-130087",
+           "IMG_0812": "OSS-130088", "IMG_0813": "OSS-130089", "IMG_0814": "OSS-130090", "IMG_0817": "OSS-130091", "IMG_0819": "OSS-130092",
+           "IMG_0821": "OSS-130093", "IMG_0823": "OSS-130094", "IMG_0824": "OSS-130095", "IMG_0825": "OSS-130096", "IMG_0826": "OSS-130097",
+           "IMG_0827": "OSS-130098", "IMG_0828": "OSS-130099", "IMG_0829": "OSS-130100", "IMG_0830": "OSS-130101", "IMG_0831": "OSS-130102",
+           "IMG_0832": "OSS-130103", "IMG_0833": "OSS-130104", "IMG_0835": "OSS-130105", "IMG_0836": "OSS-130106", "IMG_0837": "OSS-130107",
+           "IMG_0838": "OSS-130108", "IMG_0840": "OSS-130109", "IMG_0841": "OSS-130110", "IMG_0842": "OSS-130111", "IMG_0843": "OSS-130112",
+           "IMG_0844": "OSS-130113", "IMG_0846": "OSS-130114"}
+ALL_BOWLS = BOWLS + PLAIN_BOWLS + BATCH2_BOWLS + BATCH3_BOWLS
 
 
 def photo_name(name: str, colour: str) -> str:
@@ -130,7 +205,7 @@ def families():
         for photo, colour, vwhy in shots:
             reason = "; ".join(r for r in (why, vwhy) if r) or None
             variants.append({"key": f"{fid}#{slug(colour)}", "photo_file": photo, "colour": cell(colour, f"photo:{photo} (the shop's own photo)"),
-                             "sku_pin": B2_BOWL_SKU.get(photo), "gen": photo in GEN_BOWLS,
+                             "sku_pin": B2_BOWL_SKU.get(photo) or B3B_SKU.get(photo), "gen": photo in GEN_BOWLS,
                              "swatch_hex": cell(HEX[colour], f"rule: chip colour for '{colour}'"),
                              "confirm": cell(reason, rule if reason else None),
                              "img": photo_name(name, colour)})

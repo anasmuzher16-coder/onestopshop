@@ -531,20 +531,18 @@ DRIVE2_SKUS = {f"OSS-14{n:04d}" for n in range(28, 103)} | {"OSS-120033"}
 # the Drive folder "One stop batch 2" (2026-11-29, batch3-2026-11-29.sql): the hookahs whose photo has passed so far
 # (master order; each pinned to its PLAN.csv number, src_shop_hookahs.B3_SKU, so it never depends on list order)
 BATCH3_SKUS = ["OSS-140103", "OSS-140104", "OSS-140106", "OSS-140105", "OSS-140107", "OSS-140113", "OSS-140108",
-               "OSS-140109", "OSS-140110", "OSS-140111", "OSS-140112", "OSS-140115", "OSS-140178",
-               "OSS-140116", "OSS-140117", "OSS-140118", "OSS-140119", "OSS-140120", "OSS-140121",
-               "OSS-140122", "OSS-140123", "OSS-140124", "OSS-140125", "OSS-140126", "OSS-140127",
-               "OSS-140128", "OSS-140129", "OSS-140130", "OSS-140131", "OSS-140132", "OSS-140133",
-               "OSS-140141", "OSS-140134", "OSS-140135", "OSS-140136", "OSS-140137", "OSS-140138",
-               "OSS-140139", "OSS-140142", "OSS-140140", "OSS-140143", "OSS-140144", "OSS-140145",
-               "OSS-140146", "OSS-140147", "OSS-140148", "OSS-140151", "OSS-140153", "OSS-140154",
-               "OSS-140156", "OSS-140157", "OSS-140158", "OSS-140171", "OSS-140172", "OSS-140173",
-               "OSS-140174", "OSS-140175", "OSS-140176", "OSS-140177", "OSS-140180", "OSS-140179",
-               "OSS-140181", "OSS-140182", "OSS-140183", "OSS-140184", "OSS-140185", "OSS-140186",
-               "OSS-140187", "OSS-140188", "OSS-140189", "OSS-140190", "OSS-140191", "OSS-140192",
-               "OSS-140193", "OSS-140194", "OSS-140195", "OSS-140196", "OSS-140197", "OSS-140198",
-               "OSS-140199", "OSS-140200", "OSS-140201", "OSS-140202", "OSS-140203", "OSS-140204",
-               "OSS-140205", "OSS-140206", "OSS-140207", "OSS-140208", "OSS-140209", "OSS-140210"]
+               "OSS-140109", "OSS-140110", "OSS-140111", "OSS-140112", "OSS-140115", "OSS-140178", "OSS-140116",
+               "OSS-140117", "OSS-140118", "OSS-140119", "OSS-140120", "OSS-140121", "OSS-140122", "OSS-140123",
+               "OSS-140124", "OSS-140125", "OSS-140126", "OSS-140127", "OSS-140128", "OSS-140129", "OSS-140130",
+               "OSS-140131", "OSS-140132", "OSS-140133", "OSS-140141", "OSS-140134", "OSS-140135", "OSS-140136",
+               "OSS-140137", "OSS-140138", "OSS-140139", "OSS-140142", "OSS-140140", "OSS-140143", "OSS-140144",
+               "OSS-140145", "OSS-140146", "OSS-140147", "OSS-140148", "OSS-140151", "OSS-140153", "OSS-140154",
+               "OSS-140156", "OSS-140157", "OSS-140158", "OSS-140171", "OSS-140172", "OSS-140173", "OSS-140174",
+               "OSS-140175", "OSS-140176", "OSS-140177", "OSS-140180", "OSS-140179", "OSS-140181", "OSS-140182",
+               "OSS-140183", "OSS-140184", "OSS-140185", "OSS-140186", "OSS-140187", "OSS-140188", "OSS-140189",
+               "OSS-140190", "OSS-140191", "OSS-140192", "OSS-140193", "OSS-140194", "OSS-140195", "OSS-140196",
+               "OSS-140197", "OSS-140198", "OSS-140199", "OSS-140200", "OSS-140201", "OSS-140202", "OSS-140203",
+               "OSS-140204", "OSS-140205", "OSS-140206", "OSS-140207", "OSS-140208", "OSS-140209", "OSS-140210"]
 # the batch's Quasar bowls (shop-bowls), pinned too
 BATCH3_BOWLS = ["OSS-130066", "OSS-130067"]
 # listed hookahs whose photo an audited batch-2 render replaced (hookah-gen-b3-2026-11-29.sql); OSS-140019's tag comes off
@@ -557,7 +555,8 @@ def before_drive2(m):
     and the later "One stop batch 2" items (BATCH3_SKUS) with them."""
     m = copy.deepcopy(m)
     for f in m["families"]:
-        f["variants"] = [v for v in f["variants"] if v["sku"] not in DRIVE2_SKUS and v["sku"] not in BATCH3_SKUS and v["sku"] not in BATCH3_BOWLS]
+        f["variants"] = [v for v in f["variants"] if v["sku"] not in DRIVE2_SKUS and v["sku"] not in BATCH3_SKUS and v["sku"] not in BATCH3_BOWLS
+                         and v["sku"] not in ALLNOW_HELD and v["sku"] not in ALLNOW_BOWLS]
     m["families"] = [f for f in m["families"] if f["variants"]]
     if m["supplier"]["id"] == "shop-hoses":     # the source line and the Simba card's flags as they read then
         m["sources"][0].update(products=32, sha256="2d7f4538a7ee69a5c64343716ce3eecd71b67501f8cb1a957f0311fc40b7bf8c")
@@ -597,7 +596,7 @@ def before_batch3_bowls(m):
     """A shop-bowls master as it was before "One stop batch 2"'s Quasar bowls went in (the live files made before carry it so)."""
     m = copy.deepcopy(m)
     for f in m["families"]:
-        f["variants"] = [v for v in f["variants"] if v["sku"] not in BATCH3_BOWLS]
+        f["variants"] = [v for v in f["variants"] if v["sku"] not in BATCH3_BOWLS and v["sku"] not in ALLNOW_BOWLS]
     m["families"] = [f for f in m["families"] if f["variants"]]
     m["sources"][0].update(file="IMG_0584..IMG_0665 (bowls on a white sweep)", products=65,
                            sha256="cae87ffa2ec04a92331ff16427f9d082f91113abed0b76df7744a1b01d6b4690")
@@ -994,16 +993,18 @@ class TestShopBowls(Base):
 
     def test_master_validates_and_counts(self):
         C.validate_master(self.bowls, self.reg)
-        self.assertEqual(len(self.bowls["families"]), 28 + 1)   # + the Quasar bowl ("One stop batch 2", TestBatch3)
-        self.assertEqual(sum(len(f["variants"]) for f in self.bowls["families"]), 65 + len(BATCH3_BOWLS))
+        import src_shop_bowls as SB
+        self.assertEqual(len(self.bowls["families"]), 28 + 1 + len(SB.BATCH3_BOWLS))   # + the Quasar bowl ("One stop batch 2", TestBatch3), + batch 3 (TestAllNow)
+        self.assertEqual(sum(len(f["variants"]) for f in self.bowls["families"]), 65 + len(BATCH3_BOWLS) + len(ALLNOW_BOWLS))
         plain = [f for f in self.bowls["families"] if f["facts"]["brand"]["v"] is None]
-        self.assertEqual((len(plain), sum(len(f["variants"]) for f in plain)), (18 + 1, 37 + len(BATCH3_BOWLS)))   # Quasar: no brand set
+        b3plain = [b for b in SB.BATCH3_BOWLS if not b[1]]   # batch 3: all but the two MYA cards
+        self.assertEqual((len(plain), sum(len(f["variants"]) for f in plain)), (18 + 1 + len(b3plain), 37 + len(BATCH3_BOWLS) + sum(len(b[3]) for b in b3plain)))   # Quasar: no brand set
         for f in plain:   # a plain name never claims a brand, a model or what comes with it
             self.assertNotRegex(f["name"]["v"].lower(), r"\b(zanobia|oblako|von|tas|yahya|ace)\b|includ|\bset\b")
             self.assertTrue(f["supplier_ref"]["v"].startswith("No brand ("), f["family_id"])
         # the first 28 keep their numbers: the new bowls only add SKUs after them
         skus = sorted(v["sku"] for _, v in C.iter_variants(self.bowls))
-        self.assertEqual(skus, [f"OSS-13{n:04d}" for n in range(1, 66)] + BATCH3_BOWLS)
+        self.assertEqual(skus, [f"OSS-13{n:04d}" for n in range(1, 66)] + BATCH3_BOWLS + ALLNOW_BOWLS)
         self.assertTrue(all(re.fullmatch(r"OSS-13\d{4}", v["sku"]) for _, v in C.iter_variants(self.bowls)))
 
     def test_rebuild_is_stable(self):
@@ -1016,7 +1017,7 @@ class TestShopBowls(Base):
 
     def test_rows_on_view_tbd_flagged(self):
         rows = K.desired_rows("shop-bowls", self.bowls)
-        self.assertEqual(len(rows), 65 + len(BATCH3_BOWLS))
+        self.assertEqual(len(rows), 65 + len(BATCH3_BOWLS) + len(ALLNOW_BOWLS))
         for r in rows:
             s, f = r["shop"], json.loads(r["sup"]["facts_known"])
             self.assertEqual((s["price_cents"], s["active"], s["listed"], s["stock"], s["category_id"], s["availability"]),
@@ -1044,7 +1045,7 @@ class TestShopBowls(Base):
 
     def test_apply_twice_is_stable(self):
         p1 = K.apply_supplier(self.con, "shop-bowls", self.bowls)
-        self.assertEqual(len(p1["added"]), 65 + len(BATCH3_BOWLS))
+        self.assertEqual(len(p1["added"]), 65 + len(BATCH3_BOWLS) + len(ALLNOW_BOWLS))
         p2 = K.apply_supplier(self.con, "shop-bowls", self.bowls)
         self.assertEqual((len(p2["added"]), len(p2["changed"]), len(p2["retired"])), (0, 0, 0))
 
@@ -1058,7 +1059,7 @@ class TestShopHookahs(Base):
         cls.hk = C.load_master("shop-hookahs")
         # cleaned later by a hookah-clean file (the "One stop batch 2" rows go in already cut out: TestBatch3)
         # (OSS-140019's new batch-2 render is not one of those: it goes in with hookah-gen-b3, TestBatch3)
-        cls.cleaned = {v["sku"] for _, v in C.iter_variants(cls.hk) if v["photo"]["status"] == "shop" and v["sku"] not in BATCH3_SKUS
+        cls.cleaned = {v["sku"] for _, v in C.iter_variants(cls.hk) if v["photo"]["status"] == "shop" and v["sku"] not in BATCH3_SKUS and v["sku"] not in ALLNOW_HELD
                        and v["sku"] != "OSS-140019" and v["sku"] not in AUDIT2_WEB}   # audit 2's two: photos7-2026-11-29.sql
 
     # names found later by an exact visual match (Yandex, LENS.csv; renamed in missing-items-2-2026-11-27.sql): the files
@@ -1198,9 +1199,10 @@ class TestShopHookahs(Base):
         C.validate_master(self.hk, self.reg)
         import src_shop_hookahs as S
         # + the Drive folder's 57 cards (2026-11-28) + "One stop batch 2"'s passed cards (2026-11-29, TestBatch3)
-        self.assertEqual(len(self.hk["families"]), 22 + 57 + len(S.BATCH_3))
+        self.assertEqual(len(self.hk["families"]), 22 + 57 + len(S.BATCH_3) + len(S.BATCH_HELD))
         skus = [v["sku"] for _, v in C.iter_variants(self.hk)]
-        self.assertEqual(skus, [f"OSS-14{n:04d}" for n in range(1, 103)] + BATCH3_SKUS)
+        self.assertEqual(sorted(skus), sorted([f"OSS-14{n:04d}" for n in range(1, 103)] + BATCH3_SKUS + ALLNOW_HELD))
+        self.assertEqual([x for x in skus if x not in ALLNOW_HELD], [f"OSS-14{n:04d}" for n in range(1, 103)] + BATCH3_SKUS)   # the earlier rows keep their order
         self.assertNotIn("IMG_0689", json.dumps(self.hk))   # the Panda is OSS-100077 already: never a second card
 
     def test_rebuild_is_stable(self):
@@ -1214,7 +1216,7 @@ class TestShopHookahs(Base):
     def test_rows_on_view_tbd_flagged_tagged(self):
         import src_shop_hookahs as S
         rows = K.desired_rows("shop-hookahs", self.hk)
-        self.assertEqual(len(rows), 102 + len(BATCH3_SKUS))
+        self.assertEqual(len(rows), 102 + len(BATCH3_SKUS) + len(ALLNOW_HELD))
         web = [r for r in rows if "photo_src" in json.loads(r["sup"]["facts_known"])]
         self.assertEqual([r["sku"] for r in web], ["OSS-140002", "OSS-140003"])   # the gold and white Steamulations (audit 2: 140001, 140004 on the shop's photos)
         for r in rows:
@@ -1228,7 +1230,7 @@ class TestShopHookahs(Base):
                 self.assertEqual((f["photo"], f["stamp"]), ("own", "shelf"), r["sku"])
                 self.assertNotIn("photo_label", f); self.assertNotIn("photo_full", f)
                 self.assertTrue(f["photo_src"].startswith("https://"), r["sku"])
-            elif r["sku"] in self.cleaned or r["sku"] in BATCH3_SKUS or r["sku"] in B3_REPLACED or r["sku"] in AUDIT2_WEB:   # a cleaned shop photo (or batch 3's cut-out) (clear_glass2.py, or re-rendered by image generation): cut out and framed, no tag
+            elif r["sku"] in self.cleaned or r["sku"] in BATCH3_SKUS or r["sku"] in ALLNOW_HELD or r["sku"] in B3_REPLACED or r["sku"] in AUDIT2_WEB:   # a cleaned shop photo (or batch 3's cut-out) (clear_glass2.py, or re-rendered by image generation): cut out and framed, no tag
                 self.assertEqual((f["photo"], f["stamp"]), ("own", "shelf"), r["sku"])
                 self.assertNotIn("photo_label", f); self.assertNotIn("photo_full", f); self.assertNotIn("photo_src", f)
             else:          # the shop's original: full tile, "Photo to be replaced"
@@ -1250,7 +1252,7 @@ class TestShopHookahs(Base):
         from PIL import Image
         for f, v in C.iter_variants(self.hk):
             web = v["photo"]["status"] == "ready"
-            for suf, size in (("", (720, 900)), ("-m", (540, 675)), ("-s", (360, 450))) + (() if web else (("-l", (1440, 1800)),)):
+            for suf, size in (("", (720, 900)), ("-m", (540, 675)), ("-s", (360, 450))) + (() if web or v["sku"] in ALLNOW_TUMBLERS else (("-l", (1440, 1800)),)):   # the tumblers: cut from a small group shot, no 1440
                 p = C.STORE / "public" / "img" / "pc" / (v["photo"]["img"] + suf + ".webp")
                 self.assertTrue(p.exists(), p)
                 with Image.open(p) as im:
@@ -1273,7 +1275,7 @@ class TestShopHookahs(Base):
 
     def test_apply_twice_is_stable(self):
         p1 = K.apply_supplier(self.con, "shop-hookahs", self.hk)
-        self.assertEqual(len(p1["added"]), 102 + len(BATCH3_SKUS))
+        self.assertEqual(len(p1["added"]), 102 + len(BATCH3_SKUS) + len(ALLNOW_HELD))
         p2 = K.apply_supplier(self.con, "shop-hookahs", self.hk)
         self.assertEqual((len(p2["added"]), len(p2["changed"]), len(p2["retired"])), (0, 0, 0))
 
@@ -1406,14 +1408,17 @@ class TestBatch3(Base):
         import src_shop_hookahs as S
         hk = C.load_master("shop-hookahs")
         new = [(f, v) for f, v in C.iter_variants(hk) if v["sku"] in BATCH3_SKUS]
-        self.assertEqual((len(new), len({f["family_id"] for f, _ in new})), (len(S.CUT_B3) + len(S.GEN_B3), len(S.BATCH_3)))
+        held = set(ALLNOW_HELD)   # put up on 2026-11-29 by allnow-2026-11-29.sql (TestAllNow), not by this file
+        held_cards = ({f["family_id"] for f, v in C.iter_variants(hk) if v["sku"] in held} & {fam for _n, fam, *_r in S.BATCH_3}) - {f["family_id"] for f, _ in new}
+        self.assertEqual((len(new), len({f["family_id"] for f, _ in new})),
+                         (len([k for k, v in S.B3_SKU.items() if v not in held]), len(S.BATCH_3) - len(held_cards)))
         self.assertFalse(S.CUT_B3 & S.GEN_B3)
         self.assertFalse((S.CUT_B3 | S.GEN_B3) & (S.CLEANED | S.CLEANED_GEN | S.UPRIGHT))   # not an earlier photo, nor cleaned later
         # family ids pinned: renaming a card never retires its SKU and issues a new one (the file has no sweep to catch that)
         self.assertTrue(all(fam for _n, fam, _w, _s, _y, _g in S.BATCH_3))
         # every colour's SKU is the one pinned for its photo (PLAN.csv's), whatever its place in the list
         self.assertEqual({k.split("#")[0] for k in S.B3_SKU}, S.CUT_B3 | S.GEN_B3)
-        self.assertEqual(sorted(S.B3_SKU.values()), sorted(BATCH3_SKUS))
+        self.assertEqual(sorted(v for v in S.B3_SKU.values() if v not in held), sorted(BATCH3_SKUS))
         pc = C.STORE / "public" / "img" / "pc"
         for f, v in new:
             photo = re.match(r"photo:(\S+) ", v["photo"]["src"]).group(1)
@@ -1926,6 +1931,74 @@ class TestHosePhotoGuard(unittest.TestCase):
             with self.assertRaises(SystemExit) as e:
                 P.main(Path(d), {"IMG_20261125_213739_415"})
             self.assertIn("not a hose photo", str(e.exception))
+
+
+ALLNOW_BOWLS = [f"OSS-13{n:04d}" for n in range(68, 115)]   # "One stop batch 3": 47 bowls, numbers pinned by photo (B3B_SKU)
+ALLNOW_TUMBLERS = ["OSS-140162", "OSS-140163", "OSS-140164", "OSS-140165", "OSS-140166", "OSS-140167"]   # src_shop_hookahs.BATCH_HELD
+ALLNOW_HELD = ["OSS-140114", "OSS-140149", "OSS-140150", "OSS-140152", "OSS-140155", "OSS-140159", "OSS-140160", "OSS-140161",
+               "OSS-140162", "OSS-140163", "OSS-140164", "OSS-140165", "OSS-140166", "OSS-140167", "OSS-140168", "OSS-140169", "OSS-140170",
+               "OSS-140211"]   # OSS-140211: the shop's smoky ACE wood-spider hookah (held as OSS-100222; same model as OSS-140126)
+
+
+class TestAllNow(Base):
+    """allnow-2026-11-29.sql (owner 2026-11-29: every item on the site now, best photo there is, Price TBD; prices and the photo
+    clean-up follow): batch 3's bowls and batch 2's held items as new rows, the Titanium single rolls on view. No Ace row is
+    touched (breaker 2026-11-29: the shop's Panda and Cutie units are other colours than the slots they were matched to, and the
+    smoky spider is OSS-140126's model, its own card here). Never a made-up price; every new name on Needs info."""
+    LIVE = "allnow-2026-11-29.sql"
+
+    def test_live_file_matches_masters_and_is_seeded_last(self):
+        import live_allnow as L
+        self.assertEqual((C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8"), L.sql())
+        self.assertEqual(sorted(L.bowl_skus()), ALLNOW_BOWLS)
+        self.assertEqual(sorted(L.hookah_skus()), ALLNOW_HELD)
+        seeds = (C.STORE / "tools" / "seed-files.mjs").read_text(encoding="utf-8")
+        self.assertGreater(seeds.index(self.LIVE), seeds.index("photos7-2026-11-29.sql"))
+        text = (C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8")
+        self.assertNotIn("availability = 'dropped' WHERE", text.split("-- Rollback")[0])   # no whole-supplier sweep
+        for sku in ("OSS-9510", "OSS-9511", "OSS-9512"):
+            self.assertIn(sku, text)
+        self.assertNotIn("supplier_id = 'ace'", text)   # no Ace row touched
+        self.assertNotIn("sku = 'OSS-100222'", text)   # the Ace Spider slot is never written
+
+    def test_new_rows_pinned_priced_never_and_photographed(self):
+        pc = C.STORE / "public" / "img" / "pc"
+        for sup, skus in (("shop-bowls", ALLNOW_BOWLS), ("shop-hookahs", ALLNOW_HELD)):
+            got = {v["sku"]: (f, v) for f, v in C.iter_variants(C.load_master(sup)) if v["sku"] in set(skus)}
+            self.assertEqual(sorted(got), skus, sup)
+            for sku, (f, v) in got.items():
+                self.assertTrue(self.reg["skus"][sku].get("pinned"), sku)
+                self.assertIsNone(v["shop"]["price_cents"]["v"], sku)
+                self.assertTrue(v["confirm"]["v"], sku)
+                self.assertIn(v["photo"]["status"], ("ready", "shop"), sku)
+                for suf in ("", "-m", "-s"):
+                    self.assertTrue((pc / f"{v['photo']['img']}{suf}.webp").exists(), v["photo"]["img"] + suf)
+
+    def test_brand_only_where_printed(self):
+        import src_shop_bowls as B
+        branded = {name for name, brand, *_r in B.BATCH3_BOWLS if brand}
+        self.assertEqual(branded, {"MYA Bowl, ribbed top", "MYA Bowl, straight stem"})
+        self.assertTrue(all(name.startswith("MYA ") == bool(brand) for name, brand, *_r in B.BATCH3_BOWLS))
+
+    def test_smoky_spider_is_its_own_card_not_the_ace_slot(self):
+        hk = C.load_master("shop-hookahs")
+        v = {v["sku"]: (f, v) for f, v in C.iter_variants(hk)}
+        f, x = v["OSS-140211"]
+        self.assertEqual((f["name"]["v"], x["colour"]["v"]), ("ACE Hookah, wood spider stem, smoky fluted base", "Smoky and natural wood"))
+        self.assertNotEqual(f["family_id"], v["OSS-140126"][0]["family_id"])
+        ace = {v["sku"]: v for _f, v in C.iter_variants(C.load_master("ace"))}
+        self.assertEqual(ace["OSS-100222"]["photo"]["img"], "ace/ace-spider-p64-black")   # the Ace slot keeps its own catalogue photo, off view
+
+    def test_runs_after_everything_and_lists_only_its_rows(self):
+        self.con.executescript(K.seed_sql("charcoal-foil", C.load_master("charcoal-foil")))
+        before = {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents FROM products")}
+        self.con.executescript((C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8"))
+        after = {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents FROM products")}
+        changed = {s for s in after if before.get(s) != after[s]}
+        self.assertEqual(changed, set(ALLNOW_BOWLS) | set(ALLNOW_HELD) | {"OSS-9510", "OSS-9511", "OSS-9512"})
+        self.assertTrue(all(after[s] == (1, 0, 0) for s in changed), {s: after[s] for s in changed if after[s] != (1, 0, 0)})   # on view, never a price
+        self.con.executescript((C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8"))   # a second run changes nothing
+        self.assertEqual(after, {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents FROM products")})
 
 
 if __name__ == "__main__":

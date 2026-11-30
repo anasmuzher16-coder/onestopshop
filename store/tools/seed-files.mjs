@@ -94,6 +94,8 @@ export const SEED_FILES = [
   "catalog/live/img-more-3-2026-11-29.sql",     // run twice: proves it is safe twice
   "catalog/live/photos7-2026-11-29.sql",         // audit 2 photos: 140041/55/70 hookah-gen lines; Steamulation 140001/140004 shop photos; guarded on img and photo_ver
   "catalog/live/photos7-2026-11-29.sql",         // run twice: proves it is safe twice
+  "catalog/live/allnow-2026-11-29.sql",          // every item on the site now (owner): batch 3's bowls, batch 2's held items, four Ace rows on the shop's photo, the Titanium rolls; Price TBD
+  "catalog/live/allnow-2026-11-29.sql",          // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 

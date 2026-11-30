@@ -32,7 +32,8 @@ def batch_skus() -> list[str]:
     """The SKUs of BATCH_3's colours, as issued in the shop-hookahs master (in master order)."""
     fids = {fam or "hookah-" + slug(name) for name, fam, _w, _s, _y, _g in S.BATCH_3}
     m = C.load_master("shop-hookahs")
-    return [v["sku"] for f, v in C.iter_variants(m) if f["family_id"] in fids]
+    import live_allnow   # the held items put up on 2026-11-29 went live in allnow-2026-11-29.sql, never in this file
+    return [v["sku"] for f, v in C.iter_variants(m) if f["family_id"] in fids and v["sku"] not in live_allnow.HELD]
 
 
 def bowl_skus() -> list[str]:
@@ -50,7 +51,7 @@ def header(skus: list[str]) -> str:
     listing = ",\n".join("--     " + ", ".join(f"'{s}'" for s in ordered[i:i + 6]) for i in range(0, len(ordered), 6))
     return f"""-- The shop's Google Drive folder "One stop batch 2" (2026-11-29; owner: "it includes new inventory. Sort, run through Gemini
 -- and get them ready to be live"). The items whose photo has passed the audit, as new rows only: {len(skus)} rows, the hookahs
--- (and one base) in {len(S.BATCH_3)} cards (shop-hookahs master, src_shop_hookahs.BATCH_3) and the Quasar bowls (shop-bowls
+-- (and one base) in {len({f["family_id"] for f, v in C.iter_variants(C.load_master("shop-hookahs")) if v["sku"] in set(skus)})} cards (shop-hookahs master, src_shop_hookahs.BATCH_3) and the Quasar bowls (shop-bowls
 -- master, src_shop_bowls.BATCH2_BOWLS). Each keeps the number PLAN.csv gave it (pinned).
 -- Sections Hookahs, Bases and Bowls, Price TBD, in the shop, stock not counted, weight unknown; the shop's own photo cut out
 -- and framed, or the shop's photo re-rendered by image generation and audited against it (no "Photo to be replaced"); the

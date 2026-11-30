@@ -10,9 +10,9 @@
   {
    "id": "shop-bowls-2026-11-27",
    "kind": "shop photos",
-   "file": "IMG_0584..IMG_0665 (bowls on a white sweep) + the One stop batch 2 folder (PXL_20261129_015010565, _015205142)",
-   "sha256": "f94e717635aca69209e50c4cdbcf115af438e4f71c4c4eb34947dcc111b602de",
-   "products": 67,
+   "file": "IMG_0584..IMG_0665 (bowls on a white sweep) + the One stop batch 2 folder (PXL_20261129_015010565, _015205142) + the One stop batch 3 folder (IMG_0776..IMG_0846)",
+   "sha256": "9df14d0f48ad7bc48530710221b66a94bc01ffad6e92005ea4262b29cdb70633",
+   "products": 114,
    "edition": "Shop bowl photos on a white sweep, Google Drive 2026-11-27",
    "received": "2026-11-27"
   }
@@ -4291,6 +4291,3514 @@
       "status": "ready",
       "large": true,
       "src": "photo:PXL_20261129_015205142 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-mya-bowl-ribbed-top",
+   "order": 29,
+   "category": "bowls",
+   "name": {
+    "v": "MYA Bowl, ribbed top",
+    "src": "photo:IMG_0800 (MYA MADE IN CHINA sticker on the stem); rule 2026-11-27 (owner: put the photographed bowls on the site; name only from the brand on the bowl)"
+   },
+   "supplier_ref": {
+    "v": "MYA (MYA MADE IN CHINA sticker on the stem)",
+    "src": "photo:IMG_0800"
+   },
+   "facts": {
+    "brand": {
+     "v": "MYA",
+     "src": "photo:IMG_0800 (MYA MADE IN CHINA sticker on the stem); rule 2026-11-27 (owner: put the photographed bowls on the site; name only from the brand on the bowl)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the sticker on the stem (MYA); the shape words are ours: check the name; IMG_0777 shows the same bowl with the sticker turned away"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130081",
+     "key": "bowl-mya-bowl-ribbed-top#cream-and-blue",
+     "swatch_hex": {
+      "v": "#1f3a8a",
+      "src": "rule: chip colour for 'Cream and blue'"
+     },
+     "colour": {
+      "v": "Cream and blue",
+      "src": "photo:IMG_0800 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named from the sticker on the stem (MYA); the shape words are ours: check the name; IMG_0777 shows the same bowl with the sticker turned away",
+      "src": "rule 2026-11-27 (owner: put the photographed bowls on the site; name only from the brand on the bowl)"
+     },
+     "photo": {
+      "img": "bowl/mya-bowl-ribbed-top-cream-and-blue",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0800 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-mya-bowl-straight-stem",
+   "order": 30,
+   "category": "bowls",
+   "name": {
+    "v": "MYA Bowl, straight stem",
+    "src": "photo:IMG_0821 (MYA MADE IN CHINA sticker on the stem); rule 2026-11-27 (owner: put the photographed bowls on the site; name only from the brand on the bowl)"
+   },
+   "supplier_ref": {
+    "v": "MYA (MYA MADE IN CHINA sticker on the stem)",
+    "src": "photo:IMG_0821"
+   },
+   "facts": {
+    "brand": {
+     "v": "MYA",
+     "src": "photo:IMG_0821 (MYA MADE IN CHINA sticker on the stem); rule 2026-11-27 (owner: put the photographed bowls on the site; name only from the brand on the bowl)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the sticker on the stem (MYA); the shape words are ours: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130093",
+     "key": "bowl-mya-bowl-straight-stem#cream",
+     "swatch_hex": {
+      "v": "#e8e0c8",
+      "src": "rule: chip colour for 'Cream'"
+     },
+     "colour": {
+      "v": "Cream",
+      "src": "photo:IMG_0821 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named from the sticker on the stem (MYA); the shape words are ours: check the name",
+      "src": "rule 2026-11-27 (owner: put the photographed bowls on the site; name only from the brand on the bowl)"
+     },
+     "photo": {
+      "img": "bowl/mya-bowl-straight-stem-cream",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0821 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-glazed-bowl-ringed-stem",
+   "order": 31,
+   "category": "bowls",
+   "name": {
+    "v": "Glazed Bowl, ringed stem",
+    "src": "photo:IMG_0817 (cream glaze, round cup on a stem with two rings); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (cream glaze, round cup on a stem with two rings)",
+    "src": "photo:IMG_0817"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130091",
+     "key": "bowl-glazed-bowl-ringed-stem#cream",
+     "swatch_hex": {
+      "v": "#e8e0c8",
+      "src": "rule: chip colour for 'Cream'"
+     },
+     "colour": {
+      "v": "Cream",
+      "src": "photo:IMG_0817 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/glazed-bowl-ringed-stem-cream",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0817 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-small-glazed-funnel-bowl",
+   "order": 32,
+   "category": "bowls",
+   "name": {
+    "v": "Small Glazed Funnel Bowl",
+    "src": "photo:IMG_0778 (small glazed funnel, unglazed white tip); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (small glazed funnel, unglazed white tip)",
+    "src": "photo:IMG_0778"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name; the colours look like one model: check"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130068",
+     "key": "bowl-small-glazed-funnel-bowl#yellow",
+     "swatch_hex": {
+      "v": "#e3d21f",
+      "src": "rule: chip colour for 'Yellow'"
+     },
+     "colour": {
+      "v": "Yellow",
+      "src": "photo:IMG_0778 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name; the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/small-glazed-funnel-bowl-yellow",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0778 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-130069",
+     "key": "bowl-small-glazed-funnel-bowl#brown",
+     "swatch_hex": {
+      "v": "#8a5a2b",
+      "src": "rule: chip colour for 'Brown'"
+     },
+     "colour": {
+      "v": "Brown",
+      "src": "photo:IMG_0781 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name; the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/small-glazed-funnel-bowl-brown",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0781 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-130086",
+     "key": "bowl-small-glazed-funnel-bowl#dark-green",
+     "swatch_hex": {
+      "v": "#1f4d2e",
+      "src": "rule: chip colour for 'Dark green'"
+     },
+     "colour": {
+      "v": "Dark green",
+      "src": "photo:IMG_0809 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name; the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/small-glazed-funnel-bowl-dark-green",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0809 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-glazed-phunnel-bowl-tall-stem",
+   "order": 33,
+   "category": "bowls",
+   "name": {
+    "v": "Glazed Phunnel Bowl, tall stem",
+    "src": "photo:IMG_0784 (yellow glaze, single centre hole, tall ribbed stem); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (yellow glaze, single centre hole, tall ribbed stem)",
+    "src": "photo:IMG_0784"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130070",
+     "key": "bowl-glazed-phunnel-bowl-tall-stem#yellow",
+     "swatch_hex": {
+      "v": "#e3d21f",
+      "src": "rule: chip colour for 'Yellow'"
+     },
+     "colour": {
+      "v": "Yellow",
+      "src": "photo:IMG_0784 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/glazed-phunnel-bowl-tall-stem-yellow",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0784 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-glazed-bowl-stacked-bulb-stem",
+   "order": 34,
+   "category": "bowls",
+   "name": {
+    "v": "Glazed Bowl, stacked bulb stem",
+    "src": "photo:IMG_0786 (glossy glaze, round cup on a two-bulb stem); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (glossy glaze, round cup on a two-bulb stem)",
+    "src": "photo:IMG_0786"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130071",
+     "key": "bowl-glazed-bowl-stacked-bulb-stem#dark-green",
+     "swatch_hex": {
+      "v": "#1f4d2e",
+      "src": "rule: chip colour for 'Dark green'"
+     },
+     "colour": {
+      "v": "Dark green",
+      "src": "photo:IMG_0786 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/glazed-bowl-stacked-bulb-stem-dark-green",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0786 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-glazed-cup-bowl-bulb-foot",
+   "order": 35,
+   "category": "bowls",
+   "name": {
+    "v": "Glazed Cup Bowl, bulb foot",
+    "src": "photo:IMG_0787 (glossy glaze, multi-hole cup on a bulb foot); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (glossy glaze, multi-hole cup on a bulb foot)",
+    "src": "photo:IMG_0787"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130072",
+     "key": "bowl-glazed-cup-bowl-bulb-foot#pink",
+     "swatch_hex": {
+      "v": "#c79a9e",
+      "src": "rule: chip colour for 'Pink'"
+     },
+     "colour": {
+      "v": "Pink",
+      "src": "photo:IMG_0787 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/glazed-cup-bowl-bulb-foot-pink",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0787 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-clay-funnel-bowl-small",
+   "order": 36,
+   "category": "bowls",
+   "name": {
+    "v": "Clay Funnel Bowl, small",
+    "src": "photo:IMG_0789 (unglazed clay, small multi-hole funnel); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (unglazed clay, small multi-hole funnel)",
+    "src": "photo:IMG_0789"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130073",
+     "key": "bowl-clay-funnel-bowl-small#terracotta",
+     "swatch_hex": {
+      "v": "#b5602f",
+      "src": "rule: chip colour for 'Terracotta'"
+     },
+     "colour": {
+      "v": "Terracotta",
+      "src": "photo:IMG_0789 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/clay-funnel-bowl-small-terracotta",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0789 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-glazed-cup-bowl-waisted-foot",
+   "order": 37,
+   "category": "bowls",
+   "name": {
+    "v": "Glazed Cup Bowl, waisted foot",
+    "src": "photo:IMG_0790 (glossy glaze, multi-hole cup on a waisted foot); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (glossy glaze, multi-hole cup on a waisted foot)",
+    "src": "photo:IMG_0790"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name; the colours look like one model: check"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130074",
+     "key": "bowl-glazed-cup-bowl-waisted-foot#brown",
+     "swatch_hex": {
+      "v": "#8a5a2b",
+      "src": "rule: chip colour for 'Brown'"
+     },
+     "colour": {
+      "v": "Brown",
+      "src": "photo:IMG_0790 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name; the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/glazed-cup-bowl-waisted-foot-brown",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0790 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-130104",
+     "key": "bowl-glazed-cup-bowl-waisted-foot#dark-brown",
+     "swatch_hex": {
+      "v": "#4e3420",
+      "src": "rule: chip colour for 'Dark brown'"
+     },
+     "colour": {
+      "v": "Dark brown",
+      "src": "photo:IMG_0833 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name; the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/glazed-cup-bowl-waisted-foot-dark-brown",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0833 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-130107",
+     "key": "bowl-glazed-cup-bowl-waisted-foot#black",
+     "swatch_hex": {
+      "v": "#141414",
+      "src": "rule: chip colour for 'Black'"
+     },
+     "colour": {
+      "v": "Black",
+      "src": "photo:IMG_0837 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name; the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/glazed-cup-bowl-waisted-foot-black",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0837 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-clay-bowl-ringed-stem",
+   "order": 38,
+   "category": "bowls",
+   "name": {
+    "v": "Clay Bowl, ringed stem",
+    "src": "photo:IMG_0791 (unglazed clay, multi-hole top on a ringed stem); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (unglazed clay, multi-hole top on a ringed stem)",
+    "src": "photo:IMG_0791"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130075",
+     "key": "bowl-clay-bowl-ringed-stem#natural-clay",
+     "swatch_hex": {
+      "v": "#b07a4a",
+      "src": "rule: chip colour for 'Natural clay'"
+     },
+     "colour": {
+      "v": "Natural clay",
+      "src": "photo:IMG_0791 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/clay-bowl-ringed-stem-natural-clay",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0791 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-glazed-phunnel-cup-bowl",
+   "order": 39,
+   "category": "bowls",
+   "name": {
+    "v": "Glazed Phunnel Cup Bowl",
+    "src": "photo:IMG_0792 (glossy glaze, centre spike in a round cup); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (glossy glaze, centre spike in a round cup)",
+    "src": "photo:IMG_0792"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130076",
+     "key": "bowl-glazed-phunnel-cup-bowl#light-green",
+     "swatch_hex": {
+      "v": "#7fb069",
+      "src": "rule: chip colour for 'Light green'"
+     },
+     "colour": {
+      "v": "Light green",
+      "src": "photo:IMG_0792 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/glazed-phunnel-cup-bowl-light-green",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0792 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-two-tone-glazed-bowl-ringed-stem",
+   "order": 40,
+   "category": "bowls",
+   "name": {
+    "v": "Two-tone Glazed Bowl, ringed stem",
+    "src": "photo:IMG_0794 (dark glaze outside, cream inside, ringed stem); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (dark glaze outside, cream inside, ringed stem)",
+    "src": "photo:IMG_0794"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130077",
+     "key": "bowl-two-tone-glazed-bowl-ringed-stem#dark-green-and-cream",
+     "swatch_hex": {
+      "v": "#1f4d2e",
+      "src": "rule: chip colour for 'Dark green and cream'"
+     },
+     "colour": {
+      "v": "Dark green and cream",
+      "src": "photo:IMG_0794 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/two-tone-glazed-bowl-ringed-stem-dark-green-and-cream",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0794 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-clay-funnel-bowl-wide-rim",
+   "order": 41,
+   "category": "bowls",
+   "name": {
+    "v": "Clay Funnel Bowl, wide rim",
+    "src": "photo:IMG_0796 (unglazed clay funnel with a wide flat rim); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (unglazed clay funnel with a wide flat rim)",
+    "src": "photo:IMG_0796"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130078",
+     "key": "bowl-clay-funnel-bowl-wide-rim#terracotta",
+     "swatch_hex": {
+      "v": "#b5602f",
+      "src": "rule: chip colour for 'Terracotta'"
+     },
+     "colour": {
+      "v": "Terracotta",
+      "src": "photo:IMG_0796 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/clay-funnel-bowl-wide-rim-terracotta",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0796 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-metallic-rim-bowl-textured-vase-stem",
+   "order": 42,
+   "category": "bowls",
+   "name": {
+    "v": "Metallic-rim Bowl, textured vase stem",
+    "src": "photo:IMG_0797 (metallic glazed phunnel top on a textured vase-shaped stem); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (metallic glazed phunnel top on a textured vase-shaped stem)",
+    "src": "photo:IMG_0797"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name; the colours look like one model: check"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130079",
+     "key": "bowl-metallic-rim-bowl-textured-vase-stem#blue",
+     "swatch_hex": {
+      "v": "#22409a",
+      "src": "rule: chip colour for 'Blue'"
+     },
+     "colour": {
+      "v": "Blue",
+      "src": "photo:IMG_0797 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name; the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/metallic-rim-bowl-textured-vase-stem-blue",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0797 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-130080",
+     "key": "bowl-metallic-rim-bowl-textured-vase-stem#bronze",
+     "swatch_hex": {
+      "v": "#8c6a3a",
+      "src": "rule: chip colour for 'Bronze'"
+     },
+     "colour": {
+      "v": "Bronze",
+      "src": "photo:IMG_0798 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name; the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/metallic-rim-bowl-textured-vase-stem-bronze",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0798 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-phunnel-bowl-ringed-stem",
+   "order": 43,
+   "category": "bowls",
+   "name": {
+    "v": "Phunnel Bowl, ringed stem",
+    "src": "photo:IMG_0810 (phunnel top on a tall flared stem with rings); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (phunnel top on a tall flared stem with rings)",
+    "src": "photo:IMG_0810"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name; the colours look like one model: check (IMG_0810 is unglazed)"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130087",
+     "key": "bowl-phunnel-bowl-ringed-stem#terracotta",
+     "swatch_hex": {
+      "v": "#b5602f",
+      "src": "rule: chip colour for 'Terracotta'"
+     },
+     "colour": {
+      "v": "Terracotta",
+      "src": "photo:IMG_0810 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name; the colours look like one model: check (IMG_0810 is unglazed)",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/phunnel-bowl-ringed-stem-terracotta",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0810 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-130082",
+     "key": "bowl-phunnel-bowl-ringed-stem#red-speckle",
+     "swatch_hex": {
+      "v": "#8a2a1a",
+      "src": "rule: chip colour for 'Red speckle'"
+     },
+     "colour": {
+      "v": "Red speckle",
+      "src": "photo:IMG_0801 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name; the colours look like one model: check (IMG_0810 is unglazed)",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/phunnel-bowl-ringed-stem-red-speckle",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0801 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-130100",
+     "key": "bowl-phunnel-bowl-ringed-stem#olive",
+     "swatch_hex": {
+      "v": "#6b6a2e",
+      "src": "rule: chip colour for 'Olive'"
+     },
+     "colour": {
+      "v": "Olive",
+      "src": "photo:IMG_0829 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name; the colours look like one model: check (IMG_0810 is unglazed)",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/phunnel-bowl-ringed-stem-olive",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0829 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-matte-black-bowl-banded-foot",
+   "order": 44,
+   "category": "bowls",
+   "name": {
+    "v": "Matte Black Bowl, banded foot",
+    "src": "photo:IMG_0804 (matte black clay, multi-hole top, banded foot); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (matte black clay, multi-hole top, banded foot)",
+    "src": "photo:IMG_0804"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130083",
+     "key": "bowl-matte-black-bowl-banded-foot#black",
+     "swatch_hex": {
+      "v": "#141414",
+      "src": "rule: chip colour for 'Black'"
+     },
+     "colour": {
+      "v": "Black",
+      "src": "photo:IMG_0804 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/matte-black-bowl-banded-foot-black",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0804 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-glazed-phunnel-bowl-wide-rim",
+   "order": 45,
+   "category": "bowls",
+   "name": {
+    "v": "Glazed Phunnel Bowl, wide rim",
+    "src": "photo:IMG_0805 (blue glaze, centre spike, cream rim (only a top view was shot)); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (blue glaze, centre spike, cream rim (only a top view was shot))",
+    "src": "photo:IMG_0805"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name; only a top view of this bowl is in the folder"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130084",
+     "key": "bowl-glazed-phunnel-bowl-wide-rim#blue",
+     "swatch_hex": {
+      "v": "#22409a",
+      "src": "rule: chip colour for 'Blue'"
+     },
+     "colour": {
+      "v": "Blue",
+      "src": "photo:IMG_0805 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name; only a top view of this bowl is in the folder",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/glazed-phunnel-bowl-wide-rim-blue",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0805 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-glazed-bowl-stacked-stem",
+   "order": 46,
+   "category": "bowls",
+   "name": {
+    "v": "Glazed Bowl, stacked stem",
+    "src": "photo:IMG_0807 (glossy glaze, multi-hole funnel on a stacked stem); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (glossy glaze, multi-hole funnel on a stacked stem)",
+    "src": "photo:IMG_0807"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130085",
+     "key": "bowl-glazed-bowl-stacked-stem#light-green",
+     "swatch_hex": {
+      "v": "#7fb069",
+      "src": "rule: chip colour for 'Light green'"
+     },
+     "colour": {
+      "v": "Light green",
+      "src": "photo:IMG_0807 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/glazed-bowl-stacked-stem-light-green",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0807 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-clay-bowl-dimpled-egg-shape",
+   "order": 47,
+   "category": "bowls",
+   "name": {
+    "v": "Clay Bowl, dimpled egg shape",
+    "src": "photo:IMG_0812 (unglazed pale clay, dimpled egg-shaped body); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (unglazed pale clay, dimpled egg-shaped body)",
+    "src": "photo:IMG_0812"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130088",
+     "key": "bowl-clay-bowl-dimpled-egg-shape#light-terracotta",
+     "swatch_hex": {
+      "v": "#e0a07a",
+      "src": "rule: chip colour for 'Light terracotta'"
+     },
+     "colour": {
+      "v": "Light terracotta",
+      "src": "photo:IMG_0812 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/clay-bowl-dimpled-egg-shape-light-terracotta",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0812 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-clay-bowl-flared-rim",
+   "order": 48,
+   "category": "bowls",
+   "name": {
+    "v": "Clay Bowl, flared rim",
+    "src": "photo:IMG_0813 (unglazed clay, multi-hole top, flared rim); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (unglazed clay, multi-hole top, flared rim)",
+    "src": "photo:IMG_0813"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130089",
+     "key": "bowl-clay-bowl-flared-rim#natural-clay",
+     "swatch_hex": {
+      "v": "#b07a4a",
+      "src": "rule: chip colour for 'Natural clay'"
+     },
+     "colour": {
+      "v": "Natural clay",
+      "src": "photo:IMG_0813 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/clay-bowl-flared-rim-natural-clay",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0813 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-mottled-phunnel-bowl-tall-stem",
+   "order": 49,
+   "category": "bowls",
+   "name": {
+    "v": "Mottled Phunnel Bowl, tall stem",
+    "src": "photo:IMG_0814 (mottled glaze, phunnel top on a tall flared stem); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (mottled glaze, phunnel top on a tall flared stem)",
+    "src": "photo:IMG_0814"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130090",
+     "key": "bowl-mottled-phunnel-bowl-tall-stem#yellow-and-brown",
+     "swatch_hex": {
+      "v": "#b8a020",
+      "src": "rule: chip colour for 'Yellow and brown'"
+     },
+     "colour": {
+      "v": "Yellow and brown",
+      "src": "photo:IMG_0814 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/mottled-phunnel-bowl-tall-stem-yellow-and-brown",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0814 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-glazed-bowl-cream-rim",
+   "order": 50,
+   "category": "bowls",
+   "name": {
+    "v": "Glazed Bowl, cream rim",
+    "src": "photo:IMG_0819 (glossy black glaze with a cream rim); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (glossy black glaze with a cream rim)",
+    "src": "photo:IMG_0819"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130092",
+     "key": "bowl-glazed-bowl-cream-rim#black",
+     "swatch_hex": {
+      "v": "#141414",
+      "src": "rule: chip colour for 'Black'"
+     },
+     "colour": {
+      "v": "Black",
+      "src": "photo:IMG_0819 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/glazed-bowl-cream-rim-black",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0819 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-matte-black-bowl-glossy-inside",
+   "order": 51,
+   "category": "bowls",
+   "name": {
+    "v": "Matte Black Bowl, glossy inside",
+    "src": "photo:IMG_0823 (matte black outside, glossy black inside, waisted foot); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (matte black outside, glossy black inside, waisted foot)",
+    "src": "photo:IMG_0823"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130094",
+     "key": "bowl-matte-black-bowl-glossy-inside#black",
+     "swatch_hex": {
+      "v": "#141414",
+      "src": "rule: chip colour for 'Black'"
+     },
+     "colour": {
+      "v": "Black",
+      "src": "photo:IMG_0823 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/matte-black-bowl-glossy-inside-black",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0823 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-clay-bowl-patterned-stem",
+   "order": 52,
+   "category": "bowls",
+   "name": {
+    "v": "Clay Bowl, patterned stem",
+    "src": "photo:IMG_0824 (unglazed clay, multi-hole top on a patterned stem); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (unglazed clay, multi-hole top on a patterned stem)",
+    "src": "photo:IMG_0824"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130095",
+     "key": "bowl-clay-bowl-patterned-stem#terracotta",
+     "swatch_hex": {
+      "v": "#b5602f",
+      "src": "rule: chip colour for 'Terracotta'"
+     },
+     "colour": {
+      "v": "Terracotta",
+      "src": "photo:IMG_0824 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/clay-bowl-patterned-stem-terracotta",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0824 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-clay-bowl-helmet-shaped-base",
+   "order": 53,
+   "category": "bowls",
+   "name": {
+    "v": "Clay Bowl, helmet-shaped base",
+    "src": "photo:IMG_0825 (matte black clay bowl on a sculpted helmet-shaped base); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (matte black clay bowl on a sculpted helmet-shaped base)",
+    "src": "photo:IMG_0825"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130096",
+     "key": "bowl-clay-bowl-helmet-shaped-base#black",
+     "swatch_hex": {
+      "v": "#141414",
+      "src": "rule: chip colour for 'Black'"
+     },
+     "colour": {
+      "v": "Black",
+      "src": "photo:IMG_0825 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/clay-bowl-helmet-shaped-base-black",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0825 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-glazed-phunnel-bowl-stepped-stem",
+   "order": 54,
+   "category": "bowls",
+   "name": {
+    "v": "Glazed Phunnel Bowl, stepped stem",
+    "src": "photo:IMG_0826 (glossy glaze, phunnel top on a stepped stem); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (glossy glaze, phunnel top on a stepped stem)",
+    "src": "photo:IMG_0826"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130097",
+     "key": "bowl-glazed-phunnel-bowl-stepped-stem#dark-brown",
+     "swatch_hex": {
+      "v": "#4e3420",
+      "src": "rule: chip colour for 'Dark brown'"
+     },
+     "colour": {
+      "v": "Dark brown",
+      "src": "photo:IMG_0826 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/glazed-phunnel-bowl-stepped-stem-dark-brown",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0826 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-clay-bowl-wide-rim",
+   "order": 55,
+   "category": "bowls",
+   "name": {
+    "v": "Clay Bowl, wide rim",
+    "src": "photo:IMG_0827 (unglazed clay, multi-hole top with a wide rim); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (unglazed clay, multi-hole top with a wide rim)",
+    "src": "photo:IMG_0827"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130098",
+     "key": "bowl-clay-bowl-wide-rim#terracotta",
+     "swatch_hex": {
+      "v": "#b5602f",
+      "src": "rule: chip colour for 'Terracotta'"
+     },
+     "colour": {
+      "v": "Terracotta",
+      "src": "photo:IMG_0827 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/clay-bowl-wide-rim-terracotta",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0827 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-mottled-phunnel-bowl-short-stem",
+   "order": 56,
+   "category": "bowls",
+   "name": {
+    "v": "Mottled Phunnel Bowl, short stem",
+    "src": "photo:IMG_0828 (mottled glaze, wide phunnel top on a short stem); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (mottled glaze, wide phunnel top on a short stem)",
+    "src": "photo:IMG_0828"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130099",
+     "key": "bowl-mottled-phunnel-bowl-short-stem#yellow-and-brown",
+     "swatch_hex": {
+      "v": "#b8a020",
+      "src": "rule: chip colour for 'Yellow and brown'"
+     },
+     "colour": {
+      "v": "Yellow and brown",
+      "src": "photo:IMG_0828 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/mottled-phunnel-bowl-short-stem-yellow-and-brown",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0828 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-clay-bowl-moulded-lettering",
+   "order": 57,
+   "category": "bowls",
+   "name": {
+    "v": "Clay Bowl, moulded lettering",
+    "src": "photo:IMG_0830 (unglazed pale clay, multi-hole top, moulded letters round the bowl); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (unglazed pale clay, multi-hole top, moulded letters round the bowl)",
+    "src": "photo:IMG_0830"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: moulded letters on the bowl read '...NOBI...' (the rest round the curve; may be ZANOBIA): check the brand"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130101",
+     "key": "bowl-clay-bowl-moulded-lettering#light-terracotta",
+     "swatch_hex": {
+      "v": "#e0a07a",
+      "src": "rule: chip colour for 'Light terracotta'"
+     },
+     "colour": {
+      "v": "Light terracotta",
+      "src": "photo:IMG_0830 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "moulded letters on the bowl read '...NOBI...' (the rest round the curve; may be ZANOBIA): check the brand",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/clay-bowl-moulded-lettering-light-terracotta",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0830 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-clay-funnel-bowl-tall",
+   "order": 58,
+   "category": "bowls",
+   "name": {
+    "v": "Clay Funnel Bowl, tall",
+    "src": "photo:IMG_0831 (unglazed clay, tall multi-hole funnel); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (unglazed clay, tall multi-hole funnel)",
+    "src": "photo:IMG_0831"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130102",
+     "key": "bowl-clay-funnel-bowl-tall#terracotta",
+     "swatch_hex": {
+      "v": "#b5602f",
+      "src": "rule: chip colour for 'Terracotta'"
+     },
+     "colour": {
+      "v": "Terracotta",
+      "src": "photo:IMG_0831 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/clay-funnel-bowl-tall-terracotta",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0831 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-textured-funnel-bowl",
+   "order": 59,
+   "category": "bowls",
+   "name": {
+    "v": "Textured Funnel Bowl",
+    "src": "photo:IMG_0832 (sand-textured metallic outside, clay multi-hole inside); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (sand-textured metallic outside, clay multi-hole inside)",
+    "src": "photo:IMG_0832"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130103",
+     "key": "bowl-textured-funnel-bowl#bronze",
+     "swatch_hex": {
+      "v": "#8c6a3a",
+      "src": "rule: chip colour for 'Bronze'"
+     },
+     "colour": {
+      "v": "Bronze",
+      "src": "photo:IMG_0832 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/textured-funnel-bowl-bronze",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0832 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-glazed-phunnel-bowl-petal-centre",
+   "order": 60,
+   "category": "bowls",
+   "name": {
+    "v": "Glazed Phunnel Bowl, petal centre",
+    "src": "photo:IMG_0835 (glossy glaze, petal-shaped centre with holes); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (glossy glaze, petal-shaped centre with holes)",
+    "src": "photo:IMG_0835"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130105",
+     "key": "bowl-glazed-phunnel-bowl-petal-centre#amber",
+     "swatch_hex": {
+      "v": "#b8822e",
+      "src": "rule: chip colour for 'Amber'"
+     },
+     "colour": {
+      "v": "Amber",
+      "src": "photo:IMG_0835 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/glazed-phunnel-bowl-petal-centre-amber",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0835 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-clay-bowl-stamped-foot",
+   "order": 61,
+   "category": "bowls",
+   "name": {
+    "v": "Clay Bowl, stamped foot",
+    "src": "photo:IMG_0836 (unglazed clay, multi-hole cup, a stamp on the foot); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (unglazed clay, multi-hole cup, a stamp on the foot)",
+    "src": "photo:IMG_0836"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: a stamp on the foot reads 'LA' or 'TA' then is unreadable (may be TA$): check the brand"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130106",
+     "key": "bowl-clay-bowl-stamped-foot#terracotta",
+     "swatch_hex": {
+      "v": "#b5602f",
+      "src": "rule: chip colour for 'Terracotta'"
+     },
+     "colour": {
+      "v": "Terracotta",
+      "src": "photo:IMG_0836 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "a stamp on the foot reads 'LA' or 'TA' then is unreadable (may be TA$): check the brand",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/clay-bowl-stamped-foot-terracotta",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0836 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-glazed-funnel-bowl-tall",
+   "order": 62,
+   "category": "bowls",
+   "name": {
+    "v": "Glazed Funnel Bowl, tall",
+    "src": "photo:IMG_0838 (glossy glaze, tall multi-hole funnel); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (glossy glaze, tall multi-hole funnel)",
+    "src": "photo:IMG_0838"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130108",
+     "key": "bowl-glazed-funnel-bowl-tall#brown",
+     "swatch_hex": {
+      "v": "#8a5a2b",
+      "src": "rule: chip colour for 'Brown'"
+     },
+     "colour": {
+      "v": "Brown",
+      "src": "photo:IMG_0838 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/glazed-funnel-bowl-tall-brown",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0838 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-speckled-glaze-bowl",
+   "order": 63,
+   "category": "bowls",
+   "name": {
+    "v": "Speckled Glaze Bowl",
+    "src": "photo:IMG_0840 (speckled glaze, round cup on a waisted foot with a ring); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (speckled glaze, round cup on a waisted foot with a ring)",
+    "src": "photo:IMG_0840"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name; the colours look like one model: check"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130109",
+     "key": "bowl-speckled-glaze-bowl#yellow",
+     "swatch_hex": {
+      "v": "#e3d21f",
+      "src": "rule: chip colour for 'Yellow'"
+     },
+     "colour": {
+      "v": "Yellow",
+      "src": "photo:IMG_0840 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name; the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/speckled-glaze-bowl-yellow",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0840 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-130111",
+     "key": "bowl-speckled-glaze-bowl#blue",
+     "swatch_hex": {
+      "v": "#22409a",
+      "src": "rule: chip colour for 'Blue'"
+     },
+     "colour": {
+      "v": "Blue",
+      "src": "photo:IMG_0842 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name; the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/speckled-glaze-bowl-blue",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0842 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-130113",
+     "key": "bowl-speckled-glaze-bowl#green",
+     "swatch_hex": {
+      "v": "#2f6b2a",
+      "src": "rule: chip colour for 'Green'"
+     },
+     "colour": {
+      "v": "Green",
+      "src": "photo:IMG_0844 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name; the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/speckled-glaze-bowl-green",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0844 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-two-tone-bowl-ribbed-clay-stem",
+   "order": 64,
+   "category": "bowls",
+   "name": {
+    "v": "Two-tone Bowl, ribbed clay stem",
+    "src": "photo:IMG_0841 (glossy glazed top on a ribbed unglazed stem); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (glossy glazed top on a ribbed unglazed stem)",
+    "src": "photo:IMG_0841"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130110",
+     "key": "bowl-two-tone-bowl-ribbed-clay-stem#red",
+     "swatch_hex": {
+      "v": "#c8372d",
+      "src": "rule: chip colour for 'Red'"
+     },
+     "colour": {
+      "v": "Red",
+      "src": "photo:IMG_0841 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/two-tone-bowl-ribbed-clay-stem-red",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0841 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-speckled-phunnel-bowl",
+   "order": 65,
+   "category": "bowls",
+   "name": {
+    "v": "Speckled Phunnel Bowl",
+    "src": "photo:IMG_0843 (speckled glaze, wide phunnel top); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (speckled glaze, wide phunnel top)",
+    "src": "photo:IMG_0843"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130112",
+     "key": "bowl-speckled-phunnel-bowl#green",
+     "swatch_hex": {
+      "v": "#2f6b2a",
+      "src": "rule: chip colour for 'Green'"
+     },
+     "colour": {
+      "v": "Green",
+      "src": "photo:IMG_0843 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/speckled-phunnel-bowl-green",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0843 (the shop's own photo, cut off the white sweep)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "bowl-two-tone-phunnel-bowl",
+   "order": 66,
+   "category": "bowls",
+   "name": {
+    "v": "Two-tone Phunnel Bowl",
+    "src": "photo:IMG_0846 (glossy phunnel top in one colour on a ringed stem in another); rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+   },
+   "supplier_ref": {
+    "v": "No brand (glossy phunnel top in one colour on a ringed stem in another)",
+    "src": "photo:IMG_0846"
+   },
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no brand on the bowl: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-130114",
+     "key": "bowl-two-tone-phunnel-bowl#yellow-and-blue",
+     "swatch_hex": {
+      "v": "#e8d81f",
+      "src": "rule: chip colour for 'Yellow and blue'"
+     },
+     "colour": {
+      "v": "Yellow and blue",
+      "src": "photo:IMG_0846 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "no brand on the bowl: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-11-27 (owner: all of the store's items on the site; a bowl with no brand gets a plain descriptive name)"
+     },
+     "photo": {
+      "img": "bowl/two-tone-phunnel-bowl-yellow-and-blue",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_0846 (the shop's own photo, cut off the white sweep)"
      },
      "shop": {
       "price_cents": {

@@ -17,8 +17,8 @@
   "30": 1,
   "11": 40,
   "12": 34,
-  "13": 68,
-  "14": 211,
+  "13": 115,
+  "14": 212,
   "15": 2
  },
  "skus": {
@@ -4858,6 +4858,461 @@
   "OSS-140207": {
    "supplier": "shop-hookahs",
    "key": "hookah-hookah-light-smoke-base-bronze-stem#bronze",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130081": {
+   "supplier": "shop-bowls",
+   "key": "bowl-mya-bowl-ribbed-top#cream-and-blue",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130093": {
+   "supplier": "shop-bowls",
+   "key": "bowl-mya-bowl-straight-stem#cream",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130091": {
+   "supplier": "shop-bowls",
+   "key": "bowl-glazed-bowl-ringed-stem#cream",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130068": {
+   "supplier": "shop-bowls",
+   "key": "bowl-small-glazed-funnel-bowl#yellow",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130069": {
+   "supplier": "shop-bowls",
+   "key": "bowl-small-glazed-funnel-bowl#brown",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130086": {
+   "supplier": "shop-bowls",
+   "key": "bowl-small-glazed-funnel-bowl#dark-green",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130070": {
+   "supplier": "shop-bowls",
+   "key": "bowl-glazed-phunnel-bowl-tall-stem#yellow",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130071": {
+   "supplier": "shop-bowls",
+   "key": "bowl-glazed-bowl-stacked-bulb-stem#dark-green",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130072": {
+   "supplier": "shop-bowls",
+   "key": "bowl-glazed-cup-bowl-bulb-foot#pink",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130073": {
+   "supplier": "shop-bowls",
+   "key": "bowl-clay-funnel-bowl-small#terracotta",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130074": {
+   "supplier": "shop-bowls",
+   "key": "bowl-glazed-cup-bowl-waisted-foot#brown",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130104": {
+   "supplier": "shop-bowls",
+   "key": "bowl-glazed-cup-bowl-waisted-foot#dark-brown",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130107": {
+   "supplier": "shop-bowls",
+   "key": "bowl-glazed-cup-bowl-waisted-foot#black",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130075": {
+   "supplier": "shop-bowls",
+   "key": "bowl-clay-bowl-ringed-stem#natural-clay",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130076": {
+   "supplier": "shop-bowls",
+   "key": "bowl-glazed-phunnel-cup-bowl#light-green",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130077": {
+   "supplier": "shop-bowls",
+   "key": "bowl-two-tone-glazed-bowl-ringed-stem#dark-green-and-cream",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130078": {
+   "supplier": "shop-bowls",
+   "key": "bowl-clay-funnel-bowl-wide-rim#terracotta",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130079": {
+   "supplier": "shop-bowls",
+   "key": "bowl-metallic-rim-bowl-textured-vase-stem#blue",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130080": {
+   "supplier": "shop-bowls",
+   "key": "bowl-metallic-rim-bowl-textured-vase-stem#bronze",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130087": {
+   "supplier": "shop-bowls",
+   "key": "bowl-phunnel-bowl-ringed-stem#terracotta",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130082": {
+   "supplier": "shop-bowls",
+   "key": "bowl-phunnel-bowl-ringed-stem#red-speckle",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130100": {
+   "supplier": "shop-bowls",
+   "key": "bowl-phunnel-bowl-ringed-stem#olive",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130083": {
+   "supplier": "shop-bowls",
+   "key": "bowl-matte-black-bowl-banded-foot#black",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130084": {
+   "supplier": "shop-bowls",
+   "key": "bowl-glazed-phunnel-bowl-wide-rim#blue",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130085": {
+   "supplier": "shop-bowls",
+   "key": "bowl-glazed-bowl-stacked-stem#light-green",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130088": {
+   "supplier": "shop-bowls",
+   "key": "bowl-clay-bowl-dimpled-egg-shape#light-terracotta",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130089": {
+   "supplier": "shop-bowls",
+   "key": "bowl-clay-bowl-flared-rim#natural-clay",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130090": {
+   "supplier": "shop-bowls",
+   "key": "bowl-mottled-phunnel-bowl-tall-stem#yellow-and-brown",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130092": {
+   "supplier": "shop-bowls",
+   "key": "bowl-glazed-bowl-cream-rim#black",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130094": {
+   "supplier": "shop-bowls",
+   "key": "bowl-matte-black-bowl-glossy-inside#black",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130095": {
+   "supplier": "shop-bowls",
+   "key": "bowl-clay-bowl-patterned-stem#terracotta",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130096": {
+   "supplier": "shop-bowls",
+   "key": "bowl-clay-bowl-helmet-shaped-base#black",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130097": {
+   "supplier": "shop-bowls",
+   "key": "bowl-glazed-phunnel-bowl-stepped-stem#dark-brown",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130098": {
+   "supplier": "shop-bowls",
+   "key": "bowl-clay-bowl-wide-rim#terracotta",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130099": {
+   "supplier": "shop-bowls",
+   "key": "bowl-mottled-phunnel-bowl-short-stem#yellow-and-brown",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130101": {
+   "supplier": "shop-bowls",
+   "key": "bowl-clay-bowl-moulded-lettering#light-terracotta",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130102": {
+   "supplier": "shop-bowls",
+   "key": "bowl-clay-funnel-bowl-tall#terracotta",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130103": {
+   "supplier": "shop-bowls",
+   "key": "bowl-textured-funnel-bowl#bronze",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130105": {
+   "supplier": "shop-bowls",
+   "key": "bowl-glazed-phunnel-bowl-petal-centre#amber",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130106": {
+   "supplier": "shop-bowls",
+   "key": "bowl-clay-bowl-stamped-foot#terracotta",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130108": {
+   "supplier": "shop-bowls",
+   "key": "bowl-glazed-funnel-bowl-tall#brown",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130109": {
+   "supplier": "shop-bowls",
+   "key": "bowl-speckled-glaze-bowl#yellow",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130111": {
+   "supplier": "shop-bowls",
+   "key": "bowl-speckled-glaze-bowl#blue",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130113": {
+   "supplier": "shop-bowls",
+   "key": "bowl-speckled-glaze-bowl#green",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130110": {
+   "supplier": "shop-bowls",
+   "key": "bowl-two-tone-bowl-ribbed-clay-stem#red",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130112": {
+   "supplier": "shop-bowls",
+   "key": "bowl-speckled-phunnel-bowl#green",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-130114": {
+   "supplier": "shop-bowls",
+   "key": "bowl-two-tone-phunnel-bowl#yellow-and-blue",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140149": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-deezer-phunnel-hookah-on-stand#blue",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140155": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-deezer-phunnel-hookah-on-stand#green",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140159": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-cup-hookah-base#pink",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140160": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-cup-hookah-base#light-blue",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140161": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-cup-hookah-base#green",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140150": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-teal-embossed-base-black-stem#teal-and-black",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140152": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-acrylic-triangle-base#black-and-clear",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140114": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-al-fakher-glass-hookah-peacock-print#clear-with-white-print",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140168": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-al-fakher-glass-hookah-hourglass#clear-and-gold",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140169": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-lais-disposable-hookah#red",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140170": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-disposable-bottle-base#yellow",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140162": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-tumbler-hookah-base#turquoise",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140163": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-tumbler-hookah-base#black",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140164": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-tumbler-hookah-base#red",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140165": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-tumbler-hookah-base#yellow",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140166": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-tumbler-hookah-base#clear",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140167": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-tumbler-hookah-base#grey",
+   "status": "active",
+   "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140211": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-ace-hookah-wood-spider-stem-smoky-fluted-base#smoky-and-natural-wood",
    "status": "active",
    "assigned": "2026-11-29",
    "pinned": true

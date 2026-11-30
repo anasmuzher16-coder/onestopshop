@@ -193,7 +193,7 @@ def build_bowls(reg, day):
                                   "shop": C.blank_shop()})
     retired = C.retire_missing(reg, "shop-bowls", live, day, "not on the shop's bowl list any more")
     m = {"schema": C.SCHEMA_ID, "supplier": SUPPLIER_META["shop-bowls"],
-         "sources": [{"id": src_shop_bowls.SRC_ID, "kind": "shop photos", "file": "IMG_0584..IMG_0665 (bowls on a white sweep) + the One stop batch 2 folder (PXL_20261129_015010565, _015205142)",
+         "sources": [{"id": src_shop_bowls.SRC_ID, "kind": "shop photos", "file": "IMG_0584..IMG_0665 (bowls on a white sweep) + the One stop batch 2 folder (PXL_20261129_015010565, _015205142) + the One stop batch 3 folder (IMG_0776..IMG_0846)",
                       "sha256": C.sha256_text(json.dumps(src_shop_bowls.ALL_BOWLS, ensure_ascii=False)), "products": len(live),
                       "edition": src_shop_bowls.EDITION, "received": src_shop_bowls.RECEIVED}],
          "rulings": ["owner 2026-11-27: put the photographed bowls on the site",

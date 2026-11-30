@@ -11,8 +11,8 @@
    "id": "shop-hookahs-2026-11-27",
    "kind": "shop photos",
    "file": "IMG_0670..IMG_0715 (hookahs on the counter) + the 2026-11-28 batch (IMG_0672..IMG_0759, PXL_20261128_*, standing) + the One stop batch 2 folder (PXL_20261128_23*, PXL_20261129_*, standing)",
-   "sha256": "e0a0826ad8d7b2bb3a172085305fb3ea6de829b7d813e292539a81891394eb79",
-   "products": 193,
+   "sha256": "00240173e9a5a2dbff00b1e621f057fea8e3b1cfdd89cd6beb11f7388cf5e350",
+   "products": 211,
    "edition": "Shop hookah photos on the counter, Google Drive 2026-11-27",
    "received": "2026-11-27"
   }
@@ -10811,6 +10811,110 @@
        "src": null
       }
      }
+    },
+    {
+     "sku": "OSS-140149",
+     "key": "hookah-deezer-phunnel-hookah-on-stand#blue",
+     "swatch_hex": {
+      "v": "#2f5fc0",
+      "src": "rule: chip colour for 'Blue'"
+     },
+     "colour": {
+      "v": "Blue",
+      "src": "photo:PXL_20261128_235436711 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "brand read off the piece, model not found: give it its full name; sold on its acrylic stand with two spare parts",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/deezer-phunnel-hookah-on-stand-blue",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261128_235436711 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-140155",
+     "key": "hookah-deezer-phunnel-hookah-on-stand#green",
+     "swatch_hex": {
+      "v": "#3f8f2a",
+      "src": "rule: chip colour for 'Green'"
+     },
+     "colour": {
+      "v": "Green",
+      "src": "photo:PXL_20261129_002623393 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "brand read off the piece, model not found: give it its full name; sold on its acrylic stand with two spare parts",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/deezer-phunnel-hookah-on-stand-green",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_002623393 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
     }
    ]
   },
@@ -11500,6 +11604,162 @@
       "status": "shop",
       "large": true,
       "src": "photo:PXL_20261129_003444024 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-140159",
+     "key": "hookah-cup-hookah-base#pink",
+     "swatch_hex": {
+      "v": "#e0628a",
+      "src": "rule: chip colour for 'Pink'"
+     },
+     "colour": {
+      "v": "Pink",
+      "src": "photo:PXL_20261129_003618393 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; a base only; glass or plastic is not stated",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/cup-hookah-base-pink",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_003618393 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-140160",
+     "key": "hookah-cup-hookah-base#light-blue",
+     "swatch_hex": {
+      "v": "#7fa7cf",
+      "src": "rule: chip colour for 'Light blue'"
+     },
+     "colour": {
+      "v": "Light blue",
+      "src": "photo:PXL_20261129_003618393 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; a base only; glass or plastic is not stated",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/cup-hookah-base-light-blue",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_003618393 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-140161",
+     "key": "hookah-cup-hookah-base#green",
+     "swatch_hex": {
+      "v": "#3f8f2a",
+      "src": "rule: chip colour for 'Green'"
+     },
+     "colour": {
+      "v": "Green",
+      "src": "photo:PXL_20261129_003618393 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; a base only; glass or plastic is not stated",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/cup-hookah-base-green",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_003618393 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
      },
      "shop": {
       "price_cents": {
@@ -14537,6 +14797,907 @@
       "status": "shop",
       "large": true,
       "src": "photo:PXL_20261129_014527142 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-teal-embossed-base-black-stem",
+   "order": 161,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, teal embossed base, black stem",
+    "src": "photo:PXL_20261128_235605348 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, teal embossed base, black stem (the shop's photo)",
+    "src": "photo:PXL_20261128_235605348"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name; the base is embossed with words in bands (COME, TO, YET, IS read; the top band unreadable)"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140150",
+     "key": "hookah-hookah-teal-embossed-base-black-stem#teal-and-black",
+     "swatch_hex": {
+      "v": "#1f7f7f",
+      "src": "rule: chip colour for 'Teal and black'"
+     },
+     "colour": {
+      "v": "Teal and black",
+      "src": "photo:PXL_20261128_235605348 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; the base is embossed with words in bands (COME, TO, YET, IS read; the top band unreadable)",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-teal-embossed-base-black-stem-teal-and-black",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261128_235605348 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-acrylic-triangle-base",
+   "order": 162,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, acrylic triangle base",
+    "src": "photo:PXL_20261129_000207143 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, acrylic triangle base (the shop's photo)",
+    "src": "photo:PXL_20261129_000207143"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140152",
+     "key": "hookah-hookah-acrylic-triangle-base#black-and-clear",
+     "swatch_hex": {
+      "v": "#141414",
+      "src": "rule: chip colour for 'Black and clear'"
+     },
+     "colour": {
+      "v": "Black and clear",
+      "src": "photo:PXL_20261129_000207143 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-acrylic-triangle-base-black-and-clear",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_000207143 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-al-fakher-glass-hookah-peacock-print",
+   "order": 163,
+   "category": "hookahs",
+   "name": {
+    "v": "Al Fakher Glass Hookah, peacock print",
+    "src": "photo:PXL_20261128_225131852 (ALFAKHER printed on the glass base); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Al Fakher Glass Hookah, peacock print (ALFAKHER printed on the glass base)",
+    "src": "photo:PXL_20261128_225131852"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: brand read off the piece, model not found: give it its full name; the shop's photo cut out as is: the base stands on a cardboard square that hides its foot"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140114",
+     "key": "hookah-al-fakher-glass-hookah-peacock-print#clear-with-white-print",
+     "swatch_hex": {
+      "v": "#dfe8ec",
+      "src": "rule: chip colour for 'Clear with white print'"
+     },
+     "colour": {
+      "v": "Clear with white print",
+      "src": "photo:PXL_20261128_225131852 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "brand read off the piece, model not found: give it its full name; the shop's photo cut out as is: the base stands on a cardboard square that hides its foot",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/al-fakher-glass-hookah-peacock-print-clear-with-white-print",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261128_225131852 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-al-fakher-glass-hookah-hourglass",
+   "order": 164,
+   "category": "hookahs",
+   "name": {
+    "v": "Al Fakher Glass Hookah, hourglass",
+    "src": "photo:PXL_20261129_005536130 (AL FAKHER crown logos in gold on the glass); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Al Fakher Glass Hookah, hourglass (AL FAKHER crown logos in gold on the glass)",
+    "src": "photo:PXL_20261129_005536130"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: brand read off the piece, model not found: give it its full name; shot without a bowl"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140168",
+     "key": "hookah-al-fakher-glass-hookah-hourglass#clear-and-gold",
+     "swatch_hex": {
+      "v": "#dfe8ec",
+      "src": "rule: chip colour for 'Clear and gold'"
+     },
+     "colour": {
+      "v": "Clear and gold",
+      "src": "photo:PXL_20261129_005536130 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "brand read off the piece, model not found: give it its full name; shot without a bowl",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/al-fakher-glass-hookah-hourglass-clear-and-gold",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_005536130 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-lais-disposable-hookah",
+   "order": 165,
+   "category": "hookahs",
+   "name": {
+    "v": "LAIS Disposable Hookah",
+    "src": "photo:PXL_20261129_004416948 (LAIS on the collar); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "LAIS Disposable Hookah (LAIS on the collar)",
+    "src": "photo:PXL_20261129_004416948"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: brand read off the piece, model not found: give it its full name; cut from a shot of two hookahs: the other one's hoses cross it"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140169",
+     "key": "hookah-lais-disposable-hookah#red",
+     "swatch_hex": {
+      "v": "#a3262a",
+      "src": "rule: chip colour for 'Red'"
+     },
+     "colour": {
+      "v": "Red",
+      "src": "photo:PXL_20261129_004416948 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "brand read off the piece, model not found: give it its full name; cut from a shot of two hookahs: the other one's hoses cross it",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/lais-disposable-hookah-red",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_004416948 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-disposable-bottle-base",
+   "order": 166,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, disposable, bottle base",
+    "src": "photo:PXL_20261129_004416948 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, disposable, bottle base (the shop's photo)",
+    "src": "photo:PXL_20261129_004416948"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name; the collar logo is unreadable; cut from a shot of two hookahs: the other one's hoses cross it"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140170",
+     "key": "hookah-hookah-disposable-bottle-base#yellow",
+     "swatch_hex": {
+      "v": "#e3c52a",
+      "src": "rule: chip colour for 'Yellow'"
+     },
+     "colour": {
+      "v": "Yellow",
+      "src": "photo:PXL_20261129_004416948 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; the collar logo is unreadable; cut from a shot of two hookahs: the other one's hoses cross it",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-disposable-bottle-base-yellow",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_004416948 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-ace-hookah-wood-spider-stem-smoky-fluted-base",
+   "order": 167,
+   "category": "hookahs",
+   "name": {
+    "v": "ACE Hookah, wood spider stem, smoky fluted base",
+    "src": "photo:PXL_20261128_230151633 (ACE under the triangle logo on the collar); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "ACE Hookah, wood spider stem, smoky fluted base (ACE under the triangle logo on the collar)",
+    "src": "photo:PXL_20261128_230151633"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: brand read off the piece, model not found: give it its full name; the same stem and fluted base as OSS-140126 (clear), here smoky; the stem looks like the Ace Spider P64's but the base is not the catalogue's (so not OSS-100222)"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140211",
+     "key": "hookah-ace-hookah-wood-spider-stem-smoky-fluted-base#smoky-and-natural-wood",
+     "swatch_hex": {
+      "v": "#4a4038",
+      "src": "rule: chip colour for 'Smoky and natural wood'"
+     },
+     "colour": {
+      "v": "Smoky and natural wood",
+      "src": "photo:PXL_20261128_230151633 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "brand read off the piece, model not found: give it its full name; the same stem and fluted base as OSS-140126 (clear), here smoky; the stem looks like the Ace Spider P64's but the base is not the catalogue's (so not OSS-100222)",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/ace-hookah-wood-spider-stem-smoky-fluted-base-smoky-and-natural-wood",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261128_230151633 (the shop's photo, re-rendered on a studio background by image generation, checked against the original)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-tumbler-hookah-base",
+   "order": 168,
+   "category": "bases",
+   "glass": false,
+   "name": {
+    "v": "Tumbler Hookah Base",
+    "src": "photo:PXL_20261129_003954438 (the shop's photo); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Tumbler Hookah Base (the shop's photo)",
+    "src": "photo:PXL_20261129_003954438"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named by what the photo shows (no brand or model readable on the piece): give it its real name; a plastic tumbler base only; each colour is cut from one six-colour group shot (the cups touch); the colours look like one model: check"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140162",
+     "key": "hookah-tumbler-hookah-base#turquoise",
+     "swatch_hex": {
+      "v": "#2ec4c0",
+      "src": "rule: chip colour for 'Turquoise'"
+     },
+     "colour": {
+      "v": "Turquoise",
+      "src": "photo:PXL_20261129_003954438 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; a plastic tumbler base only; each colour is cut from one six-colour group shot (the cups touch); the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/tumbler-hookah-base-turquoise",
+      "status": "shop",
+      "large": false,
+      "src": "photo:PXL_20261129_003954438 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-140163",
+     "key": "hookah-tumbler-hookah-base#black",
+     "swatch_hex": {
+      "v": "#141414",
+      "src": "rule: chip colour for 'Black'"
+     },
+     "colour": {
+      "v": "Black",
+      "src": "photo:PXL_20261129_003954438 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; a plastic tumbler base only; each colour is cut from one six-colour group shot (the cups touch); the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/tumbler-hookah-base-black",
+      "status": "shop",
+      "large": false,
+      "src": "photo:PXL_20261129_003954438 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-140164",
+     "key": "hookah-tumbler-hookah-base#red",
+     "swatch_hex": {
+      "v": "#a3262a",
+      "src": "rule: chip colour for 'Red'"
+     },
+     "colour": {
+      "v": "Red",
+      "src": "photo:PXL_20261129_003954438 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; a plastic tumbler base only; each colour is cut from one six-colour group shot (the cups touch); the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/tumbler-hookah-base-red",
+      "status": "shop",
+      "large": false,
+      "src": "photo:PXL_20261129_003954438 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-140165",
+     "key": "hookah-tumbler-hookah-base#yellow",
+     "swatch_hex": {
+      "v": "#e3c52a",
+      "src": "rule: chip colour for 'Yellow'"
+     },
+     "colour": {
+      "v": "Yellow",
+      "src": "photo:PXL_20261129_003954438 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; a plastic tumbler base only; each colour is cut from one six-colour group shot (the cups touch); the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/tumbler-hookah-base-yellow",
+      "status": "shop",
+      "large": false,
+      "src": "photo:PXL_20261129_003954438 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-140166",
+     "key": "hookah-tumbler-hookah-base#clear",
+     "swatch_hex": {
+      "v": "#dfe8ec",
+      "src": "rule: chip colour for 'Clear'"
+     },
+     "colour": {
+      "v": "Clear",
+      "src": "photo:PXL_20261129_003954438 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; a plastic tumbler base only; each colour is cut from one six-colour group shot (the cups touch); the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/tumbler-hookah-base-clear",
+      "status": "shop",
+      "large": true,
+      "src": "photo:PXL_20261129_003954438 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    },
+    {
+     "sku": "OSS-140167",
+     "key": "hookah-tumbler-hookah-base#grey",
+     "swatch_hex": {
+      "v": "#7a7a7a",
+      "src": "rule: chip colour for 'Grey'"
+     },
+     "colour": {
+      "v": "Grey",
+      "src": "photo:PXL_20261129_003954438 (the shop's own photo)"
+     },
+     "confirm": {
+      "v": "named by what the photo shows (no brand or model readable on the piece): give it its real name; a plastic tumbler base only; each colour is cut from one six-colour group shot (the cups touch); the colours look like one model: check",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/tumbler-hookah-base-grey",
+      "status": "shop",
+      "large": false,
+      "src": "photo:PXL_20261129_003954438 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
      },
      "shop": {
       "price_cents": {
