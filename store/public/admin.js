@@ -84,7 +84,7 @@ function viewHome(s) {
       ${need(todo.to_ship, todo.to_ship === 1 ? "packed order to send" : "packed orders to send", "Open orders", "orders:todo")}
       ${need(todo.waiting_pickup, "waiting for pickup", todo.pickup_overdue ? `${todo.pickup_overdue} waiting 3 days or more` : "Open orders", "orders:todo")}
       ${need(low, low === 1 ? "product low or out" : "products low or out", "Open stock", "stock:low")}
-      ${need(needCount(), needCount() === 1 ? "item needs info" : "items need info", "Price, colours, stock", "stock:needs")}</div></section>
+      ${need(needCount(), needCount() === 1 ? "item needs info" : "items need info", "Price, stock", "stock:needs")}</div></section>
     <section><h2 class="h2">Sales, last 30 days</h2>
       <div class="chart" role="img" aria-label="Daily sales for the last 30 days. Best day ${money(max, true)}.">${days.map((d, i) => `<i style="--h:${Math.round(d.cents / max * 100)};--i:${i}" class="${i === 29 ? "now" : i >= 23 ? "wk" : ""}" title="${fmt(d.day)}: ${money(d.cents, true)}"></i>`).join("")}</div>
       <div class="chart__ax"><span>${fmt(days[0].day)}</span><span>Best day ${money(max, true)}</span><span>Today</span></div></section>
@@ -133,13 +133,13 @@ function viewStock() {
   const list = stockList(), chip = (id, label) => `<button class="chip" type="button" data-cat="${id}" aria-pressed="${state.cat === id}">${esc(label)}</button>`, tally = state.smode !== "adjust";
   const progress = state.smode === "count" ? `<p class="tally__progress num" data-progress>${state.counted.size} counted this session</p>` : "";
   return `<div class="tools"><div class="tools__head"><h1 class="h1">Stock</h1><div class="seg" role="group" aria-label="What you are doing">${modeChip("adjust", "Adjust")}${modeChip("count", "Count")}${modeChip("receive", "Receive")}</div></div>
-    ${tally ? `<p class="tools__help">${MODE_HELP[state.smode]}</p>` : state.cat === "needs" ? `<p class="tools__help">Items in the store still missing their price, colours or shelf count. Tap one, fill in what you know, and Save and next opens the one after.</p>` : ""}
+    ${tally ? `<p class="tools__help">${MODE_HELP[state.smode]}</p>` : state.cat === "needs" ? `<p class="tools__help">Items in the store still missing their price or shelf count. Tap one, fill in what you know, and Save and next opens the one after.</p>` : ""}
     ${state.smode === "receive" ? `<label class="field tools__ref"><span>Delivery note or invoice number, optional</span><input class="input" id="recvref" value="${esc(state.recvRef)}" maxlength="60" autocomplete="off"></label>` : ""}
     <div class="tools__top"><input class="input" id="q" type="search" placeholder="Search stock" value="${esc(state.q)}" aria-label="Search stock">${tally || !state.me.owner ? "" : `<button class="btn" type="button" data-new>Add product</button>`}</div>
     <div class="chips" role="group" aria-label="Section">${chip("all", "All " + state.products.length)}${chip("needs", "Needs info " + needCount())}${chip("low", "Low or out")}${state.categories.map(c => chip(c.id, c.name)).join("")}</div>${progress}</div>
     <div class="rows" data-rows>${rowsHtml(list)}</div>`;
 }
-const rowsHtml = list => list.map(state.smode !== "adjust" ? tallyRow : state.cat === "needs" ? needRow : stockRow).join("") || `<p class="empty">${state.cat === "needs" && !state.q.trim() ? "Every item on view has its price, colours and shelf count." : "Nothing matches. Clear the search or pick another section."}</p>`;
+const rowsHtml = list => list.map(state.smode !== "adjust" ? tallyRow : state.cat === "needs" ? needRow : stockRow).join("") || `<p class="empty">${state.cat === "needs" && !state.q.trim() ? "Every item on view has its price and shelf count." : "Nothing matches. Clear the search or pick another section."}</p>`;
 async function saveTally(input) {
   const row = input.closest("[data-sku]"), p = state.products.find(x => x.sku === row.dataset.sku), say = $("[data-say]", row), raw = input.value.trim();
   if (input.dataset.busy) return true;
@@ -170,7 +170,7 @@ function editSheet(p) {
   sheet.innerHTML = `<form class="sheet__in" data-product="${isNew ? "" : p.sku}" novalidate>
     <div class="sheet__top"><div><p class="meta">${isNew ? "New product" : p.sku}</p><h2 class="h2" style="margin:0">${isNew ? "Add a product" : esc(p.name)}</h2></div><button class="sheet__x" type="button" data-close>Close</button></div>
     ${isNew ? "" : `<div class="photo">${thumb(p, c.tone).replace('width="52" height="64"', 'width="96" height="120"')}<div><p>Take or choose a photo. Plain background, the whole piece in frame.</p><label class="btn btn--ghost">Change photo<input type="file" accept="image/*" data-photo hidden></label></div></div>`}
-    ${isNew ? "" : `<button class="btn btn--ghost" type="button" data-info="${p.sku}">Fill in name, colours, stock and price</button>`}
+    ${isNew ? "" : `<button class="btn btn--ghost" type="button" data-info="${p.sku}">Fill in name, stock and price</button>`}
     <label class="field"><span>Name</span><input class="input" name="name" value="${esc(p.name)}" maxlength="80" required></label>
     <div class="grid2"><label class="field"><span>Section</span><select class="input" name="category_id">${state.categories.map(x => opt(x.id, x.name, p.category_id)).join("")}</select></label>
       <label class="field"><span>Price, $</span><input class="input num" name="price" inputmode="decimal" value="${dol(p.price_cents)}" required ${state.me.owner ? "" : 'readonly aria-describedby="price-who"'}></label></div>
@@ -224,11 +224,11 @@ document.addEventListener("change", async e => {
   } catch (er) { toast(er.message || "That photo could not be read."); }
 });
 
-// ---------- Item editor: name, colours, shelf count, price ----------
+// ---------- Item editor: name, shelf count, weight, price (no colours, owner 2026-11-30) ----------
 // The shop fills in what it knows for each item on its own phone, instead of sending a sheet (owner, 2026-11-26). Only
 // what is typed or picked is sent; a field left alone stays as it is, and nothing is ever filled in for them.
 const needCount = () => state.products.filter(p => p.needs).length;
-const NEED = { price: "price", colours: "colours", stock: "shelf count", check: "a check of its name", length: "its length", weight: "weight" };
+const NEED = { price: "price", stock: "shelf count", check: "a check of its name", length: "its length", weight: "weight" };
 // A weight as the shop types it: a number in the unit picked (g or kg), or with its unit typed ("1.2 kg"). Sent as "<n> <unit>";
 // the server turns it into whole grams and refuses anything outside 1 g to 30 kg (src/catalog.js weightGrams).
 const readWeight = (raw, unit) => { const m = String(raw).trim().toLowerCase().replace(",", ".").match(/^(\d{1,5})(?:\.(\d{1,3}))?\s*(g|kg)?$/); if (!m) return null; const u = m[3] || unit; if (u === "g" && m[2] !== undefined) return null; return { n: m[1] + (m[2] !== undefined ? "." + m[2] : ""), unit: u, typed: !!m[3], g: u === "kg" ? +m[1] * 1000 + +(m[2] || "").padEnd(3, "0") : +m[1] }; };   // whole grams, or kg to 3 places, as the server takes it
@@ -259,12 +259,6 @@ function infoSheet(p) {
     ${check ? `<fieldset class="cols-pick"><legend class="field__l">${/^hose-/.test(p.family || "") ? "Name and length" : "Name"}</legend><p class="fineprint">Not sure yet: ${esc(p.check_why || "matched by best guess")}. Fix the name above if it is wrong, then tick this.${p.family ? " Each colour is ticked on its own." : ""}</p>
       <label class="field"><span><input type="checkbox" name="checked"> Checked with the shop</span></label></fieldset>` : ""}
     ${lenRow ? `<label class="field"><span>Length, as the shop says it</span><input class="input" name="length" value="${esc(d0.length || "")}" maxlength="30" autocomplete="off" placeholder="60.5 inches"></label>` : ""}
-    <fieldset class="cols-pick"><legend class="field__l">Colours <span class="num" data-colcount></span></legend>
-      <p class="fineprint">${hookahRow ? `This is one colour of this ${p.category_id === "hookahs" ? "hookah" : "item"}. Pick its colour; for two tones, pick both.` : "Tap every colour the shop has of this item."}</p>
-      <div class="sw-grid" data-swgrid>${PALETTE.map(([n, h]) => swatch(n, h, had.some(x => x.toLowerCase() === n.toLowerCase()), false)).join("")}${custom.map(n => swatch(n, Object.hasOwn(hexes, n) && /^#[0-9a-f]{6}$/i.test(hexes[n]) ? hexes[n] : "", true, true)).join("")}</div>
-      <button class="bar__link" type="button" data-addcol aria-expanded="false" aria-controls="newcol">Add another colour</button>
-      <div class="newcol" id="newcol" data-newcol hidden><label class="field"><span>Colour name</span><input class="input" name="newcol" maxlength="24" autocomplete="off"></label>
-        <label class="field newcol__pick"><span>Swatch</span><input class="newcol__hex" name="newhex" type="color" value="#808080"></label><button class="btn btn--ghost" type="button" data-addcol-go>Add</button></div></fieldset>
     ${(() => { const g = p.weight_known_g || 0, unit = g >= 1000 || (!g && /^(ace|hookah)-/.test(p.family || "")) ? "kg" : "g", v = !g ? "" : unit === "kg" ? String(+(g / 1000).toFixed(3)) : String(g), need = (p.needs || []).includes("weight");
       return `<div class="field"><label class="field" for="info-weight"><span>Weight</span></label><div class="wrow"><input class="input num" id="info-weight" name="weight" inputmode="decimal" autocomplete="off" value="${v}" placeholder="${unit === "kg" ? "1.2" : "250"}" data-was="${g || ""}" aria-describedby="weight-say">
         <div class="wunit" role="radiogroup" aria-label="Weight unit">${["g", "kg"].map(u => `<label><input type="radio" name="wunit" value="${u}"${u === unit ? " checked" : ""}><span>${u}</span></label>`).join("")}</div></div>
@@ -302,8 +296,7 @@ document.addEventListener("submit", async e => {
     if (w.unit === "g" && w.g < 10 && !w.typed) { err.textContent = `${w.g} g is very light. If you meant kilograms, tap kg. If it really is ${w.g} g, type it as ${w.g} g.`; f.weight.setAttribute("aria-invalid", "true"); return f.weight.focus(); }
     if (String(w.g) !== f.weight.dataset.was) body.weight = `${w.n} ${w.unit}`;
   }
-  const picked = pickedColours(f), orig = JSON.parse(f.dataset.orig);
-  if (picked.map(c => c.name.toLowerCase()).sort().join("|") !== orig.map(n => n.toLowerCase()).sort().join("|")) body.colours = picked;
+  // no colours (owner, 2026-11-30): each colour is its own listing; the editor never shows or sends colours
   if (stock !== "" && stock !== f.stock.dataset.was) { if (!/^\d{1,5}$/.test(stock)) { err.textContent = "Stock is a whole number, like 4. Type 0 if there are none."; f.stock.setAttribute("aria-invalid", "true"); return f.stock.focus(); } body.stock = { counted: +stock, seen: +f.stock.dataset.seen }; }
   if (state.me.owner && price !== "") {
     if (!/^\d{1,5}(\.\d{1,2})?$/.test(price) || !(+price > 0) || +price > 50000) { err.textContent = "Enter the price in dollars, like 24.99."; f.price.setAttribute("aria-invalid", "true"); return f.price.focus(); }

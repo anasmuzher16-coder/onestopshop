@@ -142,7 +142,8 @@ export function needsInfo(p) {
   const ace = ["ace", "ace-acc"].includes(p.supplier_id);
   const onView = (p.active === 1 || p.listed === 1) && p.availability !== "dropped" && !(ace && f.stamp === "none") && !isSample(p.sku);
   if (!onView) return [];
-  return [!(p.price_cents > 0) && "price", ace && !(Array.isArray(d.colours) && d.colours.length) && !(String(p.family || "").startsWith("ace-") && d.colour) && "colours", ["in_store_uncounted", "special_order"].includes(p.availability) && "stock",
+  // never its colours (owner, 2026-11-30: each colour is its own listing; the editor has no colour picker any more)
+  return [!(p.price_cents > 0) && "price", ["in_store_uncounted", "special_order"].includes(p.availability) && "stock",
     f.needs_confirm === true && d.checked !== true && "check",
     "length" in f && !f.length && !(typeof d.length === "string" && d.length) && "length"].filter(Boolean);   // a hose whose length is not known yet
   // never its weight (owner, 2026-11-30: "weights will not be added"): an item missing only its weight reads as done. A weight can

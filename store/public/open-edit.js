@@ -2,13 +2,13 @@
 // let's make it as easy as possible"). Loaded only while the Worker's PREVIEW_OPEN_EDIT switch is on (src/preview.js writes the
 // script tag and the meta below into the page; off, neither is there and /api/open-edit answers 404).
 // The item page gets an "Edit this item" bar under its name, and a sheet with the back office item editor's own fields: name,
-// colours (the same swatches, add your own), shelf count and price. Save goes through the same server save as the back office
-// (src/admin.js itemInfo), then the page reloads in place to show the new price, colours and stock.
+// shelf count, weight and price (no colours: owner, 2026-11-30, each colour is its own listing). Save goes through the same server save as the back office
+// (src/admin.js itemInfo), then the page reloads in place to show the new price and stock.
 const SCOPE = document.querySelector('meta[name="oss-open-edit"]')?.content;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const HEX = /^#[0-9a-f]{6}$/i, SKU = /^OSS-\d{4,6}$/;
-const NEED = { price: "price", colours: "colours", stock: "shelf count", length: "length", check: "a name check", weight: "weight" };
+const NEED = { price: "price", stock: "shelf count", length: "length", check: "a name check", weight: "weight" };
 // A weight as the shop types it: a number in the unit picked (g or kg), or with its unit typed ("1.2 kg"). Sent as "<n> <unit>";
 // the server turns it into whole grams and refuses anything outside 1 g to 30 kg (src/catalog.js weightGrams).
 const readWeight = (raw, unit) => { const m = String(raw).trim().toLowerCase().replace(",", ".").match(/^(\d{1,5})(?:\.(\d{1,3}))?\s*(g|kg)?$/); if (!m) return null; const u = m[3] || unit; if (u === "g" && m[2] !== undefined) return null; return { n: m[1] + (m[2] !== undefined ? "." + m[2] : ""), unit: u, typed: !!m[3], g: u === "kg" ? +m[1] * 1000 + +(m[2] || "").padEnd(3, "0") : +m[1] }; };   // whole grams, or kg to 3 places, as the server takes it
@@ -66,8 +66,6 @@ async function ensureBar() {
 async function openSheet(sku) {
   const d = await load(sku, true); if (!d || !d.editable) return;
   if (!sheet) makeSheet();
-  const had = d.colours.map(c => c.name), known = new Set(PALETTE.map(x => x[0].toLowerCase()));
-  const custom = d.colours.filter(c => !known.has(c.name.toLowerCase()));
   sheet.innerHTML = `<form class="sheet__form oe__form" data-oe-form="${esc(d.sku)}" novalidate>
     <div class="oe__top"><div><p class="oe__meta">${esc(d.sku)}${needs(d).length ? ` &middot; needs ${esc(words(needs(d).map(k => NEED[k])))}` : ""}</p><h2 class="sheet__h" id="oe-h">Edit this item</h2></div><button class="oe__x" type="button" data-oe-close>Close</button></div>
     <p class="sheet__p">Fill in what you know and leave the rest. Only what you change is saved.</p>
@@ -78,14 +76,6 @@ async function openSheet(sku) {
     <p class="oe__help" id="oe-length-say">Up to 30 letters and numbers, like 60.5 inches.</p>` : ""}
     ${d.check ? `<label class="oe__check"><input type="checkbox" id="oe-checked" name="checked" value="1"> <span>Checked with the shop</span></label>
     <p class="oe__help">Tick it once the name and length are right. It cannot be unticked here.</p>` : ""}
-    <fieldset class="oe__cols"><legend class="field__label">Colours <span class="oe__n" data-oe-count></span></legend>
-      <p class="oe__help">${d.family_row || d.hookah_row ? "This is one colour version of this item, so these colours are for this one only. Pick its colour; for two tones, pick both." : "Tap every colour the shop has of this item."}</p>
-      <div class="sw-grid" data-swgrid>${PALETTE.map(([n, h]) => swatch(n, h, had.some(x => x.toLowerCase() === n.toLowerCase()), false)).join("")}${custom.map(c => swatch(c.name, c.hex || "", true, true)).join("")}</div>
-      <button class="link oe__add" type="button" data-oe-addcol aria-expanded="false" aria-controls="oe-newcol">Add another colour</button>
-      <div class="oe__new" id="oe-newcol" data-oe-newcol hidden>
-        <div><label class="field__label" for="oe-newname">Colour name</label><input class="field field--text" id="oe-newname" name="newcol" maxlength="24" autocomplete="off"></div>
-        <div><label class="field__label" for="oe-newhex">Swatch</label><input class="oe__hex" id="oe-newhex" name="newhex" type="color" value="#808080"></div>
-        <button class="btn btn--ghost" type="button" data-oe-addgo>Add</button></div></fieldset>
     ${weightField(d)}
     <div class="oe__nums">
       <div><label class="field__label" for="oe-stock">Stock, on the shelf</label><input class="field num" id="oe-stock" name="stock" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" enterkeyhint="next" value="${d.counted ? esc(d.stock) : ""}" data-seen="${esc(d.stock)}" data-was="${d.counted ? esc(d.stock) : ""}" aria-describedby="oe-stock-say">
@@ -94,7 +84,7 @@ async function openSheet(sku) {
         <p class="oe__help" id="oe-price-say">${d.price_cents ? "In dollars, like 24.99." : "In dollars, like 24.99. A price puts it on sale in place of Price TBD."}</p></div></div>
     <p class="field__err" role="alert" data-oe-err hidden></p>
     <div class="sheet__row oe__act"><button class="btn" type="submit" data-then="stay">Save</button>${d.next ? `<button class="btn btn--ghost" type="submit" data-then="next">Save and next item</button>` : ""}</div></form>`;
-  const f = $("[data-oe-form]", sheet); f.dataset.orig = JSON.stringify(had); f.dataset.next = d.next || ""; f.dataset.priceWas = d.price_cents || ""; f.dataset.nameWas = d.name; f.dataset.lengthWas = d.length || "";
+  const f = $("[data-oe-form]", sheet); f.dataset.next = d.next || ""; f.dataset.priceWas = d.price_cents || ""; f.dataset.nameWas = d.name; f.dataset.lengthWas = d.length || "";
   count(f);
   if (!sheet.open) sheet.showModal();
 }
@@ -146,8 +136,7 @@ document.addEventListener("submit", async e => {
     if (w.unit === "g" && w.g < 10 && !w.typed) return fail(f, `${w.g} g is very light. If you meant kilograms, tap kg. If it really is ${w.g} g, type it as ${w.g} g.`, wIn);
     if (String(w.g) !== wIn.dataset.was) body.weight = `${w.n} ${w.unit}`;
   }
-  const cols = picked(f), orig = JSON.parse(f.dataset.orig);
-  if (cols.map(c => c.name.toLowerCase()).sort().join("|") !== orig.map(n => n.toLowerCase()).sort().join("|")) body.colours = cols;
+  // no colours here (owner, 2026-11-30): each colour is its own listing, so the panel never shows or sends colours
   if (stock !== "" && stock !== f.stock.dataset.was) { if (!/^\d{1,5}$/.test(stock)) return fail(f, "Stock is a whole number, like 4. Type 0 if there are none.", f.stock); body.stock = { counted: +stock, seen: +f.stock.dataset.seen }; }
   if (price !== "") {
     if (!/^\d{1,5}(\.\d{1,2})?$/.test(price) || !(+price > 0) || +price > 50000) return fail(f, "Enter the price in dollars, like 24.99.", f.price);

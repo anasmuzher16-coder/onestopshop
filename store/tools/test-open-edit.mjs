@@ -33,7 +33,7 @@ ok(!/PREVIEW_OPEN_EDIT/.test(readFileSync(new URL("../wrangler.jsonc", import.me
 const login = await req("/api/admin/login", { method: "POST", body: { passcode: KEY } }), OWNER = (login.r.headers.get("set-cookie") || "").split(";")[0];
 ok(login.status === 200, "owner sign-in works in every state: " + login.status);
 const rows = (await req("/api/admin/products", { cookie: OWNER })).data.products, shop = await catalog(), onShop = new Set(shop.map(p => p.sku));
-const t = rows.find(x => x.catalogue && !x.family?.startsWith("ace-") && x.needs && ["price", "colours", "stock"].every(k => x.needs.includes(k)) && x.listed === 1 && x.active === 0 && onShop.has(x.sku));
+const t = rows.find(x => x.catalogue && !x.family?.startsWith("ace-") && x.needs && ["price", "stock"].every(k => x.needs.includes(k)) && x.listed === 1 && x.active === 0 && onShop.has(x.sku));
 const t2 = rows.find(x => x.catalogue && !x.family?.startsWith("ace-") && x.needs?.includes("price") && x.listed === 1 && x.active === 0 && onShop.has(x.sku) && x.sku !== t?.sku);
 const t3 = rows.find(x => x.needs?.includes("price") && x.listed === 1 && x.active === 0 && onShop.has(x.sku) && ![t?.sku, t2?.sku].includes(x.sku));
 const sample = rows.find(x => x.sample);
@@ -69,7 +69,7 @@ if (MODE) {
   ok((await html(`/p/${t.sku}`)).includes('<script type="module" src="/open-edit.js">'), `${MODE}: the item page loads the editor`);
   // the open edit endpoint: reads the editor's fields, nothing private
   const g = await req(`/api/open-edit/${t.sku}`);
-  ok(g.status === 200 && g.data.sku === t.sku && g.data.name === t.name && g.data.price_cents === null && Array.isArray(g.data.colours) && JSON.stringify(g.data.needs) === '["price","colours","stock"]' && /^OSS-\d+$/.test(g.data.next || "") && g.data.next !== t.sku && g.data.left > 1, `${MODE}: the editor's fields for an item`, JSON.stringify(g.data));
+  ok(g.status === 200 && g.data.sku === t.sku && g.data.name === t.name && g.data.price_cents === null && Array.isArray(g.data.colours) && JSON.stringify(g.data.needs) === '["price","stock"]' && /^OSS-\d+$/.test(g.data.next || "") && g.data.next !== t.sku && g.data.left > 1, `${MODE}: the editor's fields for an item`, JSON.stringify(g.data));
   ok(!["supplier_id", "facts_known", "cost_cents", "details"].some(k => k in g.data), `${MODE}: no supplier, cost or private details in the answer`);
   // the shop's own hookahs (2026-11-27): the panel asks for price, stock and a name check, starts on the photo's colour, weighs in kg
   { const hk = await req("/api/open-edit/OSS-140001");
@@ -219,15 +219,12 @@ try {
       await edit.click(); const sheet = p.locator("dialog[data-oe-sheet][open]"); await sheet.waitFor({ timeout: 5000 });
       ok(await p.inputValue("#oe-name") === evil && await sheet.locator("img:not(.sw__dot)").count() === 0, `${MODE} ${w}: the editor shows the name as typed, never as markup`);
       ok(await p.getAttribute("#oe-stock", "inputmode") === "numeric" && await p.getAttribute("#oe-price", "inputmode") === "decimal", `${MODE} ${w}: number keyboards for stock and price`);
-      const swb = await sheet.locator("[data-sw]").first().boundingBox(); ok(swb.height >= 44 && await sheet.locator("[data-sw]").count() >= 14, `${MODE} ${w}: the back office's swatches, big enough to tap`);
+      // no colour section (owner, 2026-11-30: each colour is its own listing)
+      ok(await sheet.locator("[data-sw]").count() === 0 && await sheet.locator("[data-oe-addcol]").count() === 0 && !/Colours|Add another colour|picked/.test(await sheet.innerText()), `${MODE} ${w}: the editor has no colour section`);
       ok(!(await p.evaluate(() => window.__x)), `${MODE} ${w}: no script ran from the name`);
       if (w === 390) {
-        // add your own colour, pick one, count, price, save
-        await sheet.locator('[data-sw][data-name="Gold"]').click();
-        await sheet.locator("[data-oe-addcol]").click(); await p.fill("#oe-newname", "Smoke <b>"); await sheet.locator("[data-oe-addgo]").click();
-        ok(await sheet.locator("[data-oe-err]").isVisible(), `${MODE}: a colour name with markup is refused in the page`);
-        await p.fill("#oe-newname", "Smoke teal"); await sheet.locator("[data-oe-addgo]").click();
-        ok(await sheet.locator('[data-sw][data-name="Smoke teal"][aria-pressed="true"]').count() === 1, `${MODE}: an added colour is picked`);
+        // name, count, price, save (no colours: owner, 2026-11-30)
+        const colsBefore = (await req(`/api/open-edit/${t2.sku}`)).data.colours;
         await p.fill("#oe-name", "Counter tray"); await p.fill("#oe-stock", "6"); await p.fill("#oe-price", "19.50");
         if (SHOTS) { await p.screenshot({ path: join(SHOTS, `item-editor-${w}.png`) }); }
         await Promise.all([p.waitForNavigation({ waitUntil: "domcontentloaded" }), sheet.locator('button[data-then="stay"]').click()]);
@@ -235,7 +232,7 @@ try {
         ok(await p.locator(".pdp__name").innerText() === "Counter tray" && /\$19\.50|\$19\.5\b/.test(await p.locator(".pdp__price").innerText().catch(() => "")) && await p.locator("[data-add]").count() >= 1 && await p.locator(".pdp__avail").count() === 0, `${MODE}: after Save the page shows the new name and price, and Add to cart`, await p.locator("#main").innerText().then(s => s.slice(0, 300)));
         await p.locator("[data-oe-said]").waitFor({ timeout: 5000 }).catch(() => {});
         ok(/Saved: \$19\.50\. It is on sale now\./.test(await p.locator("[data-oe-said]").innerText().catch(() => "")), `${MODE}: the page says it saved and is on sale`);
-        const d = (await req(`/api/open-edit/${t2.sku}`)).data; ok(d.stock === 6 && d.counted && JSON.stringify(d.colours.map(c => c.name).sort()) === '["Gold","Smoke teal"]', `${MODE}: colours and count saved from the page`, JSON.stringify(d.colours));
+        const d = (await req(`/api/open-edit/${t2.sku}`)).data; ok(d.stock === 6 && d.counted && JSON.stringify(d.colours) === JSON.stringify(colsBefore), `${MODE}: count saved from the page, its colours left as they were`, JSON.stringify(d.colours));
         if (SHOTS) await p.screenshot({ path: join(SHOTS, `item-saved-${w}.png`) });
         // walk the needs-info list from the page
         const href = await p.locator("[data-oe-next]").getAttribute("href"); await p.locator("[data-oe-next]").click(); await p.waitForURL(B + href, { timeout: 8000 }); await p.waitForSelector("[data-oe-bar]", { timeout: 8000 });
