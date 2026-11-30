@@ -146,6 +146,8 @@ export function toStorefront(cat) {
     // a catalogue item whose pack weight is not known yet cannot be priced for a carrier: pickup or local delivery until it is
     const weightTbd = weightUnknown(p);
     const more = morePhotos(p);   // read once: it parses img_more and checks every file
+    delete details.colour; delete details.colours; delete details.colour_hex;   // never shown (owner, 2026-11-30)
+    if (facts && typeof facts === "object") { delete facts.shown_in; delete facts.colour_confirmed; delete facts.photo_hex; }
     return { sku: p.sku, name: p.name, cat: p.category_id,
       // "sale": can go in the cart. "soon": priced and on view, not switched on yet. "tbd": waiting for the shop's price.
       state: sale ? "sale" : p.price_cents > 0 ? "soon" : "tbd",
@@ -159,7 +161,9 @@ export function toStorefront(cat) {
       // an unpriced Ace accessory is the same: shown, not sold, so no pickup line until it is priced (then pickup or local until weighed)
       ship: coal || (weightTbd && (sale || !(grouped(p) || p.family.startsWith("acc-")))) ? "pickup_only" : p.ship_class, stock: sale ? p.stock : 0, details,
       ...(p.family && !grouped(p) ? { facts, ...(p.family.startsWith("acc-") ? { acc: true } : {}), ...(weightTbd ? { weightTbd: true } : {}), counted: p.availability === "counted" } : {}),   // acc: an item from Ace's accessories catalogue, one card each
-      ...(grouped(p) ? { family: p.family, lead: lead[p.family].sku === p.sku, colour: details.colour || p.variant_label || "", named: !!details.colour || facts.colour_confirmed === true, chip: [facts.photo_hex, p.swatch_hex].find(h => /^#[0-9a-f]{6}$/i.test(h || "")) || null, facts,
+      // owner, 2026-11-30: no colour selector; each colour is its own listing (lead: every row is its own card) and no colour
+      // name, chip or list is shown anywhere on the storefront. The colour data stays in the database untouched.
+      ...(grouped(p) ? { family: p.family, lead: true, colour: "", named: false, chip: null, facts,
         counted: p.availability === "counted", ...(weightTbd ? { weightTbd: true } : {}) } : {}) };
   });
   return { BOXES, CATEGORIES, PRODUCTS };

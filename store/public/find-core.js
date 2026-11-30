@@ -58,7 +58,6 @@ const HOOKAHS = [
   // A label's words are also search's "Jump to" words (search-core.js jumps): "Stem sets" would send "hookah set" to hookahs with
   // no base, so that kind keeps its plain name; the third item is an older word a kind still answers to.
   { key: "kind", label: "Kind", of: kindOf, opts: [["full", "Full size"], ["small", "Compact and travel"], ["show", "Statement pieces", ["display"]], ["stem", "Stem only, no base"]], quick: true },
-  { key: "colour", label: "Colour", of: colourOf, opts: "dyn", fmt: v => v[0].toUpperCase() + v.slice(1), family: true, note: l => cover(l, colourOf, "Colours named") },
 ];
 // shisha: the flavour family is read from the flavour's own name, with this word list and nothing else
 const FLAVOUR = [["mint", /mint|ice|menthol/], ["sweet", /gummy|vanilla|gum\b|love|cane|pa+n\b|candy|cinnamon/], ["fruit", /apple|berr|peach|fruit|strawberr|guava|pineapple|melon|honeydew|cherry|grape|mango|lemon|orange|passion|tutti|watermelon|margarita/]];
@@ -123,14 +122,8 @@ export function matches(cat, list, sel, p, skip, byFam = families(list)) {
 export function families(list) { if (FAM_CACHE.has(list)) return FAM_CACHE.get(list); const m = new Map(); FAM_CACHE.set(list, m); for (const p of list) if (p.family) { if (!m.has(p.family)) m.set(p.family, []); m.get(p.family).push(p); } return m; }
 // the cards a section shows: one per family (its lead, or the colour that was asked for), every stand-alone item
 export function cards(list, sel = {}) {
-  const fam = families(list), out = [], done = new Set(), want = sel.colour || [];
-  for (const p of list) {
-    if (!p.family) { out.push(p); continue; }
-    if (done.has(p.family)) continue; done.add(p.family);
-    const all = fam.get(p.family), pick = want.length && all.find(x => want.includes(colourOf(x)));
-    out.push(pick || all.find(x => x.lead) || all[0]);
-  }
-  return out;
+  // owner, 2026-11-30: every colour is its own listing, so every item is its own card, in the list's own (fixed) order
+  return list.slice();
 }
 const SORTERS = {
   price: (a, b) => (a.price ?? Infinity) - (b.price ?? Infinity),

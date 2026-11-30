@@ -96,7 +96,7 @@ const checkProduct = async p => {
   // Product data only for an item on sale (Google needs an offer); Price TBD and Coming soon items carry none at all
   if (p.state === "sale" && !prod) { badShape.push(p.sku + " on sale but no Product"); return; }
   if (prod) { const e = shape(prod, p.sku); if (e.length) badShape.push(...e); if (!prod.name || !prod.sku || prod.sku !== p.sku || (prod.image && !prod.image.every(abs))) badShape.push(p.sku + " name/sku/image"); }
-  const lp = p.family && P.find(x => x.family === p.family && x.lead), lead = !lp || (p.state === "sale" && lp.state !== "sale") ? p.sku : lp.sku, canon = (g.t.match(/<link rel="canonical" href="([^"]+)">/) || [])[1];
+  const lead = p.sku, canon = (g.t.match(/<link rel="canonical" href="([^"]+)">/) || [])[1];
   if (!canon || !canon.endsWith("/p/" + lead) || !abs(canon)) canonWrong.push(`${p.sku} -> ${canon}`);
   if (p.state === "sale") {
     const o = prod.offers;
@@ -230,7 +230,7 @@ const row = (sku, o) => ({ sku, name: "Item " + sku, category_id: o.cat || "bowl
 fake.products = [row("OSS-2001", { price: 2500, stock: 3, active: 1 }), row("OSS-100001", { cat: "hookahs", family: "ace-x" }), row("OSS-100002", { cat: "hookahs", family: "ace-x" }), row("OSS-2002", { price: 999 })];
 const map = seo.sitemap(env, own, fake), locs = [...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x => x[1]);
 ok(locs.every(l => l.startsWith("https://shop.example.ca/")), "sitemap: every address absolute on SITE_ORIGIN");
-ok(locs.includes("https://shop.example.ca/p/OSS-2001") && locs.includes("https://shop.example.ca/p/OSS-100001") && !locs.includes("https://shop.example.ca/p/OSS-100002"), "sitemap: items on view, one per hookah family");
+ok(locs.includes("https://shop.example.ca/p/OSS-2001") && locs.includes("https://shop.example.ca/p/OSS-100001") && locs.includes("https://shop.example.ca/p/OSS-100002"), "sitemap: items on view, every colour its own listing (owner, 2026-11-30)");
 ok(!locs.some(l => /\/(cart|checkout|account|admin|api|search|gifts|order)\b/.test(l)), "sitemap: no private, search or noindex pages");
 ok(locs.includes("https://shop.example.ca/shop/bowls") && locs.includes("https://shop.example.ca/shop/hookahs") && !locs.some(l => /\/shop\/(?!bowls$|hookahs$)/.test(l)), "sitemap: only sections with something on view");
 { const withCoal = { ...fake, products: [...fake.products, row("OSS-9301", { cat: "charcoal", price: 1500, stock: 2, active: 1 })] }, cm = seo.sitemap(env, own, withCoal);
@@ -241,7 +241,7 @@ ok(fromHeat.r.status === 301 && /\/shop\/charcoal\?find=1$/.test(fromHeat.r.head
   const sc = seo.seoFor({ env, url: own, cat: mixed, meta: { title: "x", desc: "x", index: true, product: mixed.products[1] }, site: "One Stop Shop" }), lm = seo.sitemap(env, own, mixed);
   ok(sc.canonical === "https://shop.example.ca/p/OSS-100012" && !/OSS-100011/.test(sc.head.join("")) && lm.includes("/p/OSS-100012</loc>") && lm.includes("/p/OSS-100011</loc>"), "a colour on sale whose lead is Price TBD keeps its own canonical, offer address and sitemap entry: " + sc.canonical); }
 const s1 = seo.seoFor({ env, url: u("https://onestopshop-store.anas-dev.workers.dev/p/OSS-100002"), cat: fake, meta: { title: "x", desc: "x", index: true, product: fake.products[2] }, site: "One Stop Shop" });
-ok(s1.canonical === "https://shop.example.ca/p/OSS-100001", "canonical on the demo address points at the shop's own address and the family lead: " + s1.canonical);
+ok(s1.canonical === "https://shop.example.ca/p/OSS-100002", "canonical on the demo address points at the shop's own address, the item's own page: " + s1.canonical);
 const s2 = seo.seoFor({ env, url: own, cat: fake, meta: { title: "x", desc: "x", index: true, product: fake.products[3] }, site: "One Stop Shop" });
 ok(!/"offers"|"Product"/.test(s2.head.join("")) && /\$9\.99, coming soon/.test(s2.body), "a priced item not switched on: no Product or offer data; the written content says its shop price, coming soon, as the page does");
 // Build a set is listed only when a set can be built (something on sale and in stock in hookahs, bowls or hoses): the

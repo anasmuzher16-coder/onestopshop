@@ -37,7 +37,7 @@ const memo = new WeakMap();
 export function view(cat) {
   let v = memo.get(cat); if (v) return v;
   const sf = toStorefront(cat).PRODUCTS, front = new Map(sf.map(p => [p.sku, p])), lead = new Map();
-  for (const p of sf) if (p.family && p.lead) lead.set(p.family, p.sku);
+  // no family leads any more (owner, 2026-11-30): every colour is its own listing, its own canonical and in the sitemap
   v = { front, lead, bySku: new Map(cat.products.map(p => [p.sku, p])), feed: null };
   memo.set(cat, v); return v;
 }

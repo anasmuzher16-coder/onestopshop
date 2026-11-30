@@ -73,7 +73,7 @@ function mark(name, words) {
 }
 function meta(p) {
   const f = p.facts || {}, bits = [];
-  if (p.family) { const n = X.PRODUCTS.filter(x => x.family === p.family).length; if (n > 1) bits.push(`${n} colours`); if (f.stamp && f.stamp !== "none") bits.push("In the shop now"); }
+  if (p.family) { if (f.stamp && f.stamp !== "none") bits.push("In the shop now"); }
   else { if (f.count) bits.push(`${f.count} pieces`); if (f.size) bits.push(f.size); }
   // never repeat what the name already says ("1 kg, 27 mm" then "27 mm")
   const name = p.name.toLowerCase(), num = s => (s.match(/\d+(?:\.\d+)?/) || [""])[0];

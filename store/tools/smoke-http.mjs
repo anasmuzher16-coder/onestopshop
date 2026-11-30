@@ -94,14 +94,14 @@ ok(m.PRODUCTS.length === 69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3
   const b3 = hk.filter(p => B3.has(p.sku));
   ok(B3.size > 0 && b3.length === B3.size && b3.every(p => !p.facts.photo_label && !p.facts.photo_full && B3FAMS.has(p.family)), `the ${B3.size} batch-3 hookahs are on, untagged, in ${B3FAMS.size} cards: ${b3.length}`);
   ok(AN.size === 18 && ANFAMS.size === 8 && [...AN].every(s => hk.find(p => p.sku === s && !p.facts.photo_label && !p.facts.photo_full)), `the 18 held hookah rows are on, untagged, ${ANFAMS.size} new cards: ${AN.size}`);
-  ok(hk.length === 102 + B3.size + AN.size + CB.size && fams.size === 79 + B3FAMS.size + ANFAMS.size + CB.size && hk.every(p => (p.cat === "hookahs" || ((B3.has(p.sku) || AN.has(p.sku)) && BASES.includes(p.family) && p.cat === "bases")) && p.state === "tbd" && p.price === null && p.stock === 0 && (p.glass || (B3.has(p.sku) && p.family === "hookah-mazaya-travel-hookah-cup") || (AN.has(p.sku) && p.family === "hookah-tumbler-hookah-base")) && p.colour && p.facts.stamp === "shelf" && p.facts.photo === "own" && /^hookah\//.test(p.img) && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts) && !("photo_src" in p.facts) && p.height == null),
+  ok(hk.length === 102 + B3.size + AN.size + CB.size && fams.size === 79 + B3FAMS.size + ANFAMS.size + CB.size && hk.every(p => (p.cat === "hookahs" || ((B3.has(p.sku) || AN.has(p.sku)) && BASES.includes(p.family) && p.cat === "bases")) && p.state === "tbd" && p.price === null && p.stock === 0 && (p.glass || (B3.has(p.sku) && p.family === "hookah-mazaya-travel-hookah-cup") || (AN.has(p.sku) && p.family === "hookah-tumbler-hookah-base")) && !p.colour && p.facts.stamp === "shelf" && p.facts.photo === "own" && /^hookah\//.test(p.img) && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts) && !("photo_src" in p.facts) && p.height == null),
     `${102 + B3.size + AN.size + CB.size} shop hookahs, Price TBD, own photos, no internal notes: ${hk.length} in ${fams.size} families`);
   ok(web.length === 4 && web.every(p => /^Steamulation /.test(p.name) && !p.facts.photo_full) && orig.length === 98 - CLEANED.size && orig.every(p => p.facts.photo_full === true),
     `4 Steamulations on the maker's photo, untagged; ${98 - CLEANED.size} originals full tile and tagged: ${web.length}/${orig.length}`);
   ok([...CB].every(s => hk.find(p => p.sku === s && p.state === "tbd" && p.lead && !p.facts.photo_label && !p.facts.photo_full && /^hookah\/hookah-cobra-/.test(p.img))), "the cobra hookah is on, Price TBD, its own card, untagged");
   ok(CLEANED.size > 0 && clean.length === CLEANED.size && clean.every(p => !p.facts.photo_label && !p.facts.photo_full),
     `the ${CLEANED.size} cleaned shop photos carry no tag and are framed: ${clean.length}`);
-  ok(hk.filter(p => p.lead).length === 78 + B3FAMS.size + ANFAMS.size + CB.size && hk.find(p => p.family === "ace-rose")?.lead === false, "one card per shop hookah family; the blue Rose is a chip on the red Rose's card");
+  ok(hk.every(p => p.lead && !p.colour && !p.named && !p.chip) && hk.find(p => p.family === "ace-rose")?.lead === true, "every shop hookah colour is its own card, no colour shown (owner, 2026-11-30)");
   for (const p of hk) for (const suf of ["", "-s"]) { const r = await fetch(B + `/img/pc/${p.img}${suf}.webp`); ok(r.status === 200, `photo ${p.img}${suf}.webp: ${r.status}`); }
   const hose = m.PRODUCTS.filter(p => /^hose-/.test(p.family || ""));
   // 33 hoses, every one with a photo: each carries the tag until its drawn-bag photo is approved (DRAWN); the light blue Starbuzz
@@ -116,7 +116,7 @@ ok(m.PRODUCTS.length === 69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3
 { const bowl = m.PRODUCTS.filter(p => /^bowl-/.test(p.family || ""));
   // + "One stop batch 2"'s Quasar bowls (batch3-2026-11-29.sql)
   // + "One stop batch 3" (allnow-2026-11-29.sql): quick 720 px cuts, no 1440 yet (the clean-up pass follows)
-  ok(ANBOWLS.size === 47 && bowl.length === 65 + B3BOWLS.size + ANBOWLS.size && new Set(bowl.map(p => p.family)).size === 28 + B3BOWLFAMS.size + ANBOWLFAMS.size && bowl.filter(p => p.lead).length === 28 + B3BOWLFAMS.size + ANBOWLFAMS.size && bowl.every(p => p.cat === "bowls" && p.state === "tbd" && p.price === null && p.stock === 0 && p.named && p.colour && p.facts.stamp === "shelf" && p.facts.photo === "own" && /^bowl\//.test(p.img) && (ANBOWLS.has(p.sku) ? !p.lw : p.lw === 1440) && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts)),
+  ok(ANBOWLS.size === 47 && bowl.length === 65 + B3BOWLS.size + ANBOWLS.size && new Set(bowl.map(p => p.family)).size === 28 + B3BOWLFAMS.size + ANBOWLFAMS.size && bowl.every(p => p.lead) && bowl.every(p => p.cat === "bowls" && p.state === "tbd" && p.price === null && p.stock === 0 && !p.named && !p.colour && p.facts.stamp === "shelf" && p.facts.photo === "own" && /^bowl\//.test(p.img) && (ANBOWLS.has(p.sku) ? !p.lw : p.lw === 1440) && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts)),
     `${65 + B3BOWLS.size + ANBOWLS.size} bowls in ${28 + B3BOWLFAMS.size + ANBOWLFAMS.size} families, Price TBD, own photos, no internal notes: ${bowl.length}`);
   for (const p of bowl) for (const suf of ANBOWLS.has(p.sku) ? ["-s", ""] : ["-s", "-l"]) { const r = await fetch(B + `/img/pc/${p.img}${suf}.webp`); ok(r.status === 200, `photo ${p.img}${suf}.webp: ${r.status}`); }
   const rose = m.PRODUCTS.find(p => p.sku === "OSS-100150");
@@ -124,13 +124,13 @@ ok(m.PRODUCTS.length === 69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3
   const tsar = Object.fromEntries(m.PRODUCTS.filter(p => p.family === "ace-tsar-molotov").map(p => [p.sku, p]));
   ok(tsar["OSS-100084"]?.img === "shop/ace-tsar-molotov-green" && tsar["OSS-100084"].facts.photo === "own" && !tsar["OSS-100084"].facts.photo_label
      && tsar["OSS-100081"]?.img === "shop/ace-tsar-molotov-blue" && !tsar["OSS-100081"].facts.photo_label
-     && ["OSS-100080", "OSS-100083"].every(s => tsar[s]?.img === "shop/ace-tsar-molotov-blue" && tsar[s].facts.shown_in === "blue"),
+     && ["OSS-100080", "OSS-100083"].every(s => tsar[s]?.img === "shop/ace-tsar-molotov-blue" && !("shown_in" in tsar[s].facts)),
     `the Tsar Molotov shows the shop's own green and blue photos: ${Object.values(tsar).map(p => p.sku + "=" + p.img).join(" ")}`);
   for (const n of ["green", "blue"]) for (const suf of ["", "-s", "-m"]) { const r = await fetch(B + `/img/pc/shop/ace-tsar-molotov-${n}${suf}.webp`); ok(r.status === 200, `photo shop/ace-tsar-molotov-${n}${suf}.webp: ${r.status}`); } }
 // the shop's own hanging hoses (2026-11-27): 33 colours in 21 families (the green Simba from the Drive folder, 2026-11-28) (one card each, colours as chips), all in Hoses, Price TBD,
 // nothing to sell yet; the back office's unsure-match notes never reach the storefront
 { const hose = m.PRODUCTS.filter(p => /^hose-/.test(p.family || ""));
-  ok(hose.length === 33 && new Set(hose.map(p => p.family)).size === 21 && hose.filter(p => p.lead).length === 21 && hose.every(p => p.cat === "hoses" && p.state === "tbd" && p.price === null && p.stock === 0 && p.named && p.colour && p.facts.stamp === "shelf" && "length" in p.facts && (/^hose\//.test(p.img) || (["OSS-120032", "OSS-120033"].includes(p.sku) && !p.img)) && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts)),
+  ok(hose.length === 33 && new Set(hose.map(p => p.family)).size === 21 && hose.every(p => p.lead) && hose.every(p => p.cat === "hoses" && p.state === "tbd" && p.price === null && p.stock === 0 && !p.named && !p.colour && p.facts.stamp === "shelf" && "length" in p.facts && (/^hose\//.test(p.img) || (["OSS-120032", "OSS-120033"].includes(p.sku) && !p.img)) && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts)),
     `33 hoses in 21 families, Price TBD, own photos, no internal notes: ${hose.length}`);
   const pl = await get("/p/OSS-120011"); ok(pl.r.status === 200 && /<title>Platinum Disposable Hose \| One Stop Shop<\/title>/.test(pl.t) && /Price TBD/.test(pl.t) && !/"offers"/.test(pl.t) && !/Ace Hookah/.test(pl.t), "a hose page: its name, Price TBD, no offer, never Ace");
   for (const p of hose.filter(p => p.img)) { const r = await fetch(B + `/img/pc/${p.img}-s.webp`); ok(r.status === 200, `photo ${p.img}-s.webp: ${r.status}`); } }
@@ -186,7 +186,7 @@ ok(listed.filter(p => p.img && p.details.photo === "approved").length === 38 && 
   ok(c && c.name === "Cleopatra Charcoal Cubes, 72 pieces, 1 kg" && c.facts.shape === "Cube" && !/tablet/i.test(c.name + c.note + c.details.description), `OSS-9125 Cleopatra is cubes, 72 pieces, 1 kg: ${JSON.stringify(c && { n: c.name, s: c.facts.shape })}`);
   const ice = ["OSS-120017", "OSS-120018", "OSS-120019"].map(by);
   ok(ice.every(p => p && p.name === "Zanobia Disposable Hose"), "the Zanobia disposable hoses carry no 'Ice' (the bag has none): " + ice.map(p => p && p.name).join(" | "));
-  ok(k && k.colour === "Clear white with red handle" && /clear white/i.test(k.details?.description || ""), `OSS-120003's hose is clear white with a red handle, not red: ${JSON.stringify(k && { c: k.colour, d: k.details?.description })}`); }
+  ok(k && k.colour === "" && /clear white/i.test(k.details?.description || ""), `OSS-120003's hose is described clear white with a red handle, no colour name shown: ${JSON.stringify(k && { c: k.colour, d: k.details?.description })}`); }
 for (const p of coal.filter(x => x.img)) { const r = await fetch(B + `/img/pc/${p.img}-s.webp`); ok(r.status === 200, `photo ${p.img}-s.webp: ${r.status}`); }
 ok((await fetch(B + "/img/pc/coming-charcoal.svg")).status === 200, "the drawn stand-in is served");
 // every promise follows the card switch (2026-11-27): with card payment off (this suite's mode, the live demo's) every order is a

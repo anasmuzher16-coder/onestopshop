@@ -96,14 +96,10 @@ for (const [tag, type, ctx, touch] of [
     if (!p.url().includes("/p/" + SKU)) { await open("/p/" + SKU); await p.focus("[data-stage] > .shot"); }
     await p.keyboard.press("End"); await settle(p); t(`${tag} End shows the last photo`, (await state(p)).gal === String(N - 1));
     await p.keyboard.press("Home"); await settle(p); t(`${tag} Home shows the first photo`, (await state(p)).gal === "0");
-    // another colour of the same family starts on its own first photo
-    const fam = await p.$$eval("[data-stage] ~ * [role=radio][data-swatch], .pdp [role=radio][data-swatch]", l => l.map(b => b.dataset.swatch));
-    const to = fam.find(s => s !== SKU && s === OTHER) || fam.find(s => s !== SKU);
-    if (to) {
-      await p.keyboard.press("ArrowRight"); await settle(p);
-      await p.click(`.pdp [data-swatch="${to}"]`); await settle(p); const cs = await state(p), want = MORE.get(to);
-      t(`${tag} a colour shows its own main photo, from photo 1`, cs.sku === to && (want ? cs.gal === "0" && cs.count === `1 / ${1 + want.length}` : cs.gal === undefined) && !cs.src.endsWith("-2"), JSON.stringify(cs));
-    } else t(`${tag} the gallery item has another colour to pick`, false, SKU);
+    // no colour switcher (owner, 2026-11-30): each colour is its own listing with its own page and its own photos
+    t(`${tag} no colour switcher on the page`, await p.locator(".pdp [data-swatch], .pdp .swatches").count() === 0);
+    if (OTHER) { await open("/p/" + OTHER); await settle(p); const cs = await state(p), want = MORE.get(OTHER);
+      t(`${tag} another item opens on its own main photo, from photo 1`, cs.sku === OTHER && cs.gal === "0" && cs.count === `1 / ${1 + want.length}` && !cs.src.endsWith("-2"), JSON.stringify(cs)); }
     t(`${tag} no page errors`, !errs.length, errs.join(" | "));
     // cards keep the main photo only: a card of the item shows its main photo and no gallery
     await open("/shop/bowls", "#main .card"); t(`${tag} cards and lists carry no gallery`, await p.evaluate(() => !document.querySelector(".card .gal, .card [data-gal-n]")));

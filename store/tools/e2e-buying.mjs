@@ -35,7 +35,7 @@ try {
     await go(p, "/p/OSS-100024"); m = await main(p);
     const tbds = await p.locator("#main .spec .tbd").count();
     // design review 2026-11-26: the shopper sees "Price TBD" and the facts the shop has given; the list of details still to come is the shop's, not shown
-    t("C3 an unpriced hookah says Price TBD and lists no pending details", tbds === 0 && !/Still to come/.test(m) && /Price TBD|PRICE TBD/i.test(m) && /Colours/.test(m), "spec TBDs " + tbds);
+    t("C3 an unpriced hookah says Price TBD, lists no pending details and no colours (owner, 2026-11-30)", tbds === 0 && !/Still to come/.test(m) && /Price TBD|PRICE TBD/i.test(m) && !/Colours/.test(m), "spec TBDs " + tbds);
     t("C3 the colour line names the colour without its own TBD", !(await p.locator(".swatches__n .tbd").count()));
     t("C3 one Ask the counter on a phone", (await p.locator('a:visible:has-text("Ask the counter")').count()) === 1);
     // a section that never ships does not ask how to send it (design review, 2026-11-26)

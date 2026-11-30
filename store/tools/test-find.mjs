@@ -35,9 +35,9 @@ ok(F.writeSel("charcoal", coal, sel) === "?shape=cube&made=coconut&sort=piece", 
 // price per piece really sorts by price over count
 const pp = F.apply("charcoal", coal, { type: ["box"], sort: "piece" }).filter(F.perPiece).map(F.perPiece);
 ok(pp.length > 5 && pp.every((x, i) => !i || x >= pp[i - 1]), "price per piece goes up");
-// hookahs: one card per family, colour picks the card's colour
-const fams = new Set(hk.filter(p => p.family).map(p => p.family));
-ok(F.cards(hk).filter(p => p.family).length === fams.size, "one hookah card per family");
+// hookahs: every colour is its own listing (owner, 2026-11-30): one card per item, in the list's order, and no Colour filter
+ok(F.cards(hk).length === hk.length && F.cards(hk).every((p, i) => p === hk[i]), "one hookah card per item, in order");
+ok(!F.groupsFor("hookahs", hk).some(g => g.key === "colour"), "no Colour filter");
 // Kind keeps only what the Hookahs page lists (breaker, 2026-11-29): a hookah with no family, or an unticked one, is "full" to
 // kindOf, but the page lists neither, so the filter must not keep them either. Made-up rows beside a ticked one, through the
 // same list the page and the filters share (picks.js hookahsListed; app.js hands it to find.js as listed)

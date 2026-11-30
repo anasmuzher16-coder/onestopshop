@@ -132,7 +132,7 @@ if (MODE) {
     ok((await req(`/api/open-edit/${t3.sku}`, { method: "PUT", body: { name: "​⁠ㅤ­" } })).status === 400 && (await req(`/api/open-edit/${t3.sku}`, { method: "PUT", body: { name: "Zero​width" } })).status === 200 && (await req(`/api/open-edit/${t3.sku}`)).data.name === "Zerowidth", `${MODE}: zero-width characters are dropped from a name`); }
   // a hose's colour: picking another changes what the page shows, not just the panel
   { const r = await req(`/api/open-edit/${hoseC.sku}`, { method: "PUT", body: { colours: ["Teal"] } }), g2 = (await req(`/api/open-edit/${hoseC.sku}`)).data, after = (await catalog()).find(x => x.sku === hoseC.sku);
-    ok(r.status === 200 && JSON.stringify(g2.colours.map(c => c.name)) === '["Teal"]' && /Teal/.test(JSON.stringify(after)), `${MODE}: a hose's changed colour shows in the catalogue the page reads`, JSON.stringify(after)?.slice(0, 300)); }
+    ok(r.status === 200 && JSON.stringify(g2.colours.map(c => c.name)) === '["Teal"]' && !/Teal/.test(JSON.stringify(after)), `${MODE}: a colour saved through the API is kept, never shown in the catalogue the page reads (owner, 2026-11-30)`, JSON.stringify(after)?.slice(0, 300)); }
   // never a sample, never an unticked catalogue page: not even readable, and a price never switches one on
   for (const x of [sample, unticked]) {
     ok((await req(`/api/open-edit/${x.sku}`)).status === 404 && (await req(`/api/open-edit/${x.sku}`, { method: "PUT", body: { price_cents: 1234 } })).status === 404, `${MODE}: ${x.sample ? "a made-up sample" : "an unticked catalogue page"} cannot be edited openly (${x.sku})`);
@@ -150,7 +150,7 @@ if (MODE) {
   const sv = await req(`/api/open-edit/${t.sku}`, { method: "PUT", body: { name: t.name + " (counter)", colours: ["Black", { name: "Sea glass", hex: "#7FB8A4" }], stock: { counted: 3, seen: t.stock }, price_cents: 2750 } });
   ok(sv.status === 200 && sv.data.on_sale === true && sv.data.price_cents === 2750 && sv.data.stock === 3, `${MODE}: an open save fills everything in and puts the item on sale`, JSON.stringify(sv.data));
   const sp = (await catalog()).find(x => x.sku === t.sku);
-  ok(sp && sp.state === "sale" && sp.price === 27.5 && sp.stock === 3 && sp.name === t.name + " (counter)" && JSON.stringify(sp.details.colours) === '["Black","Sea glass"]', `${MODE}: the storefront shows it at once`, JSON.stringify(sp && { state: sp.state, price: sp.price, stock: sp.stock }));
+  ok(sp && sp.state === "sale" && sp.price === 27.5 && sp.stock === 3 && sp.name === t.name + " (counter)" && !("colours" in sp.details) && !/Sea glass/.test(JSON.stringify(sp)), `${MODE}: the storefront shows it at once, no colours`, JSON.stringify(sp && { state: sp.state, price: sp.price, stock: sp.stock }));
   const h = await history(t.sku), ch = h.changes.find(a => a.action === "product.info"), mv = h.moves.find(m => m.reason === "count");
   ok(ch && ACTOR.test(ch.actor) && JSON.parse(ch.after).price_cents === 2750 && JSON.parse(ch.after).active === 1 && mv && ACTOR.test(mv.actor), `${MODE}: the change and the count are logged as "preview (open)" with a visitor tag`, JSON.stringify(ch && ch.actor));
   ok(!(await row(t.sku)).needs, `${MODE}: the item leaves the needs-info list`);

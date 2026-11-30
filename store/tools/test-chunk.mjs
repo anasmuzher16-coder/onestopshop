@@ -142,7 +142,8 @@ if (process.env.PERSIST) {
     const webPage = await tagOf("/p/" + web.sku, "[data-stage] .shot__tag--tbd"), webCut = await p.evaluate(() => !!document.querySelector("[data-stage]:not(.tile--photo) > img.shot:not(.shot--photo)"));
     ok(webPage === "" && webCut, `an exact model's web photo is a cut-out with no tag: "${webPage}" ${webCut}`);
     const hoseCards = await (async () => { await p.goto(B + "/shop/hoses", { waitUntil: "load" }); await p.waitForTimeout(900); return p.evaluate(() => [...document.querySelectorAll("#main .card")].filter(c => /^OSS-12\d{4}$/.test(c.querySelector("[data-piece]")?.dataset.piece || "")).map(c => [c.querySelector("[data-piece]").dataset.piece, c.querySelector(".shot__tag--tbd")?.textContent || ""])); })();
-    ok(DRAWN.size > 0 && hoseCards.length === 21 && hoseCards.every(([s, t]) => t === (DRAWN.has(s) ? "" : "Photo to be replaced")),
+    ok(DRAWN.size > 0 && hoseCards.length === 33 &&   // every hose colour its own card (owner, 2026-11-30)
+      hoseCards.every(([s, t]) => t === (DRAWN.has(s) ? "" : "Photo to be replaced")),
       `every hose card is tagged until its drawn-bag photo is approved: ${hoseCards.filter(([, t]) => t === "Photo to be replaced").length}/${hoseCards.length} tagged`);
     const hosePage = await tagOf("/p/" + hose.sku, "[data-stage] .shot__tag--tbd");
     ok(hosePage === (DRAWN.has(hose.sku) ? "" : "Photo to be replaced"), `a hose's page is tagged until its drawn-bag photo is approved: "${hosePage}"`);
