@@ -15,6 +15,8 @@ const B3BOWLS = new Set(B3ROWS.filter(r => r[0].startsWith("OSS-13")).map(r => r
 // everything on the site now (allnow-2026-11-29.sql, owner 2026-11-29): batch 3's bowls (720 px quick cuts, no 1440), batch 2's 18
 // held hookah rows (new colours on two batch-3 cards, eight new cards), and the three Titanium rolls
 const ANROWS = SEED_FILES.filter(f => /\/allnow-/.test(f)).flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^INSERT OR IGNORE INTO products .* VALUES \('(OSS-1[34]\d{4})'.*?'((?:hookah|bowl)-[a-z0-9-]+)'/gm)].map(m => [m[1], m[2]]));
+// the owner's cobra hookah (cobra-sort-2026-11-30.sql): one new card, Price TBD, its photo cut from his picture, never tagged
+const CB = new Set(["OSS-140212"]);
 const AN = new Set(ANROWS.filter(r => r[0].startsWith("OSS-14")).map(r => r[0])), ANFAMS = new Set(ANROWS.filter(r => r[0].startsWith("OSS-14") && !B3FAMS.has(r[1])).map(r => r[1]));   // new cards only
 const ANBOWLS = new Set(ANROWS.filter(r => r[0].startsWith("OSS-13")).map(r => r[0])), ANBOWLFAMS = new Set(ANROWS.filter(r => r[0].startsWith("OSS-13")).map(r => r[1]));
 const BASES = ["hookah-cup-hookah-base", "hookah-tumbler-hookah-base"];
@@ -80,25 +82,26 @@ const coal = m.PRODUCTS.filter(p => p.cat === "charcoal"), heat = m.PRODUCTS.fil
 const acc = m.PRODUCTS.filter(p => p.acc), accBy = id => acc.filter(p => p.cat === id).length;
 // 68 listed charcoal items: 69 less OSS-9116, off the shop since drop-9116-2026-11-29.sql (owner: no 38 mm box)
 // + 3 Titanium single rolls (Price TBD, allnow)
-ok(m.PRODUCTS.length === 68 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size && m.CATEGORIES.length === ref.CATEGORIES.length + 4, `catalogue size ${m.PRODUCTS.length}/${68 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size}, sections ${m.CATEGORIES.length}`);
+ok(m.PRODUCTS.length === 68 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size + CB.size && m.CATEGORIES.length === ref.CATEGORIES.length + 4, `catalogue size ${m.PRODUCTS.length}/${68 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size + CB.size}, sections ${m.CATEGORIES.length}`);
 // the shop's own hookahs (2026-11-27, + the Drive folder's 75 colours in 57 cards on 2026-11-28, drive2-2026-11-28.sql): 102 colours
 // (101 in 78 hookah-... families, the blue Ace Rose in the Ace Rose's family), all
 // in Hookahs, Price TBD; the four Steamulations on the maker's photo, untagged; the other 98 on the shop's original photo, full
 // tile, tagged "to be replaced" (facts.photo_label 'replace') unless a hookah-clean or hookah-gen file has put its cleaned photo in; every hose carries the same tag; no approved or catalogue photo
 // ever does; the back office's notes never reach the storefront
 { const hk = m.PRODUCTS.filter(p => /^OSS-14\d{4}$/.test(p.sku)), fams = new Set(hk.map(p => p.family));
-  const clean = hk.filter(p => CLEANED.has(p.sku)), web = hk.filter(p => !p.facts.photo_label && !CLEANED.has(p.sku) && !B3.has(p.sku) && !AN.has(p.sku)), orig = hk.filter(p => p.facts.photo_label === "replace");
+  const clean = hk.filter(p => CLEANED.has(p.sku)), web = hk.filter(p => !p.facts.photo_label && !CLEANED.has(p.sku) && !B3.has(p.sku) && !AN.has(p.sku) && !CB.has(p.sku)), orig = hk.filter(p => p.facts.photo_label === "replace");
   // + "One stop batch 2": B3 colours in B3FAMS new cards (batch3-2026-11-29.sql), own cut-out photo, never tagged
   const b3 = hk.filter(p => B3.has(p.sku));
   ok(B3.size > 0 && b3.length === B3.size && b3.every(p => !p.facts.photo_label && !p.facts.photo_full && B3FAMS.has(p.family)), `the ${B3.size} batch-3 hookahs are on, untagged, in ${B3FAMS.size} cards: ${b3.length}`);
   ok(AN.size === 18 && ANFAMS.size === 8 && [...AN].every(s => hk.find(p => p.sku === s && !p.facts.photo_label && !p.facts.photo_full)), `the 18 held hookah rows are on, untagged, ${ANFAMS.size} new cards: ${AN.size}`);
-  ok(hk.length === 102 + B3.size + AN.size && fams.size === 79 + B3FAMS.size + ANFAMS.size && hk.every(p => (p.cat === "hookahs" || ((B3.has(p.sku) || AN.has(p.sku)) && BASES.includes(p.family) && p.cat === "bases")) && p.state === "tbd" && p.price === null && p.stock === 0 && (p.glass || (B3.has(p.sku) && p.family === "hookah-mazaya-travel-hookah-cup") || (AN.has(p.sku) && p.family === "hookah-tumbler-hookah-base")) && p.colour && p.facts.stamp === "shelf" && p.facts.photo === "own" && /^hookah\//.test(p.img) && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts) && !("photo_src" in p.facts) && p.height == null),
-    `${102 + B3.size + AN.size} shop hookahs, Price TBD, own photos, no internal notes: ${hk.length} in ${fams.size} families`);
+  ok(hk.length === 102 + B3.size + AN.size + CB.size && fams.size === 79 + B3FAMS.size + ANFAMS.size + CB.size && hk.every(p => (p.cat === "hookahs" || ((B3.has(p.sku) || AN.has(p.sku)) && BASES.includes(p.family) && p.cat === "bases")) && p.state === "tbd" && p.price === null && p.stock === 0 && (p.glass || (B3.has(p.sku) && p.family === "hookah-mazaya-travel-hookah-cup") || (AN.has(p.sku) && p.family === "hookah-tumbler-hookah-base")) && p.colour && p.facts.stamp === "shelf" && p.facts.photo === "own" && /^hookah\//.test(p.img) && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts) && !("photo_src" in p.facts) && p.height == null),
+    `${102 + B3.size + AN.size + CB.size} shop hookahs, Price TBD, own photos, no internal notes: ${hk.length} in ${fams.size} families`);
   ok(web.length === 4 && web.every(p => /^Steamulation /.test(p.name) && !p.facts.photo_full) && orig.length === 98 - CLEANED.size && orig.every(p => p.facts.photo_full === true),
     `4 Steamulations on the maker's photo, untagged; ${98 - CLEANED.size} originals full tile and tagged: ${web.length}/${orig.length}`);
+  ok([...CB].every(s => hk.find(p => p.sku === s && p.state === "tbd" && p.lead && !p.facts.photo_label && !p.facts.photo_full && /^hookah\/hookah-cobra-/.test(p.img))), "the cobra hookah is on, Price TBD, its own card, untagged");
   ok(CLEANED.size > 0 && clean.length === CLEANED.size && clean.every(p => !p.facts.photo_label && !p.facts.photo_full),
     `the ${CLEANED.size} cleaned shop photos carry no tag and are framed: ${clean.length}`);
-  ok(hk.filter(p => p.lead).length === 78 + B3FAMS.size + ANFAMS.size && hk.find(p => p.family === "ace-rose")?.lead === false, "one card per shop hookah family; the blue Rose is a chip on the red Rose's card");
+  ok(hk.filter(p => p.lead).length === 78 + B3FAMS.size + ANFAMS.size + CB.size && hk.find(p => p.family === "ace-rose")?.lead === false, "one card per shop hookah family; the blue Rose is a chip on the red Rose's card");
   for (const p of hk) for (const suf of ["", "-s"]) { const r = await fetch(B + `/img/pc/${p.img}${suf}.webp`); ok(r.status === 200, `photo ${p.img}${suf}.webp: ${r.status}`); }
   const hose = m.PRODUCTS.filter(p => /^hose-/.test(p.family || ""));
   // 33 hoses, every one with a photo: each carries the tag until its drawn-bag photo is approved (DRAWN); the light blue Starbuzz

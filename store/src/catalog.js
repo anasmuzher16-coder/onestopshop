@@ -76,18 +76,26 @@ function shownFacts(p) {
 // The storefront's copy of the catalogue. Reading the database costs a few tenths of a second on every page, so
 // pages and the catalogue module are served from a copy: this worker's memory (20 s), then the data centre's cache
 // (a day), then the database. A stale copy is still served at once while a fresh one is fetched behind it. Any change in the back office, and any order, drops the copy. Checkout never uses it: it reads the database.
+// Before a worker uses its copy it asks the database for the catalogue's version: the newest change-log line and the newest stock
+// move (two primary-key lookups, one small query). Every item edit writes the change log and every order a stock move, so a worker
+// holding a copy older than the last change reads the database again at once, instead of serving the old copy for up to 20 s
+// (owner, 2026-11-30: a price saved from the item panel must show on the very next page, whichever worker answers it). The Cache
+// API does nothing on workers.dev, where the demo runs, so the version lives in the database, not in the cache.
 const KEY = "https://catalogue.internal/v1", FRESH = 20e3, USABLE = 600e3;
-let mem = null, refreshing = null;
-async function refill(env) {
-  const cat = await loadCatalog(env.DB); mem = { at: Date.now(), cat };
-  try { await caches.default.put(KEY, new Response(JSON.stringify(cat), { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=86400", "X-At": String(mem.at) } })); } catch {}
+let mem = null, refreshing = null, dbRef = null;
+const version = async () => { try { const r = await dbRef.prepare("SELECT (SELECT MAX(id) FROM audit_log) AS a, (SELECT MAX(id) FROM stock_moves) AS m").first(); return `${r?.a ?? 0}-${r?.m ?? 0}`; } catch { return null; } };   // null: not known (a database blip), never read as "changed"
+async function refill(env, ver) {
+  dbRef = env.DB; if (ver === undefined) ver = await version();
+  const cat = await loadCatalog(env.DB); mem = { at: Date.now(), cat, ver };
+  try { await caches.default.put(KEY, new Response(JSON.stringify(cat), { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=86400", "X-At": String(mem.at), "X-Ver": ver } })); } catch {}
   return cat;
 }
 export async function shopCatalog(env, ctx) {
-  const now = Date.now();
+  dbRef = env.DB; const now = Date.now(), ver = await version();
+  if (mem && ver !== null && mem.ver !== ver) { mem = null; return refill(env, ver); }   // changed since this copy was read: the database, now
   if (mem && now - mem.at < FRESH) return mem.cat;
   if (mem && now - mem.at < USABLE) { // serve what we have, refresh behind it
-    if (!refreshing) { refreshing = refill(env).catch(() => {}).finally(() => { refreshing = null; }); if (ctx) ctx.waitUntil(refreshing); }
+    if (!refreshing) { refreshing = refill(env, ver).catch(() => {}).finally(() => { refreshing = null; }); if (ctx) ctx.waitUntil(refreshing); }
     return mem.cat;
   }
   // a worker that has just started: the data centre's copy (kept a day) answers at once, however old, and a fresh one
@@ -95,14 +103,23 @@ export async function shopCatalog(env, ctx) {
   try {
     const hit = await caches.default.match(KEY);
     if (hit) {
-      const cat = await hit.json(), at = +hit.headers.get("X-At") || 0; mem = { at, cat };
-      if (now - at >= FRESH && !refreshing) { refreshing = refill(env).catch(() => {}).finally(() => { refreshing = null; }); if (ctx) ctx.waitUntil(refreshing); }
+      const cat = await hit.json(), at = +hit.headers.get("X-At") || 0, hv = hit.headers.get("X-Ver") || "0";
+      if (ver !== null && hv !== ver) return refill(env, ver);   // the data centre's copy is older than the last change
+      mem = { at, cat, ver };
+      if (now - at >= FRESH && !refreshing) { refreshing = refill(env, ver).catch(() => {}).finally(() => { refreshing = null; }); if (ctx) ctx.waitUntil(refreshing); }
       return cat;
     }
   } catch {}
-  return refill(env);
+  return refill(env, ver);
 }
-export function dropCatalog(ctx) { mem = null; try { const d = caches.default.delete(KEY); if (ctx) ctx.waitUntil(d); } catch {} }
+// Returns a promise a caller may await (the item editors do, so the very next page is fresh); the work is kept alive either way.
+export function dropCatalog(ctx) {
+  mem = null;
+  try {
+    const d = caches.default.delete(KEY).catch(() => {});
+    if (ctx) ctx.waitUntil(d); return d;
+  } catch { return Promise.resolve(); }
+}
 
 export function toStorefront(cat) {
   const BOXES = {};

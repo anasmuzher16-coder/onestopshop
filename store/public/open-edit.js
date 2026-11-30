@@ -52,7 +52,7 @@ async function ensureBar() {
     <div class="oe-bar__row"><button class="btn oe-bar__edit" type="button" data-oe-open>Edit this item</button><a class="oe-bar__next" data-oe-next hidden href="/shop">Next item that needs info</a></div>
     <p class="oe-bar__said" role="status" data-oe-said></p>`;
   name.after(bar);
-  const saved = store.get("saved"); if (saved && typeof saved.msg === "string") { $("[data-oe-said]", bar).textContent = saved.msg; store.set("saved", null); }
+  const saved = store.get("saved"); if (saved && typeof saved.msg === "string") { $("[data-oe-said]", bar).textContent = saved.sku === sku ? saved.msg : `Previous item ${saved.sku}: ${saved.msg}`; store.set("saved", null); }   // after "Save and next" it names the item it was for
   const d = await load(sku); if (!bar.isConnected) return;
   if (!d) { $("[data-oe-need]", bar).textContent = "Could not load this item. Tap Edit this item to try again."; return; }   // the bar stays (no redraw), the button tries again
   if (!d.editable) { bar.remove(); return; }   // a made-up sample or anything else not editable here: no bar at all
@@ -130,6 +130,7 @@ document.addEventListener("click", e => {
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.name === "newcol" && sheet?.contains(e.target)) { e.preventDefault(); addColour(e.target.form); } });
 document.addEventListener("submit", async e => {
   const f = e.target.closest("[data-oe-form]"); if (!f) return; e.preventDefault();
+  if (f.dataset.busy === "1") return;   // a second tap while the first save is on its way never writes twice
   const sku = f.dataset.oeForm, then = e.submitter?.dataset.then || "stay";
   fail(f, ""); $$("[aria-invalid]", f).forEach(i => i.removeAttribute("aria-invalid"));
   const body = {}, name = f.name.value.trim(), stock = f.stock.value.trim(), price = f.price.value.trim().replace(/^\$\s*/, "").replace(/,/g, "");
@@ -154,19 +155,23 @@ document.addEventListener("submit", async e => {
   }
   const go = () => { if (then === "next" && f.dataset.next) { store.set("open", f.dataset.next); location.assign("/p/" + f.dataset.next); } else location.reload(); };
   if (!Object.keys(body).length) { if (then === "next") return go(); return fail(f, "Nothing changed yet."); }
-  const btns = $$("button[type=submit]", f); btns.forEach(b => b.disabled = true);
+  const btns = $$("button[type=submit]", f), label = e.submitter; f.dataset.busy = "1"; btns.forEach(b => b.disabled = true);
+  const was = label ? label.textContent : ""; if (label) label.textContent = "Saving...";
+  const unlock = () => { f.dataset.busy = ""; btns.forEach(b => b.disabled = false); if (label) label.textContent = was; };   // a failed save: his typed values stay as they are
   try {
     const r = await fetch("/api/open-edit/" + sku, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-OSS-Admin": "1" }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) {
       if (d.changed) { f.stock.dataset.seen = d.stock; f.stock.dataset.was = ""; f.stock.value = ""; $("#oe-stock-say", f).textContent = `On record now: ${d.stock}. Count again.`; }
-      btns.forEach(b => b.disabled = false); return fail(f, d.error || "That did not save. Try again.", d.changed ? f.stock : null);
+      unlock(); return fail(f, d.error || "That did not save. Try again.", d.changed ? f.stock : null);
     }
-    store.set("saved", { sku, msg: d.on_sale && body.price_cents ? `Saved. ${name} is on sale at $${(d.price_cents / 100).toFixed(2)}.` : "Saved. The page shows the change." });
+    store.set("saved", { sku, msg: body.price_cents && d.price_cents > 0 ? `Saved: $${(d.price_cents / 100).toFixed(2)}.${d.on_sale ? " It is on sale now." : ""}` : "Saved. The page shows the change." });
     go();
-  } catch { btns.forEach(b => b.disabled = false); fail(f, "That did not save. Check the connection and try again."); }
+  } catch { unlock(); fail(f, "No answer from the site (connection?). It may not have saved: check the price on the page, then save again if needed."); }
 });
 
+// back to a page the browser kept frozen mid-save (iOS Back after "Save and next"): load it fresh, never a stuck "Saving..."
+addEventListener("pageshow", e => { if (e.persisted && document.querySelector("[data-oe-form][data-busy='1']")) location.reload(); });
 if (SCOPE) {
   const main = $("#main");
   if (main) { new MutationObserver(() => { ensureBar(); }).observe(main, { childList: true, subtree: true }); ensureBar(); }

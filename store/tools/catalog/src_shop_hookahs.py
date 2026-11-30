@@ -33,7 +33,7 @@ EDITION = "Shop hookah photos on the counter, Google Drive 2026-11-27"
 RECEIVED = "2026-11-27"
 RULE = "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
 
-HEX = {"Smoky and natural wood": "#4a4038", "Clear with white print": "#dfe8ec", "Light blue": "#7fa7cf", "Turquoise": "#2ec4c0", "Grey": "#7a7a7a", "Silver Metallic": "#b8bcc0", "Gold Metallic": "#c9a54a", "White Matt": "#ecebe6", "Red": "#a3262a", "Black and gold": "#141414",
+HEX = {"Smoky and natural wood": "#4a4038", "Bronze and clear": "#8a7550", "Clear with white print": "#dfe8ec", "Light blue": "#7fa7cf", "Turquoise": "#2ec4c0", "Grey": "#7a7a7a", "Silver Metallic": "#b8bcc0", "Gold Metallic": "#c9a54a", "White Matt": "#ecebe6", "Red": "#a3262a", "Black and gold": "#141414",
        "Black and white": "#1f1b18", "Wood and blue": "#2f5fb0", "Wood and green": "#2f7a3a", "Purple and pink": "#6b3fa0",
        "Black and red": "#c8372d", "White and red": "#efefef", "Green and black": "#3f8f2a", "Blue and yellow": "#2f6fc0",
        "White and gold": "#efefef", "Black": "#141414", "Brown": "#7a4a22", "Silver and black": "#b8bcc0", "Silver and yellow": "#e3c52a",
@@ -440,7 +440,18 @@ HELD_SKU = {"PXL_20261129_003954438#Turquoise": "OSS-140162", "PXL_20261129_0039
             "PXL_20261129_003954438#Red": "OSS-140164", "PXL_20261129_003954438#Yellow": "OSS-140165",
             "PXL_20261129_003954438#Clear": "OSS-140166", "PXL_20261129_003954438#Grey": "OSS-140167"}
 CUT_HELD = {"PXL_20261129_003954438"}
-HOOKAHS = HOOKAHS + BATCH_2 + BATCH_3 + BATCH_HELD
+# The owner's picture (2026-11-30): a cobra statue standing round a clear glass skull base, black stem and tray, clay bowl.
+# Not photographed in the shop: the owner is not sure the shop has it, so it goes up Price TBD and flagged for the shop to
+# confirm (Jamal checks it in the shop the same day). The owner's product photo on white, cut (the white and the glass's
+# see-through white cleared, the statue kept solid: oss-work/pricing/tools/cut_white.py) and framed --kind hookah --glass.
+BATCH_OWNER = [
+    ("Hookah, cobra stand with skull base", "hookah-hookah-cobra-stand-with-skull-base", "the owner's picture",
+     [("owner-cobra-2026-11-30", "Bronze and clear", None)],
+     "confirm in shop: the owner is not sure the shop has it (from the owner's picture, not a shop photo); " + DESCRIBED, None),
+]
+HELD_SKU["owner-cobra-2026-11-30#Bronze and clear"] = "OSS-140212"
+CUT_HELD.add("owner-cobra-2026-11-30")
+HOOKAHS = HOOKAHS + BATCH_2 + BATCH_3 + BATCH_HELD + BATCH_OWNER
 # Group shots: one photo holding several items (each colour cut from its own region of it, outside the repo:
 # C:\dev\oss-work\allnow\tools\frame_all.py). photos_shop_hookahs.py never rebuilds these from the photo name: it keeps the
 # published files as they are.
@@ -523,7 +534,7 @@ def families():
             reason = why
             variants.append({"key": f"{fid}#{slug(colour)}", "photo_file": photo, "web": web, "clean": photo in CLEANED or photo in CUT_B3 or photo in GEN_B3 or photo in GEN_REPLACE_B3 or photo in CUT_HELD,
                              "gen": photo in CLEANED_GEN or photo in GEN_B3 or photo in GEN_REPLACE_B3, "cut": photo in CUT_B3 or photo in CLEANED_AUDIT2 or photo in CUT_HELD, "sku_pin": B3_SKU.get(f"{photo}#{colour}", B3_SKU.get(photo)) or HELD_SKU.get(f"{photo}#{colour}"),
-                             "colour": cell(colour, f"photo:{photo} (the shop's own photo)" + (f"; web:{web}" if web else "")),
+                             "colour": cell(colour, f"photo:{photo} (" + ("the owner's picture" if photo.startswith("owner-") else "the shop's own photo") + ")" + (f"; web:{web}" if web else "")),
                              "swatch_hex": cell(HEX[colour], f"rule: chip colour for '{colour}'"),
                              "confirm": cell(reason, RULE if reason else None),
                              "img": photo_name(name, colour)})

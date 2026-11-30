@@ -3,7 +3,7 @@ import { route, navigate, navInfo, spotHere, canGoBack, setQuery, setSpotAnchor,
 import { parsePostal, pack, quote, money, days, MAX_QTY, fuelOn, orderTotals, taxRate, taxLabel, localArea, localDue, localEta, FREE_LOCAL_CENTS, SHOP_HOURS } from "./rates.js";
 import { accountView, afterRender, rewardCents, rewardRow, rewardFlag, rewardGone } from "./account.js";
 import { visitSource } from "./source.js";   // where the visit came from, sent with the order (back office report)
-import { shelfOf, ticked, hookahsListed, heroPicks, orderable, cutOut, byTurns, distinct } from "./picks.js";
+import { shelfOf, ticked, hookahsListed, heroPicks, cutOut, byTurns, distinct } from "./picks.js";
 import * as find from "./find.js";
 import * as finder from "./search.js";
 import { shopBand, soonBand, openLine, nowInWindsor, h12, DAYS } from "./band.js";   // the section band, the same markup the Worker writes into the HTML
@@ -343,7 +343,7 @@ const shelfNow = c => { const l = SHELF.filter(p => p.cat === c.id), sale = l.fi
 let objs = null, slotN = 0;
 const fillSlots = () => (objs ||= import("./fx-objects.js")).then(({ OBJ }) => { for (const s of document.querySelectorAll(".soon__art[data-obj]:empty")) { const o = OBJ[s.dataset.obj]; if (o) s.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${o.replaceAll("ID", "soon" + (++slotN))}</svg>`; } }).catch(() => { objs = null; });   // a failed fetch is tried again on the next page
 function nowLedger() {
-  const now = CATEGORIES.map(shelfNow).filter(([, n]) => n).sort((a, b) => (b[2] > 0) - (a[2] > 0));   // sections with something to buy first; prices TBD last
+  const now = CATEGORIES.map(shelfNow).filter(([, n]) => n);   // the shop's section order, always: a price going in never moves a section (owner, 2026-11-30)
   return now.length ? `<nav class="soonnow" aria-labelledby="soonnow-h"><h2 class="soonnow__h" id="soonnow-h">On the shelf now</h2>
       <ul>${now.map(([c, n, sale]) => `<li><a href="/shop/${c.id}" data-tone="${c.tone}"><span class="soonnow__sw" aria-hidden="true"></span><span class="soonnow__n">${esc(c.name)}</span><span class="soonnow__c"><span class="num">${n}</span>${sale ? "" : ` ${TBD("Prices")}`}</span></a></li>`).join("")}</ul></nav>` : "";
 }
@@ -361,21 +361,22 @@ function soonShelf({ tone, obj, title = "Coming soon to the site.", lead }) {
 }
 const soonSection = c => soonShelf({ tone: c.tone, obj: c.id, lead: `Our ${SOON_NOUN[c.id] || c.name.toLowerCase()} are not online yet. Call the counter and we will check the shelf for you.` });
 function viewHome() {
-  // the first screen: what can be ordered leads, a "Price TBD" piece only fills in behind it (public/picks.js, the Worker preloads the same first one)
-  // Counter picks: the same rule, the pieces the first screen did not show, one from each section in turn; "Price TBD" hookahs
-  // only fill places nothing orderable can (design review, 2026-11-28). They show names, so a catalogue piece still waiting
-  // for its real name ("Hookah No. 26") is never one of them (design review, 2026-11-26)
+  // the first screen: fixed pieces whatever is priced (public/picks.js heroPicks, owner 2026-11-30; the Worker preloads the same first one)
+  // Counter picks: the pieces the first screen did not show, one from each section in turn, priced or not. They show names, so a
+  // catalogue piece still waiting for its real name ("Hookah No. 26") is never one of them (design review, 2026-11-26)
   const stars = heroPicks(PRODUCTS, 5);
-  // the section tiles: sections with something to order first (the big tile), "Price TBD" sections after; each shows a piece
-  // the first screen did not (design review, 2026-11-28: the same three photos ran hero, tiles and picks)
-  const tiles = CATEGORIES.map(shelfNow).filter(([, n]) => n).sort((a, b) => (b[2] > 0) - (a[2] > 0)).map(([c, n]) => {
-    const own = SHELF.filter(p => p.cat === c.id && !p.dark), lead = own.find(p => orderable(p) && cutOut(p) && !stars.includes(p)) || own.find(p => orderable(p) && cutOut(p)) || (c.id === "hookahs" && heroPicks(PRODUCTS.filter(p => p.cat === "hookahs"), 1)[0]) || own.find(p => p.img) || own[0];
+  // the section tiles: each shows a piece the first screen did not (design review, 2026-11-28: the same three photos ran hero, tiles and picks)
+  // Owner, 2026-11-30 (prices going in one by one through the item panel): nothing on the home page moves when an item gets its
+  // price. The tiles stay in the shop's section order and each shows its section's first cut-out piece the first screen did not,
+  // whether or not it is priced yet; the price shows on it as it does everywhere else.
+  const tiles = CATEGORIES.map(shelfNow).filter(([, n]) => n).map(([c, n]) => {
+    const own = SHELF.filter(p => p.cat === c.id && !p.dark), lead = own.find(p => cutOut(p) && !stars.includes(p)) || own.find(p => cutOut(p)) || own.find(p => p.img) || own[0];
     return [c, n, lead]; });
   const named = p => realName(p) && !stars.includes(p) && !tiles.some(t => t[2] === p) && !p.dark;
-  const picks = [...byTurns(distinct(SHELF.filter(p => named(p) && orderable(p) && cutOut(p)), [...stars, ...tiles.map(t => t[2])])), ...SHELF.filter(p => named(p) && orderable(p) && !cutOut(p)),
-    ...heroPicks(PRODUCTS, 40).filter(p => named(p) && !forSale(p)), ...SHELF.filter(p => named(p) && p.cat === "hookahs" && !forSale(p))].filter((p, i, l) => l.indexOf(p) === i).slice(0, 8);
+  const picks = [...byTurns(distinct(SHELF.filter(p => named(p) && cutOut(p) && !(p.details && p.details.tobacco)), [...stars, ...tiles.map(t => t[2])])), ...SHELF.filter(p => named(p) && !cutOut(p))]
+    .filter((p, i, l) => l.indexOf(p) === i).slice(0, 8);   // the same pieces whatever is priced (owner, 2026-11-30): one from each section in turn
   // the first action goes to the section of the first piece in the first screen, when that piece can be ordered
-  const go = (forSale(stars[0]) && catById[stars[0].cat]) || CATEGORIES.map(shelfNow).find(([, n, sale]) => n && sale)?.[0] || catById.hookahs;
+  const go = (stars[0] && catById[stars[0].cat]) || catById.hookahs;   // the first piece's section, priced or not (owner 2026-11-30: nothing moves as prices go in)
   const resin = SHELF.filter(p => p.dark && forSale(p));
   const SLABS = ["gilt", "cobalt", "ruby", "emerald", "teal"];
   const priceWord = p => p.state === "tbd" ? "price TBD" : whole(p.price);

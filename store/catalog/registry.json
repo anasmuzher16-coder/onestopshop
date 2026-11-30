@@ -18,7 +18,7 @@
   "11": 40,
   "12": 34,
   "13": 115,
-  "14": 212,
+  "14": 213,
   "15": 3
  },
  "skus": {
@@ -5315,6 +5315,13 @@
    "key": "hookah-ace-hookah-wood-spider-stem-smoky-fluted-base#smoky-and-natural-wood",
    "status": "active",
    "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-140212": {
+   "supplier": "shop-hookahs",
+   "key": "hookah-hookah-cobra-stand-with-skull-base#bronze-and-clear",
+   "status": "active",
+   "assigned": "2026-11-30",
    "pinned": true
   },
   "OSS-150002": {
