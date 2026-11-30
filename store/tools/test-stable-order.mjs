@@ -100,7 +100,7 @@ try {
   await p.route(`**/api/open-edit/${c}`, r => r.request().method() === "PUT" ? r.abort("internetdisconnected") : r.continue());
   await p.fill("#oe-price", "45.67"); await save.click();
   await p.waitForSelector("dialog[data-oe-sheet] [data-oe-err]:not([hidden])");
-  ok(/did not save/.test(await p.textContent("dialog[data-oe-sheet] [data-oe-err]")) && await p.inputValue("#oe-price") === "45.67" && await save.isEnabled(), "webkit: a failed save says so, keeps the typed price and lets him try again");
+  ok(/may not have saved/.test(await p.textContent("dialog[data-oe-sheet] [data-oe-err]")) && await p.inputValue("#oe-price") === "45.67" && await save.isEnabled(), "webkit: a failed save says so, keeps the typed price and lets him try again");
   ok((await hist(c)).length === hc && !((await rows()).find(r => r.sku === c).price_cents > 0), "webkit: nothing was written by the failed save");
   await p.unroute(`**/api/open-edit/${c}`);
   await Promise.all([p.waitForNavigation({ waitUntil: "load" }), save.click()]);
