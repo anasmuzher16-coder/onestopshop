@@ -16,7 +16,7 @@ for (const m of ["find.js", "search.js"]) { let e = null; try { await import(new
 const coal = PRODUCTS.filter(p => p.cat === "charcoal"), heat = PRODUCTS.filter(p => p.cat === "heat"), hk = PRODUCTS.filter(p => p.cat === "hookahs");
 const keys = F.groupsFor("charcoal", coal).map(g => g.key), hkeys = F.groupsFor("heat", heat).map(g => g.key);
 ok(["type", "shape", "brand"].every(k => keys.includes(k)), "Charcoal filters by type, shape and brand: " + keys);
-ok(hkeys.includes("type") && hkeys.includes("foil") && !hkeys.includes("shape") && F.apply("heat", heat, { type: ["foil"] }).length === 15, "Heat filters its foil and heat pieces, with no charcoal facets: " + hkeys);
+ok(hkeys.includes("type") && hkeys.includes("foil") && !hkeys.includes("shape") && F.apply("heat", heat, { type: ["foil"] }).length === 16, "Heat filters its foil and heat pieces, with no charcoal facets: " + hkeys);
 for (const g of F.groupsFor("heat", heat)) for (const [v] of F.optionsOf(g, heat)) ok(F.countFor("heat", heat, {}, g, v) === F.apply("heat", heat, { [g.key]: [v] }).length, `Heat count for ${g.key}=${v} is true`);
 // every option count is what you get when you pick it
 for (const g of F.groupsFor("charcoal", coal)) for (const [v] of F.optionsOf(g, coal)) {
@@ -121,7 +121,7 @@ if (b) try {
   ok(await p.locator(".fres.fres--quiet").count() > 0 && await p.locator(".fres:not(.fres--quiet)").count() === 0 && (await p.locator(".fres__n").first().textContent()).trim().length > 0, "with no filter, the count is said once (by the band) and kept for screen readers");
   await p.goto(B + "/shop/charcoal?type=roll", { waitUntil: "load" }); await p.waitForSelector("[data-fbar]");
   await p.goto(B + "/shop/heat?type=foil", { waitUntil: "load" }); await p.waitForSelector("[data-fbar]");
-  ok(new URL(p.url()).pathname === "/shop/heat" && !(await p.locator("[data-f-finder]").count()) && await p.locator(".grid--shop .card").count() === 15, "Heat keeps its foil filter and has no coal finder");
+  ok(new URL(p.url()).pathname === "/shop/heat" && !(await p.locator("[data-f-finder]").count()) && await p.locator(".grid--shop .card").count() === 16, "Heat keeps its foil filter (15 foil packs and the LT box, 2026-11-30) and has no coal finder");
   await p.goto(B + "/shop/charcoal", { waitUntil: "load" }); await p.waitForSelector("[data-f-finder]");
   await p.locator("[data-f-finder]").click(); await p.waitForSelector(".fsheet[open]"); await p.keyboard.press("Escape"); await p.waitForTimeout(400);
   ok(new URL(p.url()).pathname === "/shop/charcoal" && !new URL(p.url()).search && !(await p.locator(".fsheet[open]").count()), "the finder closes and leaves the address alone: " + p.url());

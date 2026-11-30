@@ -19,7 +19,7 @@
   "12": 34,
   "13": 115,
   "14": 212,
-  "15": 2
+  "15": 3
  },
  "skus": {
   "OSS-100001": {
@@ -5315,6 +5315,13 @@
    "key": "hookah-ace-hookah-wood-spider-stem-smoky-fluted-base#smoky-and-natural-wood",
    "status": "active",
    "assigned": "2026-11-29",
+   "pinned": true
+  },
+  "OSS-150002": {
+   "supplier": "shop-charcoal",
+   "key": "foil-shop-lt-aluminium-foil",
+   "status": "active",
+   "assigned": "2026-11-30",
    "pinned": true
   }
  }

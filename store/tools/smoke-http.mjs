@@ -72,7 +72,7 @@ const m = await import("data:text/javascript;base64," + Buffer.from(mod.t).toStr
 const ref = await import("../../site/catalog.js");
 const { SAMPLE_SKUS } = await import("../src/samples.js");
 // Every made-up sample is off since 2026-11-24 (owner: "Hide samples, show coming soon"). What is on view is the real stock:
-// 69 charcoal items on the shop's list + the Duracubes 72 box (Price TBD), 15 foil packs (Heat), 47 shisha flavours, 91 Ace colours (Price TBD): only the colours on pages the shop
+// 69 charcoal items on the shop's list + the Duracubes 72 box (Price TBD), 15 foil packs + the LT foil box (Price TBD, OSS-150002, 2026-11-30) (Heat), 47 shisha flavours, 91 Ace colours (Price TBD): only the colours on pages the shop
 // ticked (86 stamped, 5 with an unclear tick); the 205 on unticked pages are off view (owner, 2026-11-26: a tick means in the
 // shop, in stock; nothing is ordered in). Plus the 39 Ace accessories the shop ticked (Price TBD). All ten sections stay; the
 // ones left with nothing say "stock arriving soon".
@@ -80,7 +80,7 @@ const coal = m.PRODUCTS.filter(p => p.cat === "charcoal"), heat = m.PRODUCTS.fil
 const acc = m.PRODUCTS.filter(p => p.acc), accBy = id => acc.filter(p => p.cat === id).length;
 // 68 listed charcoal items: 69 less OSS-9116, off the shop since drop-9116-2026-11-29.sql (owner: no 38 mm box)
 // + 3 Titanium single rolls (Price TBD, allnow)
-ok(m.PRODUCTS.length === 68 + 3 + 1 + 15 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size && m.CATEGORIES.length === ref.CATEGORIES.length + 4, `catalogue size ${m.PRODUCTS.length}/${68 + 3 + 1 + 15 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size}, sections ${m.CATEGORIES.length}`);
+ok(m.PRODUCTS.length === 68 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size && m.CATEGORIES.length === ref.CATEGORIES.length + 4, `catalogue size ${m.PRODUCTS.length}/${68 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size}, sections ${m.CATEGORIES.length}`);
 // the shop's own hookahs (2026-11-27, + the Drive folder's 75 colours in 57 cards on 2026-11-28, drive2-2026-11-28.sql): 102 colours
 // (101 in 78 hookah-... families, the blue Ace Rose in the Ace Rose's family), all
 // in Hookahs, Price TBD; the four Steamulations on the maker's photo, untagged; the other 98 on the shop's original photo, full
@@ -139,10 +139,14 @@ ok(acc.every(p => p.state === "tbd" && p.price === null && p.stock === 0 && p.we
 ok(m.PRODUCTS.filter(p => p.cat === "shisha").every(p => p.details && p.details.tobacco === true), "every shisha carries its pay-at-the-counter rule itself (not only by its section)");
 // the menu order (owner, 2026-11-26): hookahs, shisha, charcoal, heat, then the parts
 ok(m.CATEGORIES.map(c => c.id).join(",") === "hookahs,shisha,charcoal,heat,bowls,hoses,bases,parts,cologne,misc", "menu order " + m.CATEGORIES.map(c => c.id).join(","));
-ok(foil.length === 15 && foil.every(p => p.state === "sale" && p.ship === "pickup_only" && p.weightTbd), "15 foil packs: on sale, pickup or local delivery while their weight is TBD");
+const lt = foil.find(p => p.sku === "OSS-150002"), soldFoil = foil.filter(p => p !== lt);
+ok(soldFoil.length === 15 && soldFoil.every(p => p.state === "sale" && p.ship === "pickup_only" && p.weightTbd), "15 foil packs: on sale, pickup or local delivery while their weight is TBD");
+// the owner's Drive folder 'One stop potential missed' (missed1-2026-11-30.sql): the LT foil box, Price TBD, not counted, its own photo, not charcoal
+ok(lt && lt.state === "tbd" && lt.price === null && lt.stock === 0 && lt.img === "shop/lt-aluminium-foil" && lt.facts.photo === "own" && !lt.details.charcoal && !("needs_confirm" in lt.facts) && !("confirm_why" in lt.facts),
+  "the LT foil box (OSS-150002) is in Heat, Price TBD, not counted, on its own photo, not charcoal, its Needs info note kept off the page: " + JSON.stringify(lt && { s: lt.state, p: lt.price, st: lt.stock, img: lt.img }));
 ok(!m.PRODUCTS.some(p => SAMPLE_SKUS.has(p.sku)) && SAMPLE_SKUS.size === 100 && !SAMPLE_SKUS.has("OSS-7009"), "no made-up sample is left in the catalogue (100 sample numbers, never 7009, the back office's next cologne; 98 are in this database, kept and switched off)");
 ok(ref.PRODUCTS.every(a => SAMPLE_SKUS.has(a.sku)), "every row of the mockup's sample file is in the samples list");
-ok(coal.length === 72 && ["OSS-9510", "OSS-9511", "OSS-9512"].every(s => coal.find(p => p.sku === s && p.state === "tbd" && !p.img)) && heat.length === 15 + 18 && foil.length === 15 && !heat.some(p => p.details.charcoal), `Charcoal holds the 68 listed charcoal items and the Duracubes 72 box; Heat holds the 15 foil packs, 18 accessories and no charcoal: ${coal.length}/${heat.length}`);
+ok(coal.length === 72 && ["OSS-9510", "OSS-9511", "OSS-9512"].every(s => coal.find(p => p.sku === s && p.state === "tbd" && !p.img)) && heat.length === 16 + 18 && foil.length === 16 && !heat.some(p => p.details.charcoal), `Charcoal holds the 68 listed charcoal items and the Duracubes 72 box; Heat holds the 15 foil packs, the LT foil box, 18 accessories and no charcoal: ${coal.length}/${heat.length}`);
 // the sections the samples leave empty: still there, answering 200, saying the stock is on its way and the phone, kept out of search
 const empty = m.CATEGORIES.filter(c => !m.PRODUCTS.some(p => p.cat === c.id)).map(c => c.id);
 ok(["cologne", "misc"].every(id => empty.includes(id)) && empty.length === 2, "two sections wait for their stock (Bases, Bowls, Hoses and Parts have Ace accessories since 2026-11-26): " + empty.join(","));

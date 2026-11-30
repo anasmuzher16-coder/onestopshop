@@ -1545,14 +1545,14 @@ class TestShopCharcoal(Base):
 
     def test_master_and_rebuild(self):
         C.validate_master(self.coal, self.reg)
-        self.assertEqual([v["sku"] for _, v in C.iter_variants(self.coal)], ["OSS-150001"])
+        self.assertEqual([v["sku"] for _, v in C.iter_variants(self.coal)], ["OSS-150001", "OSS-150002"])   # + the LT foil box (missed1, 2026-11-30)
         reg = copy.deepcopy(self.reg)
         m, retired = K.build_shop_charcoal(reg, "2099-01-01")
         C.carry_shop(self.coal, m)
         self.assertEqual((retired, C.dumps(m), reg), ([], C.dumps(self.coal), self.reg))
 
     def test_row_is_tbd_charcoal_pickup_only(self):
-        (r,) = K.desired_rows("shop-charcoal", self.coal)
+        (r,) = [r for r in K.desired_rows("shop-charcoal", self.coal) if r["sku"] == "OSS-150001"]
         s, f = r["shop"], json.loads(r["sup"]["facts_known"])
         self.assertEqual((s["name"], s["category_id"], s["price_cents"], s["stock"], s["active"], s["listed"], s["ship_class"], s["availability"]),
                          ("Duracubes Coconut Charcoal Cubes, 72 cubes", "charcoal", 0, 0, 0, 1, "pickup_only", "in_store_uncounted"))
@@ -1567,14 +1567,65 @@ class TestShopCharcoal(Base):
     def test_live_file_matches_and_adds_only(self):
         text = (C.CATALOG / "live" / "missing-items-2-2026-11-27.sql").read_text(encoding="utf-8")
         part1 = live_sections("missing-items-2-2026-11-27.sql")["shop-charcoal"].split("-- Two of the shop's hookahs")[0]   # part 2: hookah names
-        self.assertEqual(part1, K.seed_sql("shop-charcoal", self.coal))
+        # a frozen record of what ran live on 2026-11-27 (master c8f21b65...): never regenerated. Its OSS-150001 lines must still be
+        # what the seed writes for that row today; later rows of the master (OSS-150002, missed1-2026-11-30.sql) are not in it.
+        self.assertIn("master sha256 c8f21b65fdc15a99ebd35774e4f078f10808e449de87757a61eef172e945a8da", part1)
+        sweep = "UPDATE products SET availability = 'dropped' WHERE supplier_id"
+        rows = lambda t: [l for l in t.splitlines() if "'OSS-150001'" in l and not l.startswith(("--", sweep))]
+        self.assertTrue(rows(part1))
+        self.assertEqual(rows(part1), rows(K.seed_sql("shop-charcoal", self.coal)))
         self.assertNotIn("DELETE", chr(10).join(l for l in text.splitlines() if not l.startswith("--")))
 
     def test_apply_twice_is_stable(self):
         p1 = K.apply_supplier(self.con, "shop-charcoal", self.coal)
-        self.assertEqual(p1["added"], ["OSS-150001"])
+        self.assertEqual(p1["added"], ["OSS-150001", "OSS-150002"])
         p2 = K.apply_supplier(self.con, "shop-charcoal", self.coal)
         self.assertEqual((len(p2["added"]), len(p2["changed"]), len(p2["retired"])), (0, 0, 0))
+
+
+class TestMissed1(Base):
+    """The owner's Drive folder "One stop potential missed" (2026-11-30): its one product not on the site, the LT Aluminium Foil
+    box (OSS-150002, pinned), in Heat as foil (never charcoal), Price TBD, not counted, on its own cut-out photo, Needs info;
+    missed1-2026-11-30.sql adds only that row. The 38 mm Zanobia box in the folder is not added: the 2026-11-29 ruling retired
+    it (OSS-9116), so it stays retired and no new number is issued for it."""
+    LIVE = "missed1-2026-11-30.sql"
+
+    def test_row_is_tbd_foil_in_heat_with_its_photo(self):
+        coal = C.load_master("shop-charcoal")
+        (r,) = [r for r in K.desired_rows("shop-charcoal", coal) if r["sku"] == "OSS-150002"]
+        s, f = r["shop"], json.loads(r["sup"]["facts_known"])
+        self.assertEqual((s["name"], s["category_id"], s["price_cents"], s["stock"], s["active"], s["listed"], s["availability"], s["ship_class"]),
+                         ("LT Aluminium Foil", "heat", 0, 0, 0, 1, "in_store_uncounted", "standard"))   # foil can ship once weighed; weight unknown (1 g + weight_g null) keeps it pickup or local
+        self.assertTrue(r["sup"]["family"].startswith("foil-"))   # foil: never a charcoal row, wherever it is moved
+        self.assertEqual((f["photo"], f["brand"], f["material"], f["count"], f["weight_g"]), ("own", "LT", "Foil", None, None))
+        self.assertTrue(f["needs_confirm"] and f["confirm_why"])
+        self.assertTrue(self.reg["skus"]["OSS-150002"].get("pinned"))
+        self.assertEqual(self.reg["skus"]["OSS-9116"]["status"], "retired")   # the owner's 2026-11-29 ruling stands
+        from PIL import Image
+        for suf, size in (("", (720, 900)), ("-m", (540, 675)), ("-s", (360, 450))):
+            with Image.open(C.STORE / "public" / "img" / "pc" / (r["sup"]["img"] + suf + ".webp")) as im:
+                self.assertEqual((im.size, im.mode, im.getpixel((0, 0))[3]), (size, "RGBA", 0))
+
+    def test_live_file_matches_and_touches_only_its_row(self):
+        import live_missed1 as L
+        text = (C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8")
+        self.assertEqual(text, L.sql())
+        body = chr(10).join(l for l in text.splitlines() if not l.startswith("--"))
+        self.assertNotIn("DELETE", body)
+        self.assertNotIn("availability = 'dropped' WHERE", body)   # no whole-supplier sweep
+        self.assertEqual(set(re.findall(r"OSS-\d{4,}", body)), {"OSS-150002"})   # (the supplier row's block 'OSS-15NNNN' is not a SKU)
+        seeds = (C.STORE / "tools" / "seed-files.mjs").read_text(encoding="utf-8")
+        self.assertGreater(seeds.index(self.LIVE), seeds.index("allnow-2026-11-29.sql"))
+
+    def test_adds_one_row_and_a_second_run_changes_nothing(self):
+        self.con.executescript(K.seed_sql("charcoal-foil", C.load_master("charcoal-foil")))
+        before = {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, category_id FROM products")}
+        self.con.executescript((C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8"))
+        after = {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, category_id FROM products")}
+        self.assertEqual({s for s in after if before.get(s) != after[s]}, {"OSS-150002"})
+        self.assertEqual(after["OSS-150002"], (1, 0, 0, "heat"))   # on view, never a price
+        self.con.executescript((C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8"))
+        self.assertEqual(after, {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, category_id FROM products")})
 
 
 class TestTruthFixes(unittest.TestCase):

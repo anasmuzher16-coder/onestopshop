@@ -10,9 +10,9 @@
   {
    "id": "shop-charcoal-2026-11-27",
    "kind": "shop photos",
-   "file": "IMG_0524 (box on the shop's shelf)",
-   "sha256": "c9f56d7fad8477b2eac6ef925d6ff89821629ee8164340578493f729a16172d2",
-   "products": 1,
+   "file": "IMG_0524 (box on the shop's shelf); IMG_3878 (Drive 'One stop potential missed', 2026-11-30)",
+   "sha256": "77e9dc5885b6298bb156e870af0eecfd79a2d4acfc92485000bfe93d50a1e7a9",
+   "products": 2,
    "edition": "Shop photos of charcoal not on the shop's price list, Google Drive 2026-11-27",
    "received": "2026-11-27"
   }
@@ -21,7 +21,8 @@
   "owner 2026-11-27: every item the shop carries goes up, no skipping",
   "named only from the box; flagged to confirm in the back office",
   "in the shop, Price TBD, stock not counted; the shop fills price and stock in the item editor",
-  "charcoal: pickup or local delivery only, never shipped by a carrier"
+  "charcoal: pickup or local delivery only, never shipped by a carrier",
+  "owner's Drive folder 'One stop potential missed' (2026-11-30): every product in it on the site; a foil box goes in Heat (family foil-...), like the shop's listed foil"
  ],
  "families": [
   {
@@ -74,6 +75,86 @@
       "status": "ready",
       "large": true,
       "src": "photo:IMG_0524 (the shop's own photo, cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "foil-shop-lt-aluminium-foil",
+   "order": 1,
+   "category": "heat",
+   "name": {
+    "v": "LT Aluminium Foil",
+    "src": "photo:IMG_3878 (box print: LT (logo), PREMIUM QUALITY PRODUCT, Aluminium Foil); rule 2026-11-30 (owner's Drive folder 'One stop potential missed': every product in it on the site; named only from the box)"
+   },
+   "supplier_ref": {
+    "v": "LT (logo), PREMIUM QUALITY PRODUCT, Aluminium Foil",
+    "src": "photo:IMG_3878"
+   },
+   "facts": {
+    "brand": {
+     "v": "LT",
+     "src": "photo:IMG_3878 (box print: LT (logo), PREMIUM QUALITY PRODUCT, Aluminium Foil); rule 2026-11-30 (owner's Drive folder 'One stop potential missed': every product in it on the site; named only from the box)"
+    },
+    "count": {
+     "v": null,
+     "src": null
+    },
+    "material": {
+     "v": "Foil",
+     "src": "photo:IMG_3878 (box print: Aluminium Foil)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: from the owner's Drive folder 'One stop potential missed' (IMG_3878): the brand is read from the box's logo (the letters l and t); the sheet count, size and thickness are not printed on the front: check them and the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-150002",
+     "key": "foil-shop-lt-aluminium-foil",
+     "confirm": {
+      "v": "from the owner's Drive folder 'One stop potential missed' (IMG_3878): the brand is read from the box's logo (the letters l and t); the sheet count, size and thickness are not printed on the front: check them and the name",
+      "src": "rule 2026-11-30 (owner's Drive folder 'One stop potential missed': every product in it on the site; named only from the box)"
+     },
+     "photo": {
+      "img": "shop/lt-aluminium-foil",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_3878 (the box photo from the owner's Drive folder, cut out)"
      },
      "shop": {
       "price_cents": {

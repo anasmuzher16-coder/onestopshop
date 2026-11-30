@@ -217,21 +217,22 @@ def build_shop_charcoal(reg, day):
         for v in f.pop("variants_src"):
             live.add(v["key"])
             img = v.pop("img")
-            have = (pc / (img + ".webp")).exists()
-            f["variants"].append({"sku": C.sku_for(reg, "shop-charcoal", v["key"], day), "key": v["key"], "confirm": v["confirm"],
+            have = bool(img) and (pc / (img + ".webp")).exists()   # img None: no usable photo (Photo coming soon)
+            f["variants"].append({"sku": C.sku_for(reg, "shop-charcoal", v["key"], day, pinned=v.get("sku_pin")), "key": v["key"], "confirm": v["confirm"],
                                   "photo": {"img": img if have else None, "status": "ready" if have else "none",
                                             "large": have and (pc / (img + "-l.webp")).exists(),
-                                            "src": f"photo:{v['photo_file']} (the shop's own photo, cut out)" if have else None},
+                                            "src": (v.get("photo_src") or f"photo:{v['photo_file']} (the shop's own photo, cut out)") if have else None},
                                   "shop": C.blank_shop()})
     retired = C.retire_missing(reg, "shop-charcoal", live, day, "not in the shop's photos any more")
     m = {"schema": C.SCHEMA_ID, "supplier": SUPPLIER_META["shop-charcoal"],
-         "sources": [{"id": src_shop_charcoal.SRC_ID, "kind": "shop photos", "file": "IMG_0524 (box on the shop's shelf)",
-                      "sha256": C.sha256_text(json.dumps(src_shop_charcoal.BOXES, ensure_ascii=False)), "products": len(live),
+         "sources": [{"id": src_shop_charcoal.SRC_ID, "kind": "shop photos", "file": "IMG_0524 (box on the shop's shelf); IMG_3878 (Drive 'One stop potential missed', 2026-11-30)",
+                      "sha256": C.sha256_text(json.dumps([src_shop_charcoal.BOXES, src_shop_charcoal.MISSED1], ensure_ascii=False)), "products": len(live),
                       "edition": src_shop_charcoal.EDITION, "received": src_shop_charcoal.RECEIVED}],
          "rulings": ["owner 2026-11-27: every item the shop carries goes up, no skipping",
                      "named only from the box; flagged to confirm in the back office",
                      "in the shop, Price TBD, stock not counted; the shop fills price and stock in the item editor",
-                     "charcoal: pickup or local delivery only, never shipped by a carrier"],
+                     "charcoal: pickup or local delivery only, never shipped by a carrier",
+                     "owner's Drive folder 'One stop potential missed' (2026-11-30): every product in it on the site; a foil box goes in Heat (family foil-...), like the shop's listed foil"],
          "families": fams,
          "retired": {s: reg["skus"][s] for s in sorted(reg["skus"]) if reg["skus"][s]["supplier"] == "shop-charcoal" and reg["skus"][s]["status"] == "retired"}}
     return m, retired
@@ -629,8 +630,10 @@ def desired_rows(supplier: str, m):
                    "family": f["family_id"], "variant_label": "", "swatch_hex": None,
                    "img": v["photo"]["img"] or "", "img_lw": 1440 if v["photo"].get("large") else None, "height_cm": None,
                    "facts_known": json.dumps(facts, sort_keys=True, ensure_ascii=False)}
-            shopcols = {"name": shop["display_name"]["v"] or f["name"]["v"], "category_id": "charcoal",
-                        "price_cents": shop["price_cents"]["v"] or 0, "weight_g": 1, "box_id": "XS", "glass": 0, "ship_class": "pickup_only",
+            # a foil box (category heat, family foil-..., 2026-11-30) goes in Heat beside the shop's listed foil; weight unknown
+            charcoal = f.get("category", "charcoal") == "charcoal"
+            shopcols = {"name": shop["display_name"]["v"] or f["name"]["v"], "category_id": "charcoal" if charcoal else "heat",
+                        "price_cents": shop["price_cents"]["v"] or 0, "weight_g": 1, "box_id": "XS", "glass": 0, "ship_class": "pickup_only" if charcoal else "standard",   # foil can ship (owner 2026-11-23); pickup until its weight is known
                         "note": "", "stock": shop["stock"]["v"] or 0, "low_stock_at": 1,
                         "active": 1 if (shop["active"]["v"] and shop["price_cents"]["v"]) else 0,
                         "sort": 3500 + i, "availability": "in_store_uncounted", "listed": 1}

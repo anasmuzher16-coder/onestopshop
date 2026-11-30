@@ -172,7 +172,7 @@ const lost = orders.filter(o => o.status === "pending" && !["awaiting", "pay_at_
 const cat = await (await fetch(B + "/api/catalog")).json(), coal = cat.products.filter(p => p.category_id === "charcoal" && JSON.parse(p.details).charcoal === true), foilFeed = cat.products.filter(p => p.category_id === "heat" && /foil/i.test(p.name));
 const coalSku = "OSS-9104", c0 = await stockOf(coalSku);
 ok(coal.length === 70 && coal.every(p => p.ship_class === "pickup_only"), "the Charcoal section holds the shop's 69 listed charcoal items and the Duracubes 72 box (OSS-150001, Price TBD), all pickup or local delivery only: " + coal.length);
-ok(foilFeed.length === 15 && foilFeed.every(p => p.for_sale), "and Heat its 15 foil packs (since 2026-11-24): " + foilFeed.length);
+ok(foilFeed.length === 16 && foilFeed.every(p => p.for_sale === (p.sku !== "OSS-150002")), "and Heat its 15 foil packs (since 2026-11-24) and the LT foil box, Price TBD, not for sale (OSS-150002, 2026-11-30): " + foilFeed.length);
 // the Heat pieces hidden when charcoal moved in are made-up samples: kept in Heat in the database, shippable and not charcoal,
 // and switched off with every other sample (owner, 2026-11-24: "Hide samples, show coming soon"), so the shop never shows them
 { const all = (await (await fetch(B + "/api/admin/products", { headers: { Cookie: cookie } })).json()).products, back = all.filter(p => /^OSS-40\d\d$/.test(p.sku));

@@ -96,6 +96,8 @@ export const SEED_FILES = [
   "catalog/live/photos7-2026-11-29.sql",         // run twice: proves it is safe twice
   "catalog/live/allnow-2026-11-29.sql",          // every item on the site now (owner): batch 3's bowls, batch 2's held items, four Ace rows on the shop's photo, the Titanium rolls; Price TBD
   "catalog/live/allnow-2026-11-29.sql",          // run twice: proves it is safe twice
+  "catalog/live/missed1-2026-11-30.sql",         // the owner's Drive folder "One stop potential missed": the LT foil box (OSS-150002), Heat, Price TBD; new row only
+  "catalog/live/missed1-2026-11-30.sql",         // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 
