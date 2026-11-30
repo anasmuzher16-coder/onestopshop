@@ -11,8 +11,8 @@
    "id": "shop-hookahs-2026-11-27",
    "kind": "shop photos",
    "file": "IMG_0670..IMG_0715 (hookahs on the counter) + the 2026-11-28 batch (IMG_0672..IMG_0759, PXL_20261128_*, standing) + the One stop batch 2 folder (PXL_20261128_23*, PXL_20261129_*, standing)",
-   "sha256": "00240173e9a5a2dbff00b1e621f057fea8e3b1cfdd89cd6beb11f7388cf5e350",
-   "products": 211,
+   "sha256": "21b84b58e493591f783e550a732b6b2bd76ea5fc3f014afa2e21be90a36b93f1",
+   "products": 212,
    "edition": "Shop hookah photos on the counter, Google Drive 2026-11-27",
    "received": "2026-11-27"
   }
@@ -15698,6 +15698,86 @@
       "status": "shop",
       "large": false,
       "src": "photo:PXL_20261129_003954438 (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "hookah-hookah-cobra-stand-with-skull-base",
+   "order": 169,
+   "category": "hookahs",
+   "name": {
+    "v": "Hookah, cobra stand with skull base",
+    "src": "photo:owner-cobra-2026-11-30 (the owner's picture); rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+   },
+   "supplier_ref": {
+    "v": "Hookah, cobra stand with skull base (the owner's picture)",
+    "src": "photo:owner-cobra-2026-11-30"
+   },
+   "facts": {
+    "group": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: confirm in shop: the owner is not sure the shop has it (from the owner's picture, not a shop photo); named by what the photo shows (no brand or model readable on the piece): give it its real name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-140212",
+     "key": "hookah-hookah-cobra-stand-with-skull-base#bronze-and-clear",
+     "swatch_hex": {
+      "v": "#8a7550",
+      "src": "rule: chip colour for 'Bronze and clear'"
+     },
+     "colour": {
+      "v": "Bronze and clear",
+      "src": "photo:owner-cobra-2026-11-30 (the owner's picture)"
+     },
+     "confirm": {
+      "v": "confirm in shop: the owner is not sure the shop has it (from the owner's picture, not a shop photo); named by what the photo shows (no brand or model readable on the piece): give it its real name",
+      "src": "rule 2026-11-27 (owner: put the photographed hookahs on the site with their original photos; the shop fills the details)"
+     },
+     "photo": {
+      "img": "hookah/hookah-cobra-stand-with-skull-base-bronze-and-clear",
+      "status": "shop",
+      "large": false,
+      "src": "photo:owner-cobra-2026-11-30 (the owner's product picture on white, not a shop photo: cut out, oss-work/pricing/tools/cut_white.py, framed --kind hookah --glass)"
      },
      "shop": {
       "price_cents": {
