@@ -135,9 +135,7 @@ export const joinColours = names => names.length < 2 ? names[0] || "" : names.sl
 // What an item on view still needs from the shop before it reads complete: its price, its colours (Ace catalogue items),
 // its shelf count, and a check of its name and length when the catalogue marked it unsure (facts needs_confirm: the shop's
 // own hoses matched to the recording by best guess, 2026-11-27) until the shop ticks it checked in the item editor.
-// Its weight only where a missing weight blocks something: an item the catalogue says ships (facts fulfilment "ships": foil)
-// whose weight is still unknown cannot be sent by a carrier until it is weighed. Charcoal never ships, so never asks; nor does an
-// item with no shipping promise yet (an unpriced Ace piece asks for its price first), so the list does not fill with weights.
+// Never its weight (owner, 2026-11-30, below).
 // Shown as the "Needs info" list in the back office, in the order the list is in.
 export function needsInfo(p) {
   let f = {}, d = {}; try { f = JSON.parse(p.facts_known || "{}") || {}; } catch {} try { d = JSON.parse(p.details || "{}") || {}; } catch {}
@@ -146,8 +144,9 @@ export function needsInfo(p) {
   if (!onView) return [];
   return [!(p.price_cents > 0) && "price", ace && !(Array.isArray(d.colours) && d.colours.length) && !(String(p.family || "").startsWith("ace-") && d.colour) && "colours", ["in_store_uncounted", "special_order"].includes(p.availability) && "stock",
     f.needs_confirm === true && d.checked !== true && "check",
-    "length" in f && !f.length && !(typeof d.length === "string" && d.length) && "length",   // a hose whose length is not known yet
-    f.fulfilment === "ships" && weightUnknown(p) && !isCharcoalRow(p) && d.charcoal !== true && "weight"].filter(Boolean);
+    "length" in f && !f.length && !(typeof d.length === "string" && d.length) && "length"].filter(Boolean);   // a hose whose length is not known yet
+  // never its weight (owner, 2026-11-30: "weights will not be added"): an item missing only its weight reads as done. A weight can
+  // still be typed in the item editor; until it is, an item that ships stays pickup or local only (src/catalog.js weightUnknown).
 }
 
 // A row that is one colour of a family (an Ace hookah, or one of the shop's own hoses, bowls or hookahs): its colours name that

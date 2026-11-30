@@ -302,10 +302,10 @@ async function route(request, env, ctx) {
         return new Response(request.method === "HEAD" ? null : v.feed.body, { headers: head });
       }
       if (path === "/api/admin/loyalty") return await loyaltyAdmin(request, env, url, async (r, e) => { const s = await signedIn(r, e); return s?.owner ? s : openScope(e) === "all" ? { actor: s ? `${await openActor(e, r)} (${s.actor})` : await openActor(e, r) } : null; });   // the points program is the owner's setting, never staff
-      if (path.startsWith("/api/admin/")) { const r = await admin(request, env, url); if (request.method !== "GET" && r.ok) { dropCatalog(ctx); ctx.waitUntil(stockAlerts(env, url.origin)); } return r; } // a change in the back office shows in the shop at once; anything back in stock emails whoever asked
+      if (path.startsWith("/api/admin/")) { const r = await admin(request, env, url); if (request.method !== "GET" && r.ok) { await dropCatalog(ctx); ctx.waitUntil(stockAlerts(env, url.origin)); } return r; } // a change in the back office shows in the shop at once; anything back in stock emails whoever asked
       // the preview's open edit from an item's page (src/preview.js): a 404 unless PREVIEW_OPEN_EDIT is set; a save shows in the shop at once, as a back office one does.
       // No back-in-stock emails are sent from an open save (breaker, 2026-11-27: a stranger would choose the name in their subject line).
-      if (path.startsWith("/api/open-edit/") && openScope(env)) { const r = await openEdit(request, env, url, new Set((await shopCatalog(env, ctx)).products.map(p => p.sku))); if (request.method !== "GET" && r.ok) dropCatalog(ctx); return r; }
+      if (path.startsWith("/api/open-edit/") && openScope(env)) { const r = await openEdit(request, env, url, new Set((await shopCatalog(env, ctx)).products.map(p => p.sku))); if (request.method !== "GET" && r.ok) await dropCatalog(ctx); return r; }
       if (path.startsWith("/api/account/")) return await accountRoute(request, env, url);
       if (path === "/api/orders") { if (request.method !== "POST") return json({ error: "Method not allowed" }, 405); const r = await placeOrder(request, env, url); if (r.ok) dropCatalog(ctx); return r; }
       if (path === "/api/order-status") return await orderStatus(request, env, url);   // the customer's own status link (checkout.js)

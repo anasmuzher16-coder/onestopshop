@@ -41,9 +41,10 @@ const hoseC = rows.find(x => x.family?.startsWith("hose-") && x.needs?.includes(
 const hoseL = rows.find(x => x.family?.startsWith("hose-") && x.needs?.includes("length") && onShop.has(x.sku) && x.sku !== hoseC?.sku);
 const unticked = rows.find(x => x.catalogue && !onShop.has(x.sku) && !x.sample && x.availability !== "dropped");
 const coal = rows.find(x => x.category_id === "charcoal" && /"charcoal":true/.test(x.details || "") && onShop.has(x.sku));
-// weight (2026-11-27): foil is on sale but its pack weight is unknown, so it needs its weight; two packs, one for the API, one for the page
-const [wf1, wf2] = rows.filter(x => /^foil-/.test(x.family || "") && x.needs?.includes("weight") && onShop.has(x.sku));
-ok(wf1 && wf2 && !rows.some(x => x.needs?.includes("weight") && (x.category_id === "charcoal" || /^charcoal-/.test(x.family || "") || /"charcoal":true/.test(x.details || ""))), "weight: foil needs its weight; charcoal never does", JSON.stringify({ wf1: wf1?.sku, wf2: wf2?.sku }));
+// weight (2026-11-27): foil's pack weight is unknown; two packs, one for the API, one for the page. Owner 2026-11-30: "weights will
+// not be added", so no item ever needs its weight to read as done (a weight can still be typed)
+const [wf1, wf2] = rows.filter(x => /^foil-/.test(x.family || "") && !(x.weight_known_g > 0) && onShop.has(x.sku));
+ok(wf1 && wf2 && !rows.some(x => x.needs?.includes("weight")), "weight: foil has no weight yet; no item needs a weight", JSON.stringify({ wf1: wf1?.sku, wf2: wf2?.sku }));
 ok(hoseC && hoseL, "hose test items found", JSON.stringify({ hoseC: hoseC?.sku, hoseL: hoseL?.sku }));
 ok(t && t2 && t3 && sample && unticked && coal, "test items found", JSON.stringify({ t: t?.sku, t2: t2?.sku, sample: sample?.sku, unticked: unticked?.sku, coal: coal?.sku }));
 const history = async sku => (await req(`/api/admin/products/${sku}/history`, { cookie: OWNER })).data;
@@ -58,7 +59,7 @@ if (!MODE) {
   ok((await req(`/api/open-edit/${t.sku}`, { method: "PUT", body: { price_cents: 999 }, cookie: OWNER })).status === 404, "off: /api/open-edit refuses even the signed-in owner");
   for (const p of WALL) ok((await req("/api/admin" + p)).status === 401, "off: " + p + " needs sign-in");
   ok((await req(`/api/admin/products/${t.sku}/info`, { method: "PUT", body: { price_cents: 999 } })).status === 401 && (await req("/api/admin/loyalty")).status === 401, "off: the item editor and the points settings need sign-in");
-  ok((await req(`/api/open-edit/${wf1.sku}`, { method: "PUT", body: { weight: "1.2 kg" } })).status === 404 && (await row(wf1.sku)).weight_g === wf1.weight_g && (await row(wf1.sku)).needs?.includes("weight"), "off: a weight cannot be set openly");
+  ok((await req(`/api/open-edit/${wf1.sku}`, { method: "PUT", body: { weight: "1.2 kg" } })).status === 404 && (await row(wf1.sku)).weight_g === wf1.weight_g, "off: a weight cannot be set openly");
   const same = await row(t.sku); ok(same.price_cents === t.price_cents && same.active === t.active && same.name === t.name, "off: nothing was written");
 }
 
@@ -104,7 +105,7 @@ if (MODE) {
   }
   // weight: typed as the shop thinks it, stored as whole grams; it makes foil's weight known, so it is no longer weight TBD
   { const wg = (await req(`/api/open-edit/${wf1.sku}`)).data;
-    ok(wg.weight_g === null && wg.needs.includes("weight") && !wg.charcoal, `${MODE}: foil reads no weight and needs one`, JSON.stringify(wg));
+    ok(wg.weight_g === null && !wg.needs.includes("weight") && !wg.charcoal, `${MODE}: foil reads no weight and never asks for one`, JSON.stringify(wg));
     ok((await req(`/api/open-edit/${t.sku}`)).data.needs.every(k => k !== "weight"), `${MODE}: an unpriced catalogue piece does not ask for its weight`);
     for (const bad of ["0 g", "0 kg", "30.001 kg", "30001 g", "250.5 g", "1.2345 kg", "-1 kg", "12", "abc", "1,2 kg", "", 250, null, { g: 250 }, "1".repeat(30) + " g"])
       ok((await req(`/api/open-edit/${wf1.sku}`, { method: "PUT", body: { weight: bad } })).status === 400, `${MODE}: bad weight refused: ${JSON.stringify(bad).slice(0, 16)}`);
@@ -233,7 +234,7 @@ try {
         await p.waitForSelector("body[data-route]", { state: "attached" }); await p.waitForTimeout(600);
         ok(await p.locator(".pdp__name").innerText() === "Counter tray" && /\$19\.50|\$19\.5\b/.test(await p.locator(".pdp__price").innerText().catch(() => "")) && await p.locator("[data-add]").count() >= 1 && await p.locator(".pdp__avail").count() === 0, `${MODE}: after Save the page shows the new name and price, and Add to cart`, await p.locator("#main").innerText().then(s => s.slice(0, 300)));
         await p.locator("[data-oe-said]").waitFor({ timeout: 5000 }).catch(() => {});
-        ok(/on sale at \$19\.50/.test(await p.locator("[data-oe-said]").innerText().catch(() => "")), `${MODE}: the page says it saved and is on sale`);
+        ok(/Saved: \$19\.50\. It is on sale now\./.test(await p.locator("[data-oe-said]").innerText().catch(() => "")), `${MODE}: the page says it saved and is on sale`);
         const d = (await req(`/api/open-edit/${t2.sku}`)).data; ok(d.stock === 6 && d.counted && JSON.stringify(d.colours.map(c => c.name).sort()) === '["Gold","Smoke teal"]', `${MODE}: colours and count saved from the page`, JSON.stringify(d.colours));
         if (SHOTS) await p.screenshot({ path: join(SHOTS, `item-saved-${w}.png`) });
         // walk the needs-info list from the page
@@ -266,11 +267,11 @@ try {
       ok(!p.errs.length, `${MODE}: no page errors on a hose`, p.errs.join(" | ")); await c.close(); }
     { // a foil page at phone width: the Weight field with its g / kg unit, typed and saved through the page
       const { c, p } = await page(390, 844); await go(p, `/p/${wf2.sku}`);
-      await p.waitForFunction(() => /weight/.test(document.querySelector("[data-oe-need]")?.textContent || ""), null, { timeout: 8000 });
+      await p.waitForFunction(() => /Needs|Everything/.test(document.querySelector("[data-oe-need]")?.textContent || ""), null, { timeout: 8000 });
       await p.locator("[data-oe-open]").click(); const sh = p.locator("dialog[data-oe-sheet][open]"); await sh.waitFor({ timeout: 5000 });
       const wi = p.locator("#oe-weight"), units = sh.locator("input[name=wunit]"), ub = await sh.locator(".oe__unit label").first().boundingBox(), wb = await wi.boundingBox();
       ok(await wi.count() === 1 && await p.getAttribute("#oe-weight", "inputmode") === "decimal" && await units.count() === 2 && await sh.locator("input[name=wunit][value=g]").isChecked() && ub.height >= 44 && wb.width > 150, `${MODE}: the Weight field, a number keyboard, g and kg big enough to tap`, JSON.stringify({ ub, wb }));
-      ok(/Needed before it can ship/.test(await sh.innerText()), `${MODE}: the panel says why foil needs its weight`);
+      ok(!/Needed before it can ship/.test(await sh.innerText()) && /Weigh the item on its own/.test(await sh.innerText()), `${MODE}: the panel never says a weight is needed (owner 2026-11-30)`);
       await sh.locator(".oe__unit label", { hasText: "kg" }).click(); await p.fill("#oe-weight", "0.25");
       await wi.scrollIntoViewIfNeeded(); if (SHOTS) await p.screenshot({ path: join(SHOTS, "foil-weight-390.png") });
       await Promise.all([p.waitForNavigation({ waitUntil: "domcontentloaded" }), sh.locator('button[data-then="stay"]').click()]);

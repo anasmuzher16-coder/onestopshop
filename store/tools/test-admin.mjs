@@ -157,8 +157,9 @@ if (paid) {
     ok(h3 && h3.facts.length === "66.5 inches" && !("length" in h3.details) && c3 && !("checked" in c3.details), "the storefront shows the typed length; the check tick never leaves the back office"); }
   // weight (2026-11-27): typed as the shop thinks it ("250 g", "1.2 kg"), stored as whole grams in products.weight_g, the weight
   // rates and checkout read. It asks for a weight only where a missing one blocks shipping (foil), never for charcoal; staff may set it.
-  { const prods = (await call("/products")).data.products, needW = prods.filter(x => x.needs?.includes("weight"));
-    ok(needW.length >= 15 && needW.every(x => /^foil-/.test(x.family || "")), "only items that ship but have no weight yet (the foil) ask for one: " + needW.length);
+  // Owner 2026-11-30: "weights will not be added": no item asks for one (an item missing only its weight reads as done)
+  { const prods = (await call("/products")).data.products, needW = prods.filter(x => /^foil-/.test(x.family || "") && !(x.weight_known_g > 0));
+    ok(needW.length >= 15 && !prods.some(x => x.needs?.includes("weight")), "the foil has no weight yet, and no item asks for one: " + needW.length);
     ok(!prods.some(x => x.needs?.includes("weight") && (x.category_id === "charcoal" || /^charcoal-/.test(x.family || ""))) && !prods.find(x => x.sku === t.sku).needs?.includes("weight") && !prods.find(x => x.sku === hk.sku).needs?.includes("weight"), "charcoal, a priced accessory and a hookah are not on the list for a weight");
     const wf = needW[0], wn = prods.filter(x => x.needs).length;
     ok(!("weight_known_g" in wf) && prods.find(x => x.sku === "OSS-1001")?.weight_known_g > 0, "the list says the known weight, never an import's placeholder");
@@ -168,7 +169,7 @@ if (paid) {
     cookie = ""; const sl2 = await call("/login", { method: "POST", body: { name: sname, pin: "593024" } }); cookie = (sl2.r.headers.get("set-cookie") || "").split(";")[0];
     const sw = await info(wf.sku, { weight: "0.5 kg" }), wr = await row(wf.sku);
     ok(sw.status === 200 && wr.weight_g === 500 && wr.weight_known_g === 500 && JSON.parse(wr.details).weighed === true && !wr.needs, "staff set a weight in kilograms: stored as 500 g, off the needs list: " + JSON.stringify({ g: wr.weight_g, needs: wr.needs }));
-    ok((await call("/products")).data.products.filter(x => x.needs).length === wn - 1, "the needs-info count drops by one");
+    ok((await call("/products")).data.products.filter(x => x.needs).length === wn, "a weight never changes the needs-info count (owner 2026-11-30: weights are not a need)");
     const wh = (await call(`/products/${wf.sku}/history`)).data.changes.find(a => a.action === "product.info");
     ok(wh && wh.actor.startsWith(sname) && JSON.parse(wh.after).weight_g === 500 && JSON.parse(wh.before).weight_g === wf.weight_g, "the weight change is logged with the staff member's name: " + (wh && wh.after));
     await call("/logout", { method: "POST", body: {} }); cookie = ownerCookie;

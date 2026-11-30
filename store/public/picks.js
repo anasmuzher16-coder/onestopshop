@@ -1,8 +1,7 @@
 // Which pieces stand in the home page's first screen. The page and the Worker both use this, so the picture the
 // Worker tells the browser to fetch early is always the one the page shows first.
-// Something a shopper can order leads (design review, 2026-11-28: the hero was five "Price TBD" hookahs nobody could buy):
-// priced, in-stock pieces with a cut-out photo first, hookahs among them first, then one from each other section in turn so the
-// row is never five tins of one thing. Shisha (details.tobacco) is never in the first screen: tobacco promotion rules are
+// (Was, design review 2026-11-28: something a shopper can order leads. Owner 2026-11-30: fixed pieces instead, see heroPicks.)
+// One from each section in turn so the row is never five tins of one thing. Shisha (details.tobacco) is never in the first screen: tobacco promotion rules are
 // not checked yet (docs/SHIPPING.md), so the hero stays with charcoal and foil; shisha is still listed everywhere else.
 // A "Price TBD" hookah (one per family, its own photo, the shop's ticked ones first) only fills a place the orderable pieces
 // cannot, and never leads.
@@ -32,9 +31,12 @@ export function distinct(list, taken = []) {
   return [...first, ...rest];
 }
 const ownHookah = p => p.cat === "hookahs" && (p.family ? p.facts.photo === "own" : true);
+// Owner, 2026-11-30: while the shop's prices go in one by one, the storefront must not shuffle. The first screen no longer leads with
+// whatever is priced: it is the same pieces whatever has a price, in the shop's own order (a hookah first, the shop's ticked
+// ones before the rest, then one piece from each other section in turn, shisha never). A price going in only changes the
+// sticker on a piece, never which pieces stand here or where.
 export function heroPicks(products, n = 5) {
-  const shelf = shelfOf(products).filter(cutOut), hk = shelf.filter(ownHookah);
-  const hkSale = hk.filter(orderable), hkWait = hk.filter(p => !orderable(p) && p.family);
-  return [...hkSale.filter(ticked), ...hkSale.filter(p => !ticked(p)), ...byTurns(distinct(shelf.filter(p => p.cat !== "hookahs" && orderable(p) && !(p.details && p.details.tobacco)))),
-    ...hkWait.filter(ticked), ...hkWait.filter(p => !ticked(p))].slice(0, n);
+  const shelf = shelfOf(products).filter(cutOut), hk = shelf.filter(p => ownHookah(p) && (p.family || ticked(p)));
+  const rest = shelf.filter(p => p.cat !== "hookahs" && !(p.details && p.details.tobacco));
+  return byTurns(distinct([...hk.filter(ticked), ...hk.filter(p => !ticked(p)), ...rest])).slice(0, n);
 }
