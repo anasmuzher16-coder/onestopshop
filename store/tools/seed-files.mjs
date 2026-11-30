@@ -100,6 +100,10 @@ export const SEED_FILES = [
   "catalog/live/cobra-sort-2026-11-30.sql",      // run twice: proves it is safe twice
   "catalog/live/missed1-2026-11-30.sql",         // the owner's Drive folder "One stop potential missed": the LT foil box (OSS-150002), Heat, Price TBD; new row only
   "catalog/live/missed1-2026-11-30.sql",         // run twice: proves it is safe twice
+  "catalog/live/count-9117-2026-11-30.sql",      // OSS-9117 Sultana: the box prints '33MM x 100' (owner approved): 120 -> 100 tablets in name, note, label, count, descriptions; guarded on the old values
+  "catalog/live/count-9117-2026-11-30.sql",      // run twice: proves it is safe twice
+  "catalog/live/restore-9116-2026-11-30.sql",    // OSS-9116 back on the shop (owner 2026-11-30: the 38 mm box is real): undoes drop-9116; OSS-9508 names it as its box again
+  "catalog/live/restore-9116-2026-11-30.sql",    // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 

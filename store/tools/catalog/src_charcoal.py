@@ -18,7 +18,9 @@ FOIL_RULE = "shop:ruling 2026-11-23 (owner): foil can be shipped"
 # the registry retires them and the seed's sweep marks them 'dropped'), lists them under 'retired', and a single roll that
 # named one as its box loses that link (it is still sold on its own).
 DROP_9116 = "shop:owner ruling 2026-11-29 ('No there isn't a 38'): the shop has no 38 mm Zanobia box; OSS-9115 (33 mm) is the real one"
-OWNER_DROPPED = {"OSS-9116": DROP_9116}
+# OSS-9116 was here (DROP_9116) from 2026-11-29; restored 2026-11-30: the owner ruled the shop has the 38 mm box ("If there's a
+# picture of one then they have it", Drive IMG_3879), catalog/live/restore-9116-2026-11-30.sql. Empty: no item is dropped now.
+OWNER_DROPPED = {}
 
 
 def load(intake: Path):

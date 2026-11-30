@@ -84,7 +84,7 @@ class TestMasters(Base):
 
     def test_charcoal_rules(self):
         fams = self.char["families"]
-        self.assertEqual(len(fams), 86)   # 75 products + 12 single rolls, less OSS-9116 (owner 2026-11-29: no 38 mm box)
+        self.assertEqual(len(fams), 87)   # 75 products + 12 single rolls (OSS-9116 back since 2026-11-30: the 38 mm box is real)
         for f in fams:
             v = f["variants"][0]
             self.assertEqual(v["shop"]["stock"]["v"], 10)
@@ -93,7 +93,7 @@ class TestMasters(Base):
         for f in fams:
             sku = f["variants"][0]["sku"]
             self.assertEqual(rows[sku]["shop"]["ship_class"], "pickup_only" if f["category"] == "charcoal" else "standard")
-        self.assertEqual(set(self.char["retired"]), {"OSS-9137", "OSS-9159", "OSS-9116"})
+        self.assertEqual(set(self.char["retired"]), {"OSS-9137", "OSS-9159"})
 
     def test_shisha_all_off(self):
         m = C.load_master("shisha")
@@ -1586,8 +1586,8 @@ class TestShopCharcoal(Base):
 class TestMissed1(Base):
     """The owner's Drive folder "One stop potential missed" (2026-11-30): its one product not on the site, the LT Aluminium Foil
     box (OSS-150002, pinned), in Heat as foil (never charcoal), Price TBD, not counted, on its own cut-out photo, Needs info;
-    missed1-2026-11-30.sql adds only that row. The 38 mm Zanobia box in the folder is not added: the 2026-11-29 ruling retired
-    it (OSS-9116), so it stays retired and no new number is issued for it."""
+    missed1-2026-11-30.sql adds only that row. The 38 mm Zanobia box in the folder is not a new number: it is OSS-9116, retired on
+    2026-11-29 and restored on 2026-11-30 (owner: "If there's a picture of one then they have it"; restore-9116-2026-11-30.sql)."""
     LIVE = "missed1-2026-11-30.sql"
 
     def test_row_is_tbd_foil_in_heat_with_its_photo(self):
@@ -1600,7 +1600,7 @@ class TestMissed1(Base):
         self.assertEqual((f["photo"], f["brand"], f["material"], f["count"], f["weight_g"]), ("own", "LT", "Foil", None, None))
         self.assertTrue(f["needs_confirm"] and f["confirm_why"])
         self.assertTrue(self.reg["skus"]["OSS-150002"].get("pinned"))
-        self.assertEqual(self.reg["skus"]["OSS-9116"]["status"], "retired")   # the owner's 2026-11-29 ruling stands
+        self.assertEqual(self.reg["skus"]["OSS-9116"]["status"], "active")   # restored 2026-11-30, the same number
         from PIL import Image
         for suf, size in (("", (720, 900)), ("-m", (540, 675)), ("-s", (360, 450))):
             with Image.open(C.STORE / "public" / "img" / "pc" / (r["sup"]["img"] + suf + ".webp")) as im:
@@ -1650,9 +1650,11 @@ class TestTruthFixes(unittest.TestCase):
         self.assertEqual(reg["skus"]["OSS-120003"]["key"], "hose-khalil-maamoon-disposable-hose#red")   # the colour's name changed, never its number
         for sku in self.T.ZANOBIA:
             self.assertTrue(reg["skus"][sku]["key"].startswith("hose-zanobia-disposable-ice-hose#"))
-        # OSS-9116's 33 mm rename was superseded (owner 2026-11-29: there is no 38 mm box): it is retired, not renamed
-        self.assertFalse(any("9116" in json.dumps(r) for r in self.T.MASTER))
-        self.assertFalse(any(f["family_id"] == "charcoal-oss-9116" for f in self.m["charcoal-foil"]["families"]))
+        # OSS-9116's 33 mm rename was superseded (owner 2026-11-29), and the box is back as the 38 mm box (owner 2026-11-30)
+        self.assertFalse(any("9116" in json.dumps(r) for r in self.T.MASTER + self.T.MASTER2 + self.T.MASTER3))
+        z = next(f for f in self.m["charcoal-foil"]["families"] if f["family_id"] == "charcoal-oss-9116")
+        self.assertEqual((z["facts"]["size"]["v"], z["variants"][0]["label"]["v"]), ("38 mm", "100 tablets, 38 mm"))
+        self.assertNotIn("33 mm", json.dumps(z))
 
     def test_truth_survives_a_rebuild(self):
         for sup, m in self.m.items():
@@ -1681,7 +1683,8 @@ class TestTruthFixes(unittest.TestCase):
 
     def test_seed_rows_carry_the_new_facts(self):
         rows = {r["sku"]: r for s in self.m for r in K.desired_rows(s, self.m[s])}
-        self.assertNotIn("OSS-9116", rows)   # off the catalogue (owner 2026-11-29)
+        self.assertEqual((rows["OSS-9116"]["shop"]["name"], rows["OSS-9116"]["shop"]["price_cents"]),
+                         ("Zanobia Charcoal Tablets, 100 tablets, 38 mm", 1299))   # back on the catalogue as the 38 mm box (owner 2026-11-30)
         self.assertEqual(json.loads(rows["OSS-9125"]["sup"]["facts_known"])["shape"], "Cube")
         self.assertIsNone(json.loads(rows["OSS-9125"]["sup"]["facts_known"])["weight_g"])   # the shipping weight is not a photo fact here
         for sku in self.T.ZANOBIA:
@@ -1750,6 +1753,67 @@ class TestTruthFixes(unittest.TestCase):
         self.assertEqual(json.loads(r["OSS-9126"][5])["shape"], "Cube")
         self.assertEqual(json.loads(r["OSS-9641"][5])["description"], D["OSS-9641"][1])
         self.assertEqual(json.loads(r["OSS-9642"][5])["description"], "The shop's own words")
+
+    def test_count9117_file_is_the_generator_output_and_touches_no_price_stock_or_switch(self):
+        text = self.T.OUT3.read_text(encoding="utf-8")
+        self.assertEqual(text, self.T.live_sql3())
+        body = [l for l in text.splitlines() if l and not l.startswith("--")]
+        for l in body:
+            if l.startswith("UPDATE"):
+                self.assertNotRegex(l.split(" WHERE ")[0], r"\b(price_cents|stock|active|listed|availability|weight_g|cost_cents)\s*=")
+                self.assertRegex(l, r"WHERE sku = 'OSS-(9117|9509)' AND ")
+        self.assertNotIn("DELETE", "\n".join(body))
+        self.assertTrue(all("120" not in new and " 100 " in new for _, new, _ in self.T.DESC3.values()))
+        rows = {r["sku"]: r for r in K.desired_rows("charcoal-foil", self.m["charcoal-foil"])}
+        self.assertEqual(rows["OSS-9117"]["shop"]["name"], "Sultana Charcoal Tablets, 100 tablets, 33 mm")
+        self.assertEqual(json.loads(rows["OSS-9117"]["sup"]["facts_known"])["count"], 100)
+        self.assertEqual(rows["OSS-9117"]["shop"]["price_cents"], 1000)   # the price is not touched
+        self.assertEqual(rows["OSS-9117"]["shop"]["stock"], 10)           # nor the stock
+
+    def test_count9117_file_runs_twice_and_leaves_shop_saves(self):
+        db = sqlite3.connect(":memory:")
+        db.execute("CREATE TABLE products (sku TEXT PRIMARY KEY, name TEXT, note TEXT, supplier_ref TEXT, variant_label TEXT, details TEXT, facts_known TEXT, price_cents INTEGER, stock INTEGER, updated_at TEXT)")
+        db.execute("CREATE TABLE audit_log (id INTEGER PRIMARY KEY, actor TEXT, action TEXT, target TEXT, before TEXT, after TEXT, at TEXT)")
+        D, old = self.T.DESC3, "Sultana Charcoal Tablets, 120 tablets, 33 mm"
+        db.execute("INSERT INTO products VALUES ('OSS-9117', ?, 'Box of 120 charcoal tablets, 33 mm', ?, '120 tablets, 33 mm', ?, ?, 1000, 7, '')",
+                   (old, old, json.dumps({"variant": "120 tablets, 33 mm", "shape": "Tablet", "description": D["OSS-9117"][0]}), json.dumps({"count": 120, "size": "33 mm"})))
+        db.execute("INSERT INTO products VALUES ('OSS-9509', 'Sultana Charcoal Tablets, single roll, 33 mm', '', '', 'single roll', ?, '{}', 125, 10, '')",
+                   (json.dumps({"description": D["OSS-9509"][0]}),))
+        sql = self.T.OUT3.read_text(encoding="utf-8")
+        db.executescript(sql)
+        first = db.execute("SELECT * FROM products ORDER BY sku").fetchall()
+        n = db.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0]
+        self.assertEqual(n, 1)   # the rename's audit line
+        self.assertEqual(db.execute("SELECT actor, action, target FROM audit_log").fetchone(), ("owner-ruling", "count-9117-2026-11-30", "OSS-9117"))
+        n3 = sqlite3.connect(":memory:")   # the master's longer note form changes too
+        n3.execute("CREATE TABLE products (sku TEXT PRIMARY KEY, name TEXT, note TEXT, supplier_ref TEXT, variant_label TEXT, details TEXT, facts_known TEXT, price_cents INTEGER, stock INTEGER, updated_at TEXT)")
+        n3.execute("CREATE TABLE audit_log (id INTEGER PRIMARY KEY, actor TEXT, action TEXT, target TEXT, before TEXT, after TEXT, at TEXT)")
+        n3.execute("INSERT INTO products VALUES ('OSS-9117', ?, 'Box of 120 charcoal tablets, 33 mm. In-store pickup only.', '', '', '{}', '{}', 1000, 7, '')", (old,))
+        n3.executescript(self.T.OUT3.read_text(encoding="utf-8"))
+        self.assertEqual(n3.execute("SELECT note FROM products").fetchone()[0], "Box of 100 charcoal tablets, 33 mm. In-store pickup only.")
+        db.executescript(sql)
+        self.assertEqual([r[:9] for r in db.execute("SELECT * FROM products ORDER BY sku").fetchall()], [r[:9] for r in first])
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0], n)
+        r = {x[0]: x for x in first}
+        self.assertEqual(r["OSS-9117"][1:5], ("Sultana Charcoal Tablets, 100 tablets, 33 mm", "Box of 100 charcoal tablets, 33 mm", "Sultana Charcoal Tablets, 100 tablets, 33 mm", "100 tablets, 33 mm"))
+        self.assertEqual(json.loads(r["OSS-9117"][5])["variant"], "100 tablets, 33 mm")
+        self.assertEqual(json.loads(r["OSS-9117"][5])["description"], D["OSS-9117"][1])
+        self.assertEqual(json.loads(r["OSS-9117"][6]), {"count": 100, "size": "33 mm"})
+        self.assertEqual(r["OSS-9117"][7:9], (1000, 7))   # price and stock untouched
+        self.assertEqual(json.loads(r["OSS-9509"][5])["description"], D["OSS-9509"][1])
+        # a name and note the shop saved in the back office stay the shop's
+        db2 = sqlite3.connect(":memory:")
+        db2.execute("CREATE TABLE products (sku TEXT PRIMARY KEY, name TEXT, note TEXT, supplier_ref TEXT, variant_label TEXT, details TEXT, facts_known TEXT, price_cents INTEGER, stock INTEGER, updated_at TEXT)")
+        db2.execute("CREATE TABLE audit_log (id INTEGER PRIMARY KEY, actor TEXT, action TEXT, target TEXT, before TEXT, after TEXT, at TEXT)")
+        db2.execute("INSERT INTO products VALUES ('OSS-9117', ?, 'Box of 120 charcoal tablets, 33 mm', ?, '120 tablets, 33 mm', ?, ?, 1000, 7, '')",
+                    (old, old, json.dumps({"variant": "120 tablets, 33 mm", "description": D["OSS-9117"][0]}), json.dumps({"count": 120})))
+        db2.execute("INSERT INTO audit_log (actor, action, target, after) VALUES ('shop', 'product.edit', 'OSS-9117', ?)",
+                    (json.dumps({"name": old, "note": "Box of 120 charcoal tablets, 33 mm"}),))
+        db2.executescript(sql)
+        self.assertEqual(db2.execute("SELECT name, note, variant_label FROM products").fetchone(), (old, "Box of 120 charcoal tablets, 33 mm", "100 tablets, 33 mm"))
+        self.assertEqual(db2.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0], 1)
+        left = db2.execute(sql.splitlines()[-1]).fetchall()
+        self.assertEqual(left, [("OSS-9117", "name note")])
 
     def test_live_file_fixes_old_rows_leaves_shop_edits_and_runs_twice(self):
         db = sqlite3.connect(":memory:")
@@ -1820,27 +1884,103 @@ A_COLS = "CREATE TABLE audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, actor TE
 
 
 class Drop9116(unittest.TestCase):
-    """Owner 2026-11-29 ("No there isn't a 38"): OSS-9116 comes off the shop; its roll OSS-9508 stays, linked to no box."""
+    """Owner 2026-11-29 ("No there isn't a 38"): OSS-9116 came off the shop; its roll OSS-9508 stayed, linked to no box.
+    Undone 2026-11-30 (owner: "If there's a picture of one then they have it"): restore-9116-2026-11-30.sql, tested below."""
     SQL = C.CATALOG / "live" / "drop-9116-2026-11-29.sql"
+    RESTORE = C.CATALOG / "live" / "restore-9116-2026-11-30.sql"
 
-    def test_rebuild_skips_it_and_unlinks_the_roll(self):
+    def test_rebuild_keeps_it_as_the_38mm_box_and_links_the_roll(self):
+        import copy
         import src_charcoal as S
+        self.assertEqual(S.OWNER_DROPPED, {})
         data, photos = S.load(C.INTAKE)
         fams, retired = S.families(data, photos, data["meta"]["source"])
         skus = {v["sku"] for f in fams for v in f["variants"]}
-        self.assertNotIn("OSS-9116", skus)
-        self.assertIn("OSS-9115", skus); self.assertIn("OSS-9508", skus)
-        self.assertTrue(retired["OSS-9116"]["dropped"])
+        self.assertTrue({"OSS-9116", "OSS-9115", "OSS-9508"} <= skus)
+        self.assertNotIn("OSS-9116", retired)
         roll = next(f for f in fams if f["family_id"] == "charcoal-roll-oss-9508")
-        self.assertIsNone(roll["facts"]["box_sku"]["v"])
-        self.assertFalse(any(f["facts"].get("box_sku", {}).get("v") == "OSS-9116" for f in fams))
+        self.assertEqual(roll["facts"]["box_sku"]["v"], "OSS-9116")
         m = C.load_master("charcoal-foil")
         self.assertEqual(C.dumps(next(f for f in m["families"] if f["family_id"] == "charcoal-roll-oss-9508")), C.dumps(roll))
-        self.assertEqual(m["retired"]["OSS-9116"], retired["OSS-9116"])
-        self.assertEqual((m["retired_shop"]["OSS-9116"]["price_cents"]["v"], m["retired_shop"]["OSS-9116"]["display_name"]["v"]),
-                         (1299, "Zanobia Charcoal Tablets, 100 tablets, 38 mm"))   # parked as it was, should it ever come back
-        self.assertEqual(C.load_registry()["skus"]["OSS-9116"]["status"], "retired")
-        self.assertNotIn("OSS-9116", (C.OUT / "descriptions.sql").read_text(encoding="utf-8"))
+        self.assertNotIn("OSS-9116", m["retired"]); self.assertNotIn("OSS-9116", m["retired_shop"])
+        # a rebuild (carry_truth over the list's families) gives the master's 38 mm family, the owner's answer in its flags
+        new = copy.deepcopy(m); new["families"] = fams
+        C.carry_truth(m, new)
+        z = next(f for f in new["families"] if f["family_id"] == "charcoal-oss-9116")
+        self.assertEqual(C.dumps(z), C.dumps(next(f for f in m["families"] if f["family_id"] == "charcoal-oss-9116")))
+        self.assertEqual((z["variants"][0]["shop"]["display_name"]["v"], z["facts"]["size"]["v"], z["variants"][0]["shop"]["price_cents"]["v"]),
+                         ("Zanobia Charcoal Tablets, 100 tablets, 38 mm", "38 mm", 1299))
+        self.assertNotIn("NEEDS SHOP: Confirm 38 mm", z["flags"])
+        self.assertEqual(C.load_registry()["skus"]["OSS-9116"]["status"], "active")
+        d = (C.OUT / "descriptions.sql").read_text(encoding="utf-8")
+        self.assertIn(f"'$.description', '{OLD_9116_DESC}'), updated_at = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE sku = 'OSS-9116'", d)
+        self.assertEqual(sum("WHERE sku = 'OSS-9116'" in l for l in d.splitlines()), 1)   # the 38 mm words, never the 33 mm ones
+
+    def test_restore_file_undoes_the_drop_once_and_rolls_back(self):
+        rows = [("OSS-9116", "Zanobia Charcoal Tablets, 100 tablets, 38 mm", 1299, 10, 1, 0, "counted", '{"brand":"Zanobia","variant":"100 tablets, 38 mm"}', '{"size":"38 mm"}'),
+                ("OSS-9115", "Zanobia Charcoal Tablets, 100 tablets, 33 mm", 999, 10, 1, 0, "counted", '{"brand":"Zanobia"}', '{"size":"33 mm"}'),
+                ("OSS-9508", "Zanobia Charcoal Tablets, single roll, 38 mm", 150, 10, 1, 0, "counted", '{"brand":"Zanobia","variant":"single roll","box_sku":"OSS-9116"}', '{"box_sku":"OSS-9116","brand":"Zanobia"}'),
+                ("OSS-9507", "Zanobia Charcoal Tablets, single roll, 33 mm", 100, 10, 1, 0, "counted", '{"box_sku":"OSS-9115"}', '{"box_sku":"OSS-9115"}')]
+        db = self.fresh(rows)
+        snap = lambda: db.execute("SELECT sku, name, price_cents, stock, active, listed, availability, details, facts_known, note FROM products ORDER BY sku").fetchall()
+        before = snap()
+        db.executescript(self.SQL.read_text(encoding="utf-8"))
+        db.execute("UPDATE products SET price_cents = 1349, stock = 4 WHERE sku = 'OSS-9116'")   # the shop moved price and stock meanwhile
+        sql = self.RESTORE.read_text(encoding="utf-8")
+        n0 = db.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0]
+        db.executescript(sql)
+        once, logs = snap(), db.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0]
+        db.executescript(sql)
+        self.assertEqual((snap(), db.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0]), (once, logs))   # safe twice
+        self.assertEqual(logs - n0, 3)
+        self.assertEqual(db.execute("SELECT DISTINCT actor, action FROM audit_log WHERE id > ?", (n0,)).fetchall(), [("owner-ruling", "restore-9116-2026-11-30")])
+        p, b = {r[0]: r for r in once}, {r[0]: r for r in before}
+        self.assertEqual(p["OSS-9116"][1:7], ("Zanobia Charcoal Tablets, 100 tablets, 38 mm", 1349, 4, 1, 0, "counted"))   # on again; the shop's price and stock kept
+        self.assertEqual(p["OSS-9116"][7:], b["OSS-9116"][7:])
+        self.assertEqual(json.loads(p["OSS-9508"][7]), {"brand": "Zanobia", "variant": "single roll", "box_sku": "OSS-9116"})
+        self.assertEqual(json.loads(p["OSS-9508"][8]), {"box_sku": "OSS-9116", "brand": "Zanobia"})
+        self.assertEqual(p["OSS-9508"][1:7], b["OSS-9508"][1:7]); self.assertEqual(p["OSS-9508"][9], "Single roll from the Zanobia Charcoal Tablets box")
+        for s in ("OSS-9115", "OSS-9507"):
+            self.assertEqual(p[s], b[s])   # the 33 mm box and its roll untouched
+        self.assertEqual([db.execute(l).fetchall() for l in sql.splitlines() if l.startswith("SELECT")], [[], []])   # nothing left by hand
+        # without the drop in the audit log (never dropped, or a different row) nothing moves
+        db2 = self.fresh([("OSS-9116", "Zanobia Charcoal Tablets, 100 tablets, 38 mm", 1299, 10, 0, 0, "dropped", "{}", "{}"),
+                          ("OSS-9508", "x", 150, 10, 1, 0, "counted", '{"brand":"Zanobia"}', '{"box_sku":null}')])
+        db2.execute("UPDATE products SET note = 'Single roll of Zanobia charcoal tablets' WHERE sku = 'OSS-9508'")
+        db2.executescript(sql)
+        self.assertEqual(db2.execute("SELECT active, availability FROM products WHERE sku = 'OSS-9116'").fetchone(), (0, "dropped"))
+        self.assertEqual(db2.execute("SELECT note, json_extract(details, '$.box_sku') FROM products WHERE sku = 'OSS-9508'").fetchone(), ("Single roll of Zanobia charcoal tablets", None))
+        self.assertEqual(db2.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0], 0)
+        # dropped, but 9116 renamed in the back office since: it stays off, and the roll does not name a box that is off
+        db4 = self.fresh(rows)
+        db4.executescript(self.SQL.read_text(encoding="utf-8"))
+        db4.execute("UPDATE products SET name = 'Zanobia 38 (shop name)' WHERE sku = 'OSS-9116'")
+        db4.executescript(sql)
+        self.assertEqual(db4.execute("SELECT active, availability FROM products WHERE sku = 'OSS-9116'").fetchone(), (0, "dropped"))
+        self.assertEqual(db4.execute("SELECT note, json_extract(details, '$.box_sku'), json_extract(facts_known, '$.box_sku') FROM products WHERE sku = 'OSS-9508'").fetchone(),
+                         ("Single roll of Zanobia charcoal tablets", None, None))
+        self.assertEqual([db4.execute(l).fetchall() for l in sql.splitlines() if l.startswith("SELECT")], [[("OSS-9116", "still off or dropped")], [("OSS-9508", "roll not linked to OSS-9116")]])
+        # a note the shop saved in the back office stays the shop's
+        db3 = self.fresh(rows)
+        db3.executescript(self.SQL.read_text(encoding="utf-8"))
+        db3.execute("INSERT INTO audit_log (actor, action, target, after) VALUES ('shop', 'product.info', 'OSS-9508', '{\"note\": \"Single roll of Zanobia charcoal tablets\"}')")
+        db3.executescript(sql)
+        self.assertEqual(db3.execute("SELECT note, json_extract(details, '$.box_sku') FROM products WHERE sku = 'OSS-9508'").fetchone(),
+                         ("Single roll of Zanobia charcoal tablets", "OSS-9116"))
+        # the rollback in the header drops it again
+        rb = [l[5:] for l in sql.splitlines() if l.startswith("--   UPDATE products")]
+        self.assertEqual(len(rb), 2)
+        for l in rb:
+            db.execute(l)
+        p = {r[0]: r for r in snap()}
+        self.assertEqual(p["OSS-9116"][4:7], (0, 0, "dropped"))
+        self.assertNotIn("box_sku", json.loads(p["OSS-9508"][7]))
+        self.assertIsNone(json.loads(p["OSS-9508"][8])["box_sku"])
+        self.assertEqual(p["OSS-9508"][9], "Single roll of Zanobia charcoal tablets")
+        body = [l for l in sql.splitlines() if l and not l.startswith("--")]
+        self.assertNotIn("DELETE", "\n".join(body))
+        self.assertFalse(any(" price_cents =" in l.split(" WHERE ")[0] or " stock =" in l.split(" WHERE ")[0] or "img" in l.split(" WHERE ")[0]
+                             for l in body if l.startswith("UPDATE")))
 
     def fresh(self, rows):
         db = sqlite3.connect(":memory:")

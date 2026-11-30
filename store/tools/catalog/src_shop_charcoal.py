@@ -35,7 +35,7 @@ BOXES = [
 # "One stop potential missed" (Google Drive, 2026-11-30, the owner's folder of products that may be missing from the site): of its
 # 15 photos, 13 show items already listed and one (IMG_3879, a 38 mm Zanobia box) is held for the owner, who ruled on 2026-11-29
 # that the shop has no 38 mm box (OSS-9116 retired, drop-9116-2026-11-29.sql); if it is real, OSS-9116 comes back, not a new
-# number. Every verdict: C:/dev/oss-work/missed1/RESULT.csv. The one missing product is below: facts only from the print in its
+# number (it did: restored 2026-11-30, restore-9116-2026-11-30.sql). Every verdict: C:/dev/oss-work/missed1/RESULT.csv. The one missing product is below: facts only from the print in its
 # photo, its SKU pinned (catlib.sku_for), so the number never depends on list order. Price TBD, stock not counted, Needs info.
 # (name, brand, what the box prints, photo, category, {fact: (value, the print it is read from)}, sku, confirm reason)
 MISSED1 = [

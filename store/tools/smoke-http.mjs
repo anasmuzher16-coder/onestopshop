@@ -80,9 +80,9 @@ const { SAMPLE_SKUS } = await import("../src/samples.js");
 // ones left with nothing say "stock arriving soon".
 const coal = m.PRODUCTS.filter(p => p.cat === "charcoal"), heat = m.PRODUCTS.filter(p => p.cat === "heat"), foil = heat.filter(p => /foil/i.test(p.name));
 const acc = m.PRODUCTS.filter(p => p.acc), accBy = id => acc.filter(p => p.cat === id).length;
-// 68 listed charcoal items: 69 less OSS-9116, off the shop since drop-9116-2026-11-29.sql (owner: no 38 mm box)
+// 69 listed charcoal items (OSS-9116 off on 2026-11-29, drop-9116; back on 2026-11-30, restore-9116-2026-11-30.sql: the 38 mm box is real)
 // + 3 Titanium single rolls (Price TBD, allnow)
-ok(m.PRODUCTS.length === 68 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size + CB.size && m.CATEGORIES.length === ref.CATEGORIES.length + 4, `catalogue size ${m.PRODUCTS.length}/${68 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size + CB.size}, sections ${m.CATEGORIES.length}`);
+ok(m.PRODUCTS.length === 69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size + CB.size && m.CATEGORIES.length === ref.CATEGORIES.length + 4, `catalogue size ${m.PRODUCTS.length}/${69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size + CB.size}, sections ${m.CATEGORIES.length}`);
 // the shop's own hookahs (2026-11-27, + the Drive folder's 75 colours in 57 cards on 2026-11-28, drive2-2026-11-28.sql): 102 colours
 // (101 in 78 hookah-... families, the blue Ace Rose in the Ace Rose's family), all
 // in Hookahs, Price TBD; the four Steamulations on the maker's photo, untagged; the other 98 on the shop's original photo, full
@@ -149,7 +149,7 @@ ok(lt && lt.state === "tbd" && lt.price === null && lt.stock === 0 && lt.img ===
   "the LT foil box (OSS-150002) is in Heat, Price TBD, not counted, on its own photo, not charcoal, its Needs info note kept off the page: " + JSON.stringify(lt && { s: lt.state, p: lt.price, st: lt.stock, img: lt.img }));
 ok(!m.PRODUCTS.some(p => SAMPLE_SKUS.has(p.sku)) && SAMPLE_SKUS.size === 100 && !SAMPLE_SKUS.has("OSS-7009"), "no made-up sample is left in the catalogue (100 sample numbers, never 7009, the back office's next cologne; 98 are in this database, kept and switched off)");
 ok(ref.PRODUCTS.every(a => SAMPLE_SKUS.has(a.sku)), "every row of the mockup's sample file is in the samples list");
-ok(coal.length === 72 && ["OSS-9510", "OSS-9511", "OSS-9512"].every(s => coal.find(p => p.sku === s && p.state === "tbd" && !p.img)) && heat.length === 16 + 18 && foil.length === 16 && !heat.some(p => p.details.charcoal), `Charcoal holds the 68 listed charcoal items and the Duracubes 72 box; Heat holds the 15 foil packs, the LT foil box, 18 accessories and no charcoal: ${coal.length}/${heat.length}`);
+ok(coal.length === 73 && ["OSS-9510", "OSS-9511", "OSS-9512"].every(s => coal.find(p => p.sku === s && p.state === "tbd" && !p.img)) && heat.length === 16 + 18 && foil.length === 16 && !heat.some(p => p.details.charcoal), `Charcoal holds the 69 listed charcoal items and the Duracubes 72 box; Heat holds the 15 foil packs, the LT foil box, 18 accessories and no charcoal: ${coal.length}/${heat.length}`);
 // the sections the samples leave empty: still there, answering 200, saying the stock is on its way and the phone, kept out of search
 const empty = m.CATEGORIES.filter(c => !m.PRODUCTS.some(p => p.cat === c.id)).map(c => c.id);
 ok(["cologne", "misc"].every(id => empty.includes(id)) && empty.length === 2, "two sections wait for their stock (Bases, Bowls, Hoses and Parts have Ace accessories since 2026-11-26): " + empty.join(","));
@@ -169,17 +169,20 @@ ok(dura && dura.state === "tbd" && dura.price === null && dura.stock === 0 && du
 // (a stand-in photo of a similar pack, "Photo to be replaced", as live: tools/fixtures/pack-mains-live-2026-11-28.sql)
 // since catalog/live/pack-photos-2026-11-28.sql: 37 (the shop's own photos replaced 3 stand-ins and gave 6 boxes their first photo);
 // since photos5-2026-11-28.sql: 38 (OSS-9142 Coco Fuego Jumbo Hexastar gets the shop's photo; its other mains are guarded on live stand-ins the seed does not hold);
-// (truth-fixes-2026-11-28.sql's 39th, OSS-9116's 33 mm box photo, is gone: OSS-9116 is off the shop, drop-9116-2026-11-29.sql)
+// (truth-fixes-2026-11-28.sql's 39th, OSS-9116's 33 mm box photo, is gone: the 33 mm rename never ran; OSS-9116 is the 38 mm box, its live
+// photo oss-9116-r12 is not in this seed)
 ok(listed.filter(p => p.img && p.details.photo === "approved").length === 38 && listed.every(p => p.img ? ["approved", "replace"].includes(p.details.photo) : p.details.photo === "coming"), "38 charcoal photos on the listed items, stand-ins marked, the rest carry photo status coming");
 // the shop photos are the truth (owner 2026-11-28; catalog/live/truth-fixes-2026-11-28.sql): the facts read off the shop's photos
 { const by = s => m.PRODUCTS.find(p => p.sku === s), c = by("OSS-9125"), k = by("OSS-120003");
-  // OSS-9116 is off the shop (owner 2026-11-29: there is no 38 mm box; drop-9116-2026-11-29.sql): not on the shelf, nothing names it
-  // as its box, its 38 mm roll OSS-9508 is still on sale on its own, and the real 33 mm box OSS-9115 is untouched
-  const roll = by("OSS-9508"), box = by("OSS-9115");
-  ok(!by("OSS-9116") && !m.PRODUCTS.some(p => p.details?.box_sku === "OSS-9116"), "OSS-9116 is off the shelf and no roll names it as its box");
-  ok(roll && roll.name === "Zanobia Charcoal Tablets, single roll, 38 mm" && roll.price === 1.5 && !roll.details?.box_sku && !/box/i.test(roll.note || ""), `OSS-9508 the 38 mm roll is on sale, linked to no box, its note naming none: ${JSON.stringify(roll && { n: roll.name, p: roll.price, b: roll.details?.box_sku })}`);
+  // OSS-9116 is back (owner 2026-11-30: "If there's a picture of one then they have it"; restore-9116-2026-11-30.sql, undoing
+  // drop-9116-2026-11-29.sql): the 38 mm box on the shelf at its price, its 38 mm roll OSS-9508 names it as its box again, and the
+  // 33 mm box OSS-9115 is untouched
+  const roll = by("OSS-9508"), box = by("OSS-9115"), z = by("OSS-9116");
+  ok(z && z.name === "Zanobia Charcoal Tablets, 100 tablets, 38 mm" && z.price === 12.99 && z.facts.size === "38 mm" && !/33/.test(z.name + z.note + z.details.description + z.details.variant),
+    `OSS-9116 is the 38 mm box again: ${JSON.stringify(z && { n: z.name, p: z.price, s: z.facts.size })}`);
+  ok(roll && roll.name === "Zanobia Charcoal Tablets, single roll, 38 mm" && roll.price === 1.5 && roll.details?.box_sku === "OSS-9116" && roll.note === "Single roll from the Zanobia Charcoal Tablets box", `OSS-9508 the 38 mm roll names OSS-9116 as its box: ${JSON.stringify(roll && { n: roll.name, p: roll.price, b: roll.details?.box_sku, note: roll.note })}`);
   ok(box && box.name === "Zanobia Charcoal Tablets, 100 tablets, 33 mm" && box.price === 9.99, `OSS-9115 the 33 mm box is unchanged: ${JSON.stringify(box && { n: box.name, p: box.price })}`);
-  { const r = await fetch(B + "/p/OSS-9116", { redirect: "manual" }); ok(r.status === 404, `OSS-9116's page is gone (404): ${r.status}`); }
+  { const r = await fetch(B + "/p/OSS-9116", { redirect: "manual" }); ok(r.status === 200, `OSS-9116's page is back (200): ${r.status}`); }
   ok(c && c.name === "Cleopatra Charcoal Cubes, 72 pieces, 1 kg" && c.facts.shape === "Cube" && !/tablet/i.test(c.name + c.note + c.details.description), `OSS-9125 Cleopatra is cubes, 72 pieces, 1 kg: ${JSON.stringify(c && { n: c.name, s: c.facts.shape })}`);
   const ice = ["OSS-120017", "OSS-120018", "OSS-120019"].map(by);
   ok(ice.every(p => p && p.name === "Zanobia Disposable Hose"), "the Zanobia disposable hoses carry no 'Ice' (the bag has none): " + ice.map(p => p && p.name).join(" | "));

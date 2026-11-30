@@ -55,9 +55,26 @@ MASTER2 = [
     ("charcoal-foil", "charcoal-oss-9126", "OSS-9126", ("shop", "display_name"), "Coco Nara Charcoal, 120 tablets", "Coco Nara Charcoal Cubes, 120 pieces", T9126),
     ("charcoal-foil", "charcoal-oss-9126", "OSS-9126", ("shop", "note"), "Box of 120 charcoal tablets. In-store pickup only.", "Box of 120 charcoal cubes. In-store pickup only.", T9126),
 ]
+# OSS-9117 Sultana (owner approved 2026-11-30): the listing said 120 tablets, but the shop's own photo of the box prints
+# '33MM x 100': the count becomes 100 (name, label, note, count fact, description), written to
+# catalog/live/count-9117-2026-11-30.sql. Never the price or the stock.
+OUT3 = C.CATALOG / "live" / "count-9117-2026-11-30.sql"
+ACTION3 = "count-9117-2026-11-30"
+T9117 = f"truth:OSS-9117 shop photo (the box prints '33MM x 100'); owner approved 2026-11-30: 100 tablets, not 120; {RULING}"
+NAME_9117 = ("Sultana Charcoal Tablets, 120 tablets, 33 mm", "Sultana Charcoal Tablets, 100 tablets, 33 mm")
+LABEL_9117 = ("120 tablets, 33 mm", "100 tablets, 33 mm")
+MASTER3 = [
+    ("charcoal-foil", "charcoal-oss-9117", None, ("supplier_ref",), *NAME_9117, T9117),
+    ("charcoal-foil", "charcoal-oss-9117", None, ("facts", "count"), 120, 100, T9117),
+    ("charcoal-foil", "charcoal-oss-9117", "OSS-9117", ("label",), *LABEL_9117, T9117),
+    ("charcoal-foil", "charcoal-oss-9117", "OSS-9117", ("shop", "display_name"), *NAME_9117, T9117),
+    ("charcoal-foil", "charcoal-oss-9117", "OSS-9117", ("shop", "note"), "Box of 120 charcoal tablets, 33 mm. In-store pickup only.", "Box of 100 charcoal tablets, 33 mm. In-store pickup only.", T9117),
+]
 # the family's flags: the answered question goes, what the photo settled is said, and what it raised is asked
 # OSS-9116 was here (38 mm -> 33 mm); superseded 2026-11-29: the owner ruled there is no 38 mm box at all ("No there isn't a
 # 38"), so the item is retired instead (src_charcoal.OWNER_DROPPED, catalog/live/drop-9116-2026-11-29.sql) and its rename is out
+# (2026-11-30: the owner ruled the 38 mm box is real after all, so OSS-9116 is back as the 38 mm box, restore-9116-2026-11-30.sql;
+# the 33 mm rename stays out)
 FLAGS = {}
 # the source each corrected cell had before (MASTER order), so a test can rebuild the master as earlier live files saw it
 _L9125 = "list:oss-list-2026-11-23#lines 150, 154:text"
@@ -67,13 +84,15 @@ WAS_SRC = [_L9125, _L9125, _L9125, _IDN, _IDE,
            "rule: chip colour for 'Red'"]
 _L9126 = "list:oss-list-2026-11-23#lines 156, 158:text"
 WAS_SRC2 = [_L9126, _L9126, _L9126, "shop:intake display name, verified (VERIFIED x3)", _IDE]
+_L9117 = "list:oss-list-2026-11-23#lines 117, 120:text"
+WAS_SRC3 = [_L9117, _L9117, _L9117, _IDN, _IDE]
 
 
 def before_truth(m):
     """A master as it was before this file's corrections (for tests that check earlier live files against the masters)."""
     import copy
     m = copy.deepcopy(m)
-    for (sup, fam, sku, path, old, new, src), was in zip(MASTER + MASTER2, WAS_SRC + WAS_SRC2):
+    for (sup, fam, sku, path, old, new, src), was in zip(MASTER + MASTER2 + MASTER3, WAS_SRC + WAS_SRC2 + WAS_SRC3):
         if sup == m["supplier"]["id"]:
             _, o, k = cell_at(m, fam, sku, path)
             o[k] = C.cell(old, was)
@@ -129,6 +148,15 @@ DESC2 = {
                  "Grape with mint from Laziz, made as a tobacco-free herbal molasses. Packed in a clear 250 g plastic jar.", LAZIZ_JAR),
 }
 
+# OSS-9117's count (the box prints '33MM x 100'); OSS-9509, its single roll, names the full box's count
+PHOTO_9117 = "OSS-9117 shop photo, the box prints '33MM x 100' (owner approved 2026-11-30)"
+DESC3 = {
+    "OSS-9117": ("Sultana packs 120 tablets into this box, each 33 mm wide. Single rolls are available when you only need a handful.",
+                 "Sultana packs 100 tablets into this box, each 33 mm wide. Single rolls are available when you only need a handful.", PHOTO_9117),
+    "OSS-9509": ("Sultana 33 mm tablets, sold by the single roll. The full box holds 120 if you want more.",
+                 "Sultana 33 mm tablets, sold by the single roll. The full box holds 100 if you want more.", PHOTO_9117),
+}
+
 
 def q(v):
     return K.q(v)
@@ -145,7 +173,7 @@ def cell_at(m, fam, sku, path):
 def masters():
     """Write the truth cells into the masters. Each cell must hold the old value (or already the new one with its truth source)."""
     changed = {}
-    for sup, fam, sku, path, old, new, src in MASTER + MASTER2:
+    for sup, fam, sku, path, old, new, src in MASTER + MASTER2 + MASTER3:
         m = changed.get(sup) or C.load_master(sup)
         _, o, k = cell_at(m, fam, sku, path)
         if o[k]["v"] == new and o[k]["src"] == src:
@@ -173,7 +201,7 @@ def masters():
 def descriptions(path=DESC_FILE):
     rows = json.loads(Path(path).read_text(encoding="utf-8"))
     by = {r["sku"]: r for r in rows}
-    for sku, (old, new, photo) in {**DESC, **DESC2}.items():
+    for sku, (old, new, photo) in {**DESC, **DESC2, **DESC3}.items():
         r = by.get(sku)
         if r is None:
             r = {"sku": sku, "category": "truth", "description": new}
@@ -393,12 +421,74 @@ def live_sql2():
     return HEADER2 % rollback2() + "\n".join(statements2()) + "\n-- Fields left alone: the shop's word (empty: every fix landed)\n" + report_select2() + "\n"
 
 
+NOTE_9117 = {"Box of 120 charcoal tablets, 33 mm": "Box of 100 charcoal tablets, 33 mm",
+             "Box of 120 charcoal tablets, 33 mm. In-store pickup only.": "Box of 100 charcoal tablets, 33 mm. In-store pickup only."}
+
+
+def statements3():
+    s = ["-- OSS-9117 Sultana: the box prints '33MM x 100' (the shop's own photo): 120 -> 100 tablets"]
+    s += [x.replace("'truth-fixes-2026-11-28'", q(ACTION3)) for x in rename("OSS-9117", *NAME_9117)]
+    for old, new in NOTE_9117.items():
+        s.append(upd("OSS-9117", f"note = {q(new)}", f"note = {q(old)}", shop=("note",)))
+    s.append(upd("OSS-9117", jset("details", "variant", LABEL_9117[1]), f"json_valid(details) AND {js('details', 'variant')} = {q(LABEL_9117[0])}"))
+    s.append(upd("OSS-9117", f"supplier_ref = {q(NAME_9117[1])}", f"supplier_ref = {q(NAME_9117[0])}"))
+    s.append(upd("OSS-9117", f"variant_label = {q(LABEL_9117[1])}", f"variant_label = {q(LABEL_9117[0])}"))
+    s.append(upd("OSS-9117", jset("facts_known", "count", 100), f"json_valid(facts_known) AND {js('facts_known', 'count')} = 120"))
+    s.append("-- Descriptions: OSS-9117 says 100 tablets; OSS-9509 (its single roll) says the full box holds 100")
+    for sku in DESC3:
+        s.append(upd(sku, jset("details", "description", DESC3[sku][1]), f"json_valid(details) AND {js('details', 'description')} = {q(DESC3[sku][0])}"))
+    return s
+
+
+def report_select3():
+    d = js("details", "description")
+    checks = [
+        ("OSS-9117", "name", f"(name IS NOT {q(NAME_9117[1])} OR {saved('OSS-9117', 'name')})"),
+        ("OSS-9117", "note", f"(note NOT IN ({', '.join(q(x) for x in NOTE_9117.values())}) OR {saved('OSS-9117', 'note')})"),
+        ("OSS-9117", "label", f"(variant_label IS NOT {q(LABEL_9117[1])} OR {js('details', 'variant')} IS NOT {q(LABEL_9117[1])} OR supplier_ref IS NOT {q(NAME_9117[1])})"),
+        ("OSS-9117", "count", f"{js('facts_known', 'count')} IS NOT 100"),
+        *[(sku, "description", f"{d} IS NOT {q(DESC3[sku][1])}") for sku in DESC3],
+    ]
+    cases = " || ".join(f"CASE WHEN sku = {q(sku)} AND {cond} THEN {q(field + ' ')} ELSE '' END" for sku, field, cond in checks)
+    skus = ", ".join(q(x) for x in dict.fromkeys(c[0] for c in checks))
+    return (f"SELECT sku, trim(fields) AS fields_left_alone FROM (SELECT sku, {cases} AS fields FROM products WHERE sku IN ({skus})) "
+            "WHERE fields <> '' ORDER BY sku;")
+
+
+HEADER3 = """-- OSS-9117 Sultana count (owner approved 2026-11-30): the listing said 'Sultana Charcoal Tablets, 120 tablets, 33 mm', but
+-- the shop's own photo of the box prints '33MM x 100'. The shop photos are the truth (owner 2026-11-28), so the count is 100:
+-- name 'Sultana Charcoal Tablets, 100 tablets, 33 mm', note, label (variant), the count fact (facts_known.count), and the
+-- descriptions of the box and of its single roll OSS-9509 ("The full box holds 100"). Written by
+-- store/tools/catalog/live_truth.py, which also writes the same facts into the charcoal master (source 'truth:...', kept over
+-- a rebuild by catlib.carry_truth) and the writer's descriptions. Same pattern as OSS-9126 (audit2-fixes-2026-11-29.sql).
+-- Names, descriptions and fields only: never a price, a stock count or an on/off switch. Every UPDATE holds only while the
+-- field still has the old value, and a name or note only while the shop has never saved that field in the back office
+-- (audit_log): the shop's word always stands. The SELECT at the end lists each field left alone ("fields_left_alone";
+-- empty = every fix landed). Safe to run twice: a second run changes nothing (the audit_log line fires with its change only).
+--
+-- Rollback (unguarded: run only to undo this file; updated_at moves on):
+%s
+"""
+
+
+def rollback3():
+    r = [f"UPDATE products SET name = {q(NAME_9117[0])}, note = replace(note, 'Box of 100 ', 'Box of 120 '), supplier_ref = {q(NAME_9117[0])}, variant_label = {q(LABEL_9117[0])}, details = json_set(details, '$.variant', {q(LABEL_9117[0])}), facts_known = json_set(facts_known, '$.count', 120) WHERE sku = 'OSS-9117' AND name = {q(NAME_9117[1])};"]
+    for sku in DESC3:
+        r.append(f"UPDATE products SET details = json_set(details, '$.description', {q(DESC3[sku][0])}) WHERE sku = {q(sku)} AND json_extract(details, '$.description') = {q(DESC3[sku][1])};")
+    return "\n".join("--   " + x for x in r)
+
+
+def live_sql3():
+    return HEADER3 % rollback3() + "\n".join(statements3()) + "\n-- Fields left alone: the shop's word (empty: every fix landed)\n" + report_select3() + "\n"
+
+
 def main():
     sup = masters()
     n = descriptions()
     OUT.write_text(live_sql(), encoding="utf-8", newline="\n")
     OUT2.write_text(live_sql2(), encoding="utf-8", newline="\n")
-    print(f"masters changed: {sup or 'none (already done)'}; descriptions.sql: {n} descriptions; wrote {OUT} and {OUT2}")
+    OUT3.write_text(live_sql3(), encoding="utf-8", newline="\n")
+    print(f"masters changed: {sup or 'none (already done)'}; descriptions.sql: {n} descriptions; wrote {OUT}, {OUT2} and {OUT3}")
 
 
 if __name__ == "__main__":
