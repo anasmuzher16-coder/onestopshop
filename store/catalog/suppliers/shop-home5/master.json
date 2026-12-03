@@ -11,7 +11,7 @@
    "id": "shop-home5-2026-12-03",
    "kind": "shop photos",
    "file": "IMG_4578..IMG_4872 (Google Drive folder 'One stop batch 5', 291 photos)",
-   "sha256": "57a98d892073a8f7351202cd28c15017f8350e1cdbcf805d307d88e4e59b9f3d",
+   "sha256": "18d8217c89a76b8cdb7eb1138b2757c71c4c3443db42d4181c83fa78cf2f8814",
    "products": 80,
    "edition": "Shop photos, Google Drive folder 'One stop batch 5', 2026-12-03",
    "received": "2026-12-03"
@@ -2153,14 +2153,14 @@
     }
    },
    "flags": [
-    "NEEDS SHOP: named from the box print; check the name"
+    "NEEDS SHOP: named from the box print; check the name; the box's brand logo cannot be fully read, so no brand is given"
    ],
    "variants": [
     {
      "sku": "OSS-170027",
      "key": "home5-170027",
      "confirm": {
-      "v": "named from the box print; check the name",
+      "v": "named from the box print; check the name; the box's brand logo cannot be fully read, so no brand is given",
       "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
      },
      "photo": {
@@ -5209,7 +5209,7 @@
    "category": "misc",
    "glass": true,
    "name": {
-    "v": "The Last Supper Relief Wall Art, shell crest mirror border, 39 x 25.5 in",
+    "v": "The Last Supper Relief Wall Art, shell crest mirror border",
     "src": "photo:IMG_4824 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
    },
    "supplier_ref": {
@@ -5224,28 +5224,24 @@
      "v": null,
      "src": null
     },
-    "size": {
-     "v": "39 x 25.5 in",
-     "src": "owner's measurement, note 2026-12-03 11:40: Small mirror gold sparkly last supper 39 x 25.5"
-    },
     "weight_g": {
      "v": null,
      "src": null
     }
    },
    "flags": [
-    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; matched by its shape to the owner's 'Small mirror gold sparkly last supper' (medium confidence; the other candidate is 'Large mirror last supper 29.75 x 44', which has no photo): check"
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; size not on the listing yet: its shape fits the owner's 39 x 25.5 piece best, but it may be the 29.75 x 44 one: ask"
    ],
    "variants": [
     {
      "sku": "OSS-170064",
      "key": "home5-170064",
      "confirm": {
-      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; matched by its shape to the owner's 'Small mirror gold sparkly last supper' (medium confidence; the other candidate is 'Large mirror last supper 29.75 x 44', which has no photo): check",
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; size not on the listing yet: its shape fits the owner's 39 x 25.5 piece best, but it may be the 29.75 x 44 one: ask",
       "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
      },
      "photo": {
-      "img": "home5/the-last-supper-relief-wall-art-shell-crest-mirror-border-39-x-25-5-in-0064",
+      "img": "home5/the-last-supper-relief-wall-art-shell-crest-mirror-border-0064",
       "status": "ready",
       "large": false,
       "src": "photo:IMG_4824 (the shop's own photo from 'One stop batch 5', squared and cleaned in the wall-art pass)"
@@ -5369,7 +5365,7 @@
    "category": "misc",
    "glass": true,
    "name": {
-    "v": "The Last Supper Relief Wall Art, arched backdrop, mirror border, 34.5 x 25.25 in",
+    "v": "The Last Supper Relief Wall Art, arched backdrop, mirror border",
     "src": "photo:IMG_4829 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
    },
    "supplier_ref": {
@@ -5384,28 +5380,24 @@
      "v": null,
      "src": null
     },
-    "size": {
-     "v": "34.5 x 25.25 in",
-     "src": "owner's measurement, note 2026-12-03 11:40: Dark dark brown 34.5 inches x 25 1/4 inches"
-    },
     "weight_g": {
      "v": null,
      "src": null
     }
    },
    "flags": [
-    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; matched to the owner's 'Dark dark brown' (medium confidence; 'Silver mirror last supper' is nearly the same size): check"
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; size not on the listing yet: probably the owner's 34.5 x 25.25 piece, but another piece is 34 x 25.25: ask"
    ],
    "variants": [
     {
      "sku": "OSS-170066",
      "key": "home5-170066",
      "confirm": {
-      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; matched to the owner's 'Dark dark brown' (medium confidence; 'Silver mirror last supper' is nearly the same size): check",
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; size not on the listing yet: probably the owner's 34.5 x 25.25 piece, but another piece is 34 x 25.25: ask",
       "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
      },
      "photo": {
-      "img": "home5/the-last-supper-relief-wall-art-arched-backdrop-mirror-border-34-5-x-25-25-in-0066",
+      "img": "home5/the-last-supper-relief-wall-art-arched-backdrop-mirror-border-0066",
       "status": "ready",
       "large": false,
       "src": "photo:IMG_4829 (the shop's own photo from 'One stop batch 5', squared and cleaned in the wall-art pass)"

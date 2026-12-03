@@ -11,7 +11,9 @@ Rules (the batch 4 model, src_shop_home.py):
   flagged to confirm;
 - the sizes of the mirrors and framed wall art are the owner's own measurements, in inches as written in the owner's note of
   2026-12-03 11:40 (C:/dev/oss-work/paintings/MEASUREMENTS.csv; the note's frames f01.jpg and f05.jpg are the source); a size goes
-  on a piece only where the owner's label matches the photo without doubt. The owner's colour words were used only to match;
+  on a piece only where the wall-art pass (MATCH.csv) is sure which piece the owner's label means; where two labels could fit
+  (OSS-170064, 170066) the size waits for the owner. Where the piece is certain but the photo's shape strays from the owner's
+  figure (OSS-170059, 170068), the owner's figure stands and the shape is flagged. The owner's colour words were used only to match;
 - every colour is its own listing (owner 2026-11-30): no colour field, chip or colour word in a name; two finishes of one design
   are two cards under one plain name;
 - religious pieces are named plainly by their subject (The Last Supper, crucifix, Holy Family, Madonna and Child);
@@ -104,7 +106,7 @@ ITEMS = [
     ("OSS-170026", "BLINKMAX Hot Drink Glasses, 6 Pieces", "BLINKMAX", "box: BLINKMAX, Hot drink glass 热饮杯/晶质玻璃, 6 Pieces",
      p((4656, 4658)), "IMG_4656", {"count": (6, "6 Pieces")}, True, f"{BOXED}; the photos are the box"),
     ("OSS-170027", "Footed Glass Mugs, 10 oz, JYZB070, 2 Pieces", None, "box: 货号:JYZB070, 容量:10OZ, x2 PCS", p((4659, 4662)), "IMG_4660",
-     {"count": (2, "x2 PCS"), "size": ("10 oz", "10OZ")}, True, BOXED),
+     {"count": (2, "x2 PCS"), "size": ("10 oz", "10OZ")}, True, f"{BOXED}; the box's brand logo cannot be fully read, so no brand is given"),
     ("OSS-170028", "LANG XU Glass Mugs, LXZB50, 300 ml, 6 Pieces", "LANG XU GLASS",
      "box: 朗旭玻璃 LANG XU GLASS, LIVING HOME, DESCRIPTION: LANGXU GLASS CUP, ITEM NO.: LXZB50, QTY.: 6 PCS, CAPACITY: 300ml 10.14oz",
      p(4663, 4664), "IMG_4663", {"count": (6, "QTY.: 6 PCS"), "size": ("300 ml, 10.14 oz", "CAPACITY: 300ml 10.14oz")}, True, BOXED),
@@ -192,16 +194,13 @@ ITEMS = [
     ("OSS-170063", "The Last Supper Relief Wall Art, mirror border, 27.5 x 18 in", None, "handwritten on the corner guard: Last Dinner, M size",
      p(4818), "IMG_4818", {"size": ("27.5 x 18 in", f"{OWNER_SIZE}: Last supper medium gold 27.5 inches x 18 inches")}, True,
      f"{PLAIN}; matched to the owner's 'Last supper medium gold' by the 'M size' note on it"),
-    ("OSS-170064", "The Last Supper Relief Wall Art, shell crest mirror border, 39 x 25.5 in", None, "nothing printed", p(4824), "IMG_4824",
-     {"size": ("39 x 25.5 in", f"{OWNER_SIZE}: Small mirror gold sparkly last supper 39 x 25.5")}, True,
-     f"{PLAIN}; matched by its shape to the owner's 'Small mirror gold sparkly last supper' (medium confidence; the other candidate is "
-     "'Large mirror last supper 29.75 x 44', which has no photo): check"),
+    ("OSS-170064", "The Last Supper Relief Wall Art, shell crest mirror border", None, "nothing printed", p(4824), "IMG_4824", {}, True,
+     f"{PLAIN}; size not on the listing yet: its shape fits the owner's 39 x 25.5 piece best, but it may be the 29.75 x 44 one: ask"),
     ("OSS-170065", "The Last Supper Relief Wall Art, long mirror-border frame, 25.5 x 48.5 in", None, "nothing printed", p(4825), "IMG_4825",
      {"size": ("25.5 x 48.5 in", f"{OWNER_SIZE}: Mirror gold sparkly last supper 25.5 x 48.5")}, True,
      f"{PLAIN}; matched to the owner's 'Mirror gold sparkly last supper' by its long shape: check"),
-    ("OSS-170066", "The Last Supper Relief Wall Art, arched backdrop, mirror border, 34.5 x 25.25 in", None, "nothing printed", p(4829), "IMG_4829",
-     {"size": ("34.5 x 25.25 in", f"{OWNER_SIZE}: Dark dark brown 34.5 inches x 25 1/4 inches")}, True,
-     f"{PLAIN}; matched to the owner's 'Dark dark brown' (medium confidence; 'Silver mirror last supper' is nearly the same size): check"),
+    ("OSS-170066", "The Last Supper Relief Wall Art, arched backdrop, mirror border", None, "nothing printed", p(4829), "IMG_4829", {}, True,
+     f"{PLAIN}; size not on the listing yet: probably the owner's 34.5 x 25.25 piece, but another piece is 34 x 25.25: ask"),
     ("OSS-170067", "The Last Supper Framed Print, 49 x 30 in", None, "nothing printed", p(4826), "IMG_4826",
      {"size": ("49 x 30 in", f"{OWNER_SIZE}: Full color last supper 49 x 30")}, True, PLAIN),
     ("OSS-170068", "Wooden Wall Crucifix, 12 x 19 in", None, "nothing printed", p(4817), "IMG_4817",
