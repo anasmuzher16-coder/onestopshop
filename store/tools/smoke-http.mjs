@@ -18,7 +18,10 @@ const ANROWS = SEED_FILES.filter(f => /\/allnow-/.test(f)).flatMap(f => [...read
 // the owner's cobra hookah (cobra-sort-2026-11-30.sql): one new card, Price TBD, its photo cut from his picture, never tagged
 const CB = new Set(["OSS-140212"]);
 // photo wave W0 (photos-w0-2026-12-03.sql): priced hookahs whose photo was not 1:1 with the shop's show the drawn stand-in until reshot
-const W0 = new Set(SEED_FILES.filter(f => /\/photos-w0-/.test(f)).flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^UPDATE products SET img = '',.* WHERE sku = '(OSS-14\d{4})'/gm)].map(m => m[1])));
+const W0ALL = new Set(SEED_FILES.filter(f => /\/photos-w0-/.test(f)).flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^UPDATE products SET img = '',.* WHERE sku = '(OSS-14\d{4})'/gm)].map(m => m[1])))
+// photo wave W1 (photos-w1-2026-12-03.sql) puts a re-cut photo back on W0 rows (OSS-140024, glass in the shop photo's colour)
+const W1BACK = new Set(SEED_FILES.filter(f => /\/photos-w1-/.test(f)).flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^UPDATE products SET img = 'hookah\/.* WHERE sku = '(OSS-14\d{4})'/gm)].map(m => m[1])));
+const W0 = new Set([...W0ALL].filter(s => !W1BACK.has(s)));
 const AN = new Set(ANROWS.filter(r => r[0].startsWith("OSS-14")).map(r => r[0])), ANFAMS = new Set(ANROWS.filter(r => r[0].startsWith("OSS-14") && !B3FAMS.has(r[1])).map(r => r[1]));   // new cards only
 const ANBOWLS = new Set(ANROWS.filter(r => r[0].startsWith("OSS-13")).map(r => r[0])), ANBOWLFAMS = new Set(ANROWS.filter(r => r[0].startsWith("OSS-13")).map(r => r[1]));
 // the Drive folder "One stop batch 4" (batch4-2026-12-03.sql): the shop's kitchen and serving pieces, new rows in Misc, Price TBD,
@@ -113,7 +116,7 @@ ok(m.PRODUCTS.length === 69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3
   ok(CLEANED.size > 0 && clean.length === CLEANED.size && clean.every(p => !p.facts.photo_label && !p.facts.photo_full),
     `the ${CLEANED.size} cleaned shop photos carry no tag and are framed: ${clean.length}`);
   ok(hk.every(p => p.lead && !p.colour && !p.named && !p.chip) && hk.find(p => p.family === "ace-rose")?.lead === true, "every shop hookah colour is its own card, no colour shown (owner, 2026-11-30)");
-  ok(W0.size === 4 && [...W0].every(s => hk.find(p => p.sku === s && !p.img && p.facts.photo === "none")), `the ${W0.size} W0 hookahs show the drawn stand-in (no photo) until reshot`);
+  ok(W0ALL.size === 4 && W1BACK.size === 1 && W0.size === 3 && [...W0].every(s => hk.find(p => p.sku === s && !p.img && p.facts.photo === "none")), `the ${W0.size} W0 hookahs show the drawn stand-in (no photo) until reshot`);
   for (const p of hk) if (p.img) for (const suf of ["", "-s"]) { const r = await fetch(B + `/img/pc/${p.img}${suf}.webp`); ok(r.status === 200, `photo ${p.img}${suf}.webp: ${r.status}`); }
   const hose = m.PRODUCTS.filter(p => /^hose-/.test(p.family || ""));
   // 33 hoses, every one with a photo: each carries the tag until its drawn-bag photo is approved (DRAWN); the light blue Starbuzz

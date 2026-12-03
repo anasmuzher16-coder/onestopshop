@@ -2370,9 +2370,6 @@ class TestColourWording(unittest.TestCase):
         self.assertEqual([x[0] for x in left], [skus2[0]])
 
 
-if __name__ == "__main__":
-    unittest.main(verbosity=1)
-
 
 class TestPhotosW1(unittest.TestCase):
     """Photo wave W1 (photos-w1-2026-12-03.sql), run on rows shaped as they are live on 2026-12-03: OSS-140032 drops its
@@ -2386,6 +2383,7 @@ class TestPhotosW1(unittest.TestCase):
     def db(self, w0_ran: bool):
         db = sqlite3.connect(":memory:")
         db.execute("CREATE TABLE products (sku TEXT PRIMARY KEY, supplier_id TEXT, img TEXT, facts_known TEXT, price_cents INTEGER, stock INTEGER, updated_at TEXT)")
+        db.execute("CREATE TABLE audit_log (id INTEGER PRIMARY KEY, actor TEXT, action TEXT, target TEXT, before TEXT, after TEXT, at TEXT)")
         db.execute("INSERT INTO products VALUES ('OSS-140032', 'shop-hookahs', ?, ?, 21999, 1, '')", (self.IMG32, json.dumps(self.FK32)))
         fk24 = dict(self.FK24, photo="none") if w0_ran else self.FK24
         db.execute("INSERT INTO products VALUES ('OSS-140024', 'shop-hookahs', ?, ?, 24999, 1, '')", ("" if w0_ran else self.IMG24, json.dumps(fk24)))
@@ -2397,10 +2395,10 @@ class TestPhotosW1(unittest.TestCase):
         return img, json.loads(fk), price, stock
 
     def body(self):
-        return "\n".join(l for l in self.FILE.read_text(encoding="utf-8").splitlines() if l.startswith("UPDATE"))
+        return "\n".join(l for l in self.FILE.read_text(encoding="utf-8").splitlines() if l and not l.startswith("--"))
 
     def test_runs_twice_on_live_rows(self):
-        for w0_ran, first in ((True, 2), (False, 1)):
+        for w0_ran, first in ((True, 4), (False, 2)):   # each change with its audit_log line (the Workers drop their catalogue copy)
             db = self.db(w0_ran)
             n = db.total_changes
             db.executescript(self.body())
@@ -2414,14 +2412,41 @@ class TestPhotosW1(unittest.TestCase):
             img, fk, price, stock = self.row(db, "OSS-140024")
             self.assertEqual((img, fk["photo"], price, stock), (self.IMG24, "own", 24999, 1))
             self.assertEqual(self.row(db, "OSS-140033")[1], self.FK32)   # its sister colour is not touched
+            logged = sorted(r[0] for r in db.execute("SELECT target FROM audit_log WHERE action = 'photos-w1-2026-12-03'"))
+            self.assertEqual(logged, ["OSS-140024", "OSS-140032"] if w0_ran else ["OSS-140032"])
+
+    def test_w0_then_w1_is_safe_twice(self):
+        """photos-w0 (four hookahs to the drawn stand-in) runs before this file live and in the seed: each change once, logged."""
+        w0 = self.FILE.with_name("photos-w0-2026-12-03.sql").read_text(encoding="utf-8")
+        w0 = chr(10).join(l for l in w0.splitlines() if l and not l.startswith("--"))
+        db = self.db(False)
+        for sku, img in (("OSS-140046", "red"), ("OSS-140047", "blue"), ("OSS-140048", "lavender")):
+            db.execute("INSERT INTO products VALUES (?, 'shop-hookahs', ?, ?, 12999, 1, '')", (sku, f"hookah/hookah-cut-crystal-base-spring-stem-{img}", json.dumps(self.FK24)))
+        for run, want in ((1, 8), (2, 0)):
+            n = db.total_changes
+            db.executescript(w0)
+            self.assertEqual(db.total_changes - n, want, run)
+        self.assertEqual(sorted(r[0] for r in db.execute("SELECT target FROM audit_log WHERE action = 'photos-w0-2026-12-03'")),
+                         ["OSS-140024", "OSS-140046", "OSS-140047", "OSS-140048"])
+        for run, want in ((1, 4), (2, 0)):
+            n = db.total_changes
+            db.executescript(self.body())
+            self.assertEqual(db.total_changes - n, want, run)
+        self.assertEqual(self.row(db, "OSS-140024")[:2], (self.IMG24, dict(self.FK24, photo="own")))
+        self.assertEqual(self.row(db, "OSS-140046")[0], "")
 
     def test_rollback_puts_the_rows_back(self):
         db = self.db(True)
         db.executescript(self.body())
-        rb = [l[4:] for l in self.FILE.read_text(encoding="utf-8").splitlines() if l.startswith("--   UPDATE")]
-        self.assertEqual(len(rb), 2)
+        rb = [l[4:] for l in self.FILE.read_text(encoding="utf-8").splitlines() if l.startswith(("--   UPDATE", "--   INSERT"))]
+        self.assertEqual(len(rb), 4)   # each rollback UPDATE with its audit_log line, so the Workers drop their copy
         db.executescript("\n".join(rb))
         img, fk, _, _ = self.row(db, "OSS-140032")
         self.assertEqual((img, fk), (self.IMG32, self.FK32))
         img, fk, _, _ = self.row(db, "OSS-140024")
         self.assertEqual((img, fk), ("", dict(self.FK24, photo="none")))
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM audit_log WHERE action = 'photos-w1-2026-12-03 rollback'").fetchone()[0], 2)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)
