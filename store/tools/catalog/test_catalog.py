@@ -570,6 +570,9 @@ def before_drive2(m):
 
 # Audit 2 (2026-11-29): the Steamulation Mini Gen II silver (IMG_0686, OSS-140001) and Pro X II (IMG_0711, OSS-140004) moved
 # from the maker's web photo to the shop's own cut-out (src_shop_hookahs.CLEANED_AUDIT2, photos7-2026-11-29.sql)
+# photo wave W1 (2026-12-03): a raw full-tile shop photo, now the rembg cut of the same photo (src_shop_hookahs.CLEANED_W1,
+# photos-w1-2026-12-03.sql)
+W1_CUT = {"OSS-140032": "PXL_20261128_001131337"}
 AUDIT2_WEB = {"OSS-140001": ("IMG_0686", "https://www.5starhookah.com/products/steamulation-mini-gen-2-hookah"),
               "OSS-140004": ("IMG_0711", "https://www.hookahvault.com/products/steamulation-pro-x-2-white-matt")}
 
@@ -1060,7 +1063,7 @@ class TestShopHookahs(Base):
         # cleaned later by a hookah-clean file (the "One stop batch 2" rows go in already cut out: TestBatch3)
         # (OSS-140019's new batch-2 render is not one of those: it goes in with hookah-gen-b3, TestBatch3)
         cls.cleaned = {v["sku"] for _, v in C.iter_variants(cls.hk) if v["photo"]["status"] == "shop" and v["sku"] not in BATCH3_SKUS and v["sku"] not in ALLNOW_HELD
-                       and v["sku"] not in COBRA and v["sku"] != "OSS-140019" and v["sku"] not in AUDIT2_WEB}   # audit 2's two: photos7-2026-11-29.sql
+                       and v["sku"] not in COBRA and v["sku"] != "OSS-140019" and v["sku"] not in AUDIT2_WEB and v["sku"] not in W1_CUT}   # audit 2's two: photos7-2026-11-29.sql; W1: photos-w1
 
     # names found later by an exact visual match (Yandex, LENS.csv; renamed in missing-items-2-2026-11-27.sql): the files
     # made before carry the plain name the hookah was first given
@@ -1095,7 +1098,11 @@ class TestShopHookahs(Base):
                 else:
                     self.assertIn("clear_glass2.py", v["photo"]["src"])
                 self.assertTrue(any(f"photo:{p} " in v["photo"]["src"] for p in S.CLEANED), v["sku"])
-        self.assertEqual(len(self.cleaned), len(S.CLEANED - S.CLEANED_AUDIT2))
+        self.assertEqual(len(self.cleaned), len(S.CLEANED - S.CLEANED_AUDIT2 - S.CLEANED_W1))
+        for _, v in C.iter_variants(self.hk):   # W1: the shop's own photo, cut out (it was the raw photo, full tile)
+            if v["sku"] in W1_CUT:
+                self.assertEqual((v["photo"]["status"], v["photo"]["src"]),
+                                 ("shop", f"photo:{W1_CUT[v['sku']]} (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"))
         for _, v in C.iter_variants(self.hk):   # audit 2: the shop's own photo, cut out (no web page any more)
             if v["sku"] in AUDIT2_WEB:
                 self.assertEqual((v["photo"]["status"], v["photo"]["src"], "web_src" in v["photo"]),
@@ -1110,7 +1117,7 @@ class TestShopHookahs(Base):
         for i, a in enumerate(sets):
             for b in sets[i + 1:]:
                 self.assertFalse(a & b, sorted(a & b))
-        self.assertEqual(set().union(*[p for _, p, _ in L.FILES]) | S.CLEANED_B | S.CLEANED_AUDIT2, S.CLEANED)   # and every one has its file (B: OUT_B; audit 2: photos7)
+        self.assertEqual(set().union(*[p for _, p, _ in L.FILES]) | S.CLEANED_B | S.CLEANED_AUDIT2 | S.CLEANED_W1, S.CLEANED)   # and every one has its file (B: OUT_B; audit 2: photos7; W1: photos-w1)
         self.assertEqual(L.OUT_B.read_text(encoding="utf-8"), L.sql_b(before_audit2(self.hk), C.load_master("ace") if L.PANDA_READY else None))
 
     def test_live_clean_b_puts_the_panda_photo_on_its_empty_ace_row_only(self):
@@ -1230,7 +1237,7 @@ class TestShopHookahs(Base):
                 self.assertEqual((f["photo"], f["stamp"]), ("own", "shelf"), r["sku"])
                 self.assertNotIn("photo_label", f); self.assertNotIn("photo_full", f)
                 self.assertTrue(f["photo_src"].startswith("https://"), r["sku"])
-            elif r["sku"] in self.cleaned or r["sku"] in BATCH3_SKUS or r["sku"] in ALLNOW_HELD or r["sku"] in B3_REPLACED or r["sku"] in AUDIT2_WEB or r["sku"] in COBRA:   # a cleaned shop photo (or batch 3's cut-out) (clear_glass2.py, or re-rendered by image generation): cut out and framed, no tag
+            elif r["sku"] in self.cleaned or r["sku"] in BATCH3_SKUS or r["sku"] in ALLNOW_HELD or r["sku"] in B3_REPLACED or r["sku"] in AUDIT2_WEB or r["sku"] in W1_CUT or r["sku"] in COBRA:   # a cleaned shop photo (or batch 3's cut-out) (clear_glass2.py, or re-rendered by image generation): cut out and framed, no tag
                 self.assertEqual((f["photo"], f["stamp"]), ("own", "shelf"), r["sku"])
                 self.assertNotIn("photo_label", f); self.assertNotIn("photo_full", f); self.assertNotIn("photo_src", f)
             else:          # the shop's original: full tile, "Photo to be replaced"
