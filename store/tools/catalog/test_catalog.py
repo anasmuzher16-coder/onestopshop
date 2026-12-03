@@ -570,6 +570,9 @@ def before_drive2(m):
 
 # Audit 2 (2026-11-29): the Steamulation Mini Gen II silver (IMG_0686, OSS-140001) and Pro X II (IMG_0711, OSS-140004) moved
 # from the maker's web photo to the shop's own cut-out (src_shop_hookahs.CLEANED_AUDIT2, photos7-2026-11-29.sql)
+# photo wave W1 (2026-12-03): a raw full-tile shop photo, now the rembg cut of the same photo (src_shop_hookahs.CLEANED_W1,
+# photos-w1-2026-12-03.sql)
+W1_CUT = {"OSS-140032": "PXL_20261128_001131337"}
 AUDIT2_WEB = {"OSS-140001": ("IMG_0686", "https://www.5starhookah.com/products/steamulation-mini-gen-2-hookah"),
               "OSS-140004": ("IMG_0711", "https://www.hookahvault.com/products/steamulation-pro-x-2-white-matt")}
 
@@ -1060,7 +1063,7 @@ class TestShopHookahs(Base):
         # cleaned later by a hookah-clean file (the "One stop batch 2" rows go in already cut out: TestBatch3)
         # (OSS-140019's new batch-2 render is not one of those: it goes in with hookah-gen-b3, TestBatch3)
         cls.cleaned = {v["sku"] for _, v in C.iter_variants(cls.hk) if v["photo"]["status"] == "shop" and v["sku"] not in BATCH3_SKUS and v["sku"] not in ALLNOW_HELD
-                       and v["sku"] not in COBRA and v["sku"] != "OSS-140019" and v["sku"] not in AUDIT2_WEB}   # audit 2's two: photos7-2026-11-29.sql
+                       and v["sku"] not in COBRA and v["sku"] != "OSS-140019" and v["sku"] not in AUDIT2_WEB and v["sku"] not in W1_CUT}   # audit 2's two: photos7-2026-11-29.sql; W1: photos-w1
 
     # names found later by an exact visual match (Yandex, LENS.csv; renamed in missing-items-2-2026-11-27.sql): the files
     # made before carry the plain name the hookah was first given
@@ -1095,7 +1098,11 @@ class TestShopHookahs(Base):
                 else:
                     self.assertIn("clear_glass2.py", v["photo"]["src"])
                 self.assertTrue(any(f"photo:{p} " in v["photo"]["src"] for p in S.CLEANED), v["sku"])
-        self.assertEqual(len(self.cleaned), len(S.CLEANED - S.CLEANED_AUDIT2))
+        self.assertEqual(len(self.cleaned), len(S.CLEANED - S.CLEANED_AUDIT2 - S.CLEANED_W1))
+        for _, v in C.iter_variants(self.hk):   # W1: the shop's own photo, cut out (it was the raw photo, full tile)
+            if v["sku"] in W1_CUT:
+                self.assertEqual((v["photo"]["status"], v["photo"]["src"]),
+                                 ("shop", f"photo:{W1_CUT[v['sku']]} (the shop's own photo, cut out and framed: BiRefNet, frame_cutouts.py)"))
         for _, v in C.iter_variants(self.hk):   # audit 2: the shop's own photo, cut out (no web page any more)
             if v["sku"] in AUDIT2_WEB:
                 self.assertEqual((v["photo"]["status"], v["photo"]["src"], "web_src" in v["photo"]),
@@ -1110,7 +1117,7 @@ class TestShopHookahs(Base):
         for i, a in enumerate(sets):
             for b in sets[i + 1:]:
                 self.assertFalse(a & b, sorted(a & b))
-        self.assertEqual(set().union(*[p for _, p, _ in L.FILES]) | S.CLEANED_B | S.CLEANED_AUDIT2, S.CLEANED)   # and every one has its file (B: OUT_B; audit 2: photos7)
+        self.assertEqual(set().union(*[p for _, p, _ in L.FILES]) | S.CLEANED_B | S.CLEANED_AUDIT2 | S.CLEANED_W1, S.CLEANED)   # and every one has its file (B: OUT_B; audit 2: photos7; W1: photos-w1)
         self.assertEqual(L.OUT_B.read_text(encoding="utf-8"), L.sql_b(before_audit2(self.hk), C.load_master("ace") if L.PANDA_READY else None))
 
     def test_live_clean_b_puts_the_panda_photo_on_its_empty_ace_row_only(self):
@@ -1230,7 +1237,7 @@ class TestShopHookahs(Base):
                 self.assertEqual((f["photo"], f["stamp"]), ("own", "shelf"), r["sku"])
                 self.assertNotIn("photo_label", f); self.assertNotIn("photo_full", f)
                 self.assertTrue(f["photo_src"].startswith("https://"), r["sku"])
-            elif r["sku"] in self.cleaned or r["sku"] in BATCH3_SKUS or r["sku"] in ALLNOW_HELD or r["sku"] in B3_REPLACED or r["sku"] in AUDIT2_WEB or r["sku"] in COBRA:   # a cleaned shop photo (or batch 3's cut-out) (clear_glass2.py, or re-rendered by image generation): cut out and framed, no tag
+            elif r["sku"] in self.cleaned or r["sku"] in BATCH3_SKUS or r["sku"] in ALLNOW_HELD or r["sku"] in B3_REPLACED or r["sku"] in AUDIT2_WEB or r["sku"] in W1_CUT or r["sku"] in COBRA:   # a cleaned shop photo (or batch 3's cut-out) (clear_glass2.py, or re-rendered by image generation): cut out and framed, no tag
                 self.assertEqual((f["photo"], f["stamp"]), ("own", "shelf"), r["sku"])
                 self.assertNotIn("photo_label", f); self.assertNotIn("photo_full", f); self.assertNotIn("photo_src", f)
             else:          # the shop's original: full tile, "Photo to be replaced"
@@ -2491,6 +2498,84 @@ class TestColourWording(unittest.TestCase):
         self.assertEqual(json.loads(r["OSS-999999"][1])["description"], old)
         left = db.execute(self.W.report_select(ch)).fetchall()
         self.assertEqual([x[0] for x in left], [skus2[0]])
+
+
+
+class TestPhotosW1(unittest.TestCase):
+    """Photo wave W1 (photos-w1-2026-12-03.sql), run on rows shaped as they are live on 2026-12-03: OSS-140032 drops its
+    full-tile tag, OSS-140024 gets its photo back where wave W0 cleared it; safe twice; the rollback puts each row back."""
+    FILE = Path(__file__).resolve().parents[2] / "catalog" / "live" / "photos-w1-2026-12-03.sql"
+    FK32 = {"colour_confirmed": True, "needs_confirm": True, "photo": "own", "photo_full": True, "photo_label": "replace", "stamp": "shelf", "weight_g": None}
+    FK24 = {"colour_confirmed": True, "needs_confirm": True, "photo": "own", "stamp": "shelf", "weight_g": None}
+    IMG24 = "hookah/hookah-blue-glass-base-silver-stem-blue"
+    IMG32 = "hookah/led-hookah-acrylic-frame-yellow"
+
+    def db(self, w0_ran: bool):
+        db = sqlite3.connect(":memory:")
+        db.execute("CREATE TABLE products (sku TEXT PRIMARY KEY, supplier_id TEXT, img TEXT, facts_known TEXT, price_cents INTEGER, stock INTEGER, updated_at TEXT)")
+        db.execute("CREATE TABLE audit_log (id INTEGER PRIMARY KEY, actor TEXT, action TEXT, target TEXT, before TEXT, after TEXT, at TEXT)")
+        db.execute("INSERT INTO products VALUES ('OSS-140032', 'shop-hookahs', ?, ?, 21999, 1, '')", (self.IMG32, json.dumps(self.FK32)))
+        fk24 = dict(self.FK24, photo="none") if w0_ran else self.FK24
+        db.execute("INSERT INTO products VALUES ('OSS-140024', 'shop-hookahs', ?, ?, 24999, 1, '')", ("" if w0_ran else self.IMG24, json.dumps(fk24)))
+        db.execute("INSERT INTO products VALUES ('OSS-140033', 'shop-hookahs', 'hookah/led-hookah-acrylic-frame-blue', ?, 21999, 1, '')", (json.dumps(self.FK32),))   # not in the file
+        return db
+
+    def row(self, db, sku):
+        img, fk, price, stock = db.execute("SELECT img, facts_known, price_cents, stock FROM products WHERE sku = ?", (sku,)).fetchone()
+        return img, json.loads(fk), price, stock
+
+    def body(self):
+        return "\n".join(l for l in self.FILE.read_text(encoding="utf-8").splitlines() if l and not l.startswith("--"))
+
+    def test_runs_twice_on_live_rows(self):
+        for w0_ran, first in ((True, 4), (False, 2)):   # each change with its audit_log line (the Workers drop their catalogue copy)
+            db = self.db(w0_ran)
+            n = db.total_changes
+            db.executescript(self.body())
+            self.assertEqual(db.total_changes - n, first, w0_ran)
+            n = db.total_changes
+            db.executescript(self.body())
+            self.assertEqual(db.total_changes - n, 0, w0_ran)   # safe twice
+            img, fk, price, stock = self.row(db, "OSS-140032")
+            self.assertEqual((img, price, stock), (self.IMG32, 21999, 1))
+            self.assertNotIn("photo_full", fk); self.assertNotIn("photo_label", fk); self.assertEqual(fk["photo"], "own")
+            img, fk, price, stock = self.row(db, "OSS-140024")
+            self.assertEqual((img, fk["photo"], price, stock), (self.IMG24, "own", 24999, 1))
+            self.assertEqual(self.row(db, "OSS-140033")[1], self.FK32)   # its sister colour is not touched
+            logged = sorted(r[0] for r in db.execute("SELECT target FROM audit_log WHERE action = 'photos-w1-2026-12-03'"))
+            self.assertEqual(logged, ["OSS-140024", "OSS-140032"] if w0_ran else ["OSS-140032"])
+
+    def test_w0_then_w1_is_safe_twice(self):
+        """photos-w0 (four hookahs to the drawn stand-in) runs before this file live and in the seed: each change once, logged."""
+        w0 = self.FILE.with_name("photos-w0-2026-12-03.sql").read_text(encoding="utf-8")
+        w0 = chr(10).join(l for l in w0.splitlines() if l and not l.startswith("--"))
+        db = self.db(False)
+        for sku, img in (("OSS-140046", "red"), ("OSS-140047", "blue"), ("OSS-140048", "lavender")):
+            db.execute("INSERT INTO products VALUES (?, 'shop-hookahs', ?, ?, 12999, 1, '')", (sku, f"hookah/hookah-cut-crystal-base-spring-stem-{img}", json.dumps(self.FK24)))
+        for run, want in ((1, 8), (2, 0)):
+            n = db.total_changes
+            db.executescript(w0)
+            self.assertEqual(db.total_changes - n, want, run)
+        self.assertEqual(sorted(r[0] for r in db.execute("SELECT target FROM audit_log WHERE action = 'photos-w0-2026-12-03'")),
+                         ["OSS-140024", "OSS-140046", "OSS-140047", "OSS-140048"])
+        for run, want in ((1, 4), (2, 0)):
+            n = db.total_changes
+            db.executescript(self.body())
+            self.assertEqual(db.total_changes - n, want, run)
+        self.assertEqual(self.row(db, "OSS-140024")[:2], (self.IMG24, dict(self.FK24, photo="own")))
+        self.assertEqual(self.row(db, "OSS-140046")[0], "")
+
+    def test_rollback_puts_the_rows_back(self):
+        db = self.db(True)
+        db.executescript(self.body())
+        rb = [l[4:] for l in self.FILE.read_text(encoding="utf-8").splitlines() if l.startswith(("--   UPDATE", "--   INSERT"))]
+        self.assertEqual(len(rb), 4)   # each rollback UPDATE with its audit_log line, so the Workers drop their copy
+        db.executescript("\n".join(rb))
+        img, fk, _, _ = self.row(db, "OSS-140032")
+        self.assertEqual((img, fk), (self.IMG32, self.FK32))
+        img, fk, _, _ = self.row(db, "OSS-140024")
+        self.assertEqual((img, fk), ("", dict(self.FK24, photo="none")))
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM audit_log WHERE action = 'photos-w1-2026-12-03 rollback'").fetchone()[0], 2)
 
 
 if __name__ == "__main__":

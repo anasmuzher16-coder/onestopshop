@@ -516,7 +516,10 @@ CLEANED_GEN = {"PXL_20261128_005254462", "PXL_20261128_005129760", "PXL_20261128
 # stripes; OSS-140004: frosted white base, single side port), so the shop's photos replace them: rembg cut, the display mat
 # masked off below the base (oss-work/audit2fix/demat.py), framed --kind hookah: photos7-2026-11-29.sql
 CLEANED_AUDIT2 = {"IMG_0686", "IMG_0711"}
-CLEANED = CLEANED_AUDIT2 | CLEANED_FIRST | CLEANED_A | CLEANED_B | CLEANED_A3 | CLEANED_A2 | CLEANED_C1 | CLEANED_C2 | CLEANED_CREW3 | CLEANED_C5 | CLEANED_C6 | CLEANED_C7 | CLEANED_C8 | CLEANED_C9 | CLEANED_C10 | CLEANED_C11 | CLEANED_C12 | CLEANED_SP | CLEANED_GEN
+# Photo wave W1 (2026-12-03): OSS-140032 was the raw shop photo (door, shelves, table) as a full tile; now a rembg cut of the
+# same photo (birefnet-general-lite, nothing drawn, the clear acrylic as cut), framed --kind hookah: photos-w1-2026-12-03.sql
+CLEANED_W1 = {"PXL_20261128_001131337"}
+CLEANED = CLEANED_W1 | CLEANED_AUDIT2 | CLEANED_FIRST | CLEANED_A | CLEANED_B | CLEANED_A3 | CLEANED_A2 | CLEANED_C1 | CLEANED_C2 | CLEANED_CREW3 | CLEANED_C5 | CLEANED_C6 | CLEANED_C7 | CLEANED_C8 | CLEANED_C9 | CLEANED_C10 | CLEANED_C11 | CLEANED_C12 | CLEANED_SP | CLEANED_GEN
 
 
 def photo_name(name: str, colour: str) -> str:
@@ -533,7 +536,7 @@ def families():
         for photo, colour, web in shots:
             reason = why
             variants.append({"key": f"{fid}#{slug(colour)}", "photo_file": photo, "web": web, "clean": photo in CLEANED or photo in CUT_B3 or photo in GEN_B3 or photo in GEN_REPLACE_B3 or photo in CUT_HELD,
-                             "gen": photo in CLEANED_GEN or photo in GEN_B3 or photo in GEN_REPLACE_B3, "cut": photo in CUT_B3 or photo in CLEANED_AUDIT2 or photo in CUT_HELD, "sku_pin": B3_SKU.get(f"{photo}#{colour}", B3_SKU.get(photo)) or HELD_SKU.get(f"{photo}#{colour}"),
+                             "gen": photo in CLEANED_GEN or photo in GEN_B3 or photo in GEN_REPLACE_B3, "cut": photo in CUT_B3 or photo in CLEANED_AUDIT2 or photo in CLEANED_W1 or photo in CUT_HELD, "sku_pin": B3_SKU.get(f"{photo}#{colour}", B3_SKU.get(photo)) or HELD_SKU.get(f"{photo}#{colour}"),
                              "colour": cell(colour, f"photo:{photo} (" + ("the owner's picture" if photo.startswith("owner-") else "the shop's own photo") + ")" + (f"; web:{web}" if web else "")),
                              "swatch_hex": cell(HEX[colour], f"rule: chip colour for '{colour}'"),
                              "confirm": cell(reason, RULE if reason else None),
