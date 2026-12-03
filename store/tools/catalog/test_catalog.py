@@ -2372,3 +2372,56 @@ class TestColourWording(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)
+
+
+class TestPhotosW1(unittest.TestCase):
+    """Photo wave W1 (photos-w1-2026-12-03.sql), run on rows shaped as they are live on 2026-12-03: OSS-140032 drops its
+    full-tile tag, OSS-140024 gets its photo back where wave W0 cleared it; safe twice; the rollback puts each row back."""
+    FILE = Path(__file__).resolve().parents[2] / "catalog" / "live" / "photos-w1-2026-12-03.sql"
+    FK32 = {"colour_confirmed": True, "needs_confirm": True, "photo": "own", "photo_full": True, "photo_label": "replace", "stamp": "shelf", "weight_g": None}
+    FK24 = {"colour_confirmed": True, "needs_confirm": True, "photo": "own", "stamp": "shelf", "weight_g": None}
+    IMG24 = "hookah/hookah-blue-glass-base-silver-stem-blue"
+    IMG32 = "hookah/led-hookah-acrylic-frame-yellow"
+
+    def db(self, w0_ran: bool):
+        db = sqlite3.connect(":memory:")
+        db.execute("CREATE TABLE products (sku TEXT PRIMARY KEY, supplier_id TEXT, img TEXT, facts_known TEXT, price_cents INTEGER, stock INTEGER, updated_at TEXT)")
+        db.execute("INSERT INTO products VALUES ('OSS-140032', 'shop-hookahs', ?, ?, 21999, 1, '')", (self.IMG32, json.dumps(self.FK32)))
+        fk24 = dict(self.FK24, photo="none") if w0_ran else self.FK24
+        db.execute("INSERT INTO products VALUES ('OSS-140024', 'shop-hookahs', ?, ?, 24999, 1, '')", ("" if w0_ran else self.IMG24, json.dumps(fk24)))
+        db.execute("INSERT INTO products VALUES ('OSS-140033', 'shop-hookahs', 'hookah/led-hookah-acrylic-frame-blue', ?, 21999, 1, '')", (json.dumps(self.FK32),))   # not in the file
+        return db
+
+    def row(self, db, sku):
+        img, fk, price, stock = db.execute("SELECT img, facts_known, price_cents, stock FROM products WHERE sku = ?", (sku,)).fetchone()
+        return img, json.loads(fk), price, stock
+
+    def body(self):
+        return "\n".join(l for l in self.FILE.read_text(encoding="utf-8").splitlines() if l.startswith("UPDATE"))
+
+    def test_runs_twice_on_live_rows(self):
+        for w0_ran, first in ((True, 2), (False, 1)):
+            db = self.db(w0_ran)
+            n = db.total_changes
+            db.executescript(self.body())
+            self.assertEqual(db.total_changes - n, first, w0_ran)
+            n = db.total_changes
+            db.executescript(self.body())
+            self.assertEqual(db.total_changes - n, 0, w0_ran)   # safe twice
+            img, fk, price, stock = self.row(db, "OSS-140032")
+            self.assertEqual((img, price, stock), (self.IMG32, 21999, 1))
+            self.assertNotIn("photo_full", fk); self.assertNotIn("photo_label", fk); self.assertEqual(fk["photo"], "own")
+            img, fk, price, stock = self.row(db, "OSS-140024")
+            self.assertEqual((img, fk["photo"], price, stock), (self.IMG24, "own", 24999, 1))
+            self.assertEqual(self.row(db, "OSS-140033")[1], self.FK32)   # its sister colour is not touched
+
+    def test_rollback_puts_the_rows_back(self):
+        db = self.db(True)
+        db.executescript(self.body())
+        rb = [l[4:] for l in self.FILE.read_text(encoding="utf-8").splitlines() if l.startswith("--   UPDATE")]
+        self.assertEqual(len(rb), 2)
+        db.executescript("\n".join(rb))
+        img, fk, _, _ = self.row(db, "OSS-140032")
+        self.assertEqual((img, fk), (self.IMG32, self.FK32))
+        img, fk, _, _ = self.row(db, "OSS-140024")
+        self.assertEqual((img, fk), ("", dict(self.FK24, photo="none")))

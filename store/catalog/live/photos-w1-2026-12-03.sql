@@ -8,12 +8,15 @@
 --     hookah/hookah-blue-glass-base-silver-stem-blue is re-cut from IMG_0705 with the glass colour read off that photo
 --     (clear aqua, see-through; body colour within dE 3.1 of the shop photo), so the photo goes back on.
 -- Only img and the photo keys of facts_known move. Price, stock, name, active and listed are not touched.
--- Guarded on sku, supplier and the exact current state, so it changes only rows still as described; safe to run twice.
+-- Guarded on sku, supplier, img and the photo keys (140032: img is its stem and a full-tile key is still set; 140024: img is ''
+-- and photo is 'none', W0's stand-in), so it changes only rows still as described; safe to run twice.
+-- Order: run AFTER photos-w0-2026-12-03.sql (live and in seed-files); W0 run after this file would clear OSS-140024 again.
 -- Expected: 1 row for OSS-140032 on the first run; 1 row for OSS-140024 if W0's file ran first, else 0 (its img was never
 -- cleared, and the new file alone fixes it). 0 rows after.
 -- Rollback:
 --   UPDATE products SET facts_known = json_set(CASE WHEN json_valid(facts_known) THEN facts_known ELSE '{}' END, '$.photo_full', json('true'), '$.photo_label', 'replace'), updated_at = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE sku = 'OSS-140032' AND supplier_id = 'shop-hookahs' AND img = 'hookah/led-hookah-acrylic-frame-yellow';
+--   (OSS-140024's line only if this file changed its row, i.e. W0 had run: it puts W0's stand-in back)
 --   UPDATE products SET img = '', facts_known = json_set(CASE WHEN json_valid(facts_known) THEN facts_known ELSE '{}' END, '$.photo', 'none'), updated_at = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE sku = 'OSS-140024' AND supplier_id = 'shop-hookahs' AND img = 'hookah/hookah-blue-glass-base-silver-stem-blue';
 --   (and restore the four files of each stem from git, commit before this one)
 UPDATE products SET facts_known = json_remove(CASE WHEN json_valid(facts_known) THEN facts_known ELSE '{}' END, '$.photo_full', '$.photo_label'), updated_at = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE sku = 'OSS-140032' AND supplier_id = 'shop-hookahs' AND img = 'hookah/led-hookah-acrylic-frame-yellow' AND json_valid(facts_known) AND (json_type(facts_known, '$.photo_full') IS NOT NULL OR json_type(facts_known, '$.photo_label') IS NOT NULL);
-UPDATE products SET img = 'hookah/hookah-blue-glass-base-silver-stem-blue', facts_known = json_set(CASE WHEN json_valid(facts_known) THEN facts_known ELSE '{}' END, '$.photo', 'own'), updated_at = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE sku = 'OSS-140024' AND supplier_id = 'shop-hookahs' AND img = '';
+UPDATE products SET img = 'hookah/hookah-blue-glass-base-silver-stem-blue', facts_known = json_set(CASE WHEN json_valid(facts_known) THEN facts_known ELSE '{}' END, '$.photo', 'own'), updated_at = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE sku = 'OSS-140024' AND supplier_id = 'shop-hookahs' AND img = '' AND json_valid(facts_known) AND json_extract(facts_known, '$.photo') = 'none';

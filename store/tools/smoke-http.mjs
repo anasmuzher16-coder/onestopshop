@@ -6,7 +6,7 @@ const B = process.env.BASE || "http://127.0.0.1:4420";
 // hoses whose drawn-bag photo is approved (store/catalog/live/hose-drawnbag-2026-11-27.sql, hose-zanobia-2026-11-28.sql): those lose the "to be replaced" tag
 const DRAWN = new Set(await (async () => { const fs = await import("node:fs"); return ["hose-drawnbag-2026-11-27.sql", "hose-zanobia-2026-11-28.sql", "hose-gen-2026-11-28.sql"].flatMap(f => (fs.readFileSync(new URL("../catalog/live/" + f, import.meta.url), "utf8").match(/^UPDATE products SET details[^\n]*WHERE sku IN \(([^)]*)\)/m)?.[1] || "").match(/OSS-\d+/g) || []); })());
 // the shop hookahs whose cleaned photo the seed puts in (the hookah-clean files): no tag, framed like the Ace hookahs
-const CLEANED = new Set(SEED_FILES.filter(f => /\/hookah-(clean|gen)/.test(f))   // hookah-gen: held photos re-rendered by image generation, also untagged
+const CLEANED = new Set(SEED_FILES.filter(f => /\/(hookah-(clean|gen)|photos-w1-)/.test(f))   // hookah-gen: held photos re-rendered by image generation, also untagged; photos-w1: OSS-140032 cut out of its own photo
   .flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^UPDATE products .* WHERE sku = '(OSS-14\d{4})'/gm)].map(m => m[1])));
 // the Drive folder "One stop batch 2" (batch3-2026-11-29.sql): new rows put in already on their own cut-out photo, untagged
 const B3ROWS = SEED_FILES.filter(f => /\/batch3-/.test(f)).flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^INSERT OR IGNORE INTO products .* VALUES \('(OSS-1[34]\d{4})'.*?'((?:hookah|bowl)-[a-z0-9-]+)'/gm)].map(m => [m[1], m[2]]));
