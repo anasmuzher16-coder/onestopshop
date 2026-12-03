@@ -2306,6 +2306,85 @@ class TestBatch4(Base):
         self.assertEqual(snap, {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, updated_at FROM products")})
 
 
+class TestBatch5(Base):
+    """The owner's Drive folder "One stop batch 5" (2026-12-03): 80 home pieces (src_shop_home5.ITEMS, pinned OSS-170001..170080),
+    each its own card in Misc on its own photo, Price TBD, not counted, Needs info, no colour data or colour word; every one of the
+    folder's 291 photos is a product's photo, batch 4's Dalebrook set (OSS-160009) or a photo held for the owner. Owner sizes only
+    as the owner wrote them. batch5-2026-12-03.sql adds only those rows, after batch 4's file, and is safe twice."""
+    LIVE = "batch5-2026-12-03.sql"
+
+    def test_every_photo_accounted_for_and_skus_pinned(self):
+        import src_shop_home5 as H
+        used = [p for it in H.ITEMS for p in it[4]]
+        self.assertEqual(len(used), len(set(used)))
+        self.assertEqual(len(used) + len(H.LISTED) + len(H.HELD) + len(H.NOT_PRODUCT), 291)
+        self.assertFalse(set(used) & (set(H.LISTED) | set(H.HELD) | set(H.NOT_PRODUCT)))
+        self.assertTrue(all(it[5] in it[4] for it in H.ITEMS))
+        skus = [it[0] for it in H.ITEMS]
+        self.assertEqual(skus, [f"OSS-17{n:04d}" for n in range(1, 81)])
+        for s in skus:
+            self.assertTrue(self.reg["skus"][s].get("pinned"))
+            self.assertEqual(self.reg["skus"][s]["supplier"], "shop-home5")
+        colour = re.compile(r"\b(gold(en)?|silver|black|white|red|blue|green|brown|gr[ae]y|copper|bronze|cream|pink|purple|navy|beige|ivory)\b", re.I)
+        self.assertEqual([it[1] for it in H.ITEMS if colour.search(it[1])], [])
+        # an owner size is the owner's figure as written (inches), and only on the pieces matched to a label
+        sized = [(it[1], it[6]["size"][0]) for it in H.ITEMS if "size" in it[6] and it[6]["size"][1].startswith(H.OWNER_SIZE)]
+        self.assertEqual(len(sized), 13)
+        for name, v in sized:
+            self.assertTrue(v.endswith(" in") and name.endswith(", " + v), name)
+
+    def test_rows_are_tbd_misc_on_own_photo_without_colour(self):
+        from PIL import Image
+        m = C.load_master("shop-home5")
+        C.validate_master(m, self.reg)
+        rows = K.desired_rows("shop-home5", m)
+        self.assertEqual(len(rows), 80)
+        sorts = {r["shop"]["sort"] for r in rows}
+        self.assertEqual(len(sorts), 80)
+        b4 = {r["shop"]["sort"] for r in K.desired_rows("shop-home", C.load_master("shop-home"))}
+        self.assertGreater(min(sorts), max(b4))   # after batch 4, never between its rows
+        for r in rows:
+            s, f = r["shop"], json.loads(r["sup"]["facts_known"])
+            self.assertEqual((s["category_id"], s["price_cents"], s["stock"], s["active"], s["listed"], s["availability"]),
+                             ("misc", 0, 0, 0, 1, "in_store_uncounted"))
+            self.assertEqual((r["sup"]["supplier_id"], r["sup"]["variant_label"], r["sup"]["swatch_hex"], r["sup"]["img_lw"]), ("shop-home5", "", None, None))
+            self.assertTrue(r["sup"]["family"].startswith("home5-"))
+            self.assertEqual((f["photo"], f["weight_g"]), ("own", None))
+            self.assertTrue(f["needs_confirm"] and f["confirm_why"])
+            self.assertNotIn("colour", json.dumps(f).lower().replace("colours", ""))
+            for suf, size in (("", (720, 900)), ("-m", (540, 675)), ("-s", (360, 450))):
+                with Image.open(C.STORE / "public" / "img" / "pc" / (r["sup"]["img"] + suf + ".webp")) as im:
+                    self.assertEqual((im.size, im.mode, im.getpixel((0, 0))[3]), (size, "RGBA", 0))
+
+    def test_live_file_matches_and_touches_only_its_rows(self):
+        import live_batch5 as L
+        text = (C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8")
+        self.assertEqual(text, L.sql())
+        body = chr(10).join(l for l in text.splitlines() if not l.startswith("--"))
+        self.assertNotIn("DELETE", body)
+        self.assertNotIn("availability = 'dropped' WHERE", body)   # no whole-supplier sweep
+        self.assertNotIn("catalog_imports", body)
+        self.assertNotRegex(body, r"\bprice_cents\s*=|\bstock\s*=")   # never a price or a stock count
+        self.assertEqual(set(re.findall(r"OSS-\d{4,}", body)), set(L.SKUS))
+        seeds = (C.STORE / "tools" / "seed-files.mjs").read_text(encoding="utf-8")
+        self.assertGreater(seeds.index(self.LIVE), seeds.index("batch4-2026-12-03.sql"))
+
+    def test_adds_its_rows_and_a_second_run_changes_nothing(self):
+        self.con.executescript("INSERT OR IGNORE INTO categories (id, name, tone, sort, active) VALUES ('misc', 'Misc', 'bone', 9, 1);")
+        self.con.executescript(K.seed_sql("charcoal-foil", C.load_master("charcoal-foil")))
+        self.con.executescript((C.CATALOG / "live" / "batch4-2026-12-03.sql").read_text(encoding="utf-8"))
+        before = {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, category_id FROM products")}
+        text = (C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8")
+        self.con.executescript(text)
+        after = {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, category_id FROM products")}
+        import live_batch5 as L
+        self.assertEqual({s for s in after if before.get(s) != after[s]}, set(L.SKUS))
+        self.assertTrue(all(after[s] == (1, 0, 0, "misc") for s in L.SKUS))   # on view, never a price
+        snap = {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, updated_at FROM products")}
+        self.con.executescript(text)
+        self.assertEqual(snap, {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, updated_at FROM products")})
+
+
 class TestColourWording(unittest.TestCase):
     """Every colour is its own listing (owner, after commit ec43c0a): a description's colour count ("Five colour options from
     Ace.") is no longer true and goes; the rest of the text stays word for word."""

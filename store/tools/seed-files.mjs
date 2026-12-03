@@ -110,6 +110,8 @@ export const SEED_FILES = [
   "catalog/live/batch4-2026-12-03.sql",          // run twice: proves it is safe twice
   "catalog/live/photos-w0-2026-12-03.sql",       // photo wave W0: four priced hookahs whose photo is not 1:1 with the shop's (invented base cuts, base colour) show the drawn stand-in until reshot; guarded on the exact old img
   "catalog/live/photos-w0-2026-12-03.sql",       // run twice: proves it is safe twice
+  "catalog/live/batch5-2026-12-03.sql",          // the owner's Drive folder "One stop batch 5": 80 home pieces (OSS-170001..170080), Misc, Price TBD; new rows only
+  "catalog/live/batch5-2026-12-03.sql",          // run twice: proves it is safe twice
   "catalog/live/photos-w1-2026-12-03.sql",       // photo wave W1: OSS-140032 cut out of its shop photo (no full tile), OSS-140024's glass re-cut in the shop photo's colour (its img back if W0 cleared it); must seed after photos-w0
   "catalog/live/photos-w1-2026-12-03.sql",       // run twice: proves it is safe twice
 ];
