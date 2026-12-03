@@ -8,7 +8,12 @@ const B = (process.env.BASE || "http://127.0.0.1:4420").replace(/\/$/, ""), PRIC
 let n = 0, f = 0; const ok = (c, msg) => { n++; if (!c) { f++; console.log("FAIL", msg); } };
 if (!process.env.PERSIST) { console.log("FAIL test-live-scope needs PERSIST"); process.exit(1); }
 const WRANGLER = process.env.WRANGLER_JS || join(execFileSync(process.platform === "win32" ? "npm.cmd" : "npm", ["root", "-g"], { encoding: "utf8", shell: process.platform === "win32" }).trim(), "wrangler", "bin", "wrangler.js");
-const sql = cmd => JSON.parse(execFileSync(process.execPath, [WRANGLER, "d1", "execute", "onestopshop", "--local", "--persist-to", process.env.PERSIST, "--json", "--command", cmd], { cwd: fileURLToPath(new URL("..", import.meta.url)), encoding: "utf8" }))[0].results;
+const sql0 = cmd => JSON.parse(execFileSync(process.execPath, [WRANGLER, "d1", "execute", "onestopshop", "--local", "--persist-to", process.env.PERSIST, "--json", "--command", cmd], { cwd: fileURLToPath(new URL("..", import.meta.url)), encoding: "utf8" }))[0].results;
+// writing the local database from another process makes the local store drop its open connections once (ECONNRESET on the next
+// request); every write is followed by a wait until the store answers again
+const settle = async () => { for (let i = 0; i < 30; i++) { try { const r = await fetch(B + "/", { headers: { Connection: "close" } }); await r.arrayBuffer(); if (r.status === 200) return; } catch {} await new Promise(r => setTimeout(r, 500)); } };
+const sql = cmd => sql0(cmd);
+const write = async cmd => { const r = sql0(cmd); await settle(); return r; };
 // a fresh connection each time: the sql() calls take seconds, long enough for the local store to drop a kept-alive one (ECONNRESET)
 const mod = async () => import("data:text/javascript;base64," + Buffer.from(await (await fetch(B + "/api/catalog-module", { headers: { Connection: "close" } })).text()).toString("base64"));
 const status = async p => { const r = await fetch(B + p, { redirect: "manual" }); await r.arrayBuffer(); return r.status; };
@@ -41,7 +46,7 @@ else if (shownTbd[0]) ok(await status("/p/" + shownTbd[0]) === 200, "preview: an
 const sale = P.find(p => p.state === "sale" && p.stock > 2 && !p.family);
 ok(!!sale, "an item on sale to rename");
 if (sale) {
-  sql(`UPDATE products SET name = ' Remove ' WHERE sku = '${sale.sku}'; INSERT INTO audit_log (actor, action, target) VALUES ('test', 'rename', '${sale.sku}')`);
+  await write(`UPDATE products SET name = ' Remove ' WHERE sku = '${sale.sku}'; INSERT INTO audit_log (actor, action, target) VALUES ('test', 'rename', '${sale.sku}')`);
   const P2 = (await mod()).PRODUCTS, there = P2.some(p => p.sku === sale.sku), page = await status("/p/" + sale.sku), buy = await order(sale.sku);
   if (PRICED) { ok(!there, "priced scope: a listing named Remove leaves the module"); ok(page === 404, "priced scope: a Remove listing's page is 404: " + page); ok(buy === 409, "priced scope: a Remove listing cannot be ordered: " + buy); }
   else { ok(there, "preview: a listing named Remove is still shown there"); ok(page === 200, "preview: its page still opens: " + page); }
@@ -53,11 +58,9 @@ if (sale) {
   ok(!!x, "an approved item on sale to un-approve");
   ok(sql("SELECT COUNT(*) AS n FROM products WHERE price_cents > 0 AND photo_ok = 1")[0].n > 0, "the baseline approval file has run (photo_ok = 1 on priced rows)");
   if (x) {
-    sql(`UPDATE products SET photo_ok = 0 WHERE sku = '${x.sku}'`);
-    sql(`INSERT OR REPLACE INTO product_photos (sku, type, bytes) VALUES ('${x.sku}', 'image/png', X'89504E47')`);
-    sql(`UPDATE products SET photo_ver = 7 WHERE sku = '${x.sku}'; INSERT INTO audit_log (actor, action, target) VALUES ('test', 'photo_ok', '${x.sku}')`);
-    // writing the local database from another process makes the local store drop its open connections once; wait until it answers
-    for (let i = 0; i < 30; i++) { try { const r = await fetch(B + "/", { headers: { Connection: "close" } }); await r.arrayBuffer(); if (r.status === 200) break; } catch {} await new Promise(r => setTimeout(r, 500)); }
+    await write(`UPDATE products SET photo_ok = 0 WHERE sku = '${x.sku}'`);
+    await write(`INSERT OR REPLACE INTO product_photos (sku, type, bytes) VALUES ('${x.sku}', 'image/png', X'89504E47')`);
+    await write(`UPDATE products SET photo_ver = 7 WHERE sku = '${x.sku}'; INSERT INTO audit_log (actor, action, target) VALUES ('test', 'photo_ok', '${x.sku}')`);
     const M = await mod(), inMod = M.PRODUCTS.some(p => p.sku === x.sku), f2 = (await (await fetch(B + "/api/catalog")).json()).products.some(p => p.sku === x.sku);
     const page = await status("/p/" + x.sku), ph = await fetch(B + "/api/photo/" + x.sku, { headers: { Referer: B + "/" } }); await ph.arrayBuffer();
     const sm = await fetch(B + "/sitemap.xml"), smt = await sm.text();
