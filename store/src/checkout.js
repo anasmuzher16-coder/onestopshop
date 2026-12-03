@@ -7,7 +7,7 @@
 //    and holds nothing, so no number of requests can block another shopper. The shop checks the shelf and marks it ready,
 //    which takes the stock in one transaction (src/admin.js); the customer is told to wait for that email before coming in.
 import * as rates from "../public/rates-core.js";
-import { loadCatalog, toStorefront, isCharcoal } from "./catalog.js";
+import { loadCatalog, scopeCatalog, toStorefront, isCharcoal } from "./catalog.js";
 import { deliveryQuote, deliveryGate } from "./delivery.js";
 import { cardReady, openCheckout, releaseHeld, receipt, HOLD_MIN, LATE_SESSION_MS } from "./pay.js";
 import { customerFrom } from "./account.js";
@@ -146,7 +146,7 @@ export async function placeOrder(request, env, url) {
     want.set(l.sku, (want.get(l.sku) || 0) + l.qty);
   }
   if (want.size > CAPS.lines || [...want.values()].some(q => q > CAPS.perLine) || [...want.values()].reduce((a, q) => a + q, 0) > CAPS.units) return tooBig;
-  const cat = await loadCatalog(db), store = toStorefront(cat), bySku = Object.fromEntries(store.PRODUCTS.map(p => [p.sku, p]));
+  const cat = scopeCatalog(env, await loadCatalog(db)), store = toStorefront(cat), bySku = Object.fromEntries(store.PRODUCTS.map(p => [p.sku, p]));
   rates.useBoxes(store.BOXES);
   // a retry of an order that already went through gets that order back, before stock or the brake can refuse it
   const key = body.order_key === undefined ? null : typeof body.order_key === "string" && /^[A-Za-z0-9-]{16,64}$/.test(body.order_key) ? body.order_key : false;

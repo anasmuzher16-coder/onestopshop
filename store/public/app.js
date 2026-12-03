@@ -37,6 +37,9 @@ const TBD = what => `<span class="tbd">${what ? what + " " : ""}TBD</span>`;   /
 // one card per hookah family; every other item is its own card. Items with their own photo come first, in shelf order, so a
 // section never opens on a row of drawn stand-ins (design review, 2026-11-26: Heat opened on four "photo coming" cards)
 const SHELF = (l => [...l.filter(p => p.img), ...l.filter(p => !p.img)])(shelfOf(PRODUCTS));
+// the sections the menu and the section chips list: only those with something on view on this site (2026-12-03: no empty
+// Cologne or Misc; on theonestopshop.ca, which shows priced items only, a section appears with its first price)
+const SHELVES = CATEGORIES.filter(c => SHELF.some(p => p.cat === c.id));
 const FAMILIES = new Map(); for (const p of PRODUCTS) if (p.family) { if (!FAMILIES.has(p.family)) FAMILIES.set(p.family, []); FAMILIES.get(p.family).push(p); }   // built once: every card used to filter the whole catalogue for its colours
 const familyOf = p => p ? [p] : [];   // owner, 2026-11-30: no colour switcher; every colour is its own listing, so a piece is its own family
 const GROUPS = [["full_size", "Full size"],   // the Kind filter (find-core.js HOOKAHS) uses these same names: change both together
@@ -470,7 +473,7 @@ function viewShop(cat) {
   const c = catById[cat] || null, list = c ? SHELF.filter(p => p.cat === c.id) : SHELF;
   const empty = !!c && !list.length, f = c && !empty && find.findShop(c.id);   // section filters (find.js); null when a section has nothing to filter by
   return `${shopBand(c, list)}
-  <nav class="chips" aria-label="Categories"><a href="/shop" ${!c ? 'aria-current="page"' : ""}>All</a>${CATEGORIES.map(x => `<a href="/shop/${x.id}" ${c && c.id === x.id ? 'aria-current="page"' : ""}>${x.name}</a>`).join("")}</nav>
+  <nav class="chips" aria-label="Categories"><a href="/shop" ${!c ? 'aria-current="page"' : ""}>All</a>${SHELVES.map(x => `<a href="/shop/${x.id}" ${c && c.id === x.id ? 'aria-current="page"' : ""}>${x.name}</a>`).join("")}</nav>
   ${empty ? soonSection(c) : f ? f.html(() => shopGrid(cat)) : shopGrid(cat)}`;
 }
 
@@ -583,7 +586,7 @@ function viewProduct(sku) {
     </div>
   </article>
   ${goes.length ? `<section class="shelf${goes.length < 4 ? " shelf--few" : ""}"><header class="shelf__head"><h2 class="h2">Goes with this</h2>${sale ? `<a class="link" href="/set">Build a set</a>` : ""}</header><div class="grid">${goes.map(card).join("")}</div></section>` : ""}
-  ${more.length ? `<section class="shelf"><header class="shelf__head"><h2 class="h2">More ${localOnly(p) ? "charcoal" : c.name.toLowerCase()}</h2><a class="link" href="/shop/${p.cat}">All ${localOnly(p) ? "charcoal" : c.name.toLowerCase()}</a></header><div class="grid">${more.map(card).join("")}</div></section>` : ""}`;
+  ${more.length ? `<section class="shelf"><header class="shelf__head"><h2 class="h2">More ${c.name.toLowerCase()}</h2><a class="link" href="/shop/${p.cat}">All ${c.name.toLowerCase()}</a></header><div class="grid">${more.map(card).join("")}</div></section>` : ""}`;
 }
 
 
@@ -884,7 +887,7 @@ function syncChrome() {
   const prod = base && base.family && asked && asked.family === base.family ? asked : base;   // the dock buys the colour shown
   const here = (on, exact = on) => on ? `aria-current="${exact ? "page" : "true"}"` : "";   // the page itself, or the section a product belongs to
   // Gifts is gone from the menu (owner, 2026-11-26: "it just adds clutter")
-  $("[data-nav]").innerHTML = `<a href="/shop" ${here(h === "#/shop")}>Everything</a>` + CATEGORIES.map(c => `<a href="/shop/${c.id}" ${here(h === "#/shop/" + c.id || prod?.cat === c.id, h === "#/shop/" + c.id)}>${c.name}</a>`).join("") + `<a href="/set" ${here(h === "#/set")}>Build a set</a><a href="/search" ${here(h === "#/search")}>Search</a>`
+  $("[data-nav]").innerHTML = `<a href="/shop" ${here(h === "#/shop")}>Everything</a>` + SHELVES.map(c => `<a href="/shop/${c.id}" ${here(h === "#/shop/" + c.id || prod?.cat === c.id, h === "#/shop/" + c.id)}>${c.name}</a>`).join("") + `<a href="/set" ${here(h === "#/set")}>Build a set</a><a href="/search" ${here(h === "#/search")}>Search</a>`
     + `<details class="top__more" hidden><summary>More</summary><div class="top__menu"></div></details>`;
   fitNav();
   const topCart = $(".top__cart"); if (h === "#/cart") topCart.setAttribute("aria-current", "page"); else topCart.removeAttribute("aria-current");

@@ -81,17 +81,30 @@ function shownFacts(p) {
 // holding a copy older than the last change reads the database again at once, instead of serving the old copy for up to 20 s
 // (owner, 2026-11-30: a price saved from the item panel must show on the very next page, whichever worker answers it). The Cache
 // API does nothing on workers.dev, where the demo runs, so the version lives in the database, not in the cache.
-const KEY = "https://catalogue.internal/v1", FRESH = 20e3, USABLE = 600e3;
+const KEY0 = "https://catalogue.internal/v1", FRESH = 20e3, USABLE = 600e3;
+// Two Workers share one database (2026-12-03): the workers.dev preview shows everything (the shop's working copy, prices typed
+// there), and theonestopshop.ca (wrangler env "live", CATALOG_SCOPE "priced") shows only items with the shop's price, and never
+// a listing the shop renamed "Remove" (OSS-100187, OSS-140041: retired, kept in the database for the preview and old orders).
+// Applied where the catalogue is read (shopCatalog, and checkout's own read), so pages, search, the feed, the sitemap, page
+// titles and 404s, and what can be ordered all agree. The scope is part of the cache key, so one copy never serves the other.
+const RETIRED_NAME = /^\s*remove\s*$/i;
+export const catalogScope = env => env && env.CATALOG_SCOPE === "priced" ? "priced" : "all";
+export function scopeCatalog(env, cat) {
+  if (catalogScope(env) !== "priced") return cat;
+  return { ...cat, products: cat.products.filter(p => p.price_cents > 0 && !RETIRED_NAME.test(String(p.name || ""))) };
+}
+const keyOf = scope => KEY0 + (scope === "all" ? "" : "/" + scope);
+let KEY = KEY0;
 let mem = null, refreshing = null, dbRef = null;
 const version = async () => { try { const r = await dbRef.prepare("SELECT (SELECT MAX(id) FROM audit_log) AS a, (SELECT MAX(id) FROM stock_moves) AS m").first(); return `${r?.a ?? 0}-${r?.m ?? 0}`; } catch { return null; } };   // null: not known (a database blip), never read as "changed"
 async function refill(env, ver) {
-  dbRef = env.DB; if (ver === undefined) ver = await version();
-  const cat = await loadCatalog(env.DB); mem = { at: Date.now(), cat, ver };
+  dbRef = env.DB; KEY = keyOf(catalogScope(env)); if (ver === undefined) ver = await version();
+  const cat = scopeCatalog(env, await loadCatalog(env.DB)); mem = { at: Date.now(), cat, ver };
   try { await caches.default.put(KEY, new Response(JSON.stringify(cat), { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=86400", "X-At": String(mem.at), "X-Ver": ver } })); } catch {}
   return cat;
 }
 export async function shopCatalog(env, ctx) {
-  dbRef = env.DB; const now = Date.now(), ver = await version();
+  dbRef = env.DB; KEY = keyOf(catalogScope(env)); const now = Date.now(), ver = await version();
   if (mem && ver !== null && mem.ver !== ver) { mem = null; return refill(env, ver); }   // changed since this copy was read: the database, now
   if (mem && now - mem.at < FRESH) return mem.cat;
   if (mem && now - mem.at < USABLE) { // serve what we have, refresh behind it

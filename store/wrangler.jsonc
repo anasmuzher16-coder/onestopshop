@@ -24,5 +24,22 @@
   // Order emails send once RESEND_API_KEY (a secret) and EMAIL_FROM are set. Until then they are written and held.
   // Launch: set LIVE to "1" and SITE_ORIGIN to the shop's own address (https://the-domain, no slash). Pages, sitemap and robots.txt
   // then index on that address only; the workers.dev copy keeps noindex and points its canonical there. store/docs/SEO.md.
-  "vars": { "LIVE": "0", "SITE_NAME": "One Stop Shop", "SITE_ORIGIN": "" }
+  "vars": { "LIVE": "0", "SITE_NAME": "One Stop Shop", "SITE_ORIGIN": "" },
+  // Production (2026-12-03): `npx wrangler deploy --env live` deploys the same code as onestopshop-live, bound to the SAME
+  // database, so a price saved on the preview is on theonestopshop.ca on the next page view. It shows priced items only
+  // (CATALOG_SCOPE, src/catalog.js scopeCatalog), is never deployed with the open edit --var (LIVE=1 ignores that switch anyway),
+  // and is indexable only on its own address (src/seo.js liveHere). Crons stay on the preview Worker so nothing runs twice.
+  // The domain: add "routes": [{ "pattern": "theonestopshop.ca", "custom_domain": true }] here once the zone is Active.
+  "env": {
+    "live": {
+      "name": "onestopshop-live",
+      "workers_dev": true,
+      "d1_databases": [
+        { "binding": "DB", "database_name": "onestopshop", "database_id": "b7386cbb-2597-4060-838f-230e6b7c54e6", "migrations_dir": "migrations" }
+      ],
+      "triggers": { "crons": [] },
+      "r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "onestopshop-backups" }],
+      "vars": { "LIVE": "1", "SITE_NAME": "One Stop Shop", "CATALOG_SCOPE": "priced", "SITE_ORIGIN": "https://theonestopshop.ca", "SITE_URL": "https://theonestopshop.ca" }
+    }
+  }
 }

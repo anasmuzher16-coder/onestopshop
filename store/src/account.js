@@ -279,7 +279,7 @@ export async function accountRoute(request, env, url) {
 export async function stockAlerts(env, origin = siteOrigin(env)) {
   const db = env.DB, site = env.SITE_NAME || "One Stop Shop";
   try {
-    const due = (await db.prepare(`SELECT a.customer_id, a.sku, c.email, c.unsub_token, p.name FROM stock_alerts a JOIN customers c ON c.id = a.customer_id JOIN products p ON p.sku = a.sku JOIN categories cat ON cat.id = p.category_id WHERE p.stock > 0 AND p.active = 1 AND cat.active = 1 AND ${TICKED} LIMIT 100`).all()).results;
+    const due = (await db.prepare(`SELECT a.customer_id, a.sku, c.email, c.unsub_token, p.name FROM stock_alerts a JOIN customers c ON c.id = a.customer_id JOIN products p ON p.sku = a.sku JOIN categories cat ON cat.id = p.category_id WHERE p.stock > 0 AND p.active = 1 AND p.price_cents > 0 AND cat.active = 1 AND ${TICKED} LIMIT 100`).all()).results;
     for (const d of due) {
       const took = await db.prepare("DELETE FROM stock_alerts WHERE customer_id = ? AND sku = ?").bind(d.customer_id, d.sku).run();
       if (took.meta.changes) await writeEmail(env, null, d.email, backInStockMail(site, origin, d, d.unsub_token));
