@@ -106,6 +106,8 @@ export const SEED_FILES = [
   "catalog/live/restore-9116-2026-11-30.sql",    // run twice: proves it is safe twice
   "catalog/live/colourwording-2026-12-03.sql",   // every colour is its own listing: "N colour options" wording out of the descriptions, guarded on the exact old text (a no-op here: descriptions.sql already has the new text; its first run is tested in test_catalog.TestColourWording)
   "catalog/live/colourwording-2026-12-03.sql",   // run twice: proves it is safe twice
+  "catalog/live/batch4-2026-12-03.sql",          // the owner's Drive folder "One stop batch 4": 86 kitchen and serving pieces (OSS-160001..160086), Misc, Price TBD; new rows only
+  "catalog/live/batch4-2026-12-03.sql",          // run twice: proves it is safe twice
   "catalog/live/photos-w0-2026-12-03.sql",       // photo wave W0: four priced hookahs whose photo is not 1:1 with the shop's (invented base cuts, base colour) show the drawn stand-in until reshot; guarded on the exact old img
   "catalog/live/photos-w0-2026-12-03.sql",       // run twice: proves it is safe twice
 ];
