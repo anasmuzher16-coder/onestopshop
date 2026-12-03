@@ -12,7 +12,7 @@ const sql0 = cmd => JSON.parse(execFileSync(process.execPath, [WRANGLER, "d1", "
 // writing the local database from another process makes the local store drop its open connections once (ECONNRESET on the next
 // request); every write is followed by a wait until the store answers again
 const settle = async () => { for (let i = 0; i < 30; i++) { try { const r = await fetch(B + "/", { headers: { Connection: "close" } }); await r.arrayBuffer(); if (r.status === 200) return; } catch {} await new Promise(r => setTimeout(r, 500)); } };
-const sql = cmd => sql0(cmd);
+const sql = cmd => sql0(cmd);   // a read: callers await settle() before the next request (every wrangler d1 run can drop the connections)
 const write = async cmd => { const r = sql0(cmd); await settle(); return r; };
 // a fresh connection each time: the sql() calls take seconds, long enough for the local store to drop a kept-alive one (ECONNRESET)
 const mod = async () => import("data:text/javascript;base64," + Buffer.from(await (await fetch(B + "/api/catalog-module", { headers: { Connection: "close" } })).text()).toString("base64"));
@@ -37,7 +37,7 @@ if (PRICED) {
   ok(/const SHELVES = CATEGORIES\.filter\(c => SHELF\.some\(p => p\.cat === c\.id\)\)/.test(app), "the menu lists only shelves with something on this site");
   if (!PRICED) ok(M.PRODUCTS.some(p => p.cat === "home" && p.sub), "preview: Home and hosting is on its sub-shelves"); }
 // an unpriced item: its page answers 404 on production (301 to its section for an old unticked catalogue page), 200 on the preview
-const tbd = sql("SELECT p.sku FROM products p JOIN categories c ON c.id = p.category_id WHERE p.price_cents = 0 AND p.listed = 1 AND c.active = 1 ORDER BY p.sku").map(r => r.sku);
+const tbd = sql("SELECT p.sku FROM products p JOIN categories c ON c.id = p.category_id WHERE p.price_cents = 0 AND p.listed = 1 AND c.active = 1 ORDER BY p.sku").map(r => r.sku); await settle();
 const shownTbd = tbd.filter(s => P.some(p => p.sku === s));
 if (PRICED) { ok(shownTbd.length === 0, "priced scope: no unpriced row reaches the module"); const s = tbd[0]; if (s) { const c = await status("/p/" + s); ok(c === 404 || c === 301, `priced scope: unpriced /p/${s} gave ${c}, wanted 404`); } }
 else if (shownTbd[0]) ok(await status("/p/" + shownTbd[0]) === 200, "preview: an unpriced item's page still opens");
@@ -56,7 +56,8 @@ if (sale) {
 // cannot be ordered there. The preview still shows it, page and photo. Approval is only ever set by SQL, never by the open edit.
 { const keep = P.filter(p => p.state === "sale" && p.stock > 2 && !p.family && p.sku !== sale?.sku), x = keep[0];
   ok(!!x, "an approved item on sale to un-approve");
-  ok(sql("SELECT COUNT(*) AS n FROM products WHERE price_cents > 0 AND photo_ok = 1")[0].n > 0, "the baseline approval file has run (photo_ok = 1 on priced rows)");
+  const appr = sql("SELECT COUNT(*) AS n FROM products WHERE price_cents > 0 AND photo_ok = 1")[0].n; await settle();
+  ok(appr > 0, "the baseline approval file has run (photo_ok = 1 on priced rows)");
   if (x) {
     await write(`UPDATE products SET photo_ok = 0 WHERE sku = '${x.sku}'`);
     await write(`INSERT OR REPLACE INTO product_photos (sku, type, bytes) VALUES ('${x.sku}', 'image/png', X'89504E47')`);
@@ -75,7 +76,8 @@ if (sale) {
       ok(ph.status === 200, "preview: its own photo is served: " + ph.status);
     }
     const oe = await fetch(B + "/api/open-edit/" + x.sku, { method: "PUT", headers: { "Content-Type": "application/json", "X-OSS-Admin": "1" }, body: JSON.stringify({ photo_ok: 1 }) }); await oe.arrayBuffer();
-    ok(sql(`SELECT photo_ok FROM products WHERE sku = '${x.sku}'`)[0].photo_ok === 0, "nothing in the open edit sets photo approval");
+    const still = sql(`SELECT photo_ok FROM products WHERE sku = '${x.sku}'`)[0].photo_ok; await settle();
+    ok(still === 0, "nothing in the open edit sets photo approval");
   } }
 // an unpriced item can never be ordered on either site
 if (tbd[0]) ok(await order(tbd[0]) === 409, "an unpriced item cannot be ordered");
