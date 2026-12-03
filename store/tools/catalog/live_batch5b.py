@@ -41,7 +41,8 @@ HEADER = """-- The owner's answers on the Drive folder "One stop batch 5" (chat,
 -- Otherwise: DELETE FROM product_photos WHERE sku = 'OSS-170081'; DELETE FROM favourites WHERE sku = 'OSS-170081';
 --   DELETE FROM stock_alerts WHERE sku = 'OSS-170081'; DELETE FROM stock_moves WHERE sku = 'OSS-170081';
 --   DELETE FROM products WHERE sku = 'OSS-170081' AND supplier_id = 'shop-home5';
--- The cooker's size: UPDATE products SET facts_known = json_remove(facts_known, '$.size') WHERE sku = 'OSS-170013' AND supplier_id = 'shop-home5';
+-- The cooker's size and its note, back to what batch5 wrote:
+--   UPDATE products SET facts_known = json_set(json_remove(facts_known, '$.size'), '$.confirm_why', 'the owner''s big pressure cooker (JD reference): the shop photo is this YIERLE pot, model AL38-31-70; ''pressure cooker'' is ours (the print is Chinese); the photo is a close view of the pot''s side: a full shot is wanted; check the name and the size') WHERE sku = 'OSS-170013' AND supplier_id = 'shop-home5';
 """
 
 

@@ -53,5 +53,5 @@ def sql() -> str:
 
 
 if __name__ == "__main__":
-    OUT.write_text(sql(), encoding="utf-8", newline="\n")
-    print("wrote", OUT.name, len(SKUS), "rows")
+    # the file ran live on 2026-12-03 and stays as it ran; later changes go in their own files (live_batch5b.py)
+    raise SystemExit(f"{OUT.name} is frozen as it ran live (2026-12-03); not rewritten. Write a new dated file instead.")

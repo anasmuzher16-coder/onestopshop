@@ -8,6 +8,7 @@
 -- test_catalog.py TestBatch5 checks they still match); no whole-supplier sweep, no import row, no other row touched.
 -- Safe to run twice (INSERT OR IGNORE; the UPDATE changes a row only where a supplier column differs). Run after every earlier
 -- file (after batch4-2026-12-03.sql). Needs store/public/img/pc/home5/*.webp and store/src/img-versions.json deployed with the same commit.
+-- Do not run again after batch5b-2026-12-03.sql: its OSS-170013 UPDATE would take back the size batch5b gives it.
 -- Rollback (name: batch5-rollback). First check nothing has been sold or priced:
 --   SELECT COUNT(*) FROM order_items WHERE sku BETWEEN 'OSS-170001' AND 'OSS-170080';
 --   SELECT COUNT(*) FROM products WHERE supplier_id = 'shop-home5' AND price_cents > 0;
