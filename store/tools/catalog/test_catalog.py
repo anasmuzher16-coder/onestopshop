@@ -2322,7 +2322,7 @@ class TestBatch5(Base):
         self.assertEqual([it[1] for it in H.ITEMS if colour.search(it[1])], [])
         # an owner size is the owner's figure as written (inches), and only on the pieces matched to a label
         sized = [(it[1], it[6]["size"][0]) for it in H.ITEMS if "size" in it[6] and it[6]["size"][1].startswith(H.OWNER_SIZE)]
-        self.assertEqual(len(sized), 12)
+        self.assertEqual(len(sized), 15)
         for name, v in sized:
             self.assertTrue(v.endswith(" in") and name.endswith(", " + v), name)
 

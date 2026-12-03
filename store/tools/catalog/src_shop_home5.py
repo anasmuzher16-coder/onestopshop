@@ -20,7 +20,9 @@ Rules (the batch 4 model, src_shop_home.py):
   (IMG_4803), and a decorative sword (IMG_4868..4872);
 - each SKU is pinned (catlib.sku_for), so a number never depends on list order. Every row is in C:/dev/oss-work/batch5/PLAN.csv.
 The photo is the shop's own, cut off the shelf with rembg (birefnet-general-lite) or cropped to the piece, framed by
-frame_cutouts.py --kind bowl (720x900, store/public/img/pc/home5/). Mirrors that reflect the photographer have the glass blurred;
+frame_cutouts.py --kind bowl (720x900, store/public/img/pc/home5/). The 15 mirrors and framed wall art (OSS-170059..170073) are the
+frames agent's clean versions of the shop's own photos (C:/dev/oss-work/paintings/final, MATCH.csv, REVIEW.html), sized as its
+MATCH.csv matched them. Other mirrors that reflect the photographer have the glass blurred;
 stickers and handwriting are listed in C:/dev/oss-work/batch5/CLEANUP.csv for the clean-up pass.
 """
 from __future__ import annotations
@@ -178,30 +180,36 @@ ITEMS = [
      {"count": (6, "6pcs")}, False, CARD),
     # mirrors and framed wall art (owner's measurements, inches)
     ("OSS-170059", "Ornate Full-Length Mirror, rose crest, 65 x 17.5 in", None, "nothing printed", p(4808), "IMG_4808",
-     {"size": ("65 x 17.5 in", f"{OWNER_SIZE}: 1st gold mirror 65 inches x 17.5 inches")}, True, f"{PLAIN}; {FACE}"),
+     {"size": ("65 x 17.5 in", f"{OWNER_SIZE}: 1st gold mirror 65 inches x 17.5 inches")}, True,
+     f"{PLAIN}; the photo's shape is about 20% wider than 65 x 17.5: check the size"),
     ("OSS-170060", "Ornate Full-Length Mirror, shell crest, 27 x 65 in", None, "nothing printed", p(4809, 4810), "IMG_4809",
-     {"size": ("27 x 65 in", f"{OWNER_SIZE}: 2nd mirror 27 inches x 65 inches")}, True, f"{PLAIN}; {FACE}"),
+     {"size": ("27 x 65 in", f"{OWNER_SIZE}: 2nd mirror 27 inches x 65 inches")}, True, PLAIN),
     ("OSS-170061", "Framed Wall Mirror, carved frame, 28 x 40 in", None, "nothing printed", p((4811, 4813)), "IMG_4811",
-     {"size": ("28 x 40 in", f"{OWNER_SIZE}: 3rd mirror 28 inches x 40 inches")}, True, f"{PLAIN}; {FACE}"),
+     {"size": ("28 x 40 in", f"{OWNER_SIZE}: 3rd mirror 28 inches x 40 inches")}, True, PLAIN),
     ("OSS-170062", "The Last Supper Relief Wall Art, framed, 25 x 14.5 in", None, "nothing printed", p((4814, 4816)), "IMG_4815",
      {"size": ("25 x 14.5 in", f"{OWNER_SIZE}: Last supper small gold 25 x 14.5")}, True,
      f"{PLAIN}; matched to the owner's 'Last supper small gold' (the other gold-framed one is marked M size): check"),
     ("OSS-170063", "The Last Supper Relief Wall Art, mirror border, 27.5 x 18 in", None, "handwritten on the corner guard: Last Dinner, M size",
      p(4818), "IMG_4818", {"size": ("27.5 x 18 in", f"{OWNER_SIZE}: Last supper medium gold 27.5 inches x 18 inches")}, True,
      f"{PLAIN}; matched to the owner's 'Last supper medium gold' by the 'M size' note on it"),
-    ("OSS-170064", "The Last Supper Relief Wall Art, carved mirror-border frame", None, "nothing printed", p(4824), "IMG_4824", {}, True,
-     f"{PLAIN}; the size is not matched yet (the owner's 'Large mirror last supper 29.75 x 44' or 'Small mirror gold sparkly last supper 39 x 25.5'): ask"),
+    ("OSS-170064", "The Last Supper Relief Wall Art, shell crest mirror border, 39 x 25.5 in", None, "nothing printed", p(4824), "IMG_4824",
+     {"size": ("39 x 25.5 in", f"{OWNER_SIZE}: Small mirror gold sparkly last supper 39 x 25.5")}, True,
+     f"{PLAIN}; matched by its shape to the owner's 'Small mirror gold sparkly last supper' (medium confidence; the other candidate is "
+     "'Large mirror last supper 29.75 x 44', which has no photo): check"),
     ("OSS-170065", "The Last Supper Relief Wall Art, long mirror-border frame, 25.5 x 48.5 in", None, "nothing printed", p(4825), "IMG_4825",
      {"size": ("25.5 x 48.5 in", f"{OWNER_SIZE}: Mirror gold sparkly last supper 25.5 x 48.5")}, True,
      f"{PLAIN}; matched to the owner's 'Mirror gold sparkly last supper' by its long shape: check"),
-    ("OSS-170066", "The Last Supper Relief Wall Art, beaded mirror-border frame", None, "nothing printed", p(4829), "IMG_4829", {}, True,
-     f"{PLAIN}; the size is not matched yet (perhaps the owner's 'Dark dark brown 34.5 x 25.25'): ask"),
+    ("OSS-170066", "The Last Supper Relief Wall Art, arched backdrop, mirror border, 34.5 x 25.25 in", None, "nothing printed", p(4829), "IMG_4829",
+     {"size": ("34.5 x 25.25 in", f"{OWNER_SIZE}: Dark dark brown 34.5 inches x 25 1/4 inches")}, True,
+     f"{PLAIN}; matched to the owner's 'Dark dark brown' (medium confidence; 'Silver mirror last supper' is nearly the same size): check"),
     ("OSS-170067", "The Last Supper Framed Print, 49 x 30 in", None, "nothing printed", p(4826), "IMG_4826",
      {"size": ("49 x 30 in", f"{OWNER_SIZE}: Full color last supper 49 x 30")}, True, PLAIN),
     ("OSS-170068", "Wooden Wall Crucifix, 12 x 19 in", None, "nothing printed", p(4817), "IMG_4817",
-     {"size": ("12 x 19 in", f"{OWNER_SIZE}: Silver crucified Jesus 12 inches x 19 inches")}, False, PLAIN),
-    ("OSS-170069", "Crucifix Relief Wall Art, mirror-border frame", None, "INRI plaque on the cross", p(4823), "IMG_4823", {}, True,
-     f"{PLAIN}; the size is not matched yet (the owner's 'Nr silver crucified 28.5 x 20.25' or 'Mirror crucification 33.25 x 29.5'): ask"),
+     {"size": ("12 x 19 in", f"{OWNER_SIZE}: Silver crucified Jesus 12 inches x 19 inches")}, False,
+     f"{PLAIN}; the photo's shape is about 8% taller than 12 x 19: check the size"),
+    ("OSS-170069", "Crucifix Relief Wall Art, mirror border, 28.5 x 20.25 in", None, "INRI plaque on the cross", p(4823), "IMG_4823",
+     {"size": ("28.5 x 20.25 in", f"{OWNER_SIZE}: Nr silver crucified 28.5 x 20 1/4")}, True,
+     f"{PLAIN}; matched to the owner's 'Nr silver crucified' (the INRI plaque; its shape fits)"),
     ("OSS-170070", "Love and Cross Framed Wall Art, 32 x 20 in", None, "print: Love; Love is patient, love is kind ...", p(4822), "IMG_4822",
      {"size": ("32 x 20 in", f"{OWNER_SIZE}: Love cross 32 x 20")}, True, PLAIN),
     ("OSS-170071", "Horses Framed Wall Art, 30.25 x 53.5 in", None, "nothing printed", p(4819, 4820), "IMG_4819",
@@ -251,6 +259,7 @@ def families():
             "facts": facts,
             "flags": [f"NEEDS SHOP: {why}"],
             "variants_src": [{"key": fid, "photo_file": main, "confirm": cell(why, RULE), "img": photo_name(sku, name), "sku_pin": sku,
-                              "photo_src": f"photo:{main} (the shop's own photo from 'One stop batch 5', cut out)"}],
+                              "photo_src": f"photo:{main} (the shop's own photo from 'One stop batch 5', "
+                                           + ("squared and cleaned in the wall-art pass)" if 59 <= int(sku[-4:]) <= 73 else "cut out)")}],
         })
     return out

@@ -11,7 +11,7 @@
    "id": "shop-home5-2026-12-03",
    "kind": "shop photos",
    "file": "IMG_4578..IMG_4872 (Google Drive folder 'One stop batch 5', 291 photos)",
-   "sha256": "e9f6c750624758f3efafdc77f999ee38631b5ee1195772f1d5e2287ee6391a81",
+   "sha256": "57a98d892073a8f7351202cd28c15017f8350e1cdbcf805d307d88e4e59b9f3d",
    "products": 80,
    "edition": "Shop photos, Google Drive folder 'One stop batch 5', 2026-12-03",
    "received": "2026-12-03"
@@ -4829,21 +4829,21 @@
     }
    },
    "flags": [
-    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photographer is reflected in the mirror: the glass is blurred for now; reshoot or clean up"
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo's shape is about 20% wider than 65 x 17.5: check the size"
    ],
    "variants": [
     {
      "sku": "OSS-170059",
      "key": "home5-170059",
      "confirm": {
-      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photographer is reflected in the mirror: the glass is blurred for now; reshoot or clean up",
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo's shape is about 20% wider than 65 x 17.5: check the size",
       "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
      },
      "photo": {
-      "img": null,
-      "status": "none",
+      "img": "home5/ornate-full-length-mirror-rose-crest-65-x-17-5-in-0059",
+      "status": "ready",
       "large": false,
-      "src": null
+      "src": "photo:IMG_4808 (the shop's own photo from 'One stop batch 5', squared and cleaned in the wall-art pass)"
      },
      "shop": {
       "price_cents": {
@@ -4910,21 +4910,21 @@
     }
    },
    "flags": [
-    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photographer is reflected in the mirror: the glass is blurred for now; reshoot or clean up"
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
    ],
    "variants": [
     {
      "sku": "OSS-170060",
      "key": "home5-170060",
      "confirm": {
-      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photographer is reflected in the mirror: the glass is blurred for now; reshoot or clean up",
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
       "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
      },
      "photo": {
-      "img": null,
-      "status": "none",
+      "img": "home5/ornate-full-length-mirror-shell-crest-27-x-65-in-0060",
+      "status": "ready",
       "large": false,
-      "src": null
+      "src": "photo:IMG_4809 (the shop's own photo from 'One stop batch 5', squared and cleaned in the wall-art pass)"
      },
      "shop": {
       "price_cents": {
@@ -4992,21 +4992,21 @@
     }
    },
    "flags": [
-    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photographer is reflected in the mirror: the glass is blurred for now; reshoot or clean up"
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
    ],
    "variants": [
     {
      "sku": "OSS-170061",
      "key": "home5-170061",
      "confirm": {
-      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photographer is reflected in the mirror: the glass is blurred for now; reshoot or clean up",
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
       "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
      },
      "photo": {
-      "img": null,
-      "status": "none",
+      "img": "home5/framed-wall-mirror-carved-frame-28-x-40-in-0061",
+      "status": "ready",
       "large": false,
-      "src": null
+      "src": "photo:IMG_4811 (the shop's own photo from 'One stop batch 5', squared and cleaned in the wall-art pass)"
      },
      "shop": {
       "price_cents": {
@@ -5085,10 +5085,10 @@
       "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
      },
      "photo": {
-      "img": null,
-      "status": "none",
+      "img": "home5/the-last-supper-relief-wall-art-framed-25-x-14-5-in-0062",
+      "status": "ready",
       "large": false,
-      "src": null
+      "src": "photo:IMG_4815 (the shop's own photo from 'One stop batch 5', squared and cleaned in the wall-art pass)"
      },
      "shop": {
       "price_cents": {
@@ -5165,10 +5165,10 @@
       "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
      },
      "photo": {
-      "img": null,
-      "status": "none",
+      "img": "home5/the-last-supper-relief-wall-art-mirror-border-27-5-x-18-in-0063",
+      "status": "ready",
       "large": false,
-      "src": null
+      "src": "photo:IMG_4818 (the shop's own photo from 'One stop batch 5', squared and cleaned in the wall-art pass)"
      },
      "shop": {
       "price_cents": {
@@ -5209,7 +5209,7 @@
    "category": "misc",
    "glass": true,
    "name": {
-    "v": "The Last Supper Relief Wall Art, carved mirror-border frame",
+    "v": "The Last Supper Relief Wall Art, shell crest mirror border, 39 x 25.5 in",
     "src": "photo:IMG_4824 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
    },
    "supplier_ref": {
@@ -5224,27 +5224,31 @@
      "v": null,
      "src": null
     },
+    "size": {
+     "v": "39 x 25.5 in",
+     "src": "owner's measurement, note 2026-12-03 11:40: Small mirror gold sparkly last supper 39 x 25.5"
+    },
     "weight_g": {
      "v": null,
      "src": null
     }
    },
    "flags": [
-    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the size is not matched yet (the owner's 'Large mirror last supper 29.75 x 44' or 'Small mirror gold sparkly last supper 39 x 25.5'): ask"
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; matched by its shape to the owner's 'Small mirror gold sparkly last supper' (medium confidence; the other candidate is 'Large mirror last supper 29.75 x 44', which has no photo): check"
    ],
    "variants": [
     {
      "sku": "OSS-170064",
      "key": "home5-170064",
      "confirm": {
-      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the size is not matched yet (the owner's 'Large mirror last supper 29.75 x 44' or 'Small mirror gold sparkly last supper 39 x 25.5'): ask",
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; matched by its shape to the owner's 'Small mirror gold sparkly last supper' (medium confidence; the other candidate is 'Large mirror last supper 29.75 x 44', which has no photo): check",
       "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
      },
      "photo": {
-      "img": null,
-      "status": "none",
+      "img": "home5/the-last-supper-relief-wall-art-shell-crest-mirror-border-39-x-25-5-in-0064",
+      "status": "ready",
       "large": false,
-      "src": null
+      "src": "photo:IMG_4824 (the shop's own photo from 'One stop batch 5', squared and cleaned in the wall-art pass)"
      },
      "shop": {
       "price_cents": {
@@ -5321,10 +5325,10 @@
       "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
      },
      "photo": {
-      "img": null,
-      "status": "none",
+      "img": "home5/the-last-supper-relief-wall-art-long-mirror-border-frame-25-5-x-48-5-in-0065",
+      "status": "ready",
       "large": false,
-      "src": null
+      "src": "photo:IMG_4825 (the shop's own photo from 'One stop batch 5', squared and cleaned in the wall-art pass)"
      },
      "shop": {
       "price_cents": {
@@ -5365,7 +5369,7 @@
    "category": "misc",
    "glass": true,
    "name": {
-    "v": "The Last Supper Relief Wall Art, beaded mirror-border frame",
+    "v": "The Last Supper Relief Wall Art, arched backdrop, mirror border, 34.5 x 25.25 in",
     "src": "photo:IMG_4829 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
    },
    "supplier_ref": {
@@ -5380,27 +5384,31 @@
      "v": null,
      "src": null
     },
+    "size": {
+     "v": "34.5 x 25.25 in",
+     "src": "owner's measurement, note 2026-12-03 11:40: Dark dark brown 34.5 inches x 25 1/4 inches"
+    },
     "weight_g": {
      "v": null,
      "src": null
     }
    },
    "flags": [
-    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the size is not matched yet (perhaps the owner's 'Dark dark brown 34.5 x 25.25'): ask"
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; matched to the owner's 'Dark dark brown' (medium confidence; 'Silver mirror last supper' is nearly the same size): check"
    ],
    "variants": [
     {
      "sku": "OSS-170066",
      "key": "home5-170066",
      "confirm": {
-      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the size is not matched yet (perhaps the owner's 'Dark dark brown 34.5 x 25.25'): ask",
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; matched to the owner's 'Dark dark brown' (medium confidence; 'Silver mirror last supper' is nearly the same size): check",
       "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
      },
      "photo": {
-      "img": null,
-      "status": "none",
+      "img": "home5/the-last-supper-relief-wall-art-arched-backdrop-mirror-border-34-5-x-25-25-in-0066",
+      "status": "ready",
       "large": false,
-      "src": null
+      "src": "photo:IMG_4829 (the shop's own photo from 'One stop batch 5', squared and cleaned in the wall-art pass)"
      },
      "shop": {
       "price_cents": {
@@ -5477,10 +5485,10 @@
       "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
      },
      "photo": {
-      "img": null,
-      "status": "none",
+      "img": "home5/the-last-supper-framed-print-49-x-30-in-0067",
+      "status": "ready",
       "large": false,
-      "src": null
+      "src": "photo:IMG_4826 (the shop's own photo from 'One stop batch 5', squared and cleaned in the wall-art pass)"
      },
      "shop": {
       "price_cents": {
@@ -5546,21 +5554,21 @@
     }
    },
    "flags": [
-    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo's shape is about 8% taller than 12 x 19: check the size"
    ],
    "variants": [
     {
      "sku": "OSS-170068",
      "key": "home5-170068",
      "confirm": {
-      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo's shape is about 8% taller than 12 x 19: check the size",
       "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
      },
      "photo": {
-      "img": null,
-      "status": "none",
+      "img": "home5/wooden-wall-crucifix-12-x-19-in-0068",
+      "status": "ready",
       "large": false,
-      "src": null
+      "src": "photo:IMG_4817 (the shop's own photo from 'One stop batch 5', squared and cleaned in the wall-art pass)"
      },
      "shop": {
       "price_cents": {
@@ -5601,7 +5609,7 @@
    "category": "misc",
    "glass": true,
    "name": {
-    "v": "Crucifix Relief Wall Art, mirror-border frame",
+    "v": "Crucifix Relief Wall Art, mirror border, 28.5 x 20.25 in",
     "src": "photo:IMG_4823 (INRI plaque on the cross); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
    },
    "supplier_ref": {
@@ -5616,27 +5624,31 @@
      "v": null,
      "src": null
     },
+    "size": {
+     "v": "28.5 x 20.25 in",
+     "src": "owner's measurement, note 2026-12-03 11:40: Nr silver crucified 28.5 x 20 1/4"
+    },
     "weight_g": {
      "v": null,
      "src": null
     }
    },
    "flags": [
-    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the size is not matched yet (the owner's 'Nr silver crucified 28.5 x 20.25' or 'Mirror crucification 33.25 x 29.5'): ask"
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; matched to the owner's 'Nr silver crucified' (the INRI plaque; its shape fits)"
    ],
    "variants": [
     {
      "sku": "OSS-170069",
      "key": "home5-170069",
      "confirm": {
-      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the size is not matched yet (the owner's 'Nr silver crucified 28.5 x 20.25' or 'Mirror crucification 33.25 x 29.5'): ask",
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; matched to the owner's 'Nr silver crucified' (the INRI plaque; its shape fits)",
       "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
      },
      "photo": {
-      "img": null,
-      "status": "none",
+      "img": "home5/crucifix-relief-wall-art-mirror-border-28-5-x-20-25-in-0069",
+      "status": "ready",
       "large": false,
-      "src": null
+      "src": "photo:IMG_4823 (the shop's own photo from 'One stop batch 5', squared and cleaned in the wall-art pass)"
      },
      "shop": {
       "price_cents": {
@@ -5713,10 +5725,10 @@
       "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
      },
      "photo": {
-      "img": null,
-      "status": "none",
+      "img": "home5/love-and-cross-framed-wall-art-32-x-20-in-0070",
+      "status": "ready",
       "large": false,
-      "src": null
+      "src": "photo:IMG_4822 (the shop's own photo from 'One stop batch 5', squared and cleaned in the wall-art pass)"
      },
      "shop": {
       "price_cents": {
@@ -5794,10 +5806,10 @@
       "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
      },
      "photo": {
-      "img": null,
-      "status": "none",
+      "img": "home5/horses-framed-wall-art-30-25-x-53-5-in-0071",
+      "status": "ready",
       "large": false,
-      "src": null
+      "src": "photo:IMG_4819 (the shop's own photo from 'One stop batch 5', squared and cleaned in the wall-art pass)"
      },
      "shop": {
       "price_cents": {
@@ -5875,10 +5887,10 @@
       "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
      },
      "photo": {
-      "img": null,
-      "status": "none",
+      "img": "home5/holy-family-relief-wall-art-mirror-border-frame-32-x-26-25-in-0072",
+      "status": "ready",
       "large": false,
-      "src": null
+      "src": "photo:IMG_4827 (the shop's own photo from 'One stop batch 5', squared and cleaned in the wall-art pass)"
      },
      "shop": {
       "price_cents": {
@@ -5955,10 +5967,10 @@
       "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
      },
      "photo": {
-      "img": null,
-      "status": "none",
+      "img": "home5/madonna-and-child-relief-wall-art-framed-42-25-x-50-25-in-0073",
+      "status": "ready",
       "large": false,
-      "src": null
+      "src": "photo:IMG_4830 (the shop's own photo from 'One stop batch 5', squared and cleaned in the wall-art pass)"
      },
      "shop": {
       "price_cents": {
