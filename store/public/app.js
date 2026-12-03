@@ -37,6 +37,9 @@ const TBD = what => `<span class="tbd">${what ? what + " " : ""}TBD</span>`;   /
 // one card per hookah family; every other item is its own card. Items with their own photo come first, in shelf order, so a
 // section never opens on a row of drawn stand-ins (design review, 2026-11-26: Heat opened on four "photo coming" cards)
 const SHELF = (l => [...l.filter(p => p.img), ...l.filter(p => !p.img)])(shelfOf(PRODUCTS));
+// the sections the menu and the section chips list: only those with something on view on this site (2026-12-03: no empty
+// Cologne or Misc; on theonestopshop.ca, which shows priced items only, a section appears with its first price)
+const SHELVES = CATEGORIES.filter(c => SHELF.some(p => p.cat === c.id));
 const FAMILIES = new Map(); for (const p of PRODUCTS) if (p.family) { if (!FAMILIES.has(p.family)) FAMILIES.set(p.family, []); FAMILIES.get(p.family).push(p); }   // built once: every card used to filter the whole catalogue for its colours
 const familyOf = p => p ? [p] : [];   // owner, 2026-11-30: no colour switcher; every colour is its own listing, so a piece is its own family
 const GROUPS = [["full_size", "Full size"],   // the Kind filter (find-core.js HOOKAHS) uses these same names: change both together
@@ -470,7 +473,7 @@ function viewShop(cat) {
   const c = catById[cat] || null, list = c ? SHELF.filter(p => p.cat === c.id) : SHELF;
   const empty = !!c && !list.length, f = c && !empty && find.findShop(c.id);   // section filters (find.js); null when a section has nothing to filter by
   return `${shopBand(c, list)}
-  <nav class="chips" aria-label="Categories"><a href="/shop" ${!c ? 'aria-current="page"' : ""}>All</a>${CATEGORIES.map(x => `<a href="/shop/${x.id}" ${c && c.id === x.id ? 'aria-current="page"' : ""}>${x.name}</a>`).join("")}</nav>
+  <nav class="chips" aria-label="Categories"><a href="/shop" ${!c ? 'aria-current="page"' : ""}>All</a>${SHELVES.map(x => `<a href="/shop/${x.id}" ${c && c.id === x.id ? 'aria-current="page"' : ""}>${x.name}</a>`).join("")}</nav>
   ${empty ? soonSection(c) : f ? f.html(() => shopGrid(cat)) : shopGrid(cat)}`;
 }
 
@@ -536,7 +539,7 @@ function viewProduct(sku) {
   const c = catById[p.cat], parcels = pack([{ product: p, qty: 1 }]), opts = cpQuote([{ product: p, qty: 1 }]), b = parcels[0];
   const inCart = state.cart.some(l => l.sku === p.sku);   // the colour chosen, not the address's first colour
   const fam = familyOf(p), sale = forSale(p);
-  const more = SHELF.filter(x => x.cat === p.cat && x.sku !== sku && (!p.family || x.family !== p.family) && !x.dark && !isSold(x))
+  const more = SHELF.filter(x => x.cat === p.cat && x.sku !== sku && !x.dark && !isSold(x))
     .sort((a, b) => p.family ? ((b.facts?.group === p.facts.group) - (a.facts?.group === p.facts.group)) || (ticked(b) - ticked(a)) : (seriesOf(b) === seriesOf(p)) - (seriesOf(a) === seriesOf(p))).slice(0, 4);
   const n = parseInt(p.sku.slice(-3), 10), nth = (c, k) => { const l = liveCat(c).filter(x => x.img); return l.length ? l[(n + k) % l.length] : null; };   // a suggestion always has its photo
   // what a hookah is smoked with, one from each section that has something on sale (foil from Heat too); never padded with anything else
@@ -583,7 +586,7 @@ function viewProduct(sku) {
     </div>
   </article>
   ${goes.length ? `<section class="shelf${goes.length < 4 ? " shelf--few" : ""}"><header class="shelf__head"><h2 class="h2">Goes with this</h2>${sale ? `<a class="link" href="/set">Build a set</a>` : ""}</header><div class="grid">${goes.map(card).join("")}</div></section>` : ""}
-  ${more.length ? `<section class="shelf"><header class="shelf__head"><h2 class="h2">More ${localOnly(p) ? "charcoal" : c.name.toLowerCase()}</h2><a class="link" href="/shop/${p.cat}">All ${localOnly(p) ? "charcoal" : c.name.toLowerCase()}</a></header><div class="grid">${more.map(card).join("")}</div></section>` : ""}`;
+  ${more.length ? `<section class="shelf"><header class="shelf__head"><h2 class="h2">More ${c.name.toLowerCase()}</h2><a class="link" href="/shop/${p.cat}">All ${c.name.toLowerCase()}</a></header><div class="grid">${more.map(card).join("")}</div></section>` : ""}`;
 }
 
 
@@ -884,7 +887,7 @@ function syncChrome() {
   const prod = base && base.family && asked && asked.family === base.family ? asked : base;   // the dock buys the colour shown
   const here = (on, exact = on) => on ? `aria-current="${exact ? "page" : "true"}"` : "";   // the page itself, or the section a product belongs to
   // Gifts is gone from the menu (owner, 2026-11-26: "it just adds clutter")
-  $("[data-nav]").innerHTML = `<a href="/shop" ${here(h === "#/shop")}>Everything</a>` + CATEGORIES.map(c => `<a href="/shop/${c.id}" ${here(h === "#/shop/" + c.id || prod?.cat === c.id, h === "#/shop/" + c.id)}>${c.name}</a>`).join("") + `<a href="/set" ${here(h === "#/set")}>Build a set</a><a href="/search" ${here(h === "#/search")}>Search</a>`
+  $("[data-nav]").innerHTML = `<a href="/shop" ${here(h === "#/shop")}>Everything</a>` + SHELVES.map(c => `<a href="/shop/${c.id}" ${here(h === "#/shop/" + c.id || prod?.cat === c.id, h === "#/shop/" + c.id)}>${c.name}</a>`).join("") + `<a href="/set" ${here(h === "#/set")}>Build a set</a><a href="/search" ${here(h === "#/search")}>Search</a>`
     + `<details class="top__more" hidden><summary>More</summary><div class="top__menu"></div></details>`;
   fitNav();
   const topCart = $(".top__cart"); if (h === "#/cart") topCart.setAttribute("aria-current", "page"); else topCart.removeAttribute("aria-current");
@@ -1169,8 +1172,8 @@ function coTotals(lines, sc) {
         <div class="totals__door"><dt>${local && t.fee === null ? "Total before delivery" : pickup && payWay(sc) === "at_pickup" ? "To pay at pickup" : "Total"}</dt><dd class="num">${money(t.total / 100)}</dd></div>
       </dl>`;
 }
-// what is asked for, one line per item, the way the confirmation lists it ("2 × name", colour under it, the line's price)
-const coLines = lines => `<ul class="co__lines done__lines">${lines.map(({ product: p, qty }) => `<li><span><b class="num">${qty}</b> &times; ${esc(p.name)}${p.family && p.named && p.colour ? `<small class="co__col">${esc(p.colour)}</small>` : ""}</span><span class="num">${money(p.price * qty)}</span></li>`).join("")}</ul>`;
+// what is asked for, one line per item, the way the confirmation lists it ("2 × name", the item code under it, the line's price)
+const coLines = lines => `<ul class="co__lines done__lines">${lines.map(({ product: p, qty }) => `<li><span><b class="num">${qty}</b> &times; ${esc(p.name)}<small class="line__sku num">${esc(p.sku)}</small></span><span class="num">${money(p.price * qty)}</span></li>`).join("")}</ul>`;
 // the checkout's lines and totals change together (another tab's cart, a new price from the shop, points spent elsewhere)
 function swapTotals(f, lines, sc) { const t = f.querySelector(".totals"), l = f.querySelector(".co__lines"); if (t) t.outerHTML = coTotals(lines, sc); if (l) l.outerHTML = coLines(lines); }
 // One key per order attempt. A retry after a lost answer sends the same key, so the shop can never make the order twice.
@@ -1313,7 +1316,7 @@ function statusHtml(id, s) {
     <p class="done__tag"><span>Order</span> <b class="num">${esc(id)}</b> <span data-status-tag>${esc(STATUS_TAG[s.status] || "")}</span></p>
     <h1 class="h2 h2--xl">${head}</h1>
     <p class="lead" role="status" aria-live="polite">${lead}</p>
-    <ul class="done__lines">${s.items.map(i => `<li><span><b class="num">${i.qty}</b> &times; ${esc(i.name)}</span></li>`).join("")}</ul>
+    <ul class="done__lines">${s.items.map(i => `<li><span><b class="num">${i.qty}</b> &times; ${esc(i.name)}${i.sku ? `<small class="line__sku num">${esc(i.sku)}</small>` : ""}</span></li>`).join("")}</ul>
     ${Number.isInteger(s.total_cents) ? `<dl class="totals"><div class="totals__door"><dt>${s.pay_at_counter && !["collected", "cancelled"].includes(s.status) ? "To pay at pickup" : "Total"}</dt><dd class="num">${money(s.total_cents / 100)}</dd></div></dl>` : ""}
     ${s.method === "pickup" && !["cancelled", "collected"].includes(s.status) ? `<p class="fine">${s.status === "ready" ? `${SHOP_OPEN}.` : pickupWhere()}</p>` : ""}
     <p class="fine">Questions? Call the counter at <a class="link" href="tel:+15192552222">519-255-2222</a> with your order number.</p>
@@ -1356,7 +1359,7 @@ function viewOrder(id) {
     ${link ? `<p class="fine" data-status-link data-link="${esc(link)}">See where it stands any time on <a class="link" href="${esc(link)}">your order's private page</a>. It opens on any phone or computer. <span class="sr" role="status" aria-live="polite" data-copy-said></span></p>` : ""}
     ${o.method === "pickup" && p.method === "at_pickup" ? `<p class="fine">Usually ready the same or the next day. ${REQ_LAPSE()}</p>` : ""}
     <p class="fine">${o.method === "pickup" ? pickupWhere() : o.service === "Local delivery" ? `Local delivery.${o.eta ? " " + esc(o.eta) + "." : ""}` : `${esc(o.service)}.`}</p>
-    <ul class="done__lines">${o.items.map(i => `<li><span><b class="num">${i.qty}</b> &times; ${esc(i.name)}</span><span class="num">${c(i.unit_cents * i.qty)}</span></li>`).join("")}</ul>
+    <ul class="done__lines">${o.items.map(i => `<li><span><b class="num">${i.qty}</b> &times; ${esc(i.name)}${i.sku ? `<small class="line__sku num">${esc(i.sku)}</small>` : ""}</span><span class="num">${c(i.unit_cents * i.qty)}</span></li>`).join("")}</ul>
     <dl class="totals">
       <div><dt>Items</dt><dd class="num">${c(o.subtotal_cents)}</dd></div>
       <div><dt>${o.method === "pickup" ? "Pickup" : o.service === "Local delivery" ? "Delivery" : "Shipping"}</dt><dd class="num">${o.method === "pickup" || (o.service === "Local delivery" && !o.shipping_cents) ? "Free" : c(o.shipping_cents)}</dd></div>

@@ -29,7 +29,8 @@ ${rows.length ? `<table role="presentation" width="100%" cellpadding="0" cellspa
 <tr><td style="padding:16px 24px 28px;font-size:13px;color:#6b6357">${foot}</td></tr>
 </table></td></tr></table></body></html>`;
 }
-const lines = items => items.map(i => [`${i.qty} &times; ${esc(i.name)}`, money(i.unit_cents * i.qty)]);
+// the item code under the name tells look-alike listings apart (same name, same photo: each colour is its own listing)
+const lines = items => items.map(i => [`${i.qty} &times; ${esc(i.name)}${i.sku ? `<br><span style="font-size:13px;color:#6b6357">${esc(i.sku)}</span>` : ""}`, money(i.unit_cents * i.qty)]);
 // Entities back to characters for the plain-text copy. Tags are stripped first, so decoding can never make one.
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", times: "x", nbsp: " ", middot: "·", minus: "−", rarr: "→", larr: "←" };
 const decode = t => t.replace(/&(#[xX][0-9a-fA-F]{1,6}|#\d{1,7}|[a-zA-Z]{2,8});/g, (m, e) => {
@@ -37,7 +38,7 @@ const decode = t => t.replace(/&(#[xX][0-9a-fA-F]{1,6}|#\d{1,7}|[a-zA-Z]{2,8});/
   const n = /^#[xX]/.test(e) ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
   return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : m;
 });
-export const plain = (heading, intro, rows, foot) => decode([heading, "", intro, "", ...rows.map(r => `${r[0]}  ${r[1]}`), "", foot].join("\n").replace(/<[^>]+>/g, ""));
+export const plain = (heading, intro, rows, foot) => decode([heading, "", intro, "", ...rows.map(r => `${r[0]}  ${r[1]}`), "", foot].join("\n").replace(/<br>/g, ", ").replace(/<[^>]+>/g, ""));   // a line's item code: "2 x name, OSS-100024  $90.00"
 
 // how: "paid" (written only after Stripe's signed webhook) or "at_pickup" (nothing paid yet: pay at the counter).
 export function orderPlaced(site, o, items, how = "at_pickup") {

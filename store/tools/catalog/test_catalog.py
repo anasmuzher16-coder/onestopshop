@@ -1698,7 +1698,7 @@ class TestTruthFixes(unittest.TestCase):
         lines = (C.OUT / "descriptions.sql").read_text(encoding="utf-8").splitlines()
         at = lambda needle: next(i for i, l in enumerate(lines) if needle in l)
         for sku, (old, new, _) in self.T.DESC.items():
-            self.assertIn(K.q(new), lines[at(f"WHERE sku = '{sku}';")])
+            self.assertIn(K.q(self.T.W.strip(new)), lines[at(f"WHERE sku = '{sku}';")])   # less its colour count (live_colourwording.py)
         self.assertLess(at("WHERE family = 'ace-tsar-molotov'"), at("WHERE sku = 'OSS-100081'"))
         self.assertLess(at("WHERE family = 'ace-makloud-gold'"), at("WHERE sku = 'OSS-100266'"))
 
@@ -2297,6 +2297,70 @@ class TestBatch4(Base):
         snap = {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, updated_at FROM products")}
         self.con.executescript(text)
         self.assertEqual(snap, {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, updated_at FROM products")})
+
+
+class TestColourWording(unittest.TestCase):
+    """Every colour is its own listing (owner, after commit ec43c0a): a description's colour count ("Five colour options from
+    Ace.") is no longer true and goes; the rest of the text stays word for word."""
+    @classmethod
+    def setUpClass(cls):
+        import live_colourwording as W
+        cls.W = W
+
+    def test_strip_takes_out_only_the_count(self):
+        s = self.W.strip
+        self.assertEqual(s("A full-size Ace hookah with a slim stem. Ace offers it in five colour options."), "A full-size Ace hookah with a slim stem.")
+        self.assertEqual(s("A bright metallic blue stem over a clear, tapered base. Six colour options are listed."), "A bright metallic blue stem over a clear, tapered base.")
+        self.assertEqual(s("It is a compact hookah with a colour-matched stem and base, in five colour options."), "It is a compact hookah with a colour-matched stem and base.")
+        self.assertEqual(s("A slim piece with a sculpted grip, listed by Ace in one colour option."), "A slim piece with a sculpted grip.")
+        self.assertEqual(s("The Isac sits on a ribbed base. Ask us which finishes are in the shop."), "The Isac sits on a ribbed base.")
+        self.assertEqual(s("A tall knurled column. Ace's page shows it in several metal tones."), "A tall knurled column.")
+        for keep in ("A coloured stem with a matching tray over a clear base.", "A low hookah, pictured with a colour remote for its lights.",
+                     "Sultana packs 100 tablets into this box.", ""):
+            self.assertEqual(s(keep), keep)
+        with self.assertRaises(ValueError):
+            s("Five colour options.")
+
+    def test_rebuild_and_live_file_carry_no_colour_count(self):
+        d = (C.OUT / "descriptions.sql").read_text(encoding="utf-8")
+        self.assertIsNone(re.search(r"colour options?|Ace lists \w+ colours|several metal tones|which finishes", d))
+        text = self.W.OUT.read_text(encoding="utf-8")
+        body = [l for l in text.splitlines() if l and not l.startswith("--")]
+        for l in body:
+            if l.startswith("UPDATE"):
+                sets = l.split(" WHERE ")[0]
+                self.assertRegex(sets, r"^UPDATE products SET details = json_set\(details, '\$\.description', '[^']*(?:''[^']*)*'\), updated_at = ")
+                self.assertNotRegex(sets, r"\b(price_cents|stock|active|listed|availability|note|name)\s*=")
+                self.assertIn("NOT EXISTS (SELECT 1 FROM audit_log", l)
+        self.assertNotIn("DELETE", "\n".join(body))
+
+    def test_live_file_runs_twice_and_leaves_shop_saves(self):
+        rows = json.loads(self.W.DESC_FILE.read_text(encoding="utf-8"))
+        ch = self.W.changes(rows)
+        self.assertEqual(self.W.OUT.read_text(encoding="utf-8"), self.W.live_sql(ch))   # the file is the generator's output
+        (skus, old, new), (skus2, old2, _) = ch[0], ch[1]
+        db = sqlite3.connect(":memory:")
+        db.execute("CREATE TABLE products (sku TEXT PRIMARY KEY, details TEXT, note TEXT, price_cents INTEGER, stock INTEGER, updated_at TEXT)")
+        db.execute("CREATE TABLE audit_log (id INTEGER PRIMARY KEY, actor TEXT, action TEXT, target TEXT, before TEXT, after TEXT, at TEXT)")
+        db.execute("INSERT INTO products VALUES (?, ?, 'a note', 4500, 3, '')", (skus[0], json.dumps({"description": old, "group": "full_size"})))
+        db.execute("INSERT INTO products VALUES (?, ?, '', 0, 0, '')", (skus2[0], json.dumps({"description": old2})))
+        db.execute("INSERT INTO products VALUES ('OSS-999999', ?, '', 0, 0, '')", (json.dumps({"description": old}),))   # the same words on a SKU this text was never written to
+        db.execute("INSERT INTO audit_log (actor, action, target, after) VALUES ('shop', 'product.edit', ?, '{\"description\": \"x\"}')", (skus2[0],))
+        # a colour name saved in the full form logs details, but keeps the description as it was: not the shop's word on it
+        db.execute("INSERT INTO audit_log (actor, action, target, before, after) VALUES ('shop', 'product.edit', ?, ?, ?)",
+                   (skus[0], json.dumps({"details": json.dumps({"description": old})}), json.dumps({"details": json.dumps({"description": old, "colour": "Red"})})))
+        sql = self.W.OUT.read_text(encoding="utf-8")
+        db.executescript(sql)
+        first = db.execute("SELECT sku, details, note, price_cents, stock FROM products ORDER BY sku").fetchall()
+        db.executescript(sql)
+        self.assertEqual(db.execute("SELECT sku, details, note, price_cents, stock FROM products ORDER BY sku").fetchall(), first)
+        r = {x[0]: x for x in first}
+        self.assertEqual(json.loads(r[skus[0]][1]), {"description": new, "group": "full_size"})
+        self.assertEqual(r[skus[0]][2:], ("a note", 4500, 3))
+        self.assertEqual(json.loads(r[skus2[0]][1])["description"], old2)   # the shop saved it: left alone
+        self.assertEqual(json.loads(r["OSS-999999"][1])["description"], old)
+        left = db.execute(self.W.report_select(ch)).fetchall()
+        self.assertEqual([x[0] for x in left], [skus2[0]])
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@
 //    and holds nothing, so no number of requests can block another shopper. The shop checks the shelf and marks it ready,
 //    which takes the stock in one transaction (src/admin.js); the customer is told to wait for that email before coming in.
 import * as rates from "../public/rates-core.js";
-import { loadCatalog, toStorefront, isCharcoal } from "./catalog.js";
+import { loadCatalog, scopeCatalog, toStorefront, isCharcoal } from "./catalog.js";
 import { deliveryQuote, deliveryGate } from "./delivery.js";
 import { cardReady, openCheckout, releaseHeld, receipt, HOLD_MIN, LATE_SESSION_MS } from "./pay.js";
 import { customerFrom } from "./account.js";
@@ -104,7 +104,7 @@ export async function orderStatus(request, env, url) {
   if (!/^W[A-Z0-9]{6}$/.test(id) || !/^[a-f0-9]{32}$/.test(k) || !sameText(await statusToken(env, id), k)) return nope();
   const db = env.DB, o = await db.prepare("SELECT id, name, status, method, pay_method, pay_status, ship_service, total_cents, ready_at, updated_at FROM orders WHERE id = ?").bind(id).first();
   if (!o) return nope();
-  const items = (await db.prepare("SELECT name, qty FROM order_items WHERE order_id = ? ORDER BY sku").bind(id).all()).results;
+  const items = (await db.prepare("SELECT sku, name, qty FROM order_items WHERE order_id = ? ORDER BY sku").bind(id).all()).results;   // the item code tells look-alike listings apart
   const closed = ["cancelled", "refunded"].includes(o.status) || ["expired", "failed"].includes(o.pay_status);
   const status = closed ? "cancelled" : o.status === "pending" ? (o.pay_status === "pay_at_pickup" ? "requested" : "payment") : o.status === "paid" || o.status === "packed" ? "preparing" : o.status;   // ready, shipped, collected
   const readyAt = o.status === "ready" ? Date.parse(String(o.ready_at || o.updated_at).replace(/Z?$/, "Z")) : NaN;
@@ -146,7 +146,7 @@ export async function placeOrder(request, env, url) {
     want.set(l.sku, (want.get(l.sku) || 0) + l.qty);
   }
   if (want.size > CAPS.lines || [...want.values()].some(q => q > CAPS.perLine) || [...want.values()].reduce((a, q) => a + q, 0) > CAPS.units) return tooBig;
-  const cat = await loadCatalog(db), store = toStorefront(cat), bySku = Object.fromEntries(store.PRODUCTS.map(p => [p.sku, p]));
+  const cat = scopeCatalog(env, await loadCatalog(db)), store = toStorefront(cat), bySku = Object.fromEntries(store.PRODUCTS.map(p => [p.sku, p]));
   rates.useBoxes(store.BOXES);
   // a retry of an order that already went through gets that order back, before stock or the brake can refuse it
   const key = body.order_key === undefined ? null : typeof body.order_key === "string" && /^[A-Za-z0-9-]{16,64}$/.test(body.order_key) ? body.order_key : false;

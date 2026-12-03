@@ -104,6 +104,8 @@ export const SEED_FILES = [
   "catalog/live/count-9117-2026-11-30.sql",      // run twice: proves it is safe twice
   "catalog/live/restore-9116-2026-11-30.sql",    // OSS-9116 back on the shop (owner 2026-11-30: the 38 mm box is real): undoes drop-9116; OSS-9508 names it as its box again
   "catalog/live/restore-9116-2026-11-30.sql",    // run twice: proves it is safe twice
+  "catalog/live/colourwording-2026-12-03.sql",   // every colour is its own listing: "N colour options" wording out of the descriptions, guarded on the exact old text (a no-op here: descriptions.sql already has the new text; its first run is tested in test_catalog.TestColourWording)
+  "catalog/live/colourwording-2026-12-03.sql",   // run twice: proves it is safe twice
   "catalog/live/batch4-2026-12-03.sql",          // the owner's Drive folder "One stop batch 4": 86 kitchen and serving pieces (OSS-160001..160086), Misc, Price TBD; new rows only
   "catalog/live/batch4-2026-12-03.sql",          // run twice: proves it is safe twice
 ];

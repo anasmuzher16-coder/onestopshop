@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import catlib as C  # noqa: E402
 import catalog as K  # noqa: E402
+import live_colourwording as W  # noqa: E402
 
 OUT = C.CATALOG / "live" / "truth-fixes-2026-11-28.sql"
 RULING = "owner 2026-11-28: the shop photos are the truth"
@@ -207,9 +208,11 @@ def descriptions(path=DESC_FILE):
             r = {"sku": sku, "category": "truth", "description": new}
             rows.append(r)
             by[sku] = r
-        elif r["description"] not in (old, new):
+        elif r["description"] not in (old, new, W.strip(new)):
             raise SystemExit(f"descriptions.json {sku}: the writer's text changed since the sweep ({r['description']!r}): look first")
-        r["description"] = new
+        r["description"] = W.strip(new)   # its colour count stays out (live_colourwording.py, which keeps the text before under its own key)
+        if W.strip(new) != new:
+            r.setdefault(W.WAS, new)
         r["truth"] = f"photo:{photo} ({RULING})"
     text = json.dumps(rows, indent=2, ensure_ascii=False) + "\n"
     if Path(path).read_text(encoding="utf-8") != text:
