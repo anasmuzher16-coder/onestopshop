@@ -108,6 +108,8 @@ export const SEED_FILES = [
   "catalog/live/colourwording-2026-12-03.sql",   // run twice: proves it is safe twice
   "catalog/live/batch4-2026-12-03.sql",          // the owner's Drive folder "One stop batch 4": 86 kitchen and serving pieces (OSS-160001..160086), Misc, Price TBD; new rows only
   "catalog/live/batch4-2026-12-03.sql",          // run twice: proves it is safe twice
+  "catalog/live/batch5-2026-12-03.sql",          // the owner's Drive folder "One stop batch 5": 80 home pieces (OSS-170001..170080), Misc, Price TBD; new rows only
+  "catalog/live/batch5-2026-12-03.sql",          // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 

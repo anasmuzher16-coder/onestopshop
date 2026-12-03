@@ -1,0 +1,6566 @@
+{
+ "schema": "oss-catalog/1",
+ "supplier": {
+  "id": "shop-home5",
+  "name": "The shop's home pieces (batch 5)",
+  "sku_block": "OSS-17NNNN",
+  "credit": "No supplier credit needed."
+ },
+ "sources": [
+  {
+   "id": "shop-home5-2026-12-03",
+   "kind": "shop photos",
+   "file": "IMG_4578..IMG_4872 (Google Drive folder 'One stop batch 5', 291 photos)",
+   "sha256": "e9f6c750624758f3efafdc77f999ee38631b5ee1195772f1d5e2287ee6391a81",
+   "products": 80,
+   "edition": "Shop photos, Google Drive folder 'One stop batch 5', 2026-12-03",
+   "received": "2026-12-03"
+  }
+ ],
+ "rulings": [
+  "owner 2026-12-03: every product in 'One stop batch 5' on the site with its photo; prices come from the shop later",
+  "facts only from the print on the box, label or card, letter for letter, or a count visible in the photo; a name with no print describes the photo and is flagged to confirm",
+  "mirror and wall-art sizes are the owner's own measurements (note 2026-12-03 11:40, inches), only where the owner's label matches the photo",
+  "every colour is its own listing (owner 2026-11-30): no colour field, chip or colour family",
+  "in the shop, Price TBD, stock not counted, weight unknown (pickup or local delivery once priced); section Misc"
+ ],
+ "families": [
+  {
+   "family_id": "home5-170001",
+   "order": 0,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Ginkgo Leaf Wall Mirror, round",
+    "src": "photo:IMG_4578 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4578"
+   },
+   "photos": [
+    "IMG_4578",
+    "IMG_4579",
+    "IMG_4580",
+    "IMG_4581",
+    "IMG_4594",
+    "IMG_4595"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; IMG_4594 and IMG_4595 show the same design hung on the wall: check it is the same mirror; the photographer is reflected in the mirror: the glass is blurred for now; reshoot or clean up"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170001",
+     "key": "home5-170001",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; IMG_4594 and IMG_4595 show the same design hung on the wall: check it is the same mirror; the photographer is reflected in the mirror: the glass is blurred for now; reshoot or clean up",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/ginkgo-leaf-wall-mirror-round-0001",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4578 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170002",
+   "order": 1,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Petal Wall Mirror with Crystal Accents",
+    "src": "photo:IMG_4582 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4582"
+   },
+   "photos": [
+    "IMG_4582"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photographer is reflected in the mirror: the glass is blurred for now; reshoot or clean up"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170002",
+     "key": "home5-170002",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photographer is reflected in the mirror: the glass is blurred for now; reshoot or clean up",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/petal-wall-mirror-with-crystal-accents-0002",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4582 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170003",
+   "order": 2,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Love Script Wall Clock with Crystal Accents",
+    "src": "photo:IMG_4583 (the clock frame spells 'Love'); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "the clock frame spells 'Love'",
+    "src": "photo:IMG_4583"
+   },
+   "photos": [
+    "IMG_4583"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170003",
+     "key": "home5-170003",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/love-script-wall-clock-with-crystal-accents-0003",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4583 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170004",
+   "order": 3,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Ginkgo Leaf Wall Clock with Bead Spokes",
+    "src": "photo:IMG_4584 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4584"
+   },
+   "photos": [
+    "IMG_4584"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170004",
+     "key": "home5-170004",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/ginkgo-leaf-wall-clock-with-bead-spokes-0004",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4584 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170005",
+   "order": 4,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Mirror Petal Wall Clock with Crystal Accents",
+    "src": "photo:IMG_4585 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4585"
+   },
+   "photos": [
+    "IMG_4585"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170005",
+     "key": "home5-170005",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/mirror-petal-wall-clock-with-crystal-accents-0005",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4585 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170006",
+   "order": 5,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Heart Frame Wall Clock",
+    "src": "photo:IMG_4586 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4586"
+   },
+   "photos": [
+    "IMG_4586"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170006",
+     "key": "home5-170006",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/heart-frame-wall-clock-0006",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4586 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170007",
+   "order": 6,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Flower Wall Clock, cut-out petals",
+    "src": "photo:IMG_4589 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4589"
+   },
+   "photos": [
+    "IMG_4589",
+    "IMG_4590"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; one of two finishes, each its own listing (OSS-170008)"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170007",
+     "key": "home5-170007",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; one of two finishes, each its own listing (OSS-170008)",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/flower-wall-clock-cut-out-petals-0007",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4589 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170008",
+   "order": 7,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Flower Wall Clock, cut-out petals",
+    "src": "photo:IMG_4591 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4591"
+   },
+   "photos": [
+    "IMG_4591"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; one of two finishes, each its own listing (OSS-170007)"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170008",
+     "key": "home5-170008",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; one of two finishes, each its own listing (OSS-170007)",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/flower-wall-clock-cut-out-petals-0008",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4591 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170009",
+   "order": 8,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Ginkgo Sunburst Wall Mirror with Bead Spokes",
+    "src": "photo:IMG_4592 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4592"
+   },
+   "photos": [
+    "IMG_4592"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photographer is reflected in the mirror: the glass is blurred for now; reshoot or clean up"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170009",
+     "key": "home5-170009",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photographer is reflected in the mirror: the glass is blurred for now; reshoot or clean up",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/ginkgo-sunburst-wall-mirror-with-bead-spokes-0009",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4592 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170010",
+   "order": 9,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Leaf Sunburst Wall Clock",
+    "src": "photo:IMG_4593 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4593"
+   },
+   "photos": [
+    "IMG_4593"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170010",
+     "key": "home5-170010",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/leaf-sunburst-wall-clock-0010",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4593 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170011",
+   "order": 10,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Disc Cluster Wall Mirror",
+    "src": "photo:IMG_4596 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4596"
+   },
+   "photos": [
+    "IMG_4596",
+    "IMG_4597",
+    "IMG_4598"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photographer is reflected in the mirror: the glass is blurred for now; reshoot or clean up"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170011",
+     "key": "home5-170011",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photographer is reflected in the mirror: the glass is blurred for now; reshoot or clean up",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/disc-cluster-wall-mirror-0011",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4596 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170012",
+   "order": 11,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "HCX Pressure Cooker, 7 L, 24 cm",
+    "src": "photo:IMG_4599 (box: HCX, PRESSURE COOKER, 6 SAFEGUARD MORE SAFE FOR USE, Capacity:7L, SIZE:24cm, Suitable for induction); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: HCX, PRESSURE COOKER, 6 SAFEGUARD MORE SAFE FOR USE, Capacity:7L, SIZE:24cm, Suitable for induction",
+    "src": "photo:IMG_4599"
+   },
+   "photos": [
+    "IMG_4599"
+   ],
+   "facts": {
+    "brand": {
+     "v": "HCX",
+     "src": "photo:IMG_4599 (box: HCX, PRESSURE COOKER, 6 SAFEGUARD MORE SAFE FOR USE, Capacity:7L, SIZE:24cm, Suitable for induction); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "size": {
+     "v": "7 L, 24 cm",
+     "src": "photo:IMG_4599 (print: Capacity:7L, SIZE:24cm)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name; the photo is the box"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170012",
+     "key": "home5-170012",
+     "confirm": {
+      "v": "named from the box print; check the name; the photo is the box",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/hcx-pressure-cooker-7-l-24-cm-0012",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4599 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170013",
+   "order": 12,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "YIERLE Pressure Cooker, AL38-31-70",
+    "src": "photo:IMG_4600 (embossed on the pot: YIERLE 伊尔乐, AL38-31-70, Q/YEL001-2016; label in Chinese (安全快速健康节能)); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "embossed on the pot: YIERLE 伊尔乐, AL38-31-70, Q/YEL001-2016; label in Chinese (安全快速健康节能)",
+    "src": "photo:IMG_4600"
+   },
+   "photos": [
+    "IMG_4600"
+   ],
+   "facts": {
+    "brand": {
+     "v": "YIERLE",
+     "src": "photo:IMG_4600 (embossed on the pot: YIERLE 伊尔乐, AL38-31-70, Q/YEL001-2016; label in Chinese (安全快速健康节能)); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: the owner's big pressure cooker (JD reference): the shop photo is this YIERLE pot, model AL38-31-70; 'pressure cooker' is ours (the print is Chinese); the photo is a close view of the pot's side: a full shot is wanted; check the name and the size"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170013",
+     "key": "home5-170013",
+     "confirm": {
+      "v": "the owner's big pressure cooker (JD reference): the shop photo is this YIERLE pot, model AL38-31-70; 'pressure cooker' is ours (the print is Chinese); the photo is a close view of the pot's side: a full shot is wanted; check the name and the size",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/yierle-pressure-cooker-al38-31-70-0013",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4600 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170014",
+   "order": 13,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "YUJING Glass Cups, YJZB-2407, 6 Pieces",
+    "src": "photo:IMG_4602 (box: GLASSWARE YUJING YJZB-2407, 6x); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: GLASSWARE YUJING YJZB-2407, 6x",
+    "src": "photo:IMG_4602"
+   },
+   "photos": [
+    "IMG_4601",
+    "IMG_4602",
+    "IMG_4603",
+    "IMG_4604",
+    "IMG_4605"
+   ],
+   "facts": {
+    "brand": {
+     "v": "YUJING",
+     "src": "photo:IMG_4602 (box: GLASSWARE YUJING YJZB-2407, 6x); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4602 (print: 6x)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170014",
+     "key": "home5-170014",
+     "confirm": {
+      "v": "named from the box print; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/yujing-glass-cups-yjzb-2407-6-pieces-0014",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4602 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170015",
+   "order": 14,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "BLINKMAX Coffee Cups, KTZB73, 6 Pieces",
+    "src": "photo:IMG_4606 (box: BLINKMAX, Coffee cup 咖啡杯/晶质玻璃, 6 Pieces; KTZB73咖啡杯); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: BLINKMAX, Coffee cup 咖啡杯/晶质玻璃, 6 Pieces; KTZB73咖啡杯",
+    "src": "photo:IMG_4606"
+   },
+   "photos": [
+    "IMG_4606",
+    "IMG_4607",
+    "IMG_4608",
+    "IMG_4609"
+   ],
+   "facts": {
+    "brand": {
+     "v": "BLINKMAX",
+     "src": "photo:IMG_4606 (box: BLINKMAX, Coffee cup 咖啡杯/晶质玻璃, 6 Pieces; KTZB73咖啡杯); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4606 (print: 6 Pieces)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170015",
+     "key": "home5-170015",
+     "confirm": {
+      "v": "named from the box print; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/blinkmax-coffee-cups-ktzb73-6-pieces-0015",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4606 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170016",
+   "order": 15,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "JX-CX Glass Cups, 180 ml, 6 Pieces",
+    "src": "photo:IMG_4617 (box: JX-CX (logo), High Quality Glass, 180ml 6PCS, GLASS CUP); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: JX-CX (logo), High Quality Glass, 180ml 6PCS, GLASS CUP",
+    "src": "photo:IMG_4617"
+   },
+   "photos": [
+    "IMG_4617",
+    "IMG_4618",
+    "IMG_4619"
+   ],
+   "facts": {
+    "brand": {
+     "v": "JX-CX",
+     "src": "photo:IMG_4617 (box: JX-CX (logo), High Quality Glass, 180ml 6PCS, GLASS CUP); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4617 (print: 6PCS)"
+    },
+    "size": {
+     "v": "180 ml",
+     "src": "photo:IMG_4617 (print: 180ml)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170016",
+     "key": "home5-170016",
+     "confirm": {
+      "v": "named from the box print; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/jx-cx-glass-cups-180-ml-6-pieces-0016",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4617 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170017",
+   "order": 16,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "High Quality Glass Cut Cups, 180 ml, 6 Pieces",
+    "src": "photo:IMG_4620 (box: High Quality Glass, 180ml 6PCS); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: High Quality Glass, 180ml 6PCS",
+    "src": "photo:IMG_4620"
+   },
+   "photos": [
+    "IMG_4620"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4620 (print: 6PCS)"
+    },
+    "size": {
+     "v": "180 ml",
+     "src": "photo:IMG_4620 (print: 180ml)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: the cup on this box is a cut glass with no handle in view, not the handled cup the box pictures: check what is inside and the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170017",
+     "key": "home5-170017",
+     "confirm": {
+      "v": "the cup on this box is a cut glass with no handle in view, not the handled cup the box pictures: check what is inside and the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/high-quality-glass-cut-cups-180-ml-6-pieces-0017",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4620 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170018",
+   "order": 17,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "KING JADE Glass Cups, KJ-2405-2",
+    "src": "photo:IMG_4625 (box: 凯茵捷德 KING JADE, ITEM NO:KJ-2405-2); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: 凯茵捷德 KING JADE, ITEM NO:KJ-2405-2",
+    "src": "photo:IMG_4625"
+   },
+   "photos": [
+    "IMG_4621",
+    "IMG_4622",
+    "IMG_4623",
+    "IMG_4624",
+    "IMG_4625",
+    "IMG_4626"
+   ],
+   "facts": {
+    "brand": {
+     "v": "KING JADE",
+     "src": "photo:IMG_4625 (box: 凯茵捷德 KING JADE, ITEM NO:KJ-2405-2); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name; the count is not printed"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170018",
+     "key": "home5-170018",
+     "confirm": {
+      "v": "named from the box print; check the name; the count is not printed",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/king-jade-glass-cups-kj-2405-2-0018",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4625 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170019",
+   "order": 18,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Ribbed Glass Mugs, 6 Pieces",
+    "src": "photo:IMG_4628 (nothing printed (clear pack)); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed (clear pack)",
+    "src": "photo:IMG_4628"
+   },
+   "photos": [
+    "IMG_4627",
+    "IMG_4628",
+    "IMG_4629",
+    "IMG_4630",
+    "IMG_4631"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4628 (print: six mugs in the pack, IMG_4629)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; six mugs are in the pack (IMG_4629)"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170019",
+     "key": "home5-170019",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; six mugs are in the pack (IMG_4629)",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/ribbed-glass-mugs-6-pieces-0019",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4628 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170020",
+   "order": 19,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Doyalex 6 Piece Mug Set, 9 oz",
+    "src": "photo:IMG_4633 (box: Doyalex, High Quality glass, 6 Piece Mug Set, 9 oz-240 ml); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: Doyalex, High Quality glass, 6 Piece Mug Set, 9 oz-240 ml",
+    "src": "photo:IMG_4633"
+   },
+   "photos": [
+    "IMG_4632",
+    "IMG_4633",
+    "IMG_4634",
+    "IMG_4635",
+    "IMG_4636",
+    "IMG_4637",
+    "IMG_4638"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Doyalex",
+     "src": "photo:IMG_4633 (box: Doyalex, High Quality glass, 6 Piece Mug Set, 9 oz-240 ml); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4633 (print: 6 Piece Mug Set)"
+    },
+    "size": {
+     "v": "9 oz, 240 ml",
+     "src": "photo:IMG_4633 (print: 9 oz-240 ml)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170020",
+     "key": "home5-170020",
+     "confirm": {
+      "v": "named from the box print; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/doyalex-6-piece-mug-set-9-oz-0020",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4633 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170021",
+   "order": 20,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "POUGINE Arthur Cups (small), BJB503A, 6 Pieces",
+    "src": "photo:IMG_4639 (box: 6X POUGINE BJB503A, Arthur cup (small), CRYSTAL GLASS, www.blinkmax.com); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: 6X POUGINE BJB503A, Arthur cup (small), CRYSTAL GLASS, www.blinkmax.com",
+    "src": "photo:IMG_4639"
+   },
+   "photos": [
+    "IMG_4639",
+    "IMG_4640",
+    "IMG_4641",
+    "IMG_4642"
+   ],
+   "facts": {
+    "brand": {
+     "v": "POUGINE",
+     "src": "photo:IMG_4639 (box: 6X POUGINE BJB503A, Arthur cup (small), CRYSTAL GLASS, www.blinkmax.com); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4639 (print: 6X)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170021",
+     "key": "home5-170021",
+     "confirm": {
+      "v": "named from the box print; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/pougine-arthur-cups-small-bjb503a-6-pieces-0021",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4639 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170022",
+   "order": 21,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "BLINKMAX Alba Cups, KTZB88-2, 6 Pieces",
+    "src": "photo:IMG_4643 (box: BLINKMAX, Alba Cup, 6 Pieces; KTZB88-2晨曲把杯); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: BLINKMAX, Alba Cup, 6 Pieces; KTZB88-2晨曲把杯",
+    "src": "photo:IMG_4643"
+   },
+   "photos": [
+    "IMG_4643",
+    "IMG_4644",
+    "IMG_4645",
+    "IMG_4646",
+    "IMG_4647"
+   ],
+   "facts": {
+    "brand": {
+     "v": "BLINKMAX",
+     "src": "photo:IMG_4643 (box: BLINKMAX, Alba Cup, 6 Pieces; KTZB88-2晨曲把杯); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4643 (print: 6 Pieces)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170022",
+     "key": "home5-170022",
+     "confirm": {
+      "v": "named from the box print; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/blinkmax-alba-cups-ktzb88-2-6-pieces-0022",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4643 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170023",
+   "order": 22,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "JX-CX Glass Cups, 70 ml, 6 Pieces, JXZBH25002",
+    "src": "photo:IMG_4648 (box: JX-CX, 70 ML, 6 PCS, JXZBH25002); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: JX-CX, 70 ML, 6 PCS, JXZBH25002",
+    "src": "photo:IMG_4648"
+   },
+   "photos": [
+    "IMG_4648"
+   ],
+   "facts": {
+    "brand": {
+     "v": "JX-CX",
+     "src": "photo:IMG_4648 (box: JX-CX, 70 ML, 6 PCS, JXZBH25002); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4648 (print: 6 PCS)"
+    },
+    "size": {
+     "v": "70 ml",
+     "src": "photo:IMG_4648 (print: 70 ML)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name; the photo is the box"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170023",
+     "key": "home5-170023",
+     "confirm": {
+      "v": "named from the box print; check the name; the photo is the box",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/jx-cx-glass-cups-70-ml-6-pieces-jxzbh25002-0023",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4648 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170024",
+   "order": 23,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "BLINKMAX Coffee Cups, KTZB47, 6 Pieces",
+    "src": "photo:IMG_4649 (box: BLINKMAX, Coffee cup, 6 Pieces; KTZB47咖啡杯); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: BLINKMAX, Coffee cup, 6 Pieces; KTZB47咖啡杯",
+    "src": "photo:IMG_4649"
+   },
+   "photos": [
+    "IMG_4649",
+    "IMG_4650",
+    "IMG_4651"
+   ],
+   "facts": {
+    "brand": {
+     "v": "BLINKMAX",
+     "src": "photo:IMG_4649 (box: BLINKMAX, Coffee cup, 6 Pieces; KTZB47咖啡杯); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4649 (print: 6 Pieces)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170024",
+     "key": "home5-170024",
+     "confirm": {
+      "v": "named from the box print; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/blinkmax-coffee-cups-ktzb47-6-pieces-0024",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4649 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170025",
+   "order": 24,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Key Pattern Glass Tumblers, 6 Pieces",
+    "src": "photo:IMG_4652 (box: Glass Ware, HIGH QUALITY GLASSWARE, 6 PCS); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: Glass Ware, HIGH QUALITY GLASSWARE, 6 PCS",
+    "src": "photo:IMG_4652"
+   },
+   "photos": [
+    "IMG_4652",
+    "IMG_4653",
+    "IMG_4654",
+    "IMG_4655"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4652 (print: 6 PCS)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170025",
+     "key": "home5-170025",
+     "confirm": {
+      "v": "named from the box print; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/key-pattern-glass-tumblers-6-pieces-0025",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4652 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170026",
+   "order": 25,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "BLINKMAX Hot Drink Glasses, 6 Pieces",
+    "src": "photo:IMG_4656 (box: BLINKMAX, Hot drink glass 热饮杯/晶质玻璃, 6 Pieces); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: BLINKMAX, Hot drink glass 热饮杯/晶质玻璃, 6 Pieces",
+    "src": "photo:IMG_4656"
+   },
+   "photos": [
+    "IMG_4656",
+    "IMG_4657",
+    "IMG_4658"
+   ],
+   "facts": {
+    "brand": {
+     "v": "BLINKMAX",
+     "src": "photo:IMG_4656 (box: BLINKMAX, Hot drink glass 热饮杯/晶质玻璃, 6 Pieces); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4656 (print: 6 Pieces)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name; the photos are the box"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170026",
+     "key": "home5-170026",
+     "confirm": {
+      "v": "named from the box print; check the name; the photos are the box",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/blinkmax-hot-drink-glasses-6-pieces-0026",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4656 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170027",
+   "order": 26,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Footed Glass Mugs, 10 oz, JYZB070, 2 Pieces",
+    "src": "photo:IMG_4660 (box: 货号:JYZB070, 容量:10OZ, x2 PCS); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: 货号:JYZB070, 容量:10OZ, x2 PCS",
+    "src": "photo:IMG_4660"
+   },
+   "photos": [
+    "IMG_4659",
+    "IMG_4660",
+    "IMG_4661",
+    "IMG_4662"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "count": {
+     "v": 2,
+     "src": "photo:IMG_4660 (print: x2 PCS)"
+    },
+    "size": {
+     "v": "10 oz",
+     "src": "photo:IMG_4660 (print: 10OZ)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170027",
+     "key": "home5-170027",
+     "confirm": {
+      "v": "named from the box print; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/footed-glass-mugs-10-oz-jyzb070-2-pieces-0027",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4660 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170028",
+   "order": 27,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "LANG XU Glass Mugs, LXZB50, 300 ml, 6 Pieces",
+    "src": "photo:IMG_4663 (box: 朗旭玻璃 LANG XU GLASS, LIVING HOME, DESCRIPTION: LANGXU GLASS CUP, ITEM NO.: LXZB50, QTY.: 6 PCS, CAPACITY: 300ml 10.14oz); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: 朗旭玻璃 LANG XU GLASS, LIVING HOME, DESCRIPTION: LANGXU GLASS CUP, ITEM NO.: LXZB50, QTY.: 6 PCS, CAPACITY: 300ml 10.14oz",
+    "src": "photo:IMG_4663"
+   },
+   "photos": [
+    "IMG_4663",
+    "IMG_4664"
+   ],
+   "facts": {
+    "brand": {
+     "v": "LANG XU GLASS",
+     "src": "photo:IMG_4663 (box: 朗旭玻璃 LANG XU GLASS, LIVING HOME, DESCRIPTION: LANGXU GLASS CUP, ITEM NO.: LXZB50, QTY.: 6 PCS, CAPACITY: 300ml 10.14oz); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4663 (print: QTY.: 6 PCS)"
+    },
+    "size": {
+     "v": "300 ml, 10.14 oz",
+     "src": "photo:IMG_4663 (print: CAPACITY: 300ml 10.14oz)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170028",
+     "key": "home5-170028",
+     "confirm": {
+      "v": "named from the box print; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/lang-xu-glass-mugs-lxzb50-300-ml-6-pieces-0028",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4663 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170029",
+   "order": 28,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "BLINKMAX Glass Tumblers, KTY5012, 6 Pieces",
+    "src": "photo:IMG_4666 (box: BLINKMAX KTY5012, 6PCS); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: BLINKMAX KTY5012, 6PCS",
+    "src": "photo:IMG_4666"
+   },
+   "photos": [
+    "IMG_4666",
+    "IMG_4667",
+    "IMG_4668",
+    "IMG_4669"
+   ],
+   "facts": {
+    "brand": {
+     "v": "BLINKMAX",
+     "src": "photo:IMG_4666 (box: BLINKMAX KTY5012, 6PCS); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4666 (print: 6PCS)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170029",
+     "key": "home5-170029",
+     "confirm": {
+      "v": "named from the box print; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/blinkmax-glass-tumblers-kty5012-6-pieces-0029",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4666 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170030",
+   "order": 29,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "SAHAK Glass Tea Cups, SK216, 260 ml, 6 Pieces",
+    "src": "photo:IMG_4670 (box: SAHAK, 6 PCS GLASS TEA CUP, Imported By Duniya corporation, SK216, D:75MM, H:110MM, V:260ML); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: SAHAK, 6 PCS GLASS TEA CUP, Imported By Duniya corporation, SK216, D:75MM, H:110MM, V:260ML",
+    "src": "photo:IMG_4670"
+   },
+   "photos": [
+    "IMG_4670",
+    "IMG_4671",
+    "IMG_4672",
+    "IMG_4673"
+   ],
+   "facts": {
+    "brand": {
+     "v": "SAHAK",
+     "src": "photo:IMG_4670 (box: SAHAK, 6 PCS GLASS TEA CUP, Imported By Duniya corporation, SK216, D:75MM, H:110MM, V:260ML); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4670 (print: 6 PCS)"
+    },
+    "size": {
+     "v": "260 ml; 75 mm across, 110 mm high",
+     "src": "photo:IMG_4670 (print: D:75MM H:110MM V:260ML)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170030",
+     "key": "home5-170030",
+     "confirm": {
+      "v": "named from the box print; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/sahak-glass-tea-cups-sk216-260-ml-6-pieces-0030",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4670 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170031",
+   "order": 30,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "LANG XU Glass Mugs, LXZB28-1, 225 ml, 6 Pieces",
+    "src": "photo:IMG_4674 (box: 朗旭玻璃 LANG XU GLASS, DESCRIPTION: LANGXU GLASS CUP, ITEM NO.: LXZB28-1, QTY.: 6 PCS, CAPACITY: 225ml 7.61oz); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: 朗旭玻璃 LANG XU GLASS, DESCRIPTION: LANGXU GLASS CUP, ITEM NO.: LXZB28-1, QTY.: 6 PCS, CAPACITY: 225ml 7.61oz",
+    "src": "photo:IMG_4674"
+   },
+   "photos": [
+    "IMG_4674",
+    "IMG_4675"
+   ],
+   "facts": {
+    "brand": {
+     "v": "LANG XU GLASS",
+     "src": "photo:IMG_4674 (box: 朗旭玻璃 LANG XU GLASS, DESCRIPTION: LANGXU GLASS CUP, ITEM NO.: LXZB28-1, QTY.: 6 PCS, CAPACITY: 225ml 7.61oz); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4674 (print: QTY.: 6 PCS)"
+    },
+    "size": {
+     "v": "225 ml, 7.61 oz",
+     "src": "photo:IMG_4674 (print: CAPACITY: 225ml 7.61oz)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170031",
+     "key": "home5-170031",
+     "confirm": {
+      "v": "named from the box print; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/lang-xu-glass-mugs-lxzb28-1-225-ml-6-pieces-0031",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4674 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170032",
+   "order": 31,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "BLINKMAX Glass Mugs, 6 Pieces",
+    "src": "photo:IMG_4679 (box: BLINKMAX, 6 PIECES); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: BLINKMAX, 6 PIECES",
+    "src": "photo:IMG_4679"
+   },
+   "photos": [
+    "IMG_4676",
+    "IMG_4677",
+    "IMG_4678",
+    "IMG_4679",
+    "IMG_4680"
+   ],
+   "facts": {
+    "brand": {
+     "v": "BLINKMAX",
+     "src": "photo:IMG_4679 (box: BLINKMAX, 6 PIECES); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4679 (print: 6 PIECES)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name; no item number in the photos"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170032",
+     "key": "home5-170032",
+     "confirm": {
+      "v": "named from the box print; check the name; no item number in the photos",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/blinkmax-glass-mugs-6-pieces-0032",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4679 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170033",
+   "order": 32,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "G-HORSE Glass Mugs, BMZB46, 6 Pieces",
+    "src": "photo:IMG_4681 (box: G-HORSE, GLASS MUG, ITEM NO.:BMZB46, 6 pieces); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: G-HORSE, GLASS MUG, ITEM NO.:BMZB46, 6 pieces",
+    "src": "photo:IMG_4681"
+   },
+   "photos": [
+    "IMG_4681",
+    "IMG_4682"
+   ],
+   "facts": {
+    "brand": {
+     "v": "G-HORSE",
+     "src": "photo:IMG_4681 (box: G-HORSE, GLASS MUG, ITEM NO.:BMZB46, 6 pieces); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4681 (print: 6 pieces)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name; the photos are the box"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170033",
+     "key": "home5-170033",
+     "confirm": {
+      "v": "named from the box print; check the name; the photos are the box",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/g-horse-glass-mugs-bmzb46-6-pieces-0033",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4681 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170034",
+   "order": 33,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Deli Glass Mugs, TZ2829, 290 ml, 6 per Set",
+    "src": "photo:IMG_4683 (box: 德力玻璃 (D logo), ITEM NO.:TZ2829, 沧韵把杯, 290ml, 6支/1 SET); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: 德力玻璃 (D logo), ITEM NO.:TZ2829, 沧韵把杯, 290ml, 6支/1 SET",
+    "src": "photo:IMG_4683"
+   },
+   "photos": [
+    "IMG_4683",
+    "IMG_4684",
+    "IMG_4685",
+    "IMG_4686",
+    "IMG_4687"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Deli",
+     "src": "photo:IMG_4683 (box: 德力玻璃 (D logo), ITEM NO.:TZ2829, 沧韵把杯, 290ml, 6支/1 SET); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4683 (print: 6支/1 SET)"
+    },
+    "size": {
+     "v": "290 ml",
+     "src": "photo:IMG_4683 (print: 290ml)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name; the brand is printed in Chinese (德力玻璃, the D logo of the Deli Glass boxes)"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170034",
+     "key": "home5-170034",
+     "confirm": {
+      "v": "named from the box print; check the name; the brand is printed in Chinese (德力玻璃, the D logo of the Deli Glass boxes)",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/deli-glass-mugs-tz2829-290-ml-6-per-set-0034",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4683 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170035",
+   "order": 34,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Deli Glass Mugs with Banded Rim, 6 per Set",
+    "src": "photo:IMG_4688 (box: 德力玻璃 (D logo), 6支/1 SET; the item number on the mug cannot be read); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: 德力玻璃 (D logo), 6支/1 SET; the item number on the mug cannot be read",
+    "src": "photo:IMG_4688"
+   },
+   "photos": [
+    "IMG_4688"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Deli",
+     "src": "photo:IMG_4688 (box: 德力玻璃 (D logo), 6支/1 SET; the item number on the mug cannot be read); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4688 (print: 6支/1 SET)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name; the item number cannot be read: check it"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170035",
+     "key": "home5-170035",
+     "confirm": {
+      "v": "named from the box print; check the name; the item number cannot be read: check it",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/deli-glass-mugs-with-banded-rim-6-per-set-0035",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4688 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170036",
+   "order": 35,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Deli Glass Yin Yuan Cup and Saucer Set, 110 ml, 12 Pieces",
+    "src": "photo:IMG_4689 (box: Deli Glass, 映源咖啡杯碟 Yin Yuan Cup And Saucer Set, 12 PCS, 110ML CAPACITY; ITEM NO.: TCF053/L12, Soda-lime Glass); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: Deli Glass, 映源咖啡杯碟 Yin Yuan Cup And Saucer Set, 12 PCS, 110ML CAPACITY; ITEM NO.: TCF053/L12, Soda-lime Glass",
+    "src": "photo:IMG_4689"
+   },
+   "photos": [
+    "IMG_4689",
+    "IMG_4690",
+    "IMG_4691",
+    "IMG_4692",
+    "IMG_4693"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Deli Glass",
+     "src": "photo:IMG_4689 (box: Deli Glass, 映源咖啡杯碟 Yin Yuan Cup And Saucer Set, 12 PCS, 110ML CAPACITY; ITEM NO.: TCF053/L12, Soda-lime Glass); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 12,
+     "src": "photo:IMG_4689 (print: 12 PCS)"
+    },
+    "size": {
+     "v": "110 ml",
+     "src": "photo:IMG_4689 (print: 110ML CAPACITY)"
+    },
+    "material": {
+     "v": "Soda-lime glass",
+     "src": "photo:IMG_4689 (print: Soda-lime Glass)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name (ITEM NO. TCF053/L12)"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170036",
+     "key": "home5-170036",
+     "confirm": {
+      "v": "named from the box print; check the name (ITEM NO. TCF053/L12)",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/deli-glass-yin-yuan-cup-and-saucer-set-110-ml-12-pieces-0036",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4689 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170037",
+   "order": 36,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "ZANOBIA Tea Glass Set, floral print, 12 Pieces",
+    "src": "photo:IMG_4696 (box: ZANOBIA; label: 12 P.., YUDUM.. ÇAY TAKIMI 1*12/12); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: ZANOBIA; label: 12 P.., YUDUM.. ÇAY TAKIMI 1*12/12",
+    "src": "photo:IMG_4696"
+   },
+   "photos": [
+    "IMG_4694",
+    "IMG_4695",
+    "IMG_4696",
+    "IMG_4697",
+    "IMG_4698"
+   ],
+   "facts": {
+    "brand": {
+     "v": "ZANOBIA",
+     "src": "photo:IMG_4696 (box: ZANOBIA; label: 12 P.., YUDUM.. ÇAY TAKIMI 1*12/12); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 12,
+     "src": "photo:IMG_4696 (print: label: 12 P..)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box and its label (ÇAY TAKIMI, Turkish for tea set; the label is blurred): check the name and the count"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170037",
+     "key": "home5-170037",
+     "confirm": {
+      "v": "named from the box and its label (ÇAY TAKIMI, Turkish for tea set; the label is blurred): check the name and the count",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/zanobia-tea-glass-set-floral-print-12-pieces-0037",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4696 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170038",
+   "order": 37,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "ZANOBIA Tea Mug Set with Saucers",
+    "src": "photo:IMG_4702 (box: ZANOBIA); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: ZANOBIA",
+    "src": "photo:IMG_4702"
+   },
+   "photos": [
+    "IMG_4699",
+    "IMG_4700",
+    "IMG_4701",
+    "IMG_4702",
+    "IMG_4703",
+    "IMG_4704",
+    "IMG_4705"
+   ],
+   "facts": {
+    "brand": {
+     "v": "ZANOBIA",
+     "src": "photo:IMG_4702 (box: ZANOBIA); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box (ZANOBIA) and what the photo shows; the piece count is not printed: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170038",
+     "key": "home5-170038",
+     "confirm": {
+      "v": "named from the box (ZANOBIA) and what the photo shows; the piece count is not printed: check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/zanobia-tea-mug-set-with-saucers-0038",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4702 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170039",
+   "order": 38,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Deluxe Glassware Tea Set, BD4066-1, 12 Pieces",
+    "src": "photo:IMG_4708 (box: 12PCS DELUXE GLASSWARE, Set Of 6 Tea Cups, 6plates, ITEM NO.: BD4066-1, MADE IN CHINA); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: 12PCS DELUXE GLASSWARE, Set Of 6 Tea Cups, 6plates, ITEM NO.: BD4066-1, MADE IN CHINA",
+    "src": "photo:IMG_4708"
+   },
+   "photos": [
+    "IMG_4706",
+    "IMG_4707",
+    "IMG_4708",
+    "IMG_4709",
+    "IMG_4710",
+    "IMG_4711",
+    "IMG_4712",
+    "IMG_4713",
+    "IMG_4714",
+    "IMG_4715",
+    "IMG_4716",
+    "IMG_4717",
+    "IMG_4718",
+    "IMG_4719",
+    "IMG_4729",
+    "IMG_4730",
+    "IMG_4731",
+    "IMG_4732",
+    "IMG_4733",
+    "IMG_4734"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "count": {
+     "v": 12,
+     "src": "photo:IMG_4708 (print: 12PCS: Set Of 6 Tea Cups, 6plates)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name; the round logo on the lid cannot be read"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170039",
+     "key": "home5-170039",
+     "confirm": {
+      "v": "named from the box print; check the name; the round logo on the lid cannot be read",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/deluxe-glassware-tea-set-bd4066-1-12-pieces-0039",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4708 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170040",
+   "order": 39,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Deli Glass Qingweihuan Coffee Cup and Saucer Set, 220 ml, 12 Pieces",
+    "src": "photo:IMG_4725 (box: Deli Glass, 清味欢咖啡杯碟 Qingweihuan Coffee Cup And Saucer, 12 PCS, 220ML CAPACITY); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: Deli Glass, 清味欢咖啡杯碟 Qingweihuan Coffee Cup And Saucer, 12 PCS, 220ML CAPACITY",
+    "src": "photo:IMG_4725"
+   },
+   "photos": [
+    "IMG_4720",
+    "IMG_4721",
+    "IMG_4722",
+    "IMG_4723",
+    "IMG_4724",
+    "IMG_4725",
+    "IMG_4726",
+    "IMG_4727",
+    "IMG_4728"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Deli Glass",
+     "src": "photo:IMG_4725 (box: Deli Glass, 清味欢咖啡杯碟 Qingweihuan Coffee Cup And Saucer, 12 PCS, 220ML CAPACITY); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 12,
+     "src": "photo:IMG_4725 (print: 12 PCS)"
+    },
+    "size": {
+     "v": "220 ml",
+     "src": "photo:IMG_4725 (print: 220ML CAPACITY)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170040",
+     "key": "home5-170040",
+     "confirm": {
+      "v": "named from the box print; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/deli-glass-qingweihuan-coffee-cup-and-saucer-set-220-ml-12-pieces-0040",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4725 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170041",
+   "order": 40,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "ALPINE Cuisine 6 PC Tea Mug Set, 195 ml",
+    "src": "photo:IMG_4739 (box: ALPINE Cuisine, 6PC Tea Mug Set; ticked: 195ML/6.9OZ (its item number is under a price sticker); not ticked: 1989-6 155ML/5.5OZ); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: ALPINE Cuisine, 6PC Tea Mug Set; ticked: 195ML/6.9OZ (its item number is under a price sticker); not ticked: 1989-6 155ML/5.5OZ",
+    "src": "photo:IMG_4739"
+   },
+   "photos": [
+    "IMG_4735",
+    "IMG_4736",
+    "IMG_4737",
+    "IMG_4738",
+    "IMG_4739",
+    "IMG_4740",
+    "IMG_4741"
+   ],
+   "facts": {
+    "brand": {
+     "v": "ALPINE Cuisine",
+     "src": "photo:IMG_4739 (box: ALPINE Cuisine, 6PC Tea Mug Set; ticked: 195ML/6.9OZ (its item number is under a price sticker); not ticked: 1989-6 155ML/5.5OZ); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4739 (print: 6PC)"
+    },
+    "size": {
+     "v": "195 ml, 6.9 oz",
+     "src": "photo:IMG_4739 (print: ticked: 195ML/6.9OZ)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name; the ticked size is 195 ml; its item number is under the price sticker"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170041",
+     "key": "home5-170041",
+     "confirm": {
+      "v": "named from the box print; check the name; the ticked size is 195 ml; its item number is under the price sticker",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/alpine-cuisine-6-pc-tea-mug-set-195-ml-0041",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4739 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170042",
+   "order": 41,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Tea Glass and Saucer Set, ornate band",
+    "src": "photo:IMG_4746 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4746"
+   },
+   "photos": [
+    "IMG_4742",
+    "IMG_4743",
+    "IMG_4744",
+    "IMG_4745",
+    "IMG_4746",
+    "IMG_4747",
+    "IMG_4748"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; one of two band finishes, each its own listing (OSS-170046)"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170042",
+     "key": "home5-170042",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; one of two band finishes, each its own listing (OSS-170046)",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/tea-glass-and-saucer-set-ornate-band-0042",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4746 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170043",
+   "order": 42,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Twisted Tea Glasses with Saucers",
+    "src": "photo:IMG_4749 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4749"
+   },
+   "photos": [
+    "IMG_4749",
+    "IMG_4750",
+    "IMG_4751",
+    "IMG_4752",
+    "IMG_4753"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170043",
+     "key": "home5-170043",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/twisted-tea-glasses-with-saucers-0043",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4749 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170044",
+   "order": 43,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Etched Glass Mugs with Round Saucers",
+    "src": "photo:IMG_4756 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4756"
+   },
+   "photos": [
+    "IMG_4754",
+    "IMG_4755",
+    "IMG_4756",
+    "IMG_4757",
+    "IMG_4758",
+    "IMG_4759",
+    "IMG_4760"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the round saucers bend in the hand (IMG_4754): check what they are made of"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170044",
+     "key": "home5-170044",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the round saucers bend in the hand (IMG_4754): check what they are made of",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/etched-glass-mugs-with-round-saucers-0044",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4756 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170045",
+   "order": 44,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Ringed Tea Glasses with Saucers",
+    "src": "photo:IMG_4761 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4761"
+   },
+   "photos": [
+    "IMG_4761",
+    "IMG_4762",
+    "IMG_4763",
+    "IMG_4764"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170045",
+     "key": "home5-170045",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/ringed-tea-glasses-with-saucers-0045",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4761 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170046",
+   "order": 45,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Tea Glass and Saucer Set, ornate band",
+    "src": "photo:IMG_4765 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4765"
+   },
+   "photos": [
+    "IMG_4765",
+    "IMG_4766",
+    "IMG_4767",
+    "IMG_4768",
+    "IMG_4769",
+    "IMG_4770",
+    "IMG_4771",
+    "IMG_4772"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; one of two band finishes, each its own listing (OSS-170042)"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170046",
+     "key": "home5-170046",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; one of two band finishes, each its own listing (OSS-170042)",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/tea-glass-and-saucer-set-ornate-band-0046",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4765 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170047",
+   "order": 46,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Rose Relief Tea Glasses with Saucers",
+    "src": "photo:IMG_4777 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4777"
+   },
+   "photos": [
+    "IMG_4773",
+    "IMG_4774",
+    "IMG_4775",
+    "IMG_4776",
+    "IMG_4777",
+    "IMG_4778",
+    "IMG_4779",
+    "IMG_4780",
+    "IMG_4781"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the box holds six glasses and the saucers (IMG_4773)"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170047",
+     "key": "home5-170047",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the box holds six glasses and the saucers (IMG_4773)",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/rose-relief-tea-glasses-with-saucers-0047",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4777 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170048",
+   "order": 47,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Arch Pattern Tea Mugs",
+    "src": "photo:IMG_4784 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4784"
+   },
+   "photos": [
+    "IMG_4782",
+    "IMG_4783",
+    "IMG_4784",
+    "IMG_4785"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; IMG_4784 and IMG_4785 show a single mug on the floor, taken to be from this box: check"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170048",
+     "key": "home5-170048",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; IMG_4784 and IMG_4785 show a single mug on the floor, taken to be from this box: check",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/arch-pattern-tea-mugs-0048",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4784 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170049",
+   "order": 48,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Stainless Steel Spoons, marbled handles, 6 Pieces",
+    "src": "photo:IMG_4788 (card: STAINLESS STEEL, 6PC, MADE IN CHINA); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "card: STAINLESS STEEL, 6PC, MADE IN CHINA",
+    "src": "photo:IMG_4788"
+   },
+   "photos": [
+    "IMG_4786",
+    "IMG_4787",
+    "IMG_4788"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4788 (print: 6PC)"
+    },
+    "material": {
+     "v": "Stainless steel",
+     "src": "photo:IMG_4788 (print: STAINLESS STEEL)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170049",
+     "key": "home5-170049",
+     "confirm": {
+      "v": "named from the box print; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/stainless-steel-spoons-marbled-handles-6-pieces-0049",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4788 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170050",
+   "order": 49,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "zhifa Spoons, marbled handles, 6 Pieces",
+    "src": "photo:IMG_4789 (card: zhifa, 6PCS, MADE IN CHINA); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "card: zhifa, 6PCS, MADE IN CHINA",
+    "src": "photo:IMG_4789"
+   },
+   "photos": [
+    "IMG_4789",
+    "IMG_4790"
+   ],
+   "facts": {
+    "brand": {
+     "v": "zhifa",
+     "src": "photo:IMG_4789 (card: zhifa, 6PCS, MADE IN CHINA); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4789 (print: 6PCS)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170050",
+     "key": "home5-170050",
+     "confirm": {
+      "v": "named from the box print; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/zhifa-spoons-marbled-handles-6-pieces-0050",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4789 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170051",
+   "order": 50,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Forks, chevron band handles, 6 Pieces",
+    "src": "photo:IMG_4791 (card: Pameer Gift Shop, 6pcs); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "card: Pameer Gift Shop, 6pcs",
+    "src": "photo:IMG_4791"
+   },
+   "photos": [
+    "IMG_4791",
+    "IMG_4792"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4791 (print: 6pcs)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: the header card reads 'Pameer Gift Shop, 6pcs' (a seller's card, not used as the brand): check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170051",
+     "key": "home5-170051",
+     "confirm": {
+      "v": "the header card reads 'Pameer Gift Shop, 6pcs' (a seller's card, not used as the brand): check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/forks-chevron-band-handles-6-pieces-0051",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4791 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170052",
+   "order": 51,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Forks, swoosh handles, 6 Pieces",
+    "src": "photo:IMG_4793 (card: Pameer Gift Shop, 6pcs); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "card: Pameer Gift Shop, 6pcs",
+    "src": "photo:IMG_4793"
+   },
+   "photos": [
+    "IMG_4793",
+    "IMG_4794"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4793 (print: 6pcs)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: the header card reads 'Pameer Gift Shop, 6pcs' (a seller's card, not used as the brand): check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170052",
+     "key": "home5-170052",
+     "confirm": {
+      "v": "the header card reads 'Pameer Gift Shop, 6pcs' (a seller's card, not used as the brand): check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/forks-swoosh-handles-6-pieces-0052",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4793 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170053",
+   "order": 52,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Forks, embossed handles, 6 Pieces",
+    "src": "photo:IMG_4795 (card: Pameer Gift Shop, 6pcs); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "card: Pameer Gift Shop, 6pcs",
+    "src": "photo:IMG_4795"
+   },
+   "photos": [
+    "IMG_4795",
+    "IMG_4796"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4795 (print: 6pcs)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: the header card reads 'Pameer Gift Shop, 6pcs' (a seller's card, not used as the brand): check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170053",
+     "key": "home5-170053",
+     "confirm": {
+      "v": "the header card reads 'Pameer Gift Shop, 6pcs' (a seller's card, not used as the brand): check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/forks-embossed-handles-6-pieces-0053",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4795 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170054",
+   "order": 53,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Spoons, mesh band handles, 6 Pieces",
+    "src": "photo:IMG_4797 (card: Pameer Gift Shop, 6pcs); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "card: Pameer Gift Shop, 6pcs",
+    "src": "photo:IMG_4797"
+   },
+   "photos": [
+    "IMG_4797",
+    "IMG_4798"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4797 (print: 6pcs)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: the header card reads 'Pameer Gift Shop, 6pcs' (a seller's card, not used as the brand): check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170054",
+     "key": "home5-170054",
+     "confirm": {
+      "v": "the header card reads 'Pameer Gift Shop, 6pcs' (a seller's card, not used as the brand): check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/spoons-mesh-band-handles-6-pieces-0054",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4797 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170055",
+   "order": 54,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Spoons, swoosh handles, 6 Pieces",
+    "src": "photo:IMG_4799 (card: Pameer Gift Shop, 6pcs); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "card: Pameer Gift Shop, 6pcs",
+    "src": "photo:IMG_4799"
+   },
+   "photos": [
+    "IMG_4799",
+    "IMG_4800"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4799 (print: 6pcs)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: the header card reads 'Pameer Gift Shop, 6pcs' (a seller's card, not used as the brand): check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170055",
+     "key": "home5-170055",
+     "confirm": {
+      "v": "the header card reads 'Pameer Gift Shop, 6pcs' (a seller's card, not used as the brand): check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/spoons-swoosh-handles-6-pieces-0055",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4799 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170056",
+   "order": 55,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Spoons, plated finish, 6 Pieces",
+    "src": "photo:IMG_4801 (card: Pameer Gift Shop, 6pcs); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "card: Pameer Gift Shop, 6pcs",
+    "src": "photo:IMG_4801"
+   },
+   "photos": [
+    "IMG_4801",
+    "IMG_4802"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4801 (print: 6pcs)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: the header card reads 'Pameer Gift Shop, 6pcs' (a seller's card, not used as the brand): check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170056",
+     "key": "home5-170056",
+     "confirm": {
+      "v": "the header card reads 'Pameer Gift Shop, 6pcs' (a seller's card, not used as the brand): check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/spoons-plated-finish-6-pieces-0056",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4801 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170057",
+   "order": 56,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Forks, plated finish, 6 Pieces",
+    "src": "photo:IMG_4804 (card: Pameer Gift Shop, 6pcs); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "card: Pameer Gift Shop, 6pcs",
+    "src": "photo:IMG_4804"
+   },
+   "photos": [
+    "IMG_4804",
+    "IMG_4805"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4804 (print: 6pcs)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: the header card reads 'Pameer Gift Shop, 6pcs' (a seller's card, not used as the brand): check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170057",
+     "key": "home5-170057",
+     "confirm": {
+      "v": "the header card reads 'Pameer Gift Shop, 6pcs' (a seller's card, not used as the brand): check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/forks-plated-finish-6-pieces-0057",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4804 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170058",
+   "order": 57,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Spoons, engraved handles, 6 Pieces",
+    "src": "photo:IMG_4806 (card: Pameer Gift Shop, 6pcs); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "card: Pameer Gift Shop, 6pcs",
+    "src": "photo:IMG_4806"
+   },
+   "photos": [
+    "IMG_4806",
+    "IMG_4807"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4806 (print: 6pcs)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: the header card reads 'Pameer Gift Shop, 6pcs' (a seller's card, not used as the brand): check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170058",
+     "key": "home5-170058",
+     "confirm": {
+      "v": "the header card reads 'Pameer Gift Shop, 6pcs' (a seller's card, not used as the brand): check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/spoons-engraved-handles-6-pieces-0058",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4806 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170059",
+   "order": 58,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Ornate Full-Length Mirror, rose crest, 65 x 17.5 in",
+    "src": "photo:IMG_4808 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4808"
+   },
+   "photos": [
+    "IMG_4808"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "65 x 17.5 in",
+     "src": "owner's measurement, note 2026-12-03 11:40: 1st gold mirror 65 inches x 17.5 inches"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photographer is reflected in the mirror: the glass is blurred for now; reshoot or clean up"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170059",
+     "key": "home5-170059",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photographer is reflected in the mirror: the glass is blurred for now; reshoot or clean up",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": null,
+      "status": "none",
+      "large": false,
+      "src": null
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170060",
+   "order": 59,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Ornate Full-Length Mirror, shell crest, 27 x 65 in",
+    "src": "photo:IMG_4809 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4809"
+   },
+   "photos": [
+    "IMG_4809",
+    "IMG_4810"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "27 x 65 in",
+     "src": "owner's measurement, note 2026-12-03 11:40: 2nd mirror 27 inches x 65 inches"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photographer is reflected in the mirror: the glass is blurred for now; reshoot or clean up"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170060",
+     "key": "home5-170060",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photographer is reflected in the mirror: the glass is blurred for now; reshoot or clean up",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": null,
+      "status": "none",
+      "large": false,
+      "src": null
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170061",
+   "order": 60,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Framed Wall Mirror, carved frame, 28 x 40 in",
+    "src": "photo:IMG_4811 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4811"
+   },
+   "photos": [
+    "IMG_4811",
+    "IMG_4812",
+    "IMG_4813"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "28 x 40 in",
+     "src": "owner's measurement, note 2026-12-03 11:40: 3rd mirror 28 inches x 40 inches"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photographer is reflected in the mirror: the glass is blurred for now; reshoot or clean up"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170061",
+     "key": "home5-170061",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photographer is reflected in the mirror: the glass is blurred for now; reshoot or clean up",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": null,
+      "status": "none",
+      "large": false,
+      "src": null
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170062",
+   "order": 61,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "The Last Supper Relief Wall Art, framed, 25 x 14.5 in",
+    "src": "photo:IMG_4815 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4815"
+   },
+   "photos": [
+    "IMG_4814",
+    "IMG_4815",
+    "IMG_4816"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "25 x 14.5 in",
+     "src": "owner's measurement, note 2026-12-03 11:40: Last supper small gold 25 x 14.5"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; matched to the owner's 'Last supper small gold' (the other gold-framed one is marked M size): check"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170062",
+     "key": "home5-170062",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; matched to the owner's 'Last supper small gold' (the other gold-framed one is marked M size): check",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": null,
+      "status": "none",
+      "large": false,
+      "src": null
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170063",
+   "order": 62,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "The Last Supper Relief Wall Art, mirror border, 27.5 x 18 in",
+    "src": "photo:IMG_4818 (handwritten on the corner guard: Last Dinner, M size); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "handwritten on the corner guard: Last Dinner, M size",
+    "src": "photo:IMG_4818"
+   },
+   "photos": [
+    "IMG_4818"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "27.5 x 18 in",
+     "src": "owner's measurement, note 2026-12-03 11:40: Last supper medium gold 27.5 inches x 18 inches"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; matched to the owner's 'Last supper medium gold' by the 'M size' note on it"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170063",
+     "key": "home5-170063",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; matched to the owner's 'Last supper medium gold' by the 'M size' note on it",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": null,
+      "status": "none",
+      "large": false,
+      "src": null
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170064",
+   "order": 63,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "The Last Supper Relief Wall Art, carved mirror-border frame",
+    "src": "photo:IMG_4824 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4824"
+   },
+   "photos": [
+    "IMG_4824"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the size is not matched yet (the owner's 'Large mirror last supper 29.75 x 44' or 'Small mirror gold sparkly last supper 39 x 25.5'): ask"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170064",
+     "key": "home5-170064",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the size is not matched yet (the owner's 'Large mirror last supper 29.75 x 44' or 'Small mirror gold sparkly last supper 39 x 25.5'): ask",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": null,
+      "status": "none",
+      "large": false,
+      "src": null
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170065",
+   "order": 64,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "The Last Supper Relief Wall Art, long mirror-border frame, 25.5 x 48.5 in",
+    "src": "photo:IMG_4825 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4825"
+   },
+   "photos": [
+    "IMG_4825"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "25.5 x 48.5 in",
+     "src": "owner's measurement, note 2026-12-03 11:40: Mirror gold sparkly last supper 25.5 x 48.5"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; matched to the owner's 'Mirror gold sparkly last supper' by its long shape: check"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170065",
+     "key": "home5-170065",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; matched to the owner's 'Mirror gold sparkly last supper' by its long shape: check",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": null,
+      "status": "none",
+      "large": false,
+      "src": null
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170066",
+   "order": 65,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "The Last Supper Relief Wall Art, beaded mirror-border frame",
+    "src": "photo:IMG_4829 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4829"
+   },
+   "photos": [
+    "IMG_4829"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the size is not matched yet (perhaps the owner's 'Dark dark brown 34.5 x 25.25'): ask"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170066",
+     "key": "home5-170066",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the size is not matched yet (perhaps the owner's 'Dark dark brown 34.5 x 25.25'): ask",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": null,
+      "status": "none",
+      "large": false,
+      "src": null
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170067",
+   "order": 66,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "The Last Supper Framed Print, 49 x 30 in",
+    "src": "photo:IMG_4826 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4826"
+   },
+   "photos": [
+    "IMG_4826"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "49 x 30 in",
+     "src": "owner's measurement, note 2026-12-03 11:40: Full color last supper 49 x 30"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170067",
+     "key": "home5-170067",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": null,
+      "status": "none",
+      "large": false,
+      "src": null
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170068",
+   "order": 67,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Wooden Wall Crucifix, 12 x 19 in",
+    "src": "photo:IMG_4817 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4817"
+   },
+   "photos": [
+    "IMG_4817"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "12 x 19 in",
+     "src": "owner's measurement, note 2026-12-03 11:40: Silver crucified Jesus 12 inches x 19 inches"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170068",
+     "key": "home5-170068",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": null,
+      "status": "none",
+      "large": false,
+      "src": null
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170069",
+   "order": 68,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Crucifix Relief Wall Art, mirror-border frame",
+    "src": "photo:IMG_4823 (INRI plaque on the cross); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "INRI plaque on the cross",
+    "src": "photo:IMG_4823"
+   },
+   "photos": [
+    "IMG_4823"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the size is not matched yet (the owner's 'Nr silver crucified 28.5 x 20.25' or 'Mirror crucification 33.25 x 29.5'): ask"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170069",
+     "key": "home5-170069",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the size is not matched yet (the owner's 'Nr silver crucified 28.5 x 20.25' or 'Mirror crucification 33.25 x 29.5'): ask",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": null,
+      "status": "none",
+      "large": false,
+      "src": null
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170070",
+   "order": 69,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Love and Cross Framed Wall Art, 32 x 20 in",
+    "src": "photo:IMG_4822 (print: Love; Love is patient, love is kind ...); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "print: Love; Love is patient, love is kind ...",
+    "src": "photo:IMG_4822"
+   },
+   "photos": [
+    "IMG_4822"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "32 x 20 in",
+     "src": "owner's measurement, note 2026-12-03 11:40: Love cross 32 x 20"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170070",
+     "key": "home5-170070",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": null,
+      "status": "none",
+      "large": false,
+      "src": null
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170071",
+   "order": 70,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Horses Framed Wall Art, 30.25 x 53.5 in",
+    "src": "photo:IMG_4819 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4819"
+   },
+   "photos": [
+    "IMG_4819",
+    "IMG_4820"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "30.25 x 53.5 in",
+     "src": "owner's measurement, note 2026-12-03 11:40: Horses 30 1/4 inches x 53.5 inches"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170071",
+     "key": "home5-170071",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": null,
+      "status": "none",
+      "large": false,
+      "src": null
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170072",
+   "order": 71,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Holy Family Relief Wall Art, mirror-border frame, 32 x 26.25 in",
+    "src": "photo:IMG_4827 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4827"
+   },
+   "photos": [
+    "IMG_4827",
+    "IMG_4828"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "32 x 26.25 in",
+     "src": "owner's measurement, note 2026-12-03 11:40: Mirror Joseph mirror 32 x 26 1/4"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170072",
+     "key": "home5-170072",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": null,
+      "status": "none",
+      "large": false,
+      "src": null
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170073",
+   "order": 72,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Madonna and Child Relief Wall Art, framed, 42.25 x 50.25 in",
+    "src": "photo:IMG_4830 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4830"
+   },
+   "photos": [
+    "IMG_4830"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "42.25 x 50.25 in",
+     "src": "owner's measurement, note 2026-12-03 11:40: Big angel scene 42 1/4 x 50 1/4"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170073",
+     "key": "home5-170073",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": null,
+      "status": "none",
+      "large": false,
+      "src": null
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170074",
+   "order": 73,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Figure on Sphere Sculpture",
+    "src": "photo:IMG_4833 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4833"
+   },
+   "photos": [
+    "IMG_4831",
+    "IMG_4832",
+    "IMG_4833"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170074",
+     "key": "home5-170074",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/figure-on-sphere-sculpture-0074",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4833 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170075",
+   "order": 74,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Side Table, marble-look top, cylinder base",
+    "src": "photo:IMG_4835 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4835"
+   },
+   "photos": [
+    "IMG_4834",
+    "IMG_4835",
+    "IMG_4836"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170075",
+     "key": "home5-170075",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/side-table-marble-look-top-cylinder-base-0075",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4835 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170076",
+   "order": 75,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Lattice Side Tables with Glass Tops, Set of 3",
+    "src": "photo:IMG_4838 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4838"
+   },
+   "photos": [
+    "IMG_4837",
+    "IMG_4838",
+    "IMG_4839"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "count": {
+     "v": 3,
+     "src": "photo:IMG_4838 (print: three tables in IMG_4838)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; three tables in the photos: check they sell as a set"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170076",
+     "key": "home5-170076",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; three tables in the photos: check they sell as a set",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/lattice-side-tables-with-glass-tops-set-of-3-0076",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4838 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170077",
+   "order": 76,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Figure Sculpture Side Table, two glass tiers",
+    "src": "photo:IMG_4840 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4840"
+   },
+   "photos": [
+    "IMG_4840",
+    "IMG_4841",
+    "IMG_4842",
+    "IMG_4843"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170077",
+     "key": "home5-170077",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/figure-sculpture-side-table-two-glass-tiers-0077",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4840 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170078",
+   "order": 77,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Decorative Plate with Arabic Calligraphy",
+    "src": "photo:IMG_4844 (Arabic calligraphy on the plate); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "Arabic calligraphy on the plate",
+    "src": "photo:IMG_4844"
+   },
+   "photos": [
+    "IMG_4844",
+    "IMG_4845"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170078",
+     "key": "home5-170078",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/decorative-plate-with-arabic-calligraphy-0078",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4844 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170079",
+   "order": 78,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Filigree Box with Calligraphy Lid, lined",
+    "src": "photo:IMG_4846 (Arabic calligraphy on the lid); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "Arabic calligraphy on the lid",
+    "src": "photo:IMG_4846"
+   },
+   "photos": [
+    "IMG_4846",
+    "IMG_4847",
+    "IMG_4848",
+    "IMG_4849",
+    "IMG_4850",
+    "IMG_4851",
+    "IMG_4852",
+    "IMG_4853"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; IMG_4850 and IMG_4851 hold a tape measure to it: read the size from the box itself"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170079",
+     "key": "home5-170079",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; IMG_4850 and IMG_4851 hold a tape measure to it: read the size from the box itself",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/filigree-box-with-calligraphy-lid-lined-0079",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4846 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170080",
+   "order": 79,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Box with Calligraphy Medallion Lid, lined",
+    "src": "photo:IMG_4856 (Arabic calligraphy on the lid); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "Arabic calligraphy on the lid",
+    "src": "photo:IMG_4856"
+   },
+   "photos": [
+    "IMG_4854",
+    "IMG_4855",
+    "IMG_4856",
+    "IMG_4857",
+    "IMG_4858",
+    "IMG_4859",
+    "IMG_4860",
+    "IMG_4861",
+    "IMG_4862",
+    "IMG_4863",
+    "IMG_4864",
+    "IMG_4865",
+    "IMG_4866",
+    "IMG_4867"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; IMG_4855 and IMG_4861 hold a tape measure to it: read the size from the box itself"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170080",
+     "key": "home5-170080",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; IMG_4855 and IMG_4861 hold a tape measure to it: read the size from the box itself",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/box-with-calligraphy-medallion-lid-lined-0080",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4856 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "retired": {},
+ "shop_answers": [],
+ "retired_shop": {}
+}
