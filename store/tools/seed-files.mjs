@@ -116,6 +116,10 @@ export const SEED_FILES = [
   "catalog/live/photos-w1-2026-12-03.sql",       // run twice: proves it is safe twice
   "catalog/live/batch5b-2026-12-03.sql",         // owner's answers on batch 5: the decorative sword listed (OSS-170081, Price TBD); OSS-170013 sized 31 L, 38 cm from its model code
   "catalog/live/batch5b-2026-12-03.sql",         // run twice: proves it is safe twice
+  "catalog/live/photo-ok-w2-2026-12-03.sql",     // photo wave W2: 50 priced items whose photo is a cut-out of the shop's own photo get photo_ok = 1 (guarded on sku, img, photo_ok; needs migration 0014)
+  "catalog/live/photo-ok-w2-2026-12-03.sql",     // run twice: proves it is safe twice
+  "catalog/live/photo-ok-w3-2026-12-03.sql",     // photo wave W3: 170007 sticker filled, 110021 windows kept; photo_ok = 1 (after W2)
+  "catalog/live/photo-ok-w3-2026-12-03.sql",     // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 
