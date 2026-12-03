@@ -1,0 +1,6882 @@
+{
+ "schema": "oss-catalog/1",
+ "supplier": {
+  "id": "shop-home",
+  "name": "The shop's kitchen and serving pieces",
+  "sku_block": "OSS-16NNNN",
+  "credit": "No supplier credit needed."
+ },
+ "sources": [
+  {
+   "id": "shop-home-2026-12-03",
+   "kind": "shop photos",
+   "file": "IMG_4039..IMG_4373 (Google Drive folder 'One stop batch 4', 303 photos)",
+   "sha256": "eecaa3eb4d75cca90676bdd78223803c90cbfb6dc57bcc9246b1a2151ed7b60a",
+   "products": 86,
+   "edition": "Shop photos, Google Drive folder 'One stop batch 4', 2026-12-03",
+   "received": "2026-12-03"
+  }
+ ],
+ "rulings": [
+  "owner 2026-12-03: every product in 'One stop batch 4' on the site with its photo; prices come from the shop later",
+  "facts only from the print on the box, label or tag, letter for letter; a name with no print describes the photo and is flagged to confirm",
+  "every colour is its own listing (owner 2026-11-30): no colour field, chip or colour family",
+  "in the shop, Price TBD, stock not counted, weight unknown (pickup or local delivery once priced); section Misc"
+ ],
+ "families": [
+  {
+   "family_id": "home-160001",
+   "order": 0,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "7-Piece Spicy Set with Metal Stand, CYDE005/7P-2",
+    "src": "photo:IMG_4042 (box: 7PCS SPICY SET WITH METAL STAND, CYDE005/7P-2); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: 7PCS SPICY SET WITH METAL STAND, CYDE005/7P-2",
+    "src": "photo:IMG_4042"
+   },
+   "photos": [
+    "IMG_4042",
+    "IMG_4043"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "count": {
+     "v": 7,
+     "src": "photo:IMG_4042 (print: 7PCS)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print ('SPICY' as printed); the photo is the box: check what is inside and the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160001",
+     "key": "home-160001",
+     "confirm": {
+      "v": "named from the box print ('SPICY' as printed); the photo is the box: check what is inside and the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/7-piece-spicy-set-with-metal-stand-cyde005-7p-2-0001",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4042 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160002",
+   "order": 1,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "7-Piece Soup Set with Metal Stand, CYDE005/7P-1",
+    "src": "photo:IMG_4044 (box: 7 PCS SOUP SET WITH METAL STAND, CYDE005/7P-1); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: 7 PCS SOUP SET WITH METAL STAND, CYDE005/7P-1",
+    "src": "photo:IMG_4044"
+   },
+   "photos": [
+    "IMG_4044"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "count": {
+     "v": 7,
+     "src": "photo:IMG_4044 (print: 7 PCS)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; the photo is the box: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160002",
+     "key": "home-160002",
+     "confirm": {
+      "v": "named from the box print; the photo is the box: check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/7-piece-soup-set-with-metal-stand-cyde005-7p-1-0002",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4044 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160003",
+   "order": 2,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Lidded Jar Set, CYDE007/7P-1 or CYDE010/7P-1",
+    "src": "photo:IMG_4045 (box: CYDE007/7P-1 and CYDE010/7P-1, each with an unticked circle); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: CYDE007/7P-1 and CYDE010/7P-1, each with an unticked circle",
+    "src": "photo:IMG_4045"
+   },
+   "photos": [
+    "IMG_4045"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: the box prints two codes and no product name; the photo is a close view of the box: check which set is inside and the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160003",
+     "key": "home-160003",
+     "confirm": {
+      "v": "the box prints two codes and no product name; the photo is a close view of the box: check which set is inside and the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/lidded-jar-set-cyde007-7p-1-or-cyde010-7p-1-0003",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4045 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160004",
+   "order": 3,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "BetaHoff Coffee Warmer, 13-20-27 oz",
+    "src": "photo:IMG_4046 (box: BetaHoff, COFFEE WARMER, INOX STAINLESS STEEL, 13-20-27OZ); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: BetaHoff, COFFEE WARMER, INOX STAINLESS STEEL, 13-20-27OZ",
+    "src": "photo:IMG_4046"
+   },
+   "photos": [
+    "IMG_4046"
+   ],
+   "facts": {
+    "brand": {
+     "v": "BetaHoff",
+     "src": "photo:IMG_4046 (box: BetaHoff, COFFEE WARMER, INOX STAINLESS STEEL, 13-20-27OZ); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+    },
+    "material": {
+     "v": "Stainless steel",
+     "src": "photo:IMG_4046 (print: INOX STAINLESS STEEL)"
+    },
+    "size": {
+     "v": "13, 20 and 27 oz",
+     "src": "photo:IMG_4046 (print: 13-20-27OZ)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; the photo is the box: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160004",
+     "key": "home-160004",
+     "confirm": {
+      "v": "named from the box print; the photo is the box: check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/betahoff-coffee-warmer-13-20-27-oz-0004",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4046 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160005",
+   "order": 4,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Superior Quality Fruit Tray, P143",
+    "src": "photo:IMG_4049 (box: Superior Quality Fruit Tray, Beauty & Convenience, P143 (circle not ticked)); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: Superior Quality Fruit Tray, Beauty & Convenience, P143 (circle not ticked)",
+    "src": "photo:IMG_4049"
+   },
+   "photos": [
+    "IMG_4047",
+    "IMG_4048",
+    "IMG_4049",
+    "IMG_4050",
+    "IMG_4051"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: the box shows the three-tier stand in two finishes and ticks neither: check which one is inside; the photo is the box"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160005",
+     "key": "home-160005",
+     "confirm": {
+      "v": "the box shows the three-tier stand in two finishes and ticks neither: check which one is inside; the photo is the box",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/superior-quality-fruit-tray-p143-0005",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4049 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160006",
+   "order": 5,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Superior Quality Fruit Tray, P2011A",
+    "src": "photo:IMG_4055 (box: Superior Quality Fruit Tray, Beauty & Convenience, P2011A (ticked)); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: Superior Quality Fruit Tray, Beauty & Convenience, P2011A (ticked)",
+    "src": "photo:IMG_4055"
+   },
+   "photos": [
+    "IMG_4053",
+    "IMG_4055"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; P2011A is the ticked circle on the box (the P2011B side, IMG_4052 and IMG_4054, is not ticked): check"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160006",
+     "key": "home-160006",
+     "confirm": {
+      "v": "named from the box print; P2011A is the ticked circle on the box (the P2011B side, IMG_4052 and IMG_4054, is not ticked): check",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/superior-quality-fruit-tray-p2011a-0006",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4055 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160007",
+   "order": 6,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "fatafeat Aluminum Pressure Cooker, 28 cm, 11 L",
+    "src": "photo:IMG_4056 (box: fatafeat, Aluminum / 28cm 11L PRESSURE COOKER, WN803-11); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: fatafeat, Aluminum / 28cm 11L PRESSURE COOKER, WN803-11",
+    "src": "photo:IMG_4056"
+   },
+   "photos": [
+    "IMG_4056",
+    "IMG_4057"
+   ],
+   "facts": {
+    "brand": {
+     "v": "fatafeat",
+     "src": "photo:IMG_4056 (box: fatafeat, Aluminum / 28cm 11L PRESSURE COOKER, WN803-11); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+    },
+    "material": {
+     "v": "Aluminum",
+     "src": "photo:IMG_4056 (print: Aluminum)"
+    },
+    "size": {
+     "v": "28 cm, 11 L",
+     "src": "photo:IMG_4056 (print: 28cm 11L)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print (model WN803-11); IMG_4057 is a box side, taken to be the same cooker: check"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160007",
+     "key": "home-160007",
+     "confirm": {
+      "v": "named from the box print (model WN803-11); IMG_4057 is a box side, taken to be the same cooker: check",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/fatafeat-aluminum-pressure-cooker-28-cm-11-l-0007",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4056 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160008",
+   "order": 7,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Double-Deck Heat Preservation Set, 3 Pieces",
+    "src": "photo:IMG_4058 (box: DOUBLE-DECK HEAT PRESERVATION FRESH BOX, STAINLESS STEEL PRODUCTS, 3PCS, Size 21cm-25cm-28cm, Capacity 2000ml-3000ml-5000ml); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: DOUBLE-DECK HEAT PRESERVATION FRESH BOX, STAINLESS STEEL PRODUCTS, 3PCS, Size 21cm-25cm-28cm, Capacity 2000ml-3000ml-5000ml",
+    "src": "photo:IMG_4058"
+   },
+   "photos": [
+    "IMG_4058",
+    "IMG_4059"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "count": {
+     "v": 3,
+     "src": "photo:IMG_4058 (print: 3PCS)"
+    },
+    "size": {
+     "v": "21, 25 and 28 cm; 2000, 3000 and 5000 ml",
+     "src": "photo:IMG_4058 (print: Size: 21cm-25cm-28cm, Capacity: 2000ml-3000ml-5000ml)"
+    },
+    "material": {
+     "v": "Stainless steel",
+     "src": "photo:IMG_4058 (print: STAINLESS STEEL PRODUCTS)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print (FRESH BOX left out of the name: the shop search reads 'fresh' as mint); the maker's logo cannot be read: check the brand and the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160008",
+     "key": "home-160008",
+     "confirm": {
+      "v": "named from the box print (FRESH BOX left out of the name: the shop search reads 'fresh' as mint); the maker's logo cannot be read: check the brand and the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/double-deck-heat-preservation-set-3-pieces-0008",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4058 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160009",
+   "order": 8,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Dalebrook Premium Classic Enamel Coffee Warmer Set, 6 Pieces",
+    "src": "photo:IMG_4061 (box: Dalebrook, 6 PCS PREMIUM CLASSIC ENAMEL COFFEE WARMER, TURKISH / ARABIC COFFEE POT SET, Art No.:CN314L, Size:8/10/11#); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: Dalebrook, 6 PCS PREMIUM CLASSIC ENAMEL COFFEE WARMER, TURKISH / ARABIC COFFEE POT SET, Art No.:CN314L, Size:8/10/11#",
+    "src": "photo:IMG_4061"
+   },
+   "photos": [
+    "IMG_4060",
+    "IMG_4061"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Dalebrook",
+     "src": "photo:IMG_4061 (box: Dalebrook, 6 PCS PREMIUM CLASSIC ENAMEL COFFEE WARMER, TURKISH / ARABIC COFFEE POT SET, Art No.:CN314L, Size:8/10/11#); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 6,
+     "src": "photo:IMG_4061 (print: 6 PCS)"
+    },
+    "material": {
+     "v": "Enamel",
+     "src": "photo:IMG_4061 (print: ENAMEL)"
+    },
+    "size": {
+     "v": "8/10/11#",
+     "src": "photo:IMG_4061 (print: Size:8/10/11#)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print (Art No. CN314L); the photo is the box: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160009",
+     "key": "home-160009",
+     "confirm": {
+      "v": "named from the box print (Art No. CN314L); the photo is the box: check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/dalebrook-premium-classic-enamel-coffee-warmer-set-6-pieces-0009",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4061 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160010",
+   "order": 9,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Oval Serving Tray, beaded rim and handles",
+    "src": "photo:IMG_4062 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4062"
+   },
+   "photos": [
+    "IMG_4062"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160010",
+     "key": "home-160010",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/oval-serving-tray-beaded-rim-and-handles-0010",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4062 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160011",
+   "order": 10,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Serving Tray, fan corners and bow handles",
+    "src": "photo:IMG_4063 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4063"
+   },
+   "photos": [
+    "IMG_4063"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160011",
+     "key": "home-160011",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/serving-tray-fan-corners-and-bow-handles-0011",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4063 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160012",
+   "order": 11,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Opalina Oval Serving Tray, ring handles",
+    "src": "photo:IMG_4064 (hang tag: Opalina); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "hang tag: Opalina",
+    "src": "photo:IMG_4064"
+   },
+   "photos": [
+    "IMG_4064"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Opalina",
+     "src": "photo:IMG_4064 (hang tag: Opalina); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the hang tag on the tray; the shape words are ours: check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160012",
+     "key": "home-160012",
+     "confirm": {
+      "v": "named from the hang tag on the tray; the shape words are ours: check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/opalina-oval-serving-tray-ring-handles-0012",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4064 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160013",
+   "order": 12,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Round Embossed Tray, scalloped rim",
+    "src": "photo:IMG_4066 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4066"
+   },
+   "photos": [
+    "IMG_4065",
+    "IMG_4066",
+    "IMG_4067"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160013",
+     "key": "home-160013",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/round-embossed-tray-scalloped-rim-0013",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4066 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160014",
+   "order": 13,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Oval Mirror Tray, crystal rim",
+    "src": "photo:IMG_4068 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4068"
+   },
+   "photos": [
+    "IMG_4068"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160014",
+     "key": "home-160014",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/oval-mirror-tray-crystal-rim-0014",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4068 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160015",
+   "order": 14,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Rectangular Serving Tray, ornate rim and handles",
+    "src": "photo:IMG_4069 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4069"
+   },
+   "photos": [
+    "IMG_4069",
+    "IMG_4071"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160015",
+     "key": "home-160015",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/rectangular-serving-tray-ornate-rim-and-handles-0015",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4069 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160016",
+   "order": 15,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Rectangular Serving Tray, rope rim, lattice centre",
+    "src": "photo:IMG_4075 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4075"
+   },
+   "photos": [
+    "IMG_4073",
+    "IMG_4074",
+    "IMG_4075",
+    "IMG_4076"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160016",
+     "key": "home-160016",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/rectangular-serving-tray-rope-rim-lattice-centre-0016",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4075 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160017",
+   "order": 16,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Oval Serving Tray, etched centre, ornate handles",
+    "src": "photo:IMG_4078 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4078"
+   },
+   "photos": [
+    "IMG_4077",
+    "IMG_4078",
+    "IMG_4079",
+    "IMG_4080",
+    "IMG_4081"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160017",
+     "key": "home-160017",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/oval-serving-tray-etched-centre-ornate-handles-0017",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4078 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160018",
+   "order": 17,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Rectangular Serving Tray, scroll rim, brushed centre",
+    "src": "photo:IMG_4084 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4084"
+   },
+   "photos": [
+    "IMG_4082",
+    "IMG_4083",
+    "IMG_4084",
+    "IMG_4085",
+    "IMG_4086",
+    "IMG_4087",
+    "IMG_4088",
+    "IMG_4089",
+    "IMG_4090"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160018",
+     "key": "home-160018",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/rectangular-serving-tray-scroll-rim-brushed-centre-0018",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4084 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160019",
+   "order": 18,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Rectangular Serving Tray, beaded rim, floral etching",
+    "src": "photo:IMG_4091 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4091"
+   },
+   "photos": [
+    "IMG_4091",
+    "IMG_4092",
+    "IMG_4093"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160019",
+     "key": "home-160019",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/rectangular-serving-tray-beaded-rim-floral-etching-0019",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4091 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160020",
+   "order": 19,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Rectangular Serving Tray, square handles, etched centre",
+    "src": "photo:IMG_4095 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4095"
+   },
+   "photos": [
+    "IMG_4095",
+    "IMG_4096",
+    "IMG_4097"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160020",
+     "key": "home-160020",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/rectangular-serving-tray-square-handles-etched-centre-0020",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4095 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160021",
+   "order": 20,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Hammered Serving Tray, embossed rim",
+    "src": "photo:IMG_4099 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4099"
+   },
+   "photos": [
+    "IMG_4099",
+    "IMG_4100"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160021",
+     "key": "home-160021",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/hammered-serving-tray-embossed-rim-0021",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4099 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160022",
+   "order": 21,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Hammered Oval Tray, shell handles",
+    "src": "photo:IMG_4101 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4101"
+   },
+   "photos": [
+    "IMG_4101"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; IMG_4100 shows it beside OSS-160021"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160022",
+     "key": "home-160022",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; IMG_4100 shows it beside OSS-160021",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/hammered-oval-tray-shell-handles-0022",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4101 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160023",
+   "order": 22,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Mirror Tray, crushed-crystal border",
+    "src": "photo:IMG_4103 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4103"
+   },
+   "photos": [
+    "IMG_4102",
+    "IMG_4103",
+    "IMG_4104"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160023",
+     "key": "home-160023",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/mirror-tray-crushed-crystal-border-0023",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4103 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160024",
+   "order": 23,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Rectangular Serving Tray, rope handles, floral etching",
+    "src": "photo:IMG_4105 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4105"
+   },
+   "photos": [
+    "IMG_4105",
+    "IMG_4106",
+    "IMG_4107",
+    "IMG_4108"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160024",
+     "key": "home-160024",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/rectangular-serving-tray-rope-handles-floral-etching-0024",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4105 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160025",
+   "order": 24,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Oval Serving Tray, shell handles, etched centre",
+    "src": "photo:IMG_4109 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4109"
+   },
+   "photos": [
+    "IMG_4109",
+    "IMG_4110",
+    "IMG_4111"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160025",
+     "key": "home-160025",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/oval-serving-tray-shell-handles-etched-centre-0025",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4109 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160026",
+   "order": 25,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Rectangular Serving Tray, ornate handles, lace etching",
+    "src": "photo:IMG_4112 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4112"
+   },
+   "photos": [
+    "IMG_4112",
+    "IMG_4113",
+    "IMG_4114"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160026",
+     "key": "home-160026",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/rectangular-serving-tray-ornate-handles-lace-etching-0026",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4112 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160027",
+   "order": 26,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Rectangular Serving Tray, rose print, branch handles",
+    "src": "photo:IMG_4115 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4115"
+   },
+   "photos": [
+    "IMG_4115",
+    "IMG_4116",
+    "IMG_4117",
+    "IMG_4118"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160027",
+     "key": "home-160027",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/rectangular-serving-tray-rose-print-branch-handles-0027",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4115 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160028",
+   "order": 27,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Rectangular Serving Tray, scroll handles, flower etching",
+    "src": "photo:IMG_4119 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4119"
+   },
+   "photos": [
+    "IMG_4119",
+    "IMG_4120",
+    "IMG_4121"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160028",
+     "key": "home-160028",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/rectangular-serving-tray-scroll-handles-flower-etching-0028",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4119 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160029",
+   "order": 28,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Mirror Tray, beaded loop handles",
+    "src": "photo:IMG_4122 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4122"
+   },
+   "photos": [
+    "IMG_4122",
+    "IMG_4123"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160029",
+     "key": "home-160029",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/mirror-tray-beaded-loop-handles-0029",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4122 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160030",
+   "order": 29,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Mirror Tray, filigree frame, bar handles",
+    "src": "photo:IMG_4124 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4124"
+   },
+   "photos": [
+    "IMG_4124",
+    "IMG_4125",
+    "IMG_4126",
+    "IMG_4127"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160030",
+     "key": "home-160030",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/mirror-tray-filigree-frame-bar-handles-0030",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4124 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160031",
+   "order": 30,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Footed Filigree Tray, mirror base",
+    "src": "photo:IMG_4128 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4128"
+   },
+   "photos": [
+    "IMG_4128"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160031",
+     "key": "home-160031",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/footed-filigree-tray-mirror-base-0031",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4128 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160032",
+   "order": 31,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Glass Tray, key pattern, crystal handles",
+    "src": "photo:IMG_4129 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4129"
+   },
+   "photos": [
+    "IMG_4129",
+    "IMG_4130"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160032",
+     "key": "home-160032",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/glass-tray-key-pattern-crystal-handles-0032",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4129 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160033",
+   "order": 32,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Mirror Tray, lattice frame, cut-out handles",
+    "src": "photo:IMG_4134 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4134"
+   },
+   "photos": [
+    "IMG_4131",
+    "IMG_4132",
+    "IMG_4133",
+    "IMG_4134",
+    "IMG_4135"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160033",
+     "key": "home-160033",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/mirror-tray-lattice-frame-cut-out-handles-0033",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4134 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160034",
+   "order": 33,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Mirror Tray, crystal rim",
+    "src": "photo:IMG_4136 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4136"
+   },
+   "photos": [
+    "IMG_4136",
+    "IMG_4137",
+    "IMG_4138",
+    "IMG_4139"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160034",
+     "key": "home-160034",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/mirror-tray-crystal-rim-0034",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4136 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160035",
+   "order": 34,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Mirror Tray, coiled rim and handles",
+    "src": "photo:IMG_4140 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4140"
+   },
+   "photos": [
+    "IMG_4140",
+    "IMG_4141",
+    "IMG_4142",
+    "IMG_4143",
+    "IMG_4144"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160035",
+     "key": "home-160035",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/mirror-tray-coiled-rim-and-handles-0035",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4140 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160036",
+   "order": 35,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Octagonal Glass Tray, lace inlay",
+    "src": "photo:IMG_4146 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4146"
+   },
+   "photos": [
+    "IMG_4145",
+    "IMG_4146",
+    "IMG_4147",
+    "IMG_4148",
+    "IMG_4149",
+    "IMG_4150",
+    "IMG_4151",
+    "IMG_4152"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160036",
+     "key": "home-160036",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/octagonal-glass-tray-lace-inlay-0036",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4146 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160037",
+   "order": 36,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Mirror Tray, filigree frame, ornate handles",
+    "src": "photo:IMG_4153 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4153"
+   },
+   "photos": [
+    "IMG_4153",
+    "IMG_4154"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160037",
+     "key": "home-160037",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/mirror-tray-filigree-frame-ornate-handles-0037",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4153 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160038",
+   "order": 37,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Oval Serving Tray, embossed rim, ornate handles",
+    "src": "photo:IMG_4155 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4155"
+   },
+   "photos": [
+    "IMG_4155",
+    "IMG_4156",
+    "IMG_4157",
+    "IMG_4158",
+    "IMG_4159",
+    "IMG_4160"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160038",
+     "key": "home-160038",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/oval-serving-tray-embossed-rim-ornate-handles-0038",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4155 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160039",
+   "order": 38,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Square Serving Tray, corner medallions, square handles",
+    "src": "photo:IMG_4164 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4164"
+   },
+   "photos": [
+    "IMG_4161",
+    "IMG_4162",
+    "IMG_4163",
+    "IMG_4164",
+    "IMG_4165",
+    "IMG_4166",
+    "IMG_4167",
+    "IMG_4168"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160039",
+     "key": "home-160039",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/square-serving-tray-corner-medallions-square-handles-0039",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4164 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160040",
+   "order": 39,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Round Serving Tray, scroll band, ribbed handles",
+    "src": "photo:IMG_4172 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4172"
+   },
+   "photos": [
+    "IMG_4169",
+    "IMG_4170",
+    "IMG_4171",
+    "IMG_4172",
+    "IMG_4173",
+    "IMG_4174"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; three sizes, each with its own price sticker (IMG_4172): check the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160040",
+     "key": "home-160040",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; three sizes, each with its own price sticker (IMG_4172): check the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/round-serving-tray-scroll-band-ribbed-handles-0040",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4172 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160041",
+   "order": 40,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Octagonal Serving Tray, ornate centre panel, column handles",
+    "src": "photo:IMG_4175 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4175"
+   },
+   "photos": [
+    "IMG_4175",
+    "IMG_4176",
+    "IMG_4177",
+    "IMG_4178",
+    "IMG_4179",
+    "IMG_4180",
+    "IMG_4181"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160041",
+     "key": "home-160041",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/octagonal-serving-tray-ornate-centre-panel-column-handles-0041",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4175 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160042",
+   "order": 41,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Rectangular Serving Tray, wavy rim, scroll motif",
+    "src": "photo:IMG_4182 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4182"
+   },
+   "photos": [
+    "IMG_4182",
+    "IMG_4183",
+    "IMG_4184",
+    "IMG_4185",
+    "IMG_4186",
+    "IMG_4187",
+    "IMG_4188",
+    "IMG_4189",
+    "IMG_4190"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160042",
+     "key": "home-160042",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/rectangular-serving-tray-wavy-rim-scroll-motif-0042",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4182 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160043",
+   "order": 42,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Rectangular Serving Tray, swirl print, ornate bar handles",
+    "src": "photo:IMG_4191 (hang tag: ALPINE Cuisine (pictures pans; may not be the tray's maker)); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "hang tag: ALPINE Cuisine (pictures pans; may not be the tray's maker)",
+    "src": "photo:IMG_4191"
+   },
+   "photos": [
+    "IMG_4191",
+    "IMG_4192",
+    "IMG_4193",
+    "IMG_4194",
+    "IMG_4195",
+    "IMG_4196",
+    "IMG_4197",
+    "IMG_4198",
+    "IMG_4199",
+    "IMG_4200"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the hang tag reads ALPINE Cuisine but pictures pans, so the brand is left unknown until the shop confirms it; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160043",
+     "key": "home-160043",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the hang tag reads ALPINE Cuisine but pictures pans, so the brand is left unknown until the shop confirms it; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/rectangular-serving-tray-swirl-print-ornate-bar-handles-0043",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4191 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160044",
+   "order": 43,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Hammered Rectangular Tray, lattice print, wing handles",
+    "src": "photo:IMG_4204 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4204"
+   },
+   "photos": [
+    "IMG_4201",
+    "IMG_4202",
+    "IMG_4203",
+    "IMG_4204"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160044",
+     "key": "home-160044",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows a nested set: check whether it sells as the set or one by one, and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/hammered-rectangular-tray-lattice-print-wing-handles-0044",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4204 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160045",
+   "order": 44,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Bamboo Cutlery Set with Holder",
+    "src": "photo:IMG_4206 (label: PRODUCTOS DE CONFIANZA, JUEGO DE CUBIERTOS BAMBÚ, BAMBOO CUTLERY); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "label: PRODUCTOS DE CONFIANZA, JUEGO DE CUBIERTOS BAMBÚ, BAMBOO CUTLERY",
+    "src": "photo:IMG_4206"
+   },
+   "photos": [
+    "IMG_4206"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "material": {
+     "v": "Bamboo",
+     "src": "photo:IMG_4206 (print: BAMBOO CUTLERY)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the label (BAMBOO CUTLERY); the piece count is not printed: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160045",
+     "key": "home-160045",
+     "confirm": {
+      "v": "named from the label (BAMBOO CUTLERY); the piece count is not printed: check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/bamboo-cutlery-set-with-holder-0045",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4206 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160046",
+   "order": 45,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Polished Teapot, hinged lid",
+    "src": "photo:IMG_4207 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4207"
+   },
+   "photos": [
+    "IMG_4207",
+    "IMG_4208",
+    "IMG_4209",
+    "IMG_4210"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; IMG_4207 and IMG_4209 may be two sizes: check"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160046",
+     "key": "home-160046",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; IMG_4207 and IMG_4209 may be two sizes: check",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/polished-teapot-hinged-lid-0046",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4207 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160047",
+   "order": 46,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Polished Teapot, tall, side handle",
+    "src": "photo:IMG_4211 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4211"
+   },
+   "photos": [
+    "IMG_4211",
+    "IMG_4212",
+    "IMG_4213"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160047",
+     "key": "home-160047",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/polished-teapot-tall-side-handle-0047",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4211 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160048",
+   "order": 47,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Faceted Kettle with Infuser, crystal knob",
+    "src": "photo:IMG_4216 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4216"
+   },
+   "photos": [
+    "IMG_4214",
+    "IMG_4215",
+    "IMG_4216",
+    "IMG_4217"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160048",
+     "key": "home-160048",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/faceted-kettle-with-infuser-crystal-knob-0048",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4216 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160049",
+   "order": 48,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Faceted Kettle with Infuser, wood-look handle",
+    "src": "photo:IMG_4218 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4218"
+   },
+   "photos": [
+    "IMG_4218",
+    "IMG_4219"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160049",
+     "key": "home-160049",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/faceted-kettle-with-infuser-wood-look-handle-0049",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4218 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160050",
+   "order": 49,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Faceted Teapot, wood-look side handle",
+    "src": "photo:IMG_4221 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4221"
+   },
+   "photos": [
+    "IMG_4220",
+    "IMG_4221"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160050",
+     "key": "home-160050",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/faceted-teapot-wood-look-side-handle-0050",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4221 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160051",
+   "order": 50,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Polished Kettle with Infuser, flat bail handle",
+    "src": "photo:IMG_4222 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4222"
+   },
+   "photos": [
+    "IMG_4222",
+    "IMG_4223",
+    "IMG_4224",
+    "IMG_4225"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160051",
+     "key": "home-160051",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/polished-kettle-with-infuser-flat-bail-handle-0051",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4222 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160052",
+   "order": 51,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Kettle with Infuser, patterned band",
+    "src": "photo:IMG_4227 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4227"
+   },
+   "photos": [
+    "IMG_4226",
+    "IMG_4227",
+    "IMG_4228"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160052",
+     "key": "home-160052",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/kettle-with-infuser-patterned-band-0052",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4227 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160053",
+   "order": 52,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Speckled Kettle with Infuser",
+    "src": "photo:IMG_4231 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4231"
+   },
+   "photos": [
+    "IMG_4229",
+    "IMG_4230",
+    "IMG_4231"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160053",
+     "key": "home-160053",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/speckled-kettle-with-infuser-0053",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4231 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160054",
+   "order": 53,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Glass Teapot Set, 5 Pieces, C9510",
+    "src": "photo:IMG_4232 (box: 5PCS/SET, Art No.: C9510, POT:950mlX1pcs CUP:100mlX4pcs); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: 5PCS/SET, Art No.: C9510, POT:950mlX1pcs CUP:100mlX4pcs",
+    "src": "photo:IMG_4232"
+   },
+   "photos": [
+    "IMG_4232"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "count": {
+     "v": 5,
+     "src": "photo:IMG_4232 (print: 5PCS/SET)"
+    },
+    "size": {
+     "v": "pot 950 ml x 1, cup 100 ml x 4",
+     "src": "photo:IMG_4232 (print: POT:950mlX1pcs CUP:100mlX4pcs)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no product name is printed (the words 'Glass Teapot Set' are ours, from the box picture); the photo is the box: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160054",
+     "key": "home-160054",
+     "confirm": {
+      "v": "no product name is printed (the words 'Glass Teapot Set' are ours, from the box picture); the photo is the box: check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/glass-teapot-set-5-pieces-c9510-0054",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4232 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160055",
+   "order": 54,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Square Golden Teapot, FH-13, 1.3 L",
+    "src": "photo:IMG_4233 (box: SQUARE GOLDEN TEAPOT, Art NO: FH-13, Capacity: 1.3L); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: SQUARE GOLDEN TEAPOT, Art NO: FH-13, Capacity: 1.3L",
+    "src": "photo:IMG_4233"
+   },
+   "photos": [
+    "IMG_4233"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "1.3 L",
+     "src": "photo:IMG_4233 (print: Capacity: 1.3L)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; the photo is the box: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160055",
+     "key": "home-160055",
+     "confirm": {
+      "v": "named from the box print; the photo is the box: check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/square-golden-teapot-fh-13-1-3-l-0055",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4233 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160056",
+   "order": 55,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Coffee Teapot, NG-14, 1.4 L",
+    "src": "photo:IMG_4234 (box: Coffee TEA.POT, Art NO: NG-14, Capacity: 1.4L); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: Coffee TEA.POT, Art NO: NG-14, Capacity: 1.4L",
+    "src": "photo:IMG_4234"
+   },
+   "photos": [
+    "IMG_4234"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "1.4 L",
+     "src": "photo:IMG_4234 (print: Capacity: 1.4L)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print; the photo is the box: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160056",
+     "key": "home-160056",
+     "confirm": {
+      "v": "named from the box print; the photo is the box: check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/coffee-teapot-ng-14-1-4-l-0056",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4234 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160057",
+   "order": 56,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "PAÇI Glass Teapot with Infuser",
+    "src": "photo:IMG_4239 (label on the glass: PAÇI); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "label on the glass: PAÇI",
+    "src": "photo:IMG_4239"
+   },
+   "photos": [
+    "IMG_4236",
+    "IMG_4237",
+    "IMG_4238",
+    "IMG_4239",
+    "IMG_4240",
+    "IMG_4241",
+    "IMG_4242",
+    "IMG_4243",
+    "IMG_4244"
+   ],
+   "facts": {
+    "brand": {
+     "v": "PAÇI",
+     "src": "photo:IMG_4239 (label on the glass: PAÇI); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the label on the glass (PAÇI, the line under it cannot be read); IMG_4243 shows a smaller one too: check the sizes and the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160057",
+     "key": "home-160057",
+     "confirm": {
+      "v": "named from the label on the glass (PAÇI, the line under it cannot be read); IMG_4243 shows a smaller one too: check the sizes and the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/pa-i-glass-teapot-with-infuser-0057",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4239 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160058",
+   "order": 57,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Diamond-Panel Kettle, wooden knob and handle",
+    "src": "photo:IMG_4245 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4245"
+   },
+   "photos": [
+    "IMG_4245",
+    "IMG_4246"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160058",
+     "key": "home-160058",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/diamond-panel-kettle-wooden-knob-and-handle-0058",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4245 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160059",
+   "order": 58,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Tall Teapot with Infuser, side handle",
+    "src": "photo:IMG_4250 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4250"
+   },
+   "photos": [
+    "IMG_4248",
+    "IMG_4250",
+    "IMG_4251"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160059",
+     "key": "home-160059",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/tall-teapot-with-infuser-side-handle-0059",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4250 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160060",
+   "order": 59,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Faceted Kettle with Infuser, ball knob",
+    "src": "photo:IMG_4254 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4254"
+   },
+   "photos": [
+    "IMG_4252",
+    "IMG_4253",
+    "IMG_4254"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160060",
+     "key": "home-160060",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/faceted-kettle-with-infuser-ball-knob-0060",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4254 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160061",
+   "order": 60,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Hammered Teapot, ribbed base, bail handle",
+    "src": "photo:IMG_4255 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4255"
+   },
+   "photos": [
+    "IMG_4255"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160061",
+     "key": "home-160061",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/hammered-teapot-ribbed-base-bail-handle-0061",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4255 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160062",
+   "order": 61,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Hammered Teapot, ribbed base, chained lid",
+    "src": "photo:IMG_4256 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4256"
+   },
+   "photos": [
+    "IMG_4256",
+    "IMG_4257"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; may be OSS-160061 with its handle off: check"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160062",
+     "key": "home-160062",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; may be OSS-160061 with its handle off: check",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/hammered-teapot-ribbed-base-chained-lid-0062",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4256 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160063",
+   "order": 62,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Glass Kettle with Infuser",
+    "src": "photo:IMG_4260 (label on the glass in Chinese characters (not read)); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "label on the glass in Chinese characters (not read)",
+    "src": "photo:IMG_4260"
+   },
+   "photos": [
+    "IMG_4258",
+    "IMG_4259",
+    "IMG_4260",
+    "IMG_4261"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the label's brand is in Chinese characters: check"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160063",
+     "key": "home-160063",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the label's brand is in Chinese characters: check",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/glass-kettle-with-infuser-0063",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4260 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160064",
+   "order": 63,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Polished Kettle, wood-look handle",
+    "src": "photo:IMG_4262 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4262"
+   },
+   "photos": [
+    "IMG_4262",
+    "IMG_4263",
+    "IMG_4264"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160064",
+     "key": "home-160064",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/polished-kettle-wood-look-handle-0064",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4262 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160065",
+   "order": 64,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Faceted Kettle with Infuser, small",
+    "src": "photo:IMG_4266 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4266"
+   },
+   "photos": [
+    "IMG_4265",
+    "IMG_4266"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; may be a smaller size of OSS-160060: check"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160065",
+     "key": "home-160065",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; may be a smaller size of OSS-160060: check",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/faceted-kettle-with-infuser-small-0065",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4266 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160066",
+   "order": 65,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Diamond-Pattern Kettle, curved handle",
+    "src": "photo:IMG_4269 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4269"
+   },
+   "photos": [
+    "IMG_4267",
+    "IMG_4268",
+    "IMG_4269",
+    "IMG_4270"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160066",
+     "key": "home-160066",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/diamond-pattern-kettle-curved-handle-0066",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4269 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160067",
+   "order": 66,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Glossy Teapot, angled handle",
+    "src": "photo:IMG_4273 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4273"
+   },
+   "photos": [
+    "IMG_4271",
+    "IMG_4272",
+    "IMG_4273",
+    "IMG_4274",
+    "IMG_4275"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; one of three colours, each its own listing (OSS-160068, 160069); IMG_4271 shows two sizes: check"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160067",
+     "key": "home-160067",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; one of three colours, each its own listing (OSS-160068, 160069); IMG_4271 shows two sizes: check",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/glossy-teapot-angled-handle-0067",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4273 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160068",
+   "order": 67,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Glossy Teapot, angled handle",
+    "src": "photo:IMG_4277 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4277"
+   },
+   "photos": [
+    "IMG_4276",
+    "IMG_4277",
+    "IMG_4278",
+    "IMG_4279"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; one of three colours, each its own listing (OSS-160067, 160069); IMG_4276 shows two sizes: check"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160068",
+     "key": "home-160068",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; one of three colours, each its own listing (OSS-160067, 160069); IMG_4276 shows two sizes: check",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/glossy-teapot-angled-handle-0068",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4277 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160069",
+   "order": 68,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Glossy Teapot, angled handle",
+    "src": "photo:IMG_4310 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4310"
+   },
+   "photos": [
+    "IMG_4310",
+    "IMG_4311"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; one of three colours, each its own listing (OSS-160067, 160068)"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160069",
+     "key": "home-160069",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; one of three colours, each its own listing (OSS-160067, 160068)",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/glossy-teapot-angled-handle-0069",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4310 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160070",
+   "order": 69,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Polished Teapot, domed lid",
+    "src": "photo:IMG_4283 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4283"
+   },
+   "photos": [
+    "IMG_4283",
+    "IMG_4284"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows two sizes: check"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160070",
+     "key": "home-160070",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the photo shows two sizes: check",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/polished-teapot-domed-lid-0070",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4283 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160071",
+   "order": 70,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Hammered Teapot, curved handle",
+    "src": "photo:IMG_4287 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4287"
+   },
+   "photos": [
+    "IMG_4287",
+    "IMG_4288",
+    "IMG_4289",
+    "IMG_4290",
+    "IMG_4291",
+    "IMG_4292"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; IMG_4289 shows two sizes: check"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160071",
+     "key": "home-160071",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; IMG_4289 shows two sizes: check",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/hammered-teapot-curved-handle-0071",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4287 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160072",
+   "order": 71,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "ALWAYS Tea Flask, Dallah Shape",
+    "src": "photo:IMG_4293 (band and tag: ALWAYS; Arabic on the body: شاي); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "band and tag: ALWAYS; Arabic on the body: شاي",
+    "src": "photo:IMG_4293"
+   },
+   "photos": [
+    "IMG_4293"
+   ],
+   "facts": {
+    "brand": {
+     "v": "ALWAYS",
+     "src": "photo:IMG_4293 (band and tag: ALWAYS; Arabic on the body: شاي); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the band and tag (ALWAYS) and the word on the body (شاي, tea); the shape word is ours: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160072",
+     "key": "home-160072",
+     "confirm": {
+      "v": "named from the band and tag (ALWAYS) and the word on the body (شاي, tea); the shape word is ours: check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/always-tea-flask-dallah-shape-0072",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4293 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160073",
+   "order": 72,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "DAYDAYS Portable Hot & Cold Water Jug, 7.5 L x 2",
+    "src": "photo:IMG_4312 (body: DAYDAYS, TRAVEL & LEISURE, HOT & COLD, WATER JUG CAPACITY 7.5L+7.5L; label: Product Name: Portable Hot & Cold Water Jug, Capacity: 7.5 Liters X 2, Body: Stainless Steel); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "body: DAYDAYS, TRAVEL & LEISURE, HOT & COLD, WATER JUG CAPACITY 7.5L+7.5L; label: Product Name: Portable Hot & Cold Water Jug, Capacity: 7.5 Liters X 2, Body: Stainless Steel",
+    "src": "photo:IMG_4312"
+   },
+   "photos": [
+    "IMG_4312",
+    "IMG_4313",
+    "IMG_4314",
+    "IMG_4315",
+    "IMG_4317",
+    "IMG_4318",
+    "IMG_4319",
+    "IMG_4320",
+    "IMG_4321"
+   ],
+   "facts": {
+    "brand": {
+     "v": "DAYDAYS",
+     "src": "photo:IMG_4312 (body: DAYDAYS, TRAVEL & LEISURE, HOT & COLD, WATER JUG CAPACITY 7.5L+7.5L; label: Product Name: Portable Hot & Cold Water Jug, Capacity: 7.5 Liters X 2, Body: Stainless Steel); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+    },
+    "size": {
+     "v": "7.5 L x 2",
+     "src": "photo:IMG_4312 (print: Capacity: 7.5 Liters X 2)"
+    },
+    "material": {
+     "v": "Stainless steel body",
+     "src": "photo:IMG_4312 (print: Body: Stainless Steel)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print on the jug: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160073",
+     "key": "home-160073",
+     "confirm": {
+      "v": "named from the print on the jug: check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/daydays-portable-hot-cold-water-jug-7-5-l-x-2-0073",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4312 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160074",
+   "order": 73,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Creativity Life Cake Moulder, 3 Pieces",
+    "src": "photo:IMG_4323 (label: A BETTER LIFE, Creativity Life, 3 PCS CAKE MOULDER); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "label: A BETTER LIFE, Creativity Life, 3 PCS CAKE MOULDER",
+    "src": "photo:IMG_4323"
+   },
+   "photos": [
+    "IMG_4322",
+    "IMG_4323"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Creativity Life",
+     "src": "photo:IMG_4323 (label: A BETTER LIFE, Creativity Life, 3 PCS CAKE MOULDER); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 3,
+     "src": "photo:IMG_4323 (print: 3 PCS)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the label (the sizes on it are too small to read): check the name and the sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160074",
+     "key": "home-160074",
+     "confirm": {
+      "v": "named from the label (the sizes on it are too small to read): check the name and the sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/creativity-life-cake-moulder-3-pieces-0074",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4323 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160075",
+   "order": 74,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Yi Dian Fang Bakeware, 3 Pieces",
+    "src": "photo:IMG_4324 (label: 3PCS, Product Name: Yi Dian · Fang, Product type: Bakeware, Made of: Aluminum, Measurements: Length 25cm, Width 16cm | Length30cm, Width 22cm | Length 35cm,28cm); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "label: 3PCS, Product Name: Yi Dian · Fang, Product type: Bakeware, Made of: Aluminum, Measurements: Length 25cm, Width 16cm | Length30cm, Width 22cm | Length 35cm,28cm",
+    "src": "photo:IMG_4324"
+   },
+   "photos": [
+    "IMG_4324",
+    "IMG_4325",
+    "IMG_4326"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "count": {
+     "v": 3,
+     "src": "photo:IMG_4324 (print: 3PCS)"
+    },
+    "material": {
+     "v": "Aluminum",
+     "src": "photo:IMG_4324 (print: Made of: Aluminum)"
+    },
+    "size": {
+     "v": "Length 25cm, Width 16cm | Length30cm, Width 22cm | Length 35cm,28cm",
+     "src": "photo:IMG_4324 (print: Measurements)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the label (Product Name: Yi Dian · Fang); the third size is printed 'Length 35cm,28cm': check the name and sizes"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160075",
+     "key": "home-160075",
+     "confirm": {
+      "v": "named from the label (Product Name: Yi Dian · Fang); the third size is printed 'Length 35cm,28cm': check the name and sizes",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/yi-dian-fang-bakeware-3-pieces-0075",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4324 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160076",
+   "order": 75,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Serving Tray, leopard print, ornate handles",
+    "src": "photo:IMG_4327 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4327"
+   },
+   "photos": [
+    "IMG_4327",
+    "IMG_4328",
+    "IMG_4329"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160076",
+     "key": "home-160076",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/serving-tray-leopard-print-ornate-handles-0076",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4327 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160077",
+   "order": 76,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Serving Tray, snakeskin texture, carved frame",
+    "src": "photo:IMG_4330 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4330"
+   },
+   "photos": [
+    "IMG_4330",
+    "IMG_4331",
+    "IMG_4332",
+    "IMG_4333",
+    "IMG_4334",
+    "IMG_4335"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160077",
+     "key": "home-160077",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/serving-tray-snakeskin-texture-carved-frame-0077",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4330 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160078",
+   "order": 77,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Footed Glass Bowl, oval",
+    "src": "photo:IMG_4336 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4336"
+   },
+   "photos": [
+    "IMG_4336",
+    "IMG_4337"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160078",
+     "key": "home-160078",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/footed-glass-bowl-oval-0078",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4336 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160079",
+   "order": 78,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Parini Glass Casserole Dish with Lid & Insulated Carrier",
+    "src": "photo:IMG_4341 (insert: Parini Glass Casserole Dish with Lid & Insulated Carrier, Item # INV00559); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "insert: Parini Glass Casserole Dish with Lid & Insulated Carrier, Item # INV00559",
+    "src": "photo:IMG_4341"
+   },
+   "photos": [
+    "IMG_4340",
+    "IMG_4341",
+    "IMG_4342",
+    "IMG_4343"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Parini",
+     "src": "photo:IMG_4341 (insert: Parini Glass Casserole Dish with Lid & Insulated Carrier, Item # INV00559); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+    },
+    "material": {
+     "v": "Glass",
+     "src": "photo:IMG_4341 (print: Glass Casserole Dish)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the paper insert (Item # INV00559); the carrier is not in the photos: check it is there and the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160079",
+     "key": "home-160079",
+     "confirm": {
+      "v": "named from the paper insert (Item # INV00559); the carrier is not in the photos: check it is there and the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/parini-glass-casserole-dish-with-lid-insulated-carrier-0079",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4341 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160080",
+   "order": 79,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Glass Candy Jar with Lid, ribbed",
+    "src": "photo:IMG_4345 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4345"
+   },
+   "photos": [
+    "IMG_4344",
+    "IMG_4345"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160080",
+     "key": "home-160080",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/glass-candy-jar-with-lid-ribbed-0080",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4345 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160081",
+   "order": 80,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Footed Glass Bowl, wave pattern",
+    "src": "photo:IMG_4346 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4346"
+   },
+   "photos": [
+    "IMG_4346",
+    "IMG_4347"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160081",
+     "key": "home-160081",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/footed-glass-bowl-wave-pattern-0081",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4346 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160082",
+   "order": 81,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Glass Cake Stand, bubble pattern",
+    "src": "photo:IMG_4348 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4348"
+   },
+   "photos": [
+    "IMG_4348",
+    "IMG_4349"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160082",
+     "key": "home-160082",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/glass-cake-stand-bubble-pattern-0082",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4348 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160083",
+   "order": 82,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Bubble Glass Bowl",
+    "src": "photo:IMG_4350 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4350"
+   },
+   "photos": [
+    "IMG_4350"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160083",
+     "key": "home-160083",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/bubble-glass-bowl-0083",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4350 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160084",
+   "order": 83,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Fluted Tea Set with Teapot and Six Cups",
+    "src": "photo:IMG_4351 (nothing printed (the box lid is not in the photos)); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed (the box lid is not in the photos)",
+    "src": "photo:IMG_4351"
+   },
+   "photos": [
+    "IMG_4351",
+    "IMG_4352",
+    "IMG_4353",
+    "IMG_4354",
+    "IMG_4355",
+    "IMG_4356"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; the open box holds a teapot, six cups, a creamer and a sugar bowl, with saucers beside it (IMG_4355): check what the set holds"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160084",
+     "key": "home-160084",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; the open box holds a teapot, six cups, a creamer and a sugar bowl, with saucers beside it (IMG_4355): check what the set holds",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/fluted-tea-set-with-teapot-and-six-cups-0084",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4351 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160085",
+   "order": 84,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "GLASSTAR 12 Pcs Bowls and Dishes Set",
+    "src": "photo:IMG_4361 (box: GLASSTAR (logo), 12PCS BOWLS AND DISHES SET, HIGH QUALITY GLASS); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box: GLASSTAR (logo), 12PCS BOWLS AND DISHES SET, HIGH QUALITY GLASS",
+    "src": "photo:IMG_4361"
+   },
+   "photos": [
+    "IMG_4358",
+    "IMG_4359",
+    "IMG_4360",
+    "IMG_4361",
+    "IMG_4362",
+    "IMG_4363",
+    "IMG_4364",
+    "IMG_4365",
+    "IMG_4366",
+    "IMG_4367",
+    "IMG_4368",
+    "IMG_4369",
+    "IMG_4370",
+    "IMG_4371",
+    "IMG_4372"
+   ],
+   "facts": {
+    "brand": {
+     "v": "GLASSTAR",
+     "src": "photo:IMG_4361 (box: GLASSTAR (logo), 12PCS BOWLS AND DISHES SET, HIGH QUALITY GLASS); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+    },
+    "count": {
+     "v": 12,
+     "src": "photo:IMG_4361 (print: 12PCS)"
+    },
+    "material": {
+     "v": "Glass",
+     "src": "photo:IMG_4361 (print: HIGH QUALITY GLASS)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the box print: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160085",
+     "key": "home-160085",
+     "confirm": {
+      "v": "named from the box print: check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/glasstar-12-pcs-bowls-and-dishes-set-0085",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4361 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home-160086",
+   "order": 85,
+   "category": "misc",
+   "glass": true,
+   "name": {
+    "v": "Ribbed Glass Coffee Pot, long handle",
+    "src": "photo:IMG_4373 (nothing printed); rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_4373"
+   },
+   "photos": [
+    "IMG_4373"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160086",
+     "key": "home-160086",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 4' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home/ribbed-glass-coffee-pot-long-handle-0086",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4373 (the shop's own photo from 'One stop batch 4', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "retired": {},
+ "shop_answers": [],
+ "retired_shop": {}
+}
