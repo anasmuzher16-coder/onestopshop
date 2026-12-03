@@ -254,9 +254,9 @@ ok(locs.includes("https://shop.example.ca/set"), "sitemap: /set while a bowl is 
   const lists = [...sql.matchAll(/sku IN \(([^)]*)\)/g)].map(x => [...x[1].matchAll(/'(OSS-\d+)'/g)].map(y => y[1]).sort().join(","));
   const want = [...SAMPLE_SKUS].filter(s => !/^OSS-1/.test(s)).sort().join(",");
   ok(lists.length === 2 && lists.every(l => l === want) && want.split(",").length === 64, "samples-off SQL switches off exactly the 64 non-hookah sample numbers of src/samples.js, in both statements"); }
-// an empty section (Cologne and Misc since 2026-11-26; Bowls and the rest hold Ace accessories) answers 200, says noindex and
-// the stock is coming, and is not in the demo's page data as a list of products
-{ const e = await get("/shop/cologne"); ok(e.r.status === 200 && /<meta name="robots" content="noindex, nofollow">/.test(e.t) && /Cologne: coming soon to our site/.test(e.t) && !/"ItemList"/.test(e.t), "an empty section: 200, noindex, says it is coming soon to the site (Misc has batch 4's pieces since 2026-12-03)"); }
+// Cologne, the last empty section here, holds batch 4's colognes since 2026-12-03 (Price TBD): a real section page now; on the
+// live store (priced only) it is still empty and noindex (part 8)
+{ const e = await get("/shop/cologne"); ok(e.r.status === 200 && !/Cologne: coming soon to our site/.test(e.t) && !/"price"\s*:/.test(e.t) && !/InStock/.test(e.t), "Cologne (batch 4's colognes since 2026-12-03, Price TBD): a real section page, no price or in-stock offer in its data"); }
 // a section holding only Price TBD accessories: a real page with its items, and no price or "in stock" offer in its data
 { const b = await get("/shop/bowls"); ok(b.r.status === 200 && !/Bowls: coming soon to our site/.test(b.t) && !/"price"\s*:/.test(b.t) && !/InStock/.test(b.t), "Bowls (Ace accessories, Price TBD): a real section page, no price or in-stock offer in its data"); }
 

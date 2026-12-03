@@ -246,7 +246,8 @@ def build_shop_home(reg, day):
     """The shop's kitchen and serving pieces ("One stop batch 4"): one family and one item per product, each on its own photo
     (every colour its own listing). Every photo must be published already."""
     import src_shop_home
-    fams = src_shop_home.families()
+    import src_shop_cologne4 as K4   # the colognes the owner added to the batch 4 folder later on 2026-12-03 (Cologne section)
+    fams = src_shop_home.families() + K4.families()
     live = set()
     pc = C.STORE / "public" / "img" / "pc"
     for f in fams:
@@ -258,17 +259,23 @@ def build_shop_home(reg, day):
             f["variants"].append({"sku": C.sku_for(reg, "shop-home", v["key"], day, pinned=v.get("sku_pin")), "key": v["key"], "confirm": v["confirm"],
                                   "photo": {"img": img if have else None, "status": "ready" if have else "none",
                                             "large": have and (pc / (img + "-l.webp")).exists(),
-                                            "src": v["photo_src"] if have else None},
+                                            "src": v["photo_src"] if have else None,
+                                            **({"web_src": v["web_src"]} if have and v.get("web_src") else {})},
                                   "shop": C.blank_shop()})
     retired = C.retire_missing(reg, "shop-home", live, day, "not in the shop's photos any more")
     m = {"schema": C.SCHEMA_ID, "supplier": SUPPLIER_META["shop-home"],
          "sources": [{"id": src_shop_home.SRC_ID, "kind": "shop photos", "file": "IMG_4039..IMG_4373 (Google Drive folder 'One stop batch 4', 303 photos)",
-                      "sha256": C.sha256_text(json.dumps(src_shop_home.ITEMS, ensure_ascii=False)), "products": len(live),
-                      "edition": src_shop_home.EDITION, "received": src_shop_home.RECEIVED}],
+                      "sha256": C.sha256_text(json.dumps(src_shop_home.ITEMS, ensure_ascii=False)), "products": len(src_shop_home.ITEMS),
+                      "edition": src_shop_home.EDITION, "received": src_shop_home.RECEIVED},
+                     {"id": K4.SRC_ID, "kind": "listing photos the owner picked", "file": K4.FILE,
+                      "sha256": C.sha256_text(json.dumps(K4.ITEMS, ensure_ascii=False)), "products": len(K4.ITEMS),
+                      "edition": K4.EDITION, "received": K4.RECEIVED}],
          "rulings": ["owner 2026-12-03: every product in 'One stop batch 4' on the site with its photo; prices come from the shop later",
                      "facts only from the print on the box, label or tag, letter for letter; a name with no print describes the photo and is flagged to confirm",
                      "every colour is its own listing (owner 2026-11-30): no colour field, chip or colour family",
-                     "in the shop, Price TBD, stock not counted, weight unknown (pickup or local delivery once priced); section Misc"],
+                     "in the shop, Price TBD, stock not counted, weight unknown (pickup or local delivery once priced); section Misc",
+                     "owner 2026-12-03 (later): the colognes in the batch 4 folder go up at once, section Cologne, Price TBD, each on the "
+                     "listing photo the owner picked; name, brand, size and kind only from the print on the bottle and box in that photo"],
          "families": fams,
          "retired": {s: reg["skus"][s] for s in sorted(reg["skus"]) if reg["skus"][s]["supplier"] == "shop-home" and reg["skus"][s]["status"] == "retired"}}
     return m, retired
@@ -733,15 +740,19 @@ def desired_rows(supplier: str, m):
             st = v["photo"]["status"]
             facts = {k: c["v"] for k, c in f["facts"].items() if c["v"] is not None or k == "weight_g"}
             facts.update({"stamp": "shelf", "photo": "own" if st in USABLE_PHOTO and v["photo"]["img"] else "none"})
+            if facts["photo"] == "own" and v["photo"].get("web_src"):
+                facts["photo_src"] = v["photo"]["web_src"]   # the web page the listing photo came from (back office only)
             if v["confirm"]["v"]:
                 facts.update({"needs_confirm": True, "confirm_why": v["confirm"]["v"]})
+            # a cologne (batch 4's later colognes, 2026-12-03): section Cologne, ground only once it can ship, small box
+            cologne = f.get("category") == "cologne"
             sup = {"supplier_id": supplier, "supplier_ref": f["supplier_ref"]["v"], "supplier_price_cents": None,
                    "family": f["family_id"], "variant_label": "", "swatch_hex": None,
                    "img": v["photo"]["img"] or "", "img_lw": 1440 if v["photo"].get("large") else None, "height_cm": None,
                    "facts_known": json.dumps(facts, sort_keys=True, ensure_ascii=False)}
-            shopcols = {"name": shop["display_name"]["v"] or f["name"]["v"], "category_id": "misc",
-                        "price_cents": shop["price_cents"]["v"] or 0, "weight_g": 1, "box_id": "M", "glass": 1 if f.get("glass") else 0,
-                        "ship_class": "standard", "note": "", "stock": shop["stock"]["v"] or 0, "low_stock_at": 1,
+            shopcols = {"name": shop["display_name"]["v"] or f["name"]["v"], "category_id": "cologne" if cologne else "misc",
+                        "price_cents": shop["price_cents"]["v"] or 0, "weight_g": 1, "box_id": "XS" if cologne else "M", "glass": 1 if f.get("glass") else 0,
+                        "ship_class": "ground_only" if cologne else "standard", "note": "", "stock": shop["stock"]["v"] or 0, "low_stock_at": 1,
                         "active": 1 if (shop["active"]["v"] and shop["price_cents"]["v"]) else 0,
                         "sort": (6000 if supplier == "shop-home" else 6500) + int(v["sku"][-4:]), "availability": "in_store_uncounted", "listed": 1}
         elif supplier == "shop-hookahs":
