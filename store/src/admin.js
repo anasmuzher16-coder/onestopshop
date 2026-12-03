@@ -733,7 +733,7 @@ export async function admin(request, env, url) {
     }
     let call = null;
     if (body.status === "shipped" || body.status === "ready") {
-      const [full, items] = await db.batch([db.prepare("SELECT * FROM orders WHERE id = ?").bind(m[1]), db.prepare("SELECT name, qty, unit_cents FROM order_items WHERE order_id = ?").bind(m[1])]);
+      const [full, items] = await db.batch([db.prepare("SELECT * FROM orders WHERE id = ?").bind(m[1]), db.prepare("SELECT sku, name, qty, unit_cents FROM order_items WHERE order_id = ? ORDER BY sku").bind(m[1])]);
       const site = env.SITE_NAME || "One Stop Shop", ord = full.results[0];
       await writeEmail(env, m[1], ord.email, (body.status === "shipped" ? orderShipped : pickupReady)(site, ord, items.results));
       // with the mail service not connected the email above is only kept: staff are told to call or text the customer instead

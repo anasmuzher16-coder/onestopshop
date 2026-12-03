@@ -567,7 +567,7 @@ html:not(.hero-seen) .piece .sticker{animation-timing-function:linear(0,.25 6%,.
 .co__sum>.h3{margin:0 0 calc(var(--s-4) * -1)}
 .co [data-acct-co]:empty{display:none}   /* the account box, with nothing in it, takes no gap */
 .co .co__lines{margin:0}
-.co__col{display:block;margin-top:2px;font-size:var(--t-12);color:var(--color-muted)}
+.line__sku{display:block;margin-top:2px;font-size:var(--t-12);color:var(--color-muted)}   /* the item code under a line: tells look-alike listings apart (owner, after colours became their own listings) */
 .done__head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3) var(--s-4);margin:0 0 var(--s-4)}
 .done__head .done__tag{margin:0}
 .keeplink{display:flex;gap:var(--s-2)}

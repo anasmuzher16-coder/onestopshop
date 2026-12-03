@@ -104,7 +104,7 @@ export async function orderStatus(request, env, url) {
   if (!/^W[A-Z0-9]{6}$/.test(id) || !/^[a-f0-9]{32}$/.test(k) || !sameText(await statusToken(env, id), k)) return nope();
   const db = env.DB, o = await db.prepare("SELECT id, name, status, method, pay_method, pay_status, ship_service, total_cents, ready_at, updated_at FROM orders WHERE id = ?").bind(id).first();
   if (!o) return nope();
-  const items = (await db.prepare("SELECT name, qty FROM order_items WHERE order_id = ? ORDER BY sku").bind(id).all()).results;
+  const items = (await db.prepare("SELECT sku, name, qty FROM order_items WHERE order_id = ? ORDER BY sku").bind(id).all()).results;   // the item code tells look-alike listings apart
   const closed = ["cancelled", "refunded"].includes(o.status) || ["expired", "failed"].includes(o.pay_status);
   const status = closed ? "cancelled" : o.status === "pending" ? (o.pay_status === "pay_at_pickup" ? "requested" : "payment") : o.status === "paid" || o.status === "packed" ? "preparing" : o.status;   // ready, shipped, collected
   const readyAt = o.status === "ready" ? Date.parse(String(o.ready_at || o.updated_at).replace(/Z?$/, "Z")) : NaN;
