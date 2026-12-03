@@ -112,6 +112,8 @@ export const SEED_FILES = [
   "catalog/live/photos-w0-2026-12-03.sql",       // run twice: proves it is safe twice
   "catalog/live/batch5-2026-12-03.sql",          // the owner's Drive folder "One stop batch 5": 80 home pieces (OSS-170001..170080), Misc, Price TBD; new rows only
   "catalog/live/batch5-2026-12-03.sql",          // run twice: proves it is safe twice
+  "catalog/live/batch5b-2026-12-03.sql",         // owner's answers on batch 5: the decorative sword listed (OSS-170081, Price TBD); OSS-170013 sized 31 L, 38 cm from its model code
+  "catalog/live/batch5b-2026-12-03.sql",         // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 

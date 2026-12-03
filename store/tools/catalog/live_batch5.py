@@ -23,7 +23,8 @@ import live_drive2 as D  # noqa: E402
 import src_shop_home5 as H  # noqa: E402
 
 OUT = C.CATALOG / "live" / "batch5-2026-12-03.sql"
-SKUS = [it[0] for it in H.ITEMS]
+SKUS = [f"OSS-17{n:04d}" for n in range(1, 81)]   # the 80 rows run live on 2026-12-03; later rows and changes are batch5b's
+LATER = {"OSS-170013"}   # its facts changed after this file ran (live_batch5b.py): the file keeps what ran
 FIRST, LAST = SKUS[0], SKUS[-1]
 
 HEADER = f"""-- The owner's Drive folder "One stop batch 5" (2026-12-03; owner: every product on the site with its photo, prices from the shop

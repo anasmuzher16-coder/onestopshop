@@ -11,8 +11,8 @@
    "id": "shop-home5-2026-12-03",
    "kind": "shop photos",
    "file": "IMG_4578..IMG_4872 (Google Drive folder 'One stop batch 5', 291 photos)",
-   "sha256": "18d8217c89a76b8cdb7eb1138b2757c71c4c3443db42d4181c83fa78cf2f8814",
-   "products": 80,
+   "sha256": "69908b1f7ac88569687548ccb8fa25a21f4f9f1450c4ad4e3b39f6e2c8940a44",
+   "products": 81,
    "edition": "Shop photos, Google Drive folder 'One stop batch 5', 2026-12-03",
    "received": "2026-12-03"
   }
@@ -970,20 +970,24 @@
      "v": "YIERLE",
      "src": "photo:IMG_4600 (embossed on the pot: YIERLE 伊尔乐, AL38-31-70, Q/YEL001-2016; label in Chinese (安全快速健康节能)); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
     },
+    "size": {
+     "v": "31 L, 38 cm",
+     "src": "photo:IMG_4600 (print: AL38-31-70 (model code: aluminium, 38 cm across, 31 L, working pressure left out))"
+    },
     "weight_g": {
      "v": null,
      "src": null
     }
    },
    "flags": [
-    "NEEDS SHOP: the owner's big pressure cooker (JD reference): the shop photo is this YIERLE pot, model AL38-31-70; 'pressure cooker' is ours (the print is Chinese); the photo is a close view of the pot's side: a full shot is wanted; check the name and the size"
+    "NEEDS SHOP: the owner's big pressure cooker (owner confirmed 2026-12-03): YIERLE, model AL38-31-70; the size is read from the printed model code (GB naming: material, diameter cm, capacity L, pressure kPa; YIERLE's JD listing has a 38 cm, 31 L size); 'pressure cooker' is ours (the print is Chinese); the photo is a close view of the pot's side: a full shot is wanted"
    ],
    "variants": [
     {
      "sku": "OSS-170013",
      "key": "home5-170013",
      "confirm": {
-      "v": "the owner's big pressure cooker (JD reference): the shop photo is this YIERLE pot, model AL38-31-70; 'pressure cooker' is ours (the print is Chinese); the photo is a close view of the pot's side: a full shot is wanted; check the name and the size",
+      "v": "the owner's big pressure cooker (owner confirmed 2026-12-03): YIERLE, model AL38-31-70; the size is read from the printed model code (GB naming: material, diameter cm, capacity L, pressure kPa; YIERLE's JD listing has a 38 cm, 31 L size); 'pressure cooker' is ours (the print is Chinese); the photo is a close view of the pot's side: a full shot is wanted",
       "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
      },
      "photo": {
@@ -6529,6 +6533,86 @@
       "status": "ready",
       "large": false,
       "src": "photo:IMG_4856 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170081",
+   "order": 80,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Decorative Sword with Wall Plaque",
+    "src": "photo:IMG_4868 (Arabic inscription on the plaque and the sword); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "Arabic inscription on the plaque and the sword",
+    "src": "photo:IMG_4868"
+   },
+   "photos": [
+    "IMG_4868",
+    "IMG_4869",
+    "IMG_4870",
+    "IMG_4871",
+    "IMG_4872"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; listed on the owner's word (2026-12-03); the inscription is not translated or named here"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170081",
+     "key": "home5-170081",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; listed on the owner's word (2026-12-03); the inscription is not translated or named here",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/decorative-sword-with-wall-plaque-0081",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4868 (the shop's own photo from 'One stop batch 5', cut out)"
      },
      "shop": {
       "price_cents": {

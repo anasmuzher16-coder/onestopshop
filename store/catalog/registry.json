@@ -23,7 +23,7 @@
   "14": 213,
   "15": 3,
   "16": 87,
-  "17": 81
+  "17": 82
  },
  "skus": {
   "OSS-100001": {
@@ -6498,6 +6498,13 @@
   "OSS-170080": {
    "supplier": "shop-home5",
    "key": "home5-170080",
+   "status": "active",
+   "assigned": "2026-12-03",
+   "pinned": true
+  },
+  "OSS-170081": {
+   "supplier": "shop-home5",
+   "key": "home5-170081",
    "status": "active",
    "assigned": "2026-12-03",
    "pinned": true

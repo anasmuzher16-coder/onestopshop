@@ -18,8 +18,10 @@ Rules (the batch 4 model, src_shop_home.py):
   are two cards under one plain name;
 - religious pieces are named plainly by their subject (The Last Supper, crucifix, Holy Family, Madonna and Child);
 - the Dalebrook coffee warmer set (IMG_4610..4616, Art No. CN314L) is batch 4's OSS-160009 and is not added again;
-- two photo groups are held off the site for the owner: forks on a card printed with another company's luxury brand and logo
-  (IMG_4803), and a decorative sword (IMG_4868..4872);
+- forks on a card printed with another company's luxury brand and logo (IMG_4803) were photographed by accident and are never
+  listed (owner 2026-12-03); the decorative sword (IMG_4868..4872), first held, is listed on the owner's word (OSS-170081);
+- the YIERLE pressure cooker (OSS-170013) is 31 L, 38 cm across: capacity from the printed model code AL38-31-70 (the owner's
+  7 L is the HCX's, OSS-170012, printed on its box);
 - each SKU is pinned (catlib.sku_for), so a number never depends on list order. Every row is in C:/dev/oss-work/batch5/PLAN.csv.
 The photo is the shop's own, cut off the shelf with rembg (birefnet-general-lite) or cropped to the piece, framed by
 frame_cutouts.py --kind bowl (720x900, store/public/img/pc/home5/). The 15 mirrors and framed wall art (OSS-170059..170073) are the
@@ -73,9 +75,11 @@ ITEMS = [
      "box: HCX, PRESSURE COOKER, 6 SAFEGUARD MORE SAFE FOR USE, Capacity:7L, SIZE:24cm, Suitable for induction", p(4599), "IMG_4599",
      {"size": ("7 L, 24 cm", "Capacity:7L, SIZE:24cm")}, False, f"{BOXED}; the photo is the box"),
     ("OSS-170013", "YIERLE Pressure Cooker, AL38-31-70", "YIERLE",
-     "embossed on the pot: YIERLE 伊尔乐, AL38-31-70, Q/YEL001-2016; label in Chinese (安全快速健康节能)", p(4600), "IMG_4600", {}, False,
-     "the owner's big pressure cooker (JD reference): the shop photo is this YIERLE pot, model AL38-31-70; 'pressure cooker' is ours "
-     "(the print is Chinese); the photo is a close view of the pot's side: a full shot is wanted; check the name and the size"),
+     "embossed on the pot: YIERLE 伊尔乐, AL38-31-70, Q/YEL001-2016; label in Chinese (安全快速健康节能)", p(4600), "IMG_4600",
+     {"size": ("31 L, 38 cm", "AL38-31-70 (model code: aluminium, 38 cm across, 31 L, working pressure left out)")}, False,
+     "the owner's big pressure cooker (owner confirmed 2026-12-03): YIERLE, model AL38-31-70; the size is read from the printed model "
+     "code (GB naming: material, diameter cm, capacity L, pressure kPa; YIERLE's JD listing has a 38 cm, 31 L size); 'pressure cooker' "
+     "is ours (the print is Chinese); the photo is a close view of the pot's side: a full shot is wanted"),
     # boxed glassware
     ("OSS-170014", "YUJING Glass Cups, YJZB-2407, 6 Pieces", "YUJING", "box: GLASSWARE YUJING YJZB-2407, 6x", p((4601, 4605)), "IMG_4602",
      {"count": (6, "6x")}, True, BOXED),
@@ -228,13 +232,15 @@ ITEMS = [
      f"{PLAIN}; IMG_4850 and IMG_4851 hold a tape measure to it: read the size from the box itself"),
     ("OSS-170080", "Box with Calligraphy Medallion Lid, lined", None, "Arabic calligraphy on the lid", p((4854, 4867)), "IMG_4856", {}, False,
      f"{PLAIN}; IMG_4855 and IMG_4861 hold a tape measure to it: read the size from the box itself"),
+    # owner 2026-12-03 (chat): the sword is listed, "decorative sword" and nothing more
+    ("OSS-170081", "Decorative Sword with Wall Plaque", None, "Arabic inscription on the plaque and the sword", p((4868, 4872)), "IMG_4868", {}, False,
+     f"{PLAIN}; listed on the owner's word (2026-12-03); the inscription is not translated or named here"),
 ]
 
 # photos in the folder that are not a new product (every one of the 291 is accounted for: test_catalog.TestBatch5)
 LISTED = {f"IMG_{n}": "OSS-160009" for n in range(4610, 4617)}   # Dalebrook CN314L coffee warmer set, batch 4 (box photo there)
-HELD = {"IMG_4803": "forks on a card printed with another company's luxury brand and logo: held for the owner",
-        **{f"IMG_{n}": "a decorative sword on a wall plaque: held for the owner (a blade on the site)" for n in range(4868, 4873)}}
-NOT_PRODUCT: dict = {}
+HELD: dict = {}
+NOT_PRODUCT = {"IMG_4803": "forks on a card printed with another company's luxury brand and logo: photographed by accident, never listed (owner 2026-12-03)"}
 
 
 def photo_name(sku: str, name: str) -> str:

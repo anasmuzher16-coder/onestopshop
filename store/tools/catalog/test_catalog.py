@@ -2314,7 +2314,9 @@ class TestBatch5(Base):
         self.assertFalse(set(used) & (set(H.LISTED) | set(H.HELD) | set(H.NOT_PRODUCT)))
         self.assertTrue(all(it[5] in it[4] for it in H.ITEMS))
         skus = [it[0] for it in H.ITEMS]
-        self.assertEqual(skus, [f"OSS-17{n:04d}" for n in range(1, 81)])
+        self.assertEqual(skus, [f"OSS-17{n:04d}" for n in range(1, 82)])   # 170081: the sword, listed on the owner's word (batch5b)
+        self.assertEqual(set(H.NOT_PRODUCT), {"IMG_4803"})   # the forks photographed by accident: never listed (owner 2026-12-03)
+        self.assertEqual(H.HELD, {})
         for s in skus:
             self.assertTrue(self.reg["skus"][s].get("pinned"))
             self.assertEqual(self.reg["skus"][s]["supplier"], "shop-home5")
@@ -2331,9 +2333,9 @@ class TestBatch5(Base):
         m = C.load_master("shop-home5")
         C.validate_master(m, self.reg)
         rows = K.desired_rows("shop-home5", m)
-        self.assertEqual(len(rows), 80)
+        self.assertEqual(len(rows), 81)
         sorts = {r["shop"]["sort"] for r in rows}
-        self.assertEqual(len(sorts), 80)
+        self.assertEqual(len(sorts), 81)
         b4 = {r["shop"]["sort"] for r in K.desired_rows("shop-home", C.load_master("shop-home"))}
         self.assertGreater(min(sorts), max(b4))   # after batch 4, never between its rows
         for r in rows:
@@ -2352,7 +2354,9 @@ class TestBatch5(Base):
     def test_live_file_matches_and_touches_only_its_rows(self):
         import live_batch5 as L
         text = (C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8")
-        self.assertEqual(text, L.sql())
+        # the file as it ran: every line still the generator's, but for the rows changed later (live_batch5b.py)
+        keep = lambda t: [l for l in t.splitlines() if not any(s in l for s in L.LATER) and not l.startswith("-- master sha256")]
+        self.assertEqual(keep(text), keep(L.sql()))
         body = chr(10).join(l for l in text.splitlines() if not l.startswith("--"))
         self.assertNotIn("DELETE", body)
         self.assertNotIn("availability = 'dropped' WHERE", body)   # no whole-supplier sweep
@@ -2376,6 +2380,53 @@ class TestBatch5(Base):
         snap = {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, updated_at FROM products")}
         self.con.executescript(text)
         self.assertEqual(snap, {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, updated_at FROM products")})
+
+
+class TestBatch5b(Base):
+    """The owner's answers on batch 5 (2026-12-03): the sword is listed as OSS-170081 (Price TBD, Misc, its own photo, named only
+    'Decorative Sword ...'); OSS-170013 gets "31 L, 38 cm" from its printed model code, nothing else on it moves; the forks are never
+    listed. batch5b-2026-12-03.sql runs after batch5's file, touches only those two rows and is safe twice."""
+    LIVE = "batch5b-2026-12-03.sql"
+
+    def test_rows(self):
+        import src_shop_home5 as H
+        it = {i[0]: i for i in H.ITEMS}
+        self.assertEqual(it["OSS-170081"][1], "Decorative Sword with Wall Plaque")
+        self.assertEqual(it["OSS-170013"][6]["size"][0], "31 L, 38 cm")
+        self.assertIn("AL38-31-70", it["OSS-170013"][6]["size"][1])
+        self.assertNotIn("IMG_4803", [p for i in H.ITEMS for p in i[4]])
+        rows = {r["sku"]: r for r in K.desired_rows("shop-home5", C.load_master("shop-home5"))}
+        f = json.loads(rows["OSS-170013"]["sup"]["facts_known"])
+        self.assertEqual(f["size"], "31 L, 38 cm")
+        s = rows["OSS-170081"]["shop"]
+        self.assertEqual((s["category_id"], s["price_cents"], s["stock"], s["active"], s["listed"]), ("misc", 0, 0, 0, 1))
+        self.assertNotRegex(rows["OSS-170081"]["sup"]["facts_known"].lower(), r"weapon|knife|blade|age|\bid\b|19\+|adult")
+
+    def test_live_file_matches_and_runs_twice_touching_only_its_rows(self):
+        import live_batch5b as L
+        text = (C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8")
+        self.assertEqual(text, L.sql())
+        body = chr(10).join(l for l in text.splitlines() if not l.startswith("--"))
+        self.assertNotIn("DELETE", body)
+        self.assertNotRegex(body, r"\bprice_cents\s*=|\bstock\s*=|\bname\s*=")
+        self.assertEqual(set(re.findall(r"OSS-\d{4,}", body)), set(L.SKUS))
+        seeds = (C.STORE / "tools" / "seed-files.mjs").read_text(encoding="utf-8")
+        self.assertGreater(seeds.index(self.LIVE), seeds.index("batch5-2026-12-03.sql"))
+        self.con.executescript("INSERT OR IGNORE INTO categories (id, name, tone, sort, active) VALUES ('misc', 'Misc', 'bone', 9, 1);")
+        self.con.executescript(K.seed_sql("charcoal-foil", C.load_master("charcoal-foil")))
+        for f in ("batch4-2026-12-03.sql", "batch5-2026-12-03.sql"):
+            self.con.executescript((C.CATALOG / "live" / f).read_text(encoding="utf-8"))
+        q = "SELECT sku, name, listed, active, price_cents, stock, category_id, facts_known FROM products"
+        before = {r[0]: r[1:] for r in self.con.execute(q)}
+        self.con.executescript(text)
+        after = {r[0]: r[1:] for r in self.con.execute(q)}
+        self.assertEqual({s for s in after if before.get(s) != after[s]}, {"OSS-170013", "OSS-170081"})
+        self.assertEqual(before["OSS-170013"][:6], after["OSS-170013"][:6])   # name, listing, price, stock, section as they were
+        self.assertEqual(json.loads(after["OSS-170013"][6])["size"], "31 L, 38 cm")
+        self.assertEqual(after["OSS-170081"][1:6], (1, 0, 0, 0, "misc"))
+        snap = {r[0]: r[1:] for r in self.con.execute(q + " ORDER BY sku")}
+        self.con.executescript(text)
+        self.assertEqual(snap, {r[0]: r[1:] for r in self.con.execute(q + " ORDER BY sku")})
 
 
 class TestColourWording(unittest.TestCase):
