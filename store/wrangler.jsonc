@@ -29,11 +29,12 @@
   // database, so a price saved on the preview is on theonestopshop.ca on the next page view. It shows priced items only
   // (CATALOG_SCOPE, src/catalog.js scopeCatalog), is never deployed with the open edit --var (LIVE=1 ignores that switch anyway),
   // and is indexable only on its own address (src/seo.js liveHere). Crons stay on the preview Worker so nothing runs twice.
-  // The domain: add "routes": [{ "pattern": "theonestopshop.ca", "custom_domain": true }] here once the zone is Active.
   "env": {
     "live": {
       "name": "onestopshop-live",
       "workers_dev": true,
+      // zone active 2026-12-03; www answers a 301 to the apex (src/worker.js fetch)
+      "routes": [{ "pattern": "theonestopshop.ca", "custom_domain": true }, { "pattern": "www.theonestopshop.ca", "custom_domain": true }],
       "d1_databases": [
         { "binding": "DB", "database_name": "onestopshop", "database_id": "b7386cbb-2597-4060-838f-230e6b7c54e6", "migrations_dir": "migrations" }
       ],
