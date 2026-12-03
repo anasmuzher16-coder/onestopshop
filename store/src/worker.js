@@ -193,7 +193,10 @@ export default {
     }
     ctx.waitUntil(scrubCodes(env).then(() => nightly(env))); ctx.waitUntil(stockAlerts(env).then(() => restockReminders(env)));   // nightly: backup, and the customers' alerts and charcoal reminders
   },
-  async fetch(request, env, ctx) { setShishaCard(env.STRIPE_TOBACCO_OK); setCardOn(cardReady(env)); setPickupOnly(!cardReady(env)); env = withCtx(env, ctx); return demoNoindex(await route(request, env, ctx), env, request); },
+  async fetch(request, env, ctx) {
+    // www.theonestopshop.ca (a custom domain of the live Worker) answers with one permanent redirect to the shop's own address
+    { const u = new URL(request.url), o = String(env.SITE_ORIGIN || "").replace(/\/$/, ""); if (o && u.hostname.startsWith("www.") && "https://" + u.hostname.slice(4) === o) return new Response(null, { status: 301, headers: { Location: o + u.pathname + u.search, "Cache-Control": "public, max-age=86400" } }); }
+    setShishaCard(env.STRIPE_TOBACCO_OK); setCardOn(cardReady(env)); setPickupOnly(!cardReady(env)); env = withCtx(env, ctx); return demoNoindex(await route(request, env, ctx), env, request); },
 };
 // The request's env with one extra: env.waitUntil, so code deep in the order flow (src/email.js) can finish a send after
 // the answer has gone, without every function passing ctx along. Bindings and settings are read through to the real env.
