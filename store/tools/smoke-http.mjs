@@ -84,6 +84,7 @@ ok((mod.r.headers.get("content-type") || "").startsWith("text/javascript"), "cat
 const m = await import("data:text/javascript;base64," + Buffer.from(mod.t).toString("base64"));
 const ref = await import("../../site/catalog.js");
 const { SAMPLE_SKUS } = await import("../src/samples.js");
+const { SHELF_OF } = await import("../public/shelves.js");
 // Every made-up sample is off since 2026-11-24 (owner: "Hide samples, show coming soon"). What is on view is the real stock:
 // 69 charcoal items on the shop's list + the Duracubes 72 box (Price TBD), 15 foil packs + the LT foil box (Price TBD, OSS-150002, 2026-11-30) (Heat), 47 shisha flavours, 91 Ace colours (Price TBD): only the colours on pages the shop
 // ticked (86 stamped, 5 with an unclear tick); the 205 on unticked pages are off view (owner, 2026-11-26: a tick means in the
@@ -94,16 +95,16 @@ const acc = m.PRODUCTS.filter(p => p.acc), accBy = id => acc.filter(p => p.cat =
 // 69 listed charcoal items (OSS-9116 off on 2026-11-29, drop-9116; back on 2026-11-30, restore-9116-2026-11-30.sql: the 38 mm box is real)
 // + 3 Titanium single rolls (Price TBD, allnow)
 // + batch 4's kitchen and serving pieces (B4, Misc, 2026-12-03) + batch 5's home pieces (B5, Misc, 2026-12-03)
-ok(m.PRODUCTS.length === 69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size + CB.size + B4.size + B5.size && m.CATEGORIES.length === ref.CATEGORIES.length + 4, `catalogue size ${m.PRODUCTS.length}/${69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size + CB.size + B4.size + B5.size}, sections ${m.CATEGORIES.length}`);
+ok(m.PRODUCTS.length === 69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size + CB.size + B4.size + B5.size && m.CATEGORIES.length === ref.CATEGORIES.length + 3, `catalogue size ${m.PRODUCTS.length}/${69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size + CB.size + B4.size + B5.size}, sections ${m.CATEGORIES.length}`);
 // "One stop batch 4": every row in Misc, Price TBD, not counted, its own card and cut-out photo (720 px, no 1440), no colour, no internal note
 { const home = m.PRODUCTS.filter(p => /^OSS-16\d{4}$/.test(p.sku));
-  ok(B4.size === 86 && home.length === B4.size && home.every(p => B4.has(p.sku) && p.cat === "misc" && p.state === "tbd" && p.price === null && p.stock === 0 && !p.colour && !p.chip && p.weightTbd && p.facts.stamp === "shelf" && p.facts.photo === "own" && /^home\/[a-z0-9-]+-\d{4}$/.test(p.img) && !p.lw && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts)),
-    `the ${B4.size} batch-4 pieces are in Misc, Price TBD, not counted, one card each on its own photo, no internal notes: ${home.length}`);
+  ok(B4.size === 86 && home.length === B4.size && home.every(p => B4.has(p.sku) && p.cat === "home" && p.sub && p.state === "tbd" && p.price === null && p.stock === 0 && !p.colour && !p.chip && p.weightTbd && p.facts.stamp === "shelf" && p.facts.photo === "own" && /^home\/[a-z0-9-]+-\d{4}$/.test(p.img) && !p.lw && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts)),
+    `the ${B4.size} batch-4 pieces are in Home and hosting (on a sub-shelf), Price TBD, not counted, one card each on its own photo, no internal notes: ${home.length}`);
   for (const p of home) for (const suf of ["", "-s"]) { const r = await fetch(B + `/img/pc/${p.img}${suf}.webp`); ok(r.status === 200, `photo ${p.img}${suf}.webp: ${r.status}`); } }
 // "One stop batch 5": the same model (Misc, Price TBD, not counted, its own card and photo, 720 px, no colour, no internal note)
 { const home5 = m.PRODUCTS.filter(p => /^OSS-17\d{4}$/.test(p.sku));
-  ok(B5.size === 81 && home5.length === B5.size && home5.every(p => B5.has(p.sku) && p.cat === "misc" && p.state === "tbd" && p.price === null && p.stock === 0 && !p.colour && !p.chip && p.weightTbd && p.facts.stamp === "shelf" && p.facts.photo === "own" && /^home5\/[a-z0-9-]+-\d{4}$/.test(p.img) && !p.lw && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts)),
-    `the ${B5.size} batch-5 pieces are in Misc, Price TBD, not counted, one card each on its own photo, no internal notes: ${home5.length}`);
+  ok(B5.size === 81 && home5.length === B5.size && home5.every(p => B5.has(p.sku) && p.cat === "home" && p.sub && p.state === "tbd" && p.price === null && p.stock === 0 && !p.colour && !p.chip && p.weightTbd && p.facts.stamp === "shelf" && p.facts.photo === "own" && /^home5\/[a-z0-9-]+-\d{4}$/.test(p.img) && !p.lw && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts)),
+    `the ${B5.size} batch-5 pieces are in Home and hosting (on a sub-shelf), Price TBD, not counted, one card each on its own photo, no internal notes: ${home5.length}`);
   for (const p of home5) for (const suf of ["", "-s"]) { const r = await fetch(B + `/img/pc/${p.img}${suf}.webp`); ok(r.status === 200, `photo ${p.img}${suf}.webp: ${r.status}`); } }
 // the shop's own hookahs (2026-11-27, + the Drive folder's 75 colours in 57 cards on 2026-11-28, drive2-2026-11-28.sql): 102 colours
 // (101 in 78 hookah-... families, the blue Ace Rose in the Ace Rose's family), all
@@ -116,7 +117,7 @@ ok(m.PRODUCTS.length === 69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3
   const b3 = hk.filter(p => B3.has(p.sku));
   ok(B3.size > 0 && b3.length === B3.size && b3.every(p => !p.facts.photo_label && !p.facts.photo_full && B3FAMS.has(p.family)), `the ${B3.size} batch-3 hookahs are on, untagged, in ${B3FAMS.size} cards: ${b3.length}`);
   ok(AN.size === 18 && ANFAMS.size === 8 && [...AN].every(s => hk.find(p => p.sku === s && !p.facts.photo_label && !p.facts.photo_full)), `the 18 held hookah rows are on, untagged, ${ANFAMS.size} new cards: ${AN.size}`);
-  ok(hk.length === 102 + B3.size + AN.size + CB.size && fams.size === 79 + B3FAMS.size + ANFAMS.size + CB.size && hk.every(p => (p.cat === "hookahs" || ((B3.has(p.sku) || AN.has(p.sku)) && BASES.includes(p.family) && p.cat === "bases")) && p.state === "tbd" && p.price === null && p.stock === 0 && (p.glass || (B3.has(p.sku) && p.family === "hookah-mazaya-travel-hookah-cup") || (AN.has(p.sku) && p.family === "hookah-tumbler-hookah-base")) && !p.colour && p.facts.stamp === "shelf" && (W0.has(p.sku) ? p.facts.photo === "none" && !p.img : p.facts.photo === "own" && /^hookah\//.test(p.img)) &&!("needs_confirm" in p.facts) && !("confirm_why" in p.facts) && !("photo_src" in p.facts) && p.height == null),
+  ok(hk.length === 102 + B3.size + AN.size + CB.size && fams.size === 79 + B3FAMS.size + ANFAMS.size + CB.size && hk.every(p => (p.cat === "hookahs" || ((B3.has(p.sku) || AN.has(p.sku)) && BASES.includes(p.family) && p.cat === "parts" && p.sub === "bases")) && p.state === "tbd" && p.price === null && p.stock === 0 && (p.glass || (B3.has(p.sku) && p.family === "hookah-mazaya-travel-hookah-cup") || (AN.has(p.sku) && p.family === "hookah-tumbler-hookah-base")) && !p.colour && p.facts.stamp === "shelf" && (W0.has(p.sku) ? p.facts.photo === "none" && !p.img : p.facts.photo === "own" && /^hookah\//.test(p.img)) &&!("needs_confirm" in p.facts) && !("confirm_why" in p.facts) && !("photo_src" in p.facts) && p.height == null),
     `${102 + B3.size + AN.size + CB.size} shop hookahs, Price TBD, own photos, no internal notes: ${hk.length} in ${fams.size} families`);
   ok(web.length === 4 && web.every(p => /^Steamulation /.test(p.name) && !p.facts.photo_full) && orig.length === 98 - CLEANED.size && orig.every(p => p.facts.photo_full === true),
     `4 Steamulations on the maker's photo, untagged; ${98 - CLEANED.size} originals full tile and tagged: ${web.length}/${orig.length}`);
@@ -158,13 +159,24 @@ ok(m.PRODUCTS.length === 69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3
   const pl = await get("/p/OSS-120011"); ok(pl.r.status === 200 && /<title>Platinum Disposable Hose \| One Stop Shop<\/title>/.test(pl.t) && /Price TBD/.test(pl.t) && !/"offers"/.test(pl.t) && !/Ace Hookah/.test(pl.t), "a hose page: its name, Price TBD, no offer, never Ace");
   for (const p of hose.filter(p => p.img)) { const r = await fetch(B + `/img/pc/${p.img}-s.webp`); ok(r.status === 200, `photo ${p.img}-s.webp: ${r.status}`); } }
 ok(m.PRODUCTS.filter(p => p.family || p.acc).every(p => p.facts && p.facts.stamp && p.facts.stamp !== "none"), "no unticked Ace page is on view (hookahs and accessories)");
-ok(acc.length === 39 && accBy("heat") === 18 && accBy("bowls") === 8 && accBy("hoses") === 5 && accBy("bases") === 5 && accBy("parts") === 3 && accBy("charcoal") === 0,
-  `39 Ace accessories in their sections, none in Charcoal: ${["heat", "bowls", "hoses", "bases", "parts", "charcoal"].map(id => id + " " + accBy(id)).join(", ")}`);
+// shelves (Option A, 2026-12-03): the 5 Ace bases join Parts, and so do the three hose parts and the screen (OSS-110026, 110027,
+// 110028 from Hoses, OSS-110030 from Heat): Heat 18 - 1, Hoses 5 - 3, Parts 3 + 5 + 4
+ok(acc.length === 39 && accBy("heat") === 17 && accBy("bowls") === 8 && accBy("hoses") === 2 && accBy("bases") === 0 && accBy("parts") === 12 && accBy("charcoal") === 0,
+  `39 Ace accessories in their shelves, none in Charcoal: ${["heat", "bowls", "hoses", "bases", "parts", "charcoal"].map(id => id + " " + accBy(id)).join(", ")}`);
 ok(acc.every(p => p.state === "tbd" && p.price === null && p.stock === 0 && p.weightTbd && !p.family && !/QUASAR|QAUSAR|HUQQABAZ|T-SAR/i.test(p.name)),
   "every accessory: Price TBD, no price, nothing to sell, weight TBD (pickup or local once priced, like the hookahs), one card each, no other maker's name");
 ok(m.PRODUCTS.filter(p => p.cat === "shisha").every(p => p.details && p.details.tobacco === true), "every shisha carries its pay-at-the-counter rule itself (not only by its section)");
 // the menu order (owner, 2026-11-26): hookahs, shisha, charcoal, heat, then the parts
-ok(m.CATEGORIES.map(c => c.id).join(",") === "hookahs,shisha,charcoal,heat,bowls,hoses,bases,parts,cologne,misc", "menu order " + m.CATEGORIES.map(c => c.id).join(","));
+// Option A (owner 2026-12-03, public/shelves.js): Bases is a sub-shelf of Bases and parts, Misc is Home and hosting
+ok(m.CATEGORIES.map(c => c.id).join(",") === "hookahs,shisha,charcoal,heat,bowls,hoses,parts,home,cologne", "menu order " + m.CATEGORIES.map(c => c.id).join(","));
+ok(m.CATEGORIES.map(c => c.short || c.name).join(",") === "Hookahs,Shisha,Charcoal,Heat,Bowls,Hoses,Parts,Hosting,Cologne", "menu labels " + m.CATEGORIES.map(c => c.short || c.name).join(","));
+{ const { SHELF_TREE } = await import("../public/shelves.js"), bad = m.PRODUCTS.filter(p => p.sub && !SHELF_TREE.find(s => s.id === p.cat)?.subs.some(([k]) => k === p.sub));
+  ok(!bad.length, "every sub-shelf an item names is one its shelf has: " + bad.slice(0, 3).map(p => p.sku + "=" + p.cat + "/" + p.sub).join(" "));
+  const home = m.PRODUCTS.filter(p => p.cat === "home");
+  ok(home.length === B4.size + B5.size && home.every(p => p.sub), `Home and hosting holds batch 4 and 5, every piece on a sub-shelf: ${home.length}`);
+  const want = [["OSS-110026", "parts", "grommets"], ["OSS-110027", "parts", "hose"], ["OSS-110028", "parts", "hose"], ["OSS-110030", "parts", "screens"]];
+  ok(want.every(([s, c, sub]) => { const p = m.PRODUCTS.find(x => x.sku === s); return !p || (p.cat === c && p.sub === sub); }), "the hose parts and the screen sit in Bases and parts"); }
+for (const [from, to] of [["/shop/bases", "/shop/parts?sub=bases"], ["/shop/misc", "/shop/home"], ["/shop/misc/", "/shop/home"], ["/shop/hookahs?kind=small", "/shop/hookahs?sub=travel"], ["/shop/hookahs?kind=full", "/shop/hookahs"]]) { const r = await fetch(B + from, { redirect: "manual" }); ok(r.status === 301 && (r.headers.get("location") || "").endsWith(to), `${from}: 301 to ${to}: ${r.status} ${r.headers.get("location")}`); }
 const lt = foil.find(p => p.sku === "OSS-150002"), soldFoil = foil.filter(p => p !== lt);
 ok(soldFoil.length === 15 && soldFoil.every(p => p.state === "sale" && p.ship === "pickup_only" && p.weightTbd), "15 foil packs: on sale, pickup or local delivery while their weight is TBD");
 // the owner's Drive folder 'One stop potential missed' (missed1-2026-11-30.sql): the LT foil box, Price TBD, not counted, its own photo, not charcoal
@@ -172,16 +184,17 @@ ok(lt && lt.state === "tbd" && lt.price === null && lt.stock === 0 && lt.img ===
   "the LT foil box (OSS-150002) is in Heat, Price TBD, not counted, on its own photo, not charcoal, its Needs info note kept off the page: " + JSON.stringify(lt && { s: lt.state, p: lt.price, st: lt.stock, img: lt.img }));
 ok(!m.PRODUCTS.some(p => SAMPLE_SKUS.has(p.sku)) && SAMPLE_SKUS.size === 100 && !SAMPLE_SKUS.has("OSS-7009"), "no made-up sample is left in the catalogue (100 sample numbers, never 7009, the back office's next cologne; 98 are in this database, kept and switched off)");
 ok(ref.PRODUCTS.every(a => SAMPLE_SKUS.has(a.sku)), "every row of the mockup's sample file is in the samples list");
-ok(coal.length === 73 && ["OSS-9510", "OSS-9511", "OSS-9512"].every(s => coal.find(p => p.sku === s && p.state === "tbd" && !p.img)) && heat.length === 16 + 18 && foil.length === 16 && !heat.some(p => p.details.charcoal), `Charcoal holds the 69 listed charcoal items and the Duracubes 72 box; Heat holds the 15 foil packs, the LT foil box, 18 accessories and no charcoal: ${coal.length}/${heat.length}`);
+ok(coal.length === 73 && ["OSS-9510", "OSS-9511", "OSS-9512"].every(s => coal.find(p => p.sku === s && p.state === "tbd" && !p.img)) && heat.length === 16 + 17 && foil.length === 16 && !heat.some(p => p.details.charcoal), `Charcoal holds the 69 listed charcoal items and the Duracubes 72 box; Heat holds the 15 foil packs, the LT foil box, 17 accessories (the screen went to Parts, 2026-12-03) and no charcoal: ${coal.length}/${heat.length}`);
 // the sections the samples leave empty: still there, answering 200, saying the stock is on its way and the phone, kept out of search
 const empty = m.CATEGORIES.filter(c => !m.PRODUCTS.some(p => p.cat === c.id)).map(c => c.id);
 ok(empty.join(",") === "cologne", "one section waits for its stock (Bases, Bowls, Hoses and Parts have Ace accessories since 2026-11-26; Misc has batch 4's kitchen and serving pieces since 2026-12-03): " + empty.join(","));
-{ const s = await get("/shop/misc"); ok(s.r.status === 200 && !/coming soon to our site/i.test(s.t), "/shop/misc: 200, batch 4's pieces on it, not 'coming soon'"); }
+{ const s = await get("/shop/home"); ok(s.r.status === 200 && !/coming soon to our site/i.test(s.t) && /<title>Home and hosting \| /.test(s.t), "/shop/home: 200, Home and hosting, batch 4's pieces on it, not 'coming soon'"); }
 for (const id of empty) { const s = await get("/shop/" + id); ok(s.r.status === 200 && /coming soon to our site/i.test(s.t) && /tel:\+15192552222/.test(s.t) && /<meta name="robots" content="noindex, nofollow">/.test(s.t) && !/"@type":"(ItemList|Product)"/.test(s.t), `/shop/${id}: 200, says coming soon to our site with the phone, noindex, no product data`); }
 // every switched-off sample's old address goes to its own section, which says what is coming (one request each)
 { const all = [...SAMPLE_SKUS]; let wrong = [];
   for (const sku of all) { const r = await fetch(B + "/p/" + sku, { redirect: "manual" }); if (["OSS-7005", "OSS-7007"].includes(sku)) { if (r.status !== 404) wrong.push(`${sku}:${r.status}`); continue; }   // listed in case a database kept them; this one never had them
-    const sec = ref.PRODUCTS.find(a => a.sku === sku)?.cat || { 7: "cologne", 8: "misc" }[sku[4]]; if (r.status !== 301 || !(r.headers.get("location") || "").endsWith("/shop/" + sec)) wrong.push(`${sku}:${r.status}`); }
+    // its section's shelf (Bases to Bases and parts, Misc to Home and hosting, 2026-12-03)
+    const sec = SHELF_OF[ref.PRODUCTS.find(a => a.sku === sku)?.cat || { 7: "cologne", 8: "misc" }[sku[4]]]; if (r.status !== 301 || !(r.headers.get("location") || "").endsWith("/shop/" + sec)) wrong.push(`${sku}:${r.status}`); }
   ok(!wrong.length, `every sample's old address redirects to its section (${all.length}): ${wrong.slice(0, 5).join(" ")}`); }
 // the Duracubes 72-cube box (OSS-150001, 2026-11-27) is in the shop's photo but not on its price list: Price TBD, not counted
 const listed = coal.filter(p => p.sku !== "OSS-150001"), dura = coal.find(p => p.sku === "OSS-150001");

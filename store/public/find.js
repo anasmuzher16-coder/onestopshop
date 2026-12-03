@@ -34,7 +34,7 @@ function quickChips(cat, list, sel, onlyOn = false) {
   if (onlyOn) return on.join("");
   for (const g of gs) if (g.quick) for (const [v, label] of optionsOf(g, list)) {
     if (Array.isArray(g.quick) && !g.quick.includes(v)) continue;
-    if ((sel[g.key] || []).includes(v) || off.length >= 6) continue;
+    if ((sel[g.key] || []).includes(v) || (off.length >= 6 && !g.all)) continue;   // a shelf's sub-shelves are all shown (Home and hosting has 7)
     const n = countFor(cat, list, sel, g, v); if (!n) continue;
     off.push(`<button class="qchip" type="button" aria-pressed="false" data-f-toggle="${g.key}" data-v="${X.esc(v)}">${X.esc(label)} <span class="num">${n}</span></button>`);
   }

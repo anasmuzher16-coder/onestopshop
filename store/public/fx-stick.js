@@ -27,7 +27,7 @@ const io = window.IntersectionObserver && new IntersectionObserver(es => {
 }, { threshold: 0.35 });
 // held back from the first frame when it will stick on, so it never shows then jumps
 const watch = (t, animate) => { first.set(t, { animate }); if (animate) t.dataset.stick = "wait"; io.observe(t); };
-const isMisc = () => !!main.querySelector('.shophead[data-cat="misc"]');   // on misc the section entrance stamps the first screen
+const isMisc = () => !!main.querySelector('.shophead[data-cat="misc"],.shophead[data-cat="home"]');   // on misc the section entrance stamps the first screen
 let stuck = "";
 function scan() {
   if (!io) return; io.disconnect();

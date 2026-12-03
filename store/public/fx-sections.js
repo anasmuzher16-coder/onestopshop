@@ -1040,7 +1040,7 @@ ACT.charcoal = function ({ layer, K, P, pin, move }) {
 function piece(layer, go, host, cat) {
   if (!go) return;
   let hit = T0; const born = performance.now();
-  if (cat === "misc") { // the price gun: the one label on the page lands with a thump
+  if (cat === "misc" || cat === "home") { // the price gun: the one label on the page lands with a thump
     const s = host.querySelector(".sticker");
     if (s && arrivals) { // a first load has already shown the price: nothing already seen is hidden
       // where the page change carries this label across (app.js names it "tag") it lands at 500 and is pressed home; elsewhere it is new and is stamped on
@@ -1073,6 +1073,8 @@ function piece(layer, go, host, cat) {
   };
   if (img.complete && img.naturalWidth) start(false); else img.addEventListener("load", () => start(true), { once: true });
 }
+// Home and hosting (/shop/home, 2026-12-03) borrows the Misc act until its own is drawn (the price gun over the shelf)
+FX.home = FX.misc; ACT.home = ACT.misc;
 const PIECES = new Set(Object.keys(ACT));
 
 // One layer per page. A re-draw of the same page (add to cart, a quantity change) moves the live layer into the

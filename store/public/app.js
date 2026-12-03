@@ -6,6 +6,7 @@ import { visitSource } from "./source.js";   // where the visit came from, sent 
 import { shelfOf, ticked, hookahsListed, heroPicks, cutOut, byTurns, distinct } from "./picks.js";
 import * as find from "./find.js";
 import * as finder from "./search.js";
+import { subsOf } from "./shelves.js";
 import { shopBand, soonBand, openLine, nowInWindsor, h12, DAYS } from "./band.js";   // the section band, the same markup the Worker writes into the HTML
 
 // ---------- state (everything read from storage is validated) ----------
@@ -42,8 +43,6 @@ const SHELF = (l => [...l.filter(p => p.img), ...l.filter(p => !p.img)])(shelfOf
 const SHELVES = CATEGORIES.filter(c => SHELF.some(p => p.cat === c.id));
 const FAMILIES = new Map(); for (const p of PRODUCTS) if (p.family) { if (!FAMILIES.has(p.family)) FAMILIES.set(p.family, []); FAMILIES.get(p.family).push(p); }   // built once: every card used to filter the whole catalogue for its colours
 const familyOf = p => p ? [p] : [];   // owner, 2026-11-30: no colour switcher; every colour is its own listing, so a piece is its own family
-const GROUPS = [["full_size", "Full size"],   // the Kind filter (find-core.js HOOKAHS) uses these same names: change both together
- ["stem_set", "Stem only, no base"], ["compact_travel", "Compact and travel"], ["statement", "Statement pieces"]];
 const stemSet = p => !!(p && p.facts && p.facts.includes_base === false);
 // ---------- THE COLOUR SWITCHER: every catalogue colour, a radio group; a colour without its own photo says "Photo coming" ----------
 const catItem = p => !!(p && (p.family || p.acc));   // a catalogue item: an Ace hookah family, an Ace accessory (one card each), or one of the shop's own hoses (hose-...)
@@ -340,7 +339,7 @@ const band = (fx, tone, title, note = "") => `<section class="shophead shophead-
 // is drawn as a dashed empty slot on the coal, and the section's own drawn object (the one its band plays with) stands in it,
 // still. Beside it one claim, one sentence and the one action, the counter's phone; beside that, what is on the shelf now,
 // counted, as a ledger. No form: the shop answers the phone.
-const SOON_NOUN = { parts: "parts and care pieces", misc: "odds and ends", heat: "heat pieces", cologne: "colognes" };
+const SOON_NOUN = { parts: "bases and parts", home: "home and hosting pieces", heat: "heat management pieces", cologne: "colognes" };
 const shelfNow = c => { const l = SHELF.filter(p => p.cat === c.id), sale = l.filter(forSale).length; return [c, l.length, sale]; };
 // the drawings are the band's own (fx-objects.js, already fetched by the effects); a slot is filled once they are here
 let objs = null, slotN = 0;
@@ -459,13 +458,16 @@ function viewHome() {
 const listedFor = cat => cat === "hookahs" ? hookahsListed(SHELF.filter(p => p.cat === "hookahs")) : null;
 function shopGrid(cat) {
   const c = catById[cat] || null, list = c ? SHELF.filter(p => p.cat === c.id) : SHELF;
-  const byKind = l => GROUPS.map(([k, name]) => [name, l.filter(p => (p.facts.group || "full_size") === k)]).filter(g => g[1].length);
+  // a shelf with sub-shelves (public/shelves.js, Option A 2026-12-03) is walked sub-shelf by sub-shelf, each under its own head, in
+  // the shelf's order; inside each, the shelf's own order. An item with no sub-shelf yet (one the shop moved, or a new one) comes last.
+  // The heads are the chips' own labels (find-core.js SUB), so "Phunnel 35" on the chip is "Phunnel, 35 pieces" on the page.
+  const subs = subsOf(cat), bySub = l => [...subs.map(([k, name]) => [name, l.filter(p => p.sub === k)]), [subs.length ? "More from the shelf" : "", l.filter(p => !subs.some(([k]) => k === p.sub))]].filter(g => g[1].length);
   const shown = cat === "hookahs" ? hookahsListed(list) : null;
-  const tiers = shown ? [["", "", byKind(shown)]].filter(t => t[2].length) : null;
-  const groups = tiers ? null : cat === "hookahs" ? [...Object.keys(SERIES).map(k => [k, list.filter(p => seriesOf(p) === k)]), ["More from the shelf", list.filter(p => !seriesOf(p) && !p.dark)], ["One of one", list.filter(p => p.dark)]].filter(g => g[1].length) : [["", list]];
+  const tiers = shown ? [["", "", bySub(shown)]].filter(t => t[2].length) : null;
+  const groups = tiers ? null : subs.length ? bySub(list) : [["", list]];
   const range = items => { const pr = items.filter(forSale).map(x => x.price); return pr.length === items.length && pr.length ? `, ${whole(Math.min(...pr))} to ${whole(Math.max(...pr))}` : ""; };
   return `${tiers ? tiers.map(([, , gs]) => `<section class="tier">
-    <div class="grid grid--shop">${gs.map(([name, items]) => `<h2 class="series">${name} <span class="num">${items.length} ${items.length === 1 ? "hookah" : "hookahs"}</span></h2>` + items.map(card).join("")).join("")}</div></section>`).join("")
+    <div class="grid grid--shop">${gs.map(([name, items]) => (name ? `<h2 class="series">${name} <span class="num">${items.length} ${items.length === 1 ? "hookah" : "hookahs"}</span></h2>` : "") + items.map(card).join("")).join("")}</div></section>`).join("")
   : `<div class="grid grid--shop">${groups.map(([name, items]) => (name ? `<h2 class="series" data-tone="${SERIES[name] || ""}">${name} <span class="num">${items.length} pieces${range(items)}</span></h2>` : "") + items.map(card).join("")).join("")}</div>`}`;
 }
 // The band (band.js): the Worker writes the same markup into the HTML, so a cold load paints it before this script runs
@@ -473,7 +475,7 @@ function viewShop(cat) {
   const c = catById[cat] || null, list = c ? SHELF.filter(p => p.cat === c.id) : SHELF;
   const empty = !!c && !list.length, f = c && !empty && find.findShop(c.id);   // section filters (find.js); null when a section has nothing to filter by
   return `${shopBand(c, list)}
-  <nav class="chips" aria-label="Categories"><a href="/shop" ${!c ? 'aria-current="page"' : ""}>All</a>${SHELVES.map(x => `<a href="/shop/${x.id}" ${c && c.id === x.id ? 'aria-current="page"' : ""}>${x.name}</a>`).join("")}</nav>
+  <nav class="chips" aria-label="Categories"><a href="/shop" ${!c ? 'aria-current="page"' : ""}>All</a>${SHELVES.map(x => `<a href="/shop/${x.id}" ${c && c.id === x.id ? 'aria-current="page"' : ""}>${x.short || x.name}</a>`).join("")}</nav>
   ${empty ? soonSection(c) : f ? f.html(() => shopGrid(cat)) : shopGrid(cat)}`;
 }
 
@@ -887,7 +889,7 @@ function syncChrome() {
   const prod = base && base.family && asked && asked.family === base.family ? asked : base;   // the dock buys the colour shown
   const here = (on, exact = on) => on ? `aria-current="${exact ? "page" : "true"}"` : "";   // the page itself, or the section a product belongs to
   // Gifts is gone from the menu (owner, 2026-11-26: "it just adds clutter")
-  $("[data-nav]").innerHTML = `<a href="/shop" ${here(h === "#/shop")}>Everything</a>` + SHELVES.map(c => `<a href="/shop/${c.id}" ${here(h === "#/shop/" + c.id || prod?.cat === c.id, h === "#/shop/" + c.id)}>${c.name}</a>`).join("") + `<a href="/set" ${here(h === "#/set")}>Build a set</a><a href="/search" ${here(h === "#/search")}>Search</a>`
+  $("[data-nav]").innerHTML = `<a href="/shop" ${here(h === "#/shop")}>Everything</a>` + SHELVES.map(c => `<a href="/shop/${c.id}" ${here(h === "#/shop/" + c.id || prod?.cat === c.id, h === "#/shop/" + c.id)}>${c.short || c.name}</a>`).join("") + `<a href="/set" ${here(h === "#/set")}>Build a set</a><a href="/search" ${here(h === "#/search")}>Search</a>`
     + `<details class="top__more" hidden><summary>More</summary><div class="top__menu"></div></details>`;
   fitNav();
   const topCart = $(".top__cart"); if (h === "#/cart") topCart.setAttribute("aria-current", "page"); else topCart.removeAttribute("aria-current");

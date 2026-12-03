@@ -2,6 +2,7 @@
 // address, and counting. Every option is a fact the catalogue holds; an item without the fact never matches it.
 // Used by find.js (the page) and tools/test-find.mjs (node).
 
+import { subsOf } from "./shelves.js";
 const low = s => String(s ?? "").toLowerCase();
 const F = p => p.facts || {};
 const D = p => p.details || {};
@@ -48,17 +49,19 @@ const CHARCOAL = [
   { key: "brand", label: "Brand", of: p => brandOf(p) && slug(brandOf(p)), opts: "dyn", fmt: (v, list) => brandOf(list.find(p => slug(brandOf(p)) === v)) || v, top: 8 },
 ];
 const HEAT = [
-  { key: "type", label: "What you are buying", of: p => heatKind(p) === "foil" ? "foil" : "piece", opts: [["foil", "Foil"], ["piece", "Heat management"]], quick: true },
+  // the coal tools (tongs, burners, holders: sub-shelf "tools", public/shelves.js) are their own choice since 2026-12-03; "piece" keeps its address
+  { key: "type", label: "What you are buying", of: p => heatKind(p) === "foil" ? "foil" : p.sub === "tools" ? "tools" : "piece", opts: [["foil", "Foil"], ["piece", "Heat managers"], ["tools", "Coal tools"]], quick: true },
   { key: "foil", label: "Foil size", of: foilSize, opts: [["55in", "Standard, 5.5 in"], ["7in", "Large, 7 in"], ["15cm", "Wide, 15 cm"]], note: l => cover(l.filter(p => heatKind(p) === "foil"), foilSize, "Sizes listed") },
   { key: "mic", label: "Foil thickness", of: p => micOf(p) && String(micOf(p)), opts: "dyn", fmt: v => v + " micron" },
   { key: "brand", label: "Brand", of: p => brandOf(p) && slug(brandOf(p)), opts: "dyn", fmt: (v, list) => brandOf(list.find(p => slug(brandOf(p)) === v)) || v, top: 8 },
 ];
-const HOOKAHS = [
-  // the same names as the section's kind heads (app.js GROUPS): one name for each kind, change both together (design review, 2026-11-27).
-  // A label's words are also search's "Jump to" words (search-core.js jumps): "Stem sets" would send "hookah set" to hookahs with
-  // no base, so that kind keeps its plain name; the third item is an older word a kind still answers to.
-  { key: "kind", label: "Kind", of: kindOf, opts: [["full", "Full size"], ["small", "Compact and travel"], ["show", "Statement pieces", ["display"]], ["stem", "Stem only, no base"]], quick: true },
-];
+// The sub-shelves (Option A, 2026-12-03, public/shelves.js): one chip each, in the shelf's own order, only those this site holds
+// (theonestopshop.ca shows priced items only, so a sub-shelf with nothing priced has no chip there). The label is also the head the
+// section page draws over that sub-shelf (app.js shopGrid) and a search "Jump to" word, so the three never disagree.
+// Hookahs' sub-shelves replace the old Kind filter (Full size, Compact and travel...): two filters that disagree confuse (design lead).
+const SUB = cat => ({ key: "sub", label: "Shelf", of: p => p.sub || null, quick: true, all: true,
+  opts: list => subsOf(cat).filter(([v]) => list.some(p => p.sub === v)) });
+const HOOKAHS = [SUB("hookahs")];
 // shisha: the flavour family is read from the flavour's own name, with this word list and nothing else
 const FLAVOUR = [["mint", /mint|ice|menthol/], ["sweet", /gummy|vanilla|gum\b|love|cane|pa+n\b|candy|cinnamon/], ["fruit", /apple|berr|peach|fruit|strawberr|guava|pineapple|melon|honeydew|cherry|grape|mango|lemon|orange|passion|tutti|watermelon|margarita/]];
 export function flavourOf(p) {
@@ -71,7 +74,7 @@ const SHISHA = [
   { key: "brand", label: "Brand", of: p => brandOf(p) && slug(brandOf(p)), opts: "dyn", fmt: (v, list) => brandOf(list.find(p => slug(brandOf(p)) === v)) || v },
 ];
 export const SORTS = { charcoal: [["", "As on the shelf"], ["price", "Price, low first"], ["piece", "Price per piece"], ["most", "Most pieces"]], hookahs: [["", "As on the shelf"], ["price", "Price, low first"]] };
-export const GROUPS = { charcoal: CHARCOAL, heat: HEAT, hookahs: HOOKAHS, shisha: SHISHA };
+export const GROUPS = { charcoal: CHARCOAL, heat: HEAT, hookahs: HOOKAHS, shisha: SHISHA, bowls: [SUB("bowls")], hoses: [SUB("hoses")], parts: [SUB("parts")], home: [SUB("home")] };
 export const DEFAULT_SORTS = [["", "As on the shelf"], ["price", "Price, low first"]];
 const MIN_ITEMS = 12;   // a smaller section gets Sort only
 const G_CACHE = new WeakMap(), FAM_CACHE = new WeakMap();   // a list is read once: counting runs every option against every item
@@ -103,6 +106,7 @@ export const activeCount = sel => Object.entries(sel).filter(([k, v]) => k !== "
 
 // ---------- options, filtering and counting ----------
 export function optionsOf(g, list) {
+  if (typeof g.opts === "function") return g.opts(list);
   if (g.opts !== "dyn") return g.opts;
   const seen = new Map(); for (const p of list) { const v = g.of(p); if (v != null) seen.set(v, (seen.get(v) || 0) + 1); }
   let vals = [...seen.keys()];

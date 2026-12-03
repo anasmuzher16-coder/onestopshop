@@ -116,6 +116,8 @@ export const SEED_FILES = [
   "catalog/live/photos-w1-2026-12-03.sql",       // run twice: proves it is safe twice
   "catalog/live/batch5b-2026-12-03.sql",         // owner's answers on batch 5: the decorative sword listed (OSS-170081, Price TBD); OSS-170013 sized 31 L, 38 cm from its model code
   "catalog/live/batch5b-2026-12-03.sql",         // run twice: proves it is safe twice
+  "catalog/live/photo-ok-2026-12-03.sql",        // photo approval baseline (migration 0014): what was priced before 2026-12-03's price entry stays on theonestopshop.ca
+  "catalog/live/photo-ok-2026-12-03.sql",        // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 

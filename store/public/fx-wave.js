@@ -224,7 +224,7 @@ function sectionOf(path) {
   const [a = "", b] = path.split(/[?#]/)[0].replace(/^\/+|\/+$/g, "").split("/");
   // (The gifts/set/shipping/search/cart line below once sat after a comment on this line, which commented it out: those
   // pages lost their waves. Keep it on its own line.) Shisha has its own wave since 2026-11-26.
-  if (!a) return "home"; if (a === "shop") return !b ? "all" : CATS.has(b) ? b : "missing";
+  if (!a) return "home"; if (a === "shop") return !b ? "all" : b === "home" ? "misc" : CATS.has(b) ? b : "missing";   // Home and hosting (2026-12-03) rides the Misc wave; "home" is the home page's
   if (a === "gifts" || a === "set" || a === "shipping" || a === "search" || a === "cart") return a;
   if (a === "p") return "piece"; return a === "checkout" || a === "order" || a === "terms" || a === "privacy" ? "quiet" : "missing";
 }

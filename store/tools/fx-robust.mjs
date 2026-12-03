@@ -141,7 +141,7 @@ const p = await open();
 await load(p, "");
 const shop = await p.evaluate(async () => { const m = await import("/api/catalog-module"); return { cats: m.CATEGORIES.map(c => c.id), prods: m.PRODUCTS.map(x => ({ sku: x.sku, cat: x.cat, photo: !!(x.dark || x.photo), img: !!x.img })) }; });
 const only = (process.env.ONLY || "").split(",").filter(Boolean);
-const SECS = ["hookahs", "shisha", "bases", "bowls", "heat", "charcoal", "hoses", "parts", "cologne", "misc"].filter(c => shop.cats.includes(c) && (!only.length || only.includes(c)));
+const SECS = ["hookahs", "shisha", "bases", "bowls", "heat", "charcoal", "hoses", "parts", "cologne", "misc", "home"].filter(c => shop.cats.includes(c) && (!only.length || only.includes(c)));
 const CANVAS = new Set([]), LONG = new Set(["hookahs", "hoses"]), SMOKY = new Set(["hookahs"]);
 // a piece with a drawn-on-tile photo (the act plays on it); since the samples came off (2026-11-24) some sections hold items with no photo yet
 const pick = c => shop.prods.find(x => x.cat === c && !x.photo && x.img) || shop.prods.find(x => x.cat === c && !x.photo) || shop.prods.find(x => x.cat === c);
@@ -153,7 +153,7 @@ for (const c of SECS) {
   t(c + ": the layer appears on a direct load", await ready(p));
   let q = await probe(p);
   t(c + ": one layer and one object on a direct load", q.layers === 1 && q.allLayers === 1 && q.objs === 1 && q.objW >= 44, J(q));
-  if (c === "misc" && shop.prods.some(x => x.cat === "misc")) t("misc: a direct load never hides a price already on screen", (await lowest(p, ".grid .card .sticker", 1200)) === 1);
+  if ((c === "misc" || c === "home") && shop.prods.some(x => x.cat === c)) t("misc: a direct load never hides a price already on screen", (await lowest(p, ".grid .card .sticker", 1200)) === 1);
   // a section with no stock online (2026-11-24): the band still plays its act over the coming-soon state, which is on the page
   if (!shop.prods.some(x => x.cat === c)) t(c + ": with no stock online the coming-soon state is on the page", await p.locator(".soon .soon__slot").count() === 1);
 
@@ -208,7 +208,7 @@ for (const c of SECS) {
   for (let i = 0; i < 5; i++) {
     if (i === 4) t(c + ": the band comes to rest before the fifth tap", await p.waitForFunction(() => { const l = document.querySelector(".shophead[data-cat] > .fx"); return !l || !l.querySelector("canvas") && l.getAnimations({ subtree: true }).every(a => a.playState !== "running" && !a.pending); }, null, { timeout: 4000 }).then(() => true, () => false));
     await band.click({ position: { x: 8, y: 8 } });
-    if (i === 2 && c === "misc") { await wait(p, 200); t("misc: a tap never hides a price already on screen", (await probe(p)).hidden === 0); await wait(p, 700); }
+    if (i === 2 && (c === "misc" || c === "home")) { await wait(p, 200); t("misc: a tap never hides a price already on screen", (await probe(p)).hidden === 0); await wait(p, 700); }
     else if (i < 4) await wait(p, 900);
   }
   await wait(p, 500); q = await probe(p);
@@ -224,7 +224,7 @@ for (const c of SECS) {
 for (const c of shop.cats) {
   const pr = pick(c); if (!pr) { skip(c + " product page", "no product in this category"); continue; }
   const wants = c === "hookahs" ? 0 : 1, smoky = SMOKY.has(c) && !pr.photo;
-  if (c === "misc") { // the label has been on screen since first paint; the effects arrive after the load event
+  if (c === "misc" || c === "home") { // the label (Home and hosting borrows the Misc act, 2026-12-03) has been on screen since first paint; the effects arrive after the load event
     await p.goto(base + "p/" + pr.sku, { waitUntil: "load" });
     t("misc product: a direct load never hides the price already on screen", (await lowest(p, "[data-stage] .sticker", 1800)) === 1);
   } else await load(p, "p/" + pr.sku);
@@ -331,13 +331,13 @@ if (SECS.includes("hookahs")) {
     await r.locator(".shophead[data-cat]").click({ position: { x: 8, y: 8 } }); await wait(r, 300); q = await probe(r);
     t(c + ": reduced motion ignores the tap", q.sameLayer && q.running === 0 && q.fxCanvas === 0, J(q));
   }
-  if (SECS.includes("misc")) { // an in-site arrival is where the price gun would fire
-    await nav(r, "/"); await wait(r, 300); await nav(r, "/shop/misc"); await wait(r, 200); let q = await probe(r);
-    const miscStock = shop.prods.some(x => x.cat === "misc");   // no stock online since 2026-11-24: then no price to show, and the coming-soon state stands in
-    t("misc: reduced motion shows every price on arrival", q.hidden === 0 && (miscStock ? q.stickers > 0 : await r.locator(".soon .soon__slot").count() === 1), J(q));
-    await wait(r, 1300); q = await probe(r); t("misc: reduced motion, nothing running after arrival", q.running === 0 && q.fxCanvas === 0, J(q));
+  for (const gun of ["misc", "home"].filter(x => SECS.includes(x))) { // an in-site arrival is where the price gun would fire
+    await nav(r, "/"); await wait(r, 300); await nav(r, "/shop/" + gun); await wait(r, 200); let q = await probe(r);
+    const miscStock = shop.prods.some(x => x.cat === gun);   // no stock online since 2026-11-24: then no price to show, and the coming-soon state stands in
+    t(gun + ": reduced motion shows every price on arrival", q.hidden === 0 && (miscStock ? q.stickers > 0 : await r.locator(".soon .soon__slot").count() === 1), J(q));
+    await wait(r, 1300); q = await probe(r); t(gun + ": reduced motion, nothing running after arrival", q.running === 0 && q.fxCanvas === 0, J(q));
   }
-  for (const c of ["hookahs", "cologne", "misc"].filter(x => shop.cats.includes(x))) {
+  for (const c of ["hookahs", "cologne", "misc", "home"].filter(x => shop.cats.includes(x))) {
     const pr = pick(c); if (!pr) continue;
     await load(r, "p/" + pr.sku); await wait(r, 1500); const q = await probe(r);
     t(`${c} product: reduced motion, nothing running, no canvas, price showing`, q.running === 0 && q.fxCanvas === 0 && q.hidden === 0, J(q));

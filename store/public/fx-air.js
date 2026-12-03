@@ -11,7 +11,7 @@
 import { waved, afterSwap } from "./route.js";
 import { makeAir } from "./air-core.js";
 const RM = matchMedia("(prefers-reduced-motion: reduce)"), KEY = "oss:air:", root = document.documentElement;
-const CATS = new Set(["bases", "bowls", "heat", "charcoal", "hoses", "parts", "misc"]);
+const CATS = new Set(["bases", "bowls", "heat", "charcoal", "hoses", "parts", "misc", "home"]);
 function which() {
   if (document.querySelector('.shophead[data-cat="hookahs"],.shophead[data-cat="cologne"],.pdp[data-cat="hookahs"],.pdp[data-cat="cologne"]')) return null;   // fx-pour.js has these
   const c = document.querySelector(".shophead[data-cat],.pdp[data-cat]")?.dataset.cat; if (CATS.has(c)) return c;
