@@ -74,11 +74,13 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     const card = c.kind + ":" + (c.order ? c.order.id : c.kind === "run" ? d.run[0].id : "");
     main.innerHTML = shell(view.body, view.dock);
     if (card === st.lastCard) main.querySelectorAll("[data-enter]").forEach(e => e.removeAttribute("data-enter"));
-    st.lastCard = card; fitBar(); paintClock();
+    st.lastCard = card; fitBar(); watchBar(); paintClock();
   }
   // the fixed bottom panel's height, so the page and the Undo strip always clear it
   const fitBar = () => { const bar = main.querySelector("[data-appbar]"); if (bar) document.documentElement.style.setProperty("--appbar-h", bar.offsetHeight + "px"); };
   addEventListener("resize", fitBar);
+  const barObs = typeof ResizeObserver === "function" ? new ResizeObserver(fitBar) : null;
+  const watchBar = () => { const bar = main.querySelector("[data-appbar]"); if (barObs && bar) { barObs.disconnect(); barObs.observe(bar); } };
   const shell = (body, dock) => `<div class="app" data-app>
     <div class="app__top"><a class="app__mark" href="/admin">ONE STOP <b>SHOP</b></a><span class="app__clock num" data-clock></span></div>
     ${body}
@@ -102,7 +104,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
   function sendView(o) {
     const picking = st.picking && st.picking.id === o.id ? st.picking : null, n = st.cur.n;
     const missingNow = o.lines.filter(l => l.missing).map(l => l.sku);
-    const head = picking ? ["What's not there?", "Tap each one that's missing."] : o.any_missing ? ["Something's missing.", "The shop couldn't find everything."] : [n > 1 ? `${n} orders to send.` : "One order to send.", o.set_aside ? `${o.set_aside_by || "The shop"} set it aside.` : o.look_asked_at ? `You asked the shop to look at ${time(o.look_asked_at)}.` : "Nobody has looked at the shelf yet."];
+    const head = picking ? ["What’s not there?", "Tap each one that's missing."] : o.any_missing ? ["Something’s missing.", "The shop couldn’t find everything."] : [n > 1 ? `${n} orders to send.` : "One order to send.", o.set_aside ? `${o.set_aside_by || "The shop"} set it aside.` : o.look_asked_at ? `You asked the shop to look at ${time(o.look_asked_at)}.` : "Nobody has looked at the shelf yet."];
     const body = `<header class="app__head"><h1 class="app__h">${esc(head[0])}</h1><p class="app__sub">${esc(head[1])}</p></header>
       <article class="slip" data-enter data-slip="${esc(o.id)}"><p class="slip__meta">${metaOf(o)}</p><h2 class="slip__name">${esc(o.name)}</h2><p class="slip__where">${esc(whereOf(o))}</p>
         <ul class="slip__lines">${o.lines.map(l => lineHtml(o, l, picking ? "pick" : "show")).join("")}</ul>
@@ -131,11 +133,11 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     const d = st.data, n = d.money.length;
     const rows = d.money.map(o => `<li data-row="${esc(o.id)}"><span><span class="ledger__who">${esc(o.first)}</span><span class="ledger__sub num">${esc(o.id)}${o.paid_cents ? ` &middot; ${money(o.paid_cents)} in so far` : ""}</span></span><span class="ledger__amt num">${money(o.owed_cents)}</span>
       ${st.lessFor === o.id ? `<form class="ledger__less" data-less="${esc(o.id)}"><input class="input num" name="amt" inputmode="decimal" placeholder="Amount that came in" aria-label="Amount that came in for ${esc(o.first)}" required><button class="tap tap--bone tap--sm" type="submit">Save</button></form>`
-        : `<span class="ledger__acts"><button class="tap tap--bone tap--sm" type="button" data-a="money" data-id="${esc(o.id)}">It's in</button><button class="slip__alt" type="button" data-a="less" data-id="${esc(o.id)}">Less came in</button></span>`}</li>`).join("");
+        : `<span class="ledger__acts"><button class="tap tap--yes tap--sm" type="button" data-a="money" data-id="${esc(o.id)}">It’s in</button><button class="slip__alt" type="button" data-a="less" data-id="${esc(o.id)}">Less came in</button></span>`}</li>`).join("");
     const back = d.refunds.map(o => `<li><span><span class="ledger__who">Send back to ${esc(o.first)}</span><span class="ledger__sub num">${esc(o.id)} was cancelled</span></span><span class="ledger__amt num">${money(o.refund_owed_cents)}</span>
       <span class="ledger__acts"><button class="tap tap--bone tap--sm" type="button" data-a="refund-sent" data-id="${esc(o.id)}">Sent it back</button></span></li>`).join("");
     const body = `<header class="app__head"><h1 class="app__h">${n ? "Is the money in?" : "Money to send back."}</h1><p class="app__sub">${n ? "Open your bank app. Tap each e-transfer that landed." : "Send it from your bank app, then tick it here."}</p></header>
-      ${n ? `<article class="slip" data-enter><p class="slip__meta">${n} e-transfer${n === 1 ? "" : "s"} due</p><ul class="ledger">${rows}</ul></article>` : ""}
+      ${n ? `<article class="slip" data-enter><p class="slip__meta">Match the order code in the e-transfer message</p><ul class="ledger">${rows}</ul></article>` : ""}
       ${back ? `<article class="slip"><p class="slip__meta">Refunds owed</p><ul class="ledger">${back}</ul></article>` : ""}`;
     return { body, dock: null };
   }
@@ -146,7 +148,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     const say = unpaidEt ? `Not paid. Collect ${money(s.collect_cents)} cash, or don't hand it over.` : cash ? `Collect ${money(s.collect_cents)} cash.` : "Paid. Nothing to collect.";
     const maps = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([s.street, s.city, s.postal].filter(Boolean).join(", "));
     const body = `<header class="app__head"><h1 class="app__h">${d.run.length > 1 ? `${d.run.length} stops today.` : "One stop today."}</h1><p class="app__sub">In postal-code order. ${esc(d.window)}.</p></header>
-      <article class="slip" data-enter data-stop="${esc(s.id)}"><p class="slip__meta">Stop 1 of ${d.run.length} &middot; ${esc(s.id)} &middot; ${s.units} item${s.units === 1 ? "" : "s"}${s.handover_fail ? ` &middot; last time: ${esc(words[s.handover_fail] || "")}` : ""}</p>
+      <article class="slip" data-enter data-stop="${esc(s.id)}"><p class="slip__meta">Stop 1 of ${d.run.length} &middot; ${s.units} item${s.units === 1 ? "" : "s"}${s.handover_fail ? ` &middot; last time: ${esc(words[s.handover_fail] || "")}` : ""}</p>
         <h2 class="slip__name">${esc(s.name)}</h2><p class="slip__where">${esc([s.street, s.city, s.postal].filter(Boolean).join(", "))}</p>
         <p class="slip__total"><span>${esc(say)}</span><span class="num">${cash ? money(s.collect_cents) : ""}</span></p>
         <div class="callrow">${s.phone ? `<a class="tap tap--line tap--sm" href="tel:${esc(String(s.phone).replace(/[^\d+]/g, ""))}">Call</a>` : ""}<a class="tap tap--line tap--sm" href="${esc(maps)}" target="_blank" rel="noopener">Maps</a></div>

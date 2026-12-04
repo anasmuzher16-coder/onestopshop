@@ -46,6 +46,7 @@ for (const [engine, device] of [["chromium", { viewport: { width: 390, height: 8
     t(`${tag} the card has Send it, Ask the shop to look, Something's missing`, await p.locator('[data-a="send"]').count() === 1 && await p.locator('[data-a="ask"]').count() === 1 && await p.locator('[data-a="missing"]').count() === 1);
     t(`${tag} no sideways scroll`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     { const h = await p.locator('[data-a="send"]').evaluate(e => e.getBoundingClientRect().height); t(`${tag} the yes is thumb-sized`, h >= 56, String(h)); }
+    t(`${tag} the answers and Sold one sit fully on screen`, await p.evaluate(() => { const r = document.querySelector("[data-appbar]").getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.top > innerHeight * 0.5; }), await p.evaluate(() => JSON.stringify([document.querySelector("[data-appbar]").getBoundingClientRect().bottom, innerHeight])));
     await shot(p, `${engine}-01-order`);
     if (engine === "webkit") { await p.click('[data-a="missing"]'); await p.waitForSelector("[data-pick]"); await p.locator("[data-pick]").first().evaluate(e => e.scrollIntoView({ block: "center" })); await p.click("[data-pick]", { timeout: 8000 }); await shot(p, "02-something-missing"); await p.goto(B + "/admin?o=" + id, { waitUntil: "networkidle" }); await p.waitForSelector(`[data-slip="${id}"]`); }
     // tap 1: Send it
