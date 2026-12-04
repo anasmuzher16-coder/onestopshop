@@ -465,10 +465,10 @@ function shopGrid(cat) {
   const shown = cat === "hookahs" ? hookahsListed(list) : null;
   const tiers = shown ? [["", "", bySub(shown)]].filter(t => t[2].length) : null;
   const groups = tiers ? null : subs.length ? bySub(list) : [["", list]];
-  const range = items => { const pr = items.filter(forSale).map(x => x.price); return pr.length === items.length && pr.length ? `, ${whole(Math.min(...pr))} to ${whole(Math.max(...pr))}` : ""; };
+  const range = items => { const pr = items.filter(forSale).map(x => x.price); if (pr.length !== items.length || !pr.length) return ""; const lo = Math.min(...pr), hi = Math.max(...pr), f = pr.some(x => Math.round(x * 100) % 100) ? x => "$" + NF_CENTS.format(x) : whole; return lo === hi ? `, ${f(lo)}` : `, ${f(lo)} to ${f(hi)}`; };
   return `${tiers ? tiers.map(([, , gs]) => `<section class="tier">
     <div class="grid grid--shop">${gs.map(([name, items]) => (name ? `<h2 class="series">${name} <span class="num">${items.length} ${items.length === 1 ? "hookah" : "hookahs"}</span></h2>` : "") + items.map(card).join("")).join("")}</div></section>`).join("")
-  : `<div class="grid grid--shop">${groups.map(([name, items]) => (name ? `<h2 class="series" data-tone="${SERIES[name] || ""}">${name} <span class="num">${items.length} pieces${range(items)}</span></h2>` : "") + items.map(card).join("")).join("")}</div>`}`;
+  : `<div class="grid grid--shop">${groups.map(([name, items]) => (name ? `<h2 class="series" data-tone="${SERIES[name] || ""}">${name} <span class="num">${items.length} ${items.length === 1 ? "piece" : "pieces"}${range(items)}</span></h2>` : "") + items.map(card).join("")).join("")}</div>`}`;
 }
 // The band (band.js): the Worker writes the same markup into the HTML, so a cold load paints it before this script runs
 function viewShop(cat) {
