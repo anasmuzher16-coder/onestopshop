@@ -15,6 +15,8 @@ import { orderLoyalty, orderLoyaltyStatements } from "./loyalty.js";
 import { cleanSource } from "./source.js";
 import { nameOk, phoneOk, callable, ORDER_CAPS, PICKUP_CAPS, SHOP_BRAKE_PER_MIN, orderLimits, orderWho, orderAttempt, pickupRequestHours, statusToken, READY_HOLD_DAYS } from "./guard.js";
 import { mailReady } from "./email.js";
+import { deliveryWays, newRequestAlerts, local as shopLocal, dayWords } from "./shopapp.js";
+import { flushAlerts } from "./alerts.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 const text = (v, max) => typeof v === "string" && v.trim().length > 0 && v.trim().length <= max ? v.trim() : null;
@@ -85,7 +87,7 @@ async function replay(env, origin, row) {
   return json({ ok: true, replayed: true, pay, order: { id: row.id, method: row.method, name: row.name, email: row.email, ...(await follow(env, row.id, row.phone)), ...(row.pay_status === "pay_at_pickup" ? { request: true } : {}), service: row.ship_service, province: row.tax_province, subtotal_cents: row.subtotal_cents, reward_cents: row.reward_cents || 0, shipping_cents: row.shipping_cents, tax_cents: row.tax_cents, total_cents: row.total_cents,
     tax_label: rates.taxLabel(row.tax_province), days: q.days ?? null, eta: q.eta ?? null, address: row.method === "ship" ? { line1: a.line1, city: a.city, province: a.province, postal: a.postal } : null, items } });
 }
-const payOut = row => ({ method: row.pay_method, status: row.pay_status, ...(row.pay_status === "awaiting" && row.pay_url ? { url: row.pay_url, session: row.pay_session } : {}), ...(row.pay_session ? { session: row.pay_session } : {}) });
+const payOut = row => ({ method: row.pay_choice || row.pay_method, status: row.pay_status, ...(row.pay_status === "awaiting" && row.pay_url ? { url: row.pay_url, session: row.pay_session } : {}), ...(row.pay_session ? { session: row.pay_session } : {}) });
 // How the shop tells this customer the order is ready, by the one mail switch (email.js mailReady): "email" when the mail service is
 // connected, "call" while it is not (nothing is emailed, so the shop calls or texts the phone). The status link lets the customer
 // look the order up again without signing in (orderStatus below).
@@ -102,14 +104,17 @@ export async function orderStatus(request, env, url) {
   const id = url.searchParams.get("id") || "", k = url.searchParams.get("k") || "";
   const nope = () => json({ error: "We cannot find that order. Check the link, or call the counter at 519-255-2222 with your order number." }, 404);
   if (!/^W[A-Z0-9]{6}$/.test(id) || !/^[a-f0-9]{32}$/.test(k) || !sameText(await statusToken(env, id), k)) return nope();
-  const db = env.DB, o = await db.prepare("SELECT id, name, status, method, pay_method, pay_status, ship_service, total_cents, ready_at, updated_at FROM orders WHERE id = ?").bind(id).first();
+  const db = env.DB, o = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(id).first();
   if (!o) return nope();
   const items = (await db.prepare("SELECT sku, name, qty FROM order_items WHERE order_id = ? ORDER BY sku").bind(id).all()).results;   // the item code tells look-alike listings apart
   const closed = ["cancelled", "refunded"].includes(o.status) || ["expired", "failed"].includes(o.pay_status);
-  const status = closed ? "cancelled" : o.status === "pending" ? (o.pay_status === "pay_at_pickup" ? "requested" : "payment") : o.status === "paid" || o.status === "packed" ? "preparing" : o.status;   // ready, shipped, collected
+  const status0 = closed ? "cancelled" : o.status === "pending" ? (o.pay_status === "pay_at_pickup" ? "requested" : "payment") : o.status === "paid" || o.status === "packed" ? "preparing" : o.status;   // ready, shipped, collected
+  // a local delivery paid by e-transfer or cash (migration 0015): sent by the shop = confirmed, handed over = delivered
+  const choice = o.pay_choice || null, status = choice ? (status0 === "ready" ? "confirmed" : status0 === "collected" ? "delivered" : status0) : status0;
   const readyAt = o.status === "ready" ? Date.parse(String(o.ready_at || o.updated_at).replace(/Z?$/, "Z")) : NaN;
   return json({ ok: true, order: { id: o.id, first: String(o.name || "").split(" ")[0], status, method: o.method, local: o.ship_service === "Local delivery", pay_at_counter: o.pay_method === "at_pickup", notify: mailReady(env) ? "email" : "call",
-    ...(Number.isInteger(o.total_cents) ? { total_cents: o.total_cents } : {}), ...(Number.isFinite(readyAt) ? { held_until: new Date(readyAt + READY_HOLD_DAYS * 864e5).toISOString() } : {}), items } });
+    ...(Number.isInteger(o.total_cents) ? { total_cents: o.total_cents } : {}), ...(Number.isFinite(readyAt) && !choice ? { held_until: new Date(readyAt + READY_HOLD_DAYS * 864e5).toISOString() } : {}),
+    ...(choice ? { pay_choice: choice, paid: o.paid_cents >= o.total_cents, ...(o.deliver_on && status === "confirmed" ? { deliver_words: dayWords(o.deliver_on, shopLocal(new Date()).date) } : {}) } : {}), items } });
 }
 
 export async function placeOrder(request, env, url) {
@@ -126,8 +131,13 @@ export async function placeOrder(request, env, url) {
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: "That email address does not look right.", field: "email" }, 400);
   const method = body.method === "pickup" ? "pickup" : body.method === "ship" ? "ship" : null;
   if (!method) return json({ error: "Choose shipping or pickup." }, 400);
-  const pay = body.pay === undefined || body.pay === "card" ? "card" : body.pay === "at_pickup" ? "at_pickup" : null;
+  const pay = body.pay === undefined || body.pay === "card" ? "card" : ["at_pickup", "etransfer", "cash"].includes(body.pay) ? body.pay : null;
   if (!pay) return json({ error: "Choose how to pay." }, 400);
+  // Local delivery paid by e-transfer before delivery or cash at the door: a REQUEST like a counter pickup (nothing taken, nothing
+  // paid), open only while the owner has delivery requests switched on (src/shopapp.js deliveryWays); e-transfer only once its email is set.
+  const deliv = pay === "etransfer" || pay === "cash", ways = deliv ? await deliveryWays(env, true) : null;
+  if (deliv && (!ways.on || !ways[pay])) return json({ error: ways.on ? "E-transfer is not set up yet. Choose cash at the door." : "Delivery orders are not open yet. Choose pickup, or call the counter at 519-255-2222.", field: "pay" }, 400);
+  if (deliv && (method !== "ship" || body.service !== "local")) return json({ error: "E-transfer and cash at the door are for our own local delivery. Choose local delivery, or pickup.", field: "pay" }, 400);
   if (pay === "at_pickup" && method !== "pickup") return json({ error: cardReady(env) ? "Paying at the counter is for pickup orders. Pay by card for delivery." : "Paying at the counter is for pickup orders. Delivery opens once we take card payment online.", field: "pay" }, 400);
   // While the shop's mail is not connected (email.js mailReady), no receipt or "ready" email can reach anyone, so a pickup request
   // needs a phone: the shop calls or texts it when the order is on the shelf (2026-11-27). With mail on, the phone stays optional.
@@ -135,8 +145,8 @@ export async function placeOrder(request, env, url) {
   if (!Array.isArray(body.lines) || !body.lines.length) return json({ error: "Your cart is empty." }, 400);
   // caps no real counter order reaches (src/guard.js ORDER_CAPS): a bigger order is a phone call. An unpaid pickup (paid at the
   // counter) holds no stock, but each one is staff time at the shelf, so it has the lower PICKUP_CAPS; a card order keeps ORDER_CAPS.
-  const CAPS = pay === "at_pickup" ? PICKUP_CAPS : ORDER_CAPS;
-  const tooBig = json({ error: pay === "at_pickup" ? `Pickup orders paid at the counter take up to ${CAPS.units} items, ${CAPS.perLine} of any one item. For more, call the counter at 519-255-2222.` : `Online orders take up to ${CAPS.units} items, ${CAPS.perLine} of any one item. For a bigger order, call the counter at 519-255-2222.`, too_big: true, per_item: CAPS.perLine, units: CAPS.units }, 400);
+  const CAPS = pay === "at_pickup" || deliv ? PICKUP_CAPS : ORDER_CAPS;
+  const tooBig = json({ error: deliv ? `Delivery orders take up to ${CAPS.units} items, ${CAPS.perLine} of any one item. For more, call the counter at 519-255-2222.` : pay === "at_pickup" ? `Pickup orders paid at the counter take up to ${CAPS.units} items, ${CAPS.perLine} of any one item. For more, call the counter at 519-255-2222.` : `Online orders take up to ${CAPS.units} items, ${CAPS.perLine} of any one item. For a bigger order, call the counter at 519-255-2222.`, too_big: true, per_item: CAPS.perLine, units: CAPS.units }, 400);
   if (body.lines.length > ORDER_CAPS.lines * 3) return tooBig;
 
   const want = new Map();
@@ -187,10 +197,12 @@ export async function placeOrder(request, env, url) {
     // Charcoal (and anything stored as pickup_only) goes by pickup or our own local delivery, never by Canada Post or any
     // carrier (owner, 2026-11-24). Every service other than "local" is a carrier service, so all of them are refused.
     if (method === "ship" && body.service !== "local" && (p.ship === "pickup_only" || isCharcoal(p))) return json({ error: `${p.name} is pickup only or local delivery near Windsor: it cannot be shipped by Canada Post.`, sku, local_only: true }, 409);
+    if (deliv && tobacco(p)) return json({ error: `${p.name} is paid and picked up at the counter. Take it out to have the rest delivered.`, sku, field: "pay", counter_only: true }, 409);
     if (pay === "card" && tobacco(p) && env.STRIPE_TOBACCO_OK !== "1") return json({ error: `${p.name} is paid at the counter when you pick it up.`, sku, field: "pay", counter_only: true }, 409);
     lines.push({ product: p, qty });
   }
   const subtotal = lines.reduce((a, l) => a + cents(l.product.price) * l.qty, 0);
+  if (deliv && subtotal < ways.min_cents) return json({ error: `Delivery orders start at ${rates.money(ways.min_cents / 100)} of items before tax. Add something, or pick it up free.`, field: "pay", min_cents: ways.min_cents }, 409);
   let shipping = 0, service = null, quote = {}, province = "ON", address = {}, eta = null;
   if (method === "ship") {
     const dest = rates.parsePostal(body.postal);
@@ -235,9 +247,11 @@ export async function placeOrder(request, env, url) {
   const id = key ? keyed.id : code(), acct = orderLoyaltyStatements(db, id, customer, loy), src = cleanSource(body.source, url.hostname);   // where the order came from (short codes only)
   let first;
   try { first = await db.batch([
-    db.prepare(`INSERT INTO orders (id, status, method, email, name, phone, address, subtotal_cents, shipping_cents, tax_cents, total_cents, tax_province, ship_service, ship_quote, pay_method, pay_status, pay_expires_at, source, source_detail)
-      VALUES (?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%SZ','now','+${pay === "card" ? `${HOLD_MIN} minutes` : `${pickupRequestHours(env)} hours`}'), ?, ?)`)
-      .bind(id, method, email, name, phone, JSON.stringify({ ...address, ...(note ? { note } : {}) }), subtotal, shipping, tax, total, province, service, JSON.stringify(quote), pay, pay === "card" ? "awaiting" : "pay_at_pickup", src.source, src.detail),
+    // a delivery request is stored like a counter request (pay_method 'at_pickup', pay 'pay_at_pickup', so every old guard holds) with
+    // pay_choice saying how it is paid, and no pay_expires_at: it never lapses (it waits on the shop, not the customer)
+    db.prepare(`INSERT INTO orders (id, status, method, email, name, phone, address, subtotal_cents, shipping_cents, tax_cents, total_cents, tax_province, ship_service, ship_quote, pay_method, pay_status, pay_expires_at, source, source_detail${deliv ? ", pay_choice" : ""})
+      VALUES (?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${deliv ? "NULL" : `strftime('%Y-%m-%dT%H:%M:%SZ','now','+${pay === "card" ? `${HOLD_MIN} minutes` : `${pickupRequestHours(env)} hours`}')`}, ?, ?${deliv ? ", ?" : ""})`)
+      .bind(id, method, email, name, phone, JSON.stringify({ ...address, ...(note ? { note } : {}) }), subtotal, shipping, tax, total, province, service, JSON.stringify(quote), deliv ? "at_pickup" : pay, pay === "card" ? "awaiting" : "pay_at_pickup", src.source, src.detail, ...(deliv ? [pay] : [])),
     ...lines.map(l => db.prepare("INSERT INTO order_items (order_id, sku, name, qty, unit_cents) VALUES (?,?,?,?,?)").bind(id, l.product.sku, l.product.name, l.qty, cents(l.product.price))),
     ...acct.statements,
     ...(limit.missing ? [] : [orderAttempt(db, who, id), ...(group !== who ? [orderAttempt(db, group, id)] : [])]),   // last, so the reward's index above stays where it is
@@ -261,8 +275,9 @@ export async function placeOrder(request, env, url) {
     return json({ error: after.words, limited: after.why }, 429);
   }
   // A pay-at-the-counter pickup is a request: nothing is taken or held now. The shop takes the stock when it marks it ready.
-  if (pay === "at_pickup") {
-    await receipt(env, id, "at_pickup");   // says plainly: wait for our "ready" email before coming in (kept, not sent, while mail is off)
+  if (pay === "at_pickup" || deliv) {
+    await receipt(env, id, "at_pickup");
+    if (deliv) { try { await newRequestAlerts(env, { id, name, phone, address: JSON.stringify(address), total_cents: total, pay_choice: pay }, url.origin); await flushAlerts(env); } catch (e) { console.error(JSON.stringify({ at: "checkout", order: id, problem: "alerts not written", message: String(e && e.message || e) })); } }   // says plainly: wait for our "ready" email before coming in (kept, not sent, while mail is off)
     return json({ ok: true, pay: { method: pay, status: "pay_at_pickup" }, order: { id, method, name, email, ...(await follow(env, id, phone)), service, province, subtotal_cents: subtotal, reward_cents: loy.reward_cents, points: loy.earn, account: !!customer, shipping_cents: shipping, tax_cents: tax, total_cents: total,
       tax_label: rates.taxLabel(province), days: quote.days ?? null, eta, address: method === "ship" ? address : null, request: true,
       items: lines.map(l => ({ sku: l.product.sku, name: l.product.name, qty: l.qty, unit_cents: cents(l.product.price) })) } }, 201);

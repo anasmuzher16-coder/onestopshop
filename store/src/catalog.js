@@ -58,14 +58,17 @@ export async function loadCatalog(db) {
   return readCatalog(db, `${cols.img_more}, ${cols.photo_ok}`);
 }
 async function readCatalog(db, more) {
-  const [cats, boxes, prods] = await db.batch([
+  const [cats, boxes, prods, capRows] = await db.batch([
     db.prepare("SELECT id, name, tone FROM categories WHERE active = 1 ORDER BY sort, name"),
     db.prepare("SELECT id, label, l_cm, w_cm, h_cm, tare_g FROM boxes ORDER BY id"),
     // Sold items (active) and items on view before they can be sold (listed: "Price TBD", "Coming soon"). Columns are
     // named one by one: the supplier's price and name never leave the database this way.
     db.prepare(`SELECT p.sku, p.name, p.category_id, p.price_cents, p.weight_g, p.box_id, p.glass, p.ship_class, p.height_cm, p.note, p.img, p.img_dark, p.img_lw, ${more}, p.photo_ver, p.details, p.stock, p.active, p.listed, p.family, p.variant_label, p.swatch_hex, p.availability, p.facts_known FROM products p JOIN categories c ON c.id = p.category_id WHERE (p.active = 1 OR (p.listed = 1 AND p.availability != 'dropped')) AND c.active = 1 AND ${TICKED} ORDER BY p.sort, p.sku`),   // a colour Ace has dropped leaves the shop's view; an unticked catalogue page never shows, even priced and on (owner, 2026-11-26: a tick means in the shop)
+    // the most a section shows and sells online (settings cap_<section>, migration 0015: bowls 3), whatever the true count is
+    db.prepare("SELECT key, value FROM settings WHERE key LIKE 'cap_%'"),
   ]);
-  return { categories: cats.results, boxes: boxes.results, products: prods.results };
+  const caps = Object.fromEntries(capRows.results.filter(r => /^cap_[a-z]+$/.test(r.key) && /^\d{1,4}$/.test(r.value)).map(r => [r.key.slice(4), +r.value]));
+  return { categories: cats.results, boxes: boxes.results, products: prods.results, caps };
 }
 // A catalogue item's weight is unknown while its facts say so and the row still holds the import's placeholder
 // (1 g; 2,500 g for an Ace hookah). It cannot be priced for a carrier until the weight is known: pickup or local delivery only.
@@ -176,6 +179,9 @@ export function toStorefront(cat) {
   const lead = {};
   const grouped = p => groupedFamily(p.family);
   for (const p of cat.products) if (grouped(p)) { const own = parse(p.facts_known).photo === "own"; if (!lead[p.family] || (own && !lead[p.family].own)) lead[p.family] = { sku: p.sku, own }; }
+  // The number a shopper sees AND checkout sells against: the true count, capped per section (PLAN.md section 3: bowls show at most
+  // 3 while the true count stays stored for floor sales and checks). Checkout reads stock through this same function.
+  const caps = cat.caps || {}, shown = p => Number.isInteger(caps[p.category_id]) ? Math.min(p.stock, caps[p.category_id]) : p.stock;
   const PRODUCTS = cat.products.map(p => {
     const details = parse(p.details);
     // charcoal by its flag, or by its section: anything in Charcoal is charcoal, so moving an item into Charcoal in the
@@ -206,7 +212,7 @@ export function toStorefront(cat) {
       ...(more.length ? { more } : {}),
       // an unpriced hookah is not sold at all, so it carries no "pickup only" line; once priced without a weight, it is pickup or local only
       // an unpriced Ace accessory is the same: shown, not sold, so no pickup line until it is priced (then pickup or local until weighed)
-      ship: coal || (weightTbd && (sale || !(grouped(p) || p.family.startsWith("acc-")))) ? "pickup_only" : p.ship_class, stock: sale ? p.stock : 0, details,
+      ship: coal || (weightTbd && (sale || !(grouped(p) || p.family.startsWith("acc-")))) ? "pickup_only" : p.ship_class, stock: sale ? shown(p) : 0, details,
       ...(p.family && !grouped(p) ? { facts, ...(p.family.startsWith("acc-") ? { acc: true } : {}), ...(weightTbd ? { weightTbd: true } : {}), counted: p.availability === "counted" } : {}),   // acc: an item from Ace's accessories catalogue, one card each
       // owner, 2026-11-30: no colour selector; each colour is its own listing (lead: every row is its own card) and no colour
       // name, chip or list is shown anywhere on the storefront. The colour data stays in the database untouched.

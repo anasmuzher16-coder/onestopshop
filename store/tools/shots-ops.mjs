@@ -8,7 +8,7 @@ try {
   const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   p.on("pageerror", e => errs.push(e.message)); p.on("console", m => m.type() === "error" && !/40[14]/.test(m.text()) && errs.push(m.text()));
   await p.goto(B + "/privacy", { waitUntil: "networkidle" }); await p.waitForTimeout(600); await p.screenshot({ path: `${out}/privacy-390.png` });
-  await p.goto(B + "/admin", { waitUntil: "networkidle" }); await p.fill("#passcode", KEY); await p.click('button[type="submit"]'); await p.waitForSelector(".hero__fig");
+  await p.goto(B + "/admin", { waitUntil: "networkidle" }); await p.fill("#passcode", KEY); await p.click('button[type="submit"]'); await p.waitForSelector("[data-app]"); await p.click(".more summary"); await p.click("[data-to=\"home\"]"); await p.waitForSelector(".hero__fig");
   await p.click('[data-tab="orders"]'); await p.waitForSelector(".order");
   const withMail = p.locator(".order", { hasText: "Sam Sample" }).first(); await withMail.click(); await p.waitForSelector("dialog[open] [data-mail]");
   await p.locator("dialog[open] [data-mail]").first().click(); await p.waitForSelector("dialog[open] iframe.mail"); await p.waitForTimeout(800);

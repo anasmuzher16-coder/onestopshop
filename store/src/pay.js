@@ -91,8 +91,11 @@ export async function openCheckout(env, origin, o) {
 // collected or cancelled a moment earlier always wins.
 export async function releaseHeld(db, id, why, from = "awaiting") {
   const op = rand();
-  const when = from === "pay_at_pickup" ? `status = 'pending' AND pay_status = 'pay_at_pickup' AND pay_expires_at IS NOT NULL AND pay_expires_at <= ${NOW}`
-    : from === "ready_unpaid" ? `status = 'ready' AND pay_status = 'pay_at_pickup' AND COALESCE(ready_at, updated_at) <= strftime('%Y-%m-%dT%H:%M:%SZ','now','-${READY_HOLD_DAYS} days')`
+  // never a local delivery order, and never one with any money in (2026-12-03: an e-transfer can come in short and leave the order
+  // 'pay_at_pickup'; before this, the 72-hour and 14-day timers below cancelled such orders with the money still in)
+  const keep = `paid_cents = 0 AND COALESCE(ship_service, '') <> 'Local delivery'`;
+  const when = from === "pay_at_pickup" ? `status = 'pending' AND pay_status = 'pay_at_pickup' AND pay_expires_at IS NOT NULL AND pay_expires_at <= ${NOW} AND ${keep}`
+    : from === "ready_unpaid" ? `status = 'ready' AND pay_status = 'pay_at_pickup' AND COALESCE(ready_at, updated_at) <= strftime('%Y-%m-%dT%H:%M:%SZ','now','-${READY_HOLD_DAYS} days') AND ${keep}`
     : "status = 'pending' AND pay_status = 'awaiting'";
   const held = (await db.prepare("SELECT sku, -SUM(delta) AS qty FROM stock_moves WHERE ref = ? AND reason IN ('sale','released') GROUP BY sku HAVING -SUM(delta) > 0").bind(id).all()).results;
   const ours = "EXISTS (SELECT 1 FROM orders WHERE id = ?3 AND release_op = ?4)";
@@ -208,8 +211,10 @@ export async function payStatus(request, env, url) {
 // stock at placement gets exactly that back, once). One the shop marked ready took its stock then and is held as the ready
 // email says, 14 days from ready, then let go the same way. Paid or cancelled ends it. Orders with no pay_expires_at never expire.
 export async function expirePickups(env) {
-  const db = env.DB, list = (await db.prepare(`SELECT id, 'pay_at_pickup' AS hold FROM orders WHERE status = 'pending' AND pay_status = 'pay_at_pickup' AND release_op IS NULL AND pay_expires_at IS NOT NULL AND pay_expires_at <= ${NOW}
-    UNION ALL SELECT id, 'ready_unpaid' AS hold FROM orders WHERE status = 'ready' AND pay_status = 'pay_at_pickup' AND release_op IS NULL AND pay_expires_at IS NOT NULL AND COALESCE(ready_at, updated_at) <= strftime('%Y-%m-%dT%H:%M:%SZ','now','-${READY_HOLD_DAYS} days') LIMIT 50`).all()).results;
+  // A delivery order never lapses (it waits on us, not the customer), and nothing with money in ever lapses (PLAN.md section 6A).
+  const keep = `paid_cents = 0 AND COALESCE(ship_service, '') <> 'Local delivery'`;
+  const db = env.DB, list = (await db.prepare(`SELECT id, 'pay_at_pickup' AS hold FROM orders WHERE status = 'pending' AND pay_status = 'pay_at_pickup' AND release_op IS NULL AND pay_expires_at IS NOT NULL AND pay_expires_at <= ${NOW} AND ${keep}
+    UNION ALL SELECT id, 'ready_unpaid' AS hold FROM orders WHERE status = 'ready' AND pay_status = 'pay_at_pickup' AND release_op IS NULL AND pay_expires_at IS NOT NULL AND COALESCE(ready_at, updated_at) <= strftime('%Y-%m-%dT%H:%M:%SZ','now','-${READY_HOLD_DAYS} days') AND ${keep} LIMIT 50`).all()).results;
   let released = 0;
   for (const o of list) { try { released += +(await releaseHeld(db, o.id, "expired", o.hold)); } catch (e) { console.error(JSON.stringify({ at: "pickup-expiry", order: o.id, message: String(e && e.message || e) })); } }
   if (released) console.log(JSON.stringify({ at: "pickup-expiry", released }));

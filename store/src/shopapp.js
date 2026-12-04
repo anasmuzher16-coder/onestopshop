@@ -1,0 +1,406 @@
+// The owner app, phase 1 (dashboard-council/PLAN.md): "the shop asks, you tap". Routes under /api/admin/app/, reached only through
+// admin() (src/admin.js) after its sign-in, same-site and request-marker checks. One question at a time; every tap is one guarded
+// D1 batch keyed by the tap's own op, so a double tap, a retry or a second phone counts once and the loser sees "already done".
+//
+// The local delivery order, end to end (pay by e-transfer before delivery, or cash at the door):
+//   placed   status 'pending', pay 'pay_at_pickup', pay_choice set; nothing taken (src/checkout.js)
+//   look     the shop finds each line: "Got it" takes that line off the count and holds it; "Not here" marks it missing
+//   send     the owner (or a can_confirm person) says yes: the rest is taken (takeForReady), deliver_on is set, the customer's
+//            text waits out a 10 s Undo
+//   money    e-transfers ticked in once they land (partial allowed); refunds owed on cancelled orders ticked when sent back
+//   run      on its day: handed over (cash collected at the door), or "Can't hand over" (kept for the next run)
+// No delivery order ever cancels itself (src/pay.js), and a cancel with money in always records what is owed back (src/admin.js).
+import * as rates from "../public/rates-core.js";
+import { queueAlert, UNDO_S, smsReady } from "./alerts.js";
+import { strictAddr } from "./email.js";
+
+const NOW = "strftime('%Y-%m-%dT%H:%M:%SZ','now')";
+const LOCAL = "Local delivery", TZ = "America/Toronto";
+const parse = s => { try { const v = JSON.parse(s || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
+const cleanOp = v => typeof v === "string" && /^[A-Za-z0-9-]{16,64}$/.test(v) ? v : null;
+const money = c => "$" + (c / 100).toFixed(2);
+const first = name => String(name || "").trim().split(/\s+/)[0] || "there";
+export const who = a => a === "owner" ? "The owner" : String(a || "").replace(/ #\d+$/, "").replace(/^preview \(open\) \S+ \((.*)\)$/, "$1");
+
+// ---- is migration 0015 in? (the preview runs against the shared database, which may be behind this code) ----
+let ready = false, checkedAt = 0;
+export async function appReady(db) {
+  if (ready) return true;
+  if (Date.now() - checkedAt < 20000) return false;
+  checkedAt = Date.now();
+  ready = await db.prepare("SELECT o.pay_choice, o.refund_owed_cents, s.long, st.role, a.id, p.stock_checked_at FROM orders o, sessions s, staff st, alerts a, products p LIMIT 0").all().then(() => true, () => false);
+  return ready;
+}
+
+// ---- settings (PLAN.md section 12), every one editable in the app ----
+export const APP_DEFAULTS = { delivery_requests: "0", etransfer_email: "", delivery_days: "1,2,3,4,5,6", delivery_window: "4 to 8 pm", text_cutoff_hour: "19", min_order_cents: "2500", cap_bowls: "3", owner_phone: "", shop_email: "", alerts_on: "1" };
+const phoneish = v => /^\+?[\d\s().-]{10,20}$/.test(v) && v.replace(/\D/g, "").length >= 10;
+const VALID = {
+  delivery_requests: v => v === "0" || v === "1", alerts_on: v => v === "0" || v === "1",
+  etransfer_email: v => v === "" || (strictAddr(v) && v.length <= 120), shop_email: v => v === "" || (strictAddr(v) && v.length <= 120),
+  delivery_days: v => /^[0-6](,[0-6]){0,6}$/.test(v) && new Set(v.split(",")).size === v.split(",").length,
+  delivery_window: v => /^[\p{L}\p{N} :.,-]{3,30}$/u.test(v),
+  text_cutoff_hour: v => /^\d{1,2}$/.test(v) && +v >= 12 && +v <= 23, min_order_cents: v => /^\d{1,6}$/.test(v) && +v <= 100000,
+  cap_bowls: v => /^\d{1,2}$/.test(v), owner_phone: v => v === "" || phoneish(v),
+};
+export async function appSettings(db) {
+  const rows = (await db.prepare(`SELECT key, value FROM settings WHERE key IN (${Object.keys(APP_DEFAULTS).map(() => "?").join(",")})`).bind(...Object.keys(APP_DEFAULTS)).all()).results;
+  return { ...APP_DEFAULTS, ...Object.fromEntries(rows.map(r => [r.key, r.value])) };
+}
+// Delivery requests (e-transfer or cash) are taken only when the owner switched them on and the database has migration 0015.
+let onCache = { at: 0, v: null };
+export async function deliveryWays(env, fresh = false) {
+  if (!fresh && onCache.v && Date.now() - onCache.at < 30000) return onCache.v;
+  let v = { on: false, etransfer: false, cash: false, min_cents: 0, window: APP_DEFAULTS.delivery_window };
+  try {
+    if (await appReady(env.DB)) { const s = await appSettings(env.DB); if (s.delivery_requests === "1") v = { on: true, etransfer: !!s.etransfer_email, cash: true, min_cents: +s.min_order_cents || 0, window: s.delivery_window, etransfer_email: s.etransfer_email, cut: +s.text_cutoff_hour || 19 }; }
+  } catch {}
+  onCache = { at: Date.now(), v };
+  return v;
+}
+
+// ---- the shop's clock ----
+// Test suites may pin "now" with X-OSS-Test-Now, only on a local store with SAMPLES_TEST_ONLY=1 and never with LIVE=1 (as samples).
+export function shopNow(env, request, url) {
+  const t = request && request.headers.get("X-OSS-Test-Now");
+  if (t && env.SAMPLES_TEST_ONLY === "1" && env.LIVE !== "1" && url && ["127.0.0.1", "localhost"].includes(url.hostname) && Number.isFinite(Date.parse(t))) return new Date(t);
+  return new Date();
+}
+export function local(d) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23", weekday: "short" }).formatToParts(d).map(x => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, hour: +p.hour % 24, dow: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday) };
+}
+const addDays = (date, n) => { const [y, m, d] = date.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+const dowOf = date => new Date(date + "T12:00:00Z").getUTCDay();
+// The next run strictly after `date` on one of the delivery days (the plan's next-day run).
+export function nextRun(settings, date) {
+  const days = new Set(String(settings.delivery_days || APP_DEFAULTS.delivery_days).split(",").map(Number));
+  for (let i = 1; i <= 7; i++) { const d = addDays(date, i); if (days.has(dowOf(d))) return d; }
+  return addDays(date, 1);
+}
+export const dayWords = (date, today) => date === today ? "today" : date === addDays(today, 1) ? "tomorrow" : "on " + new Date(date + "T12:00:00Z").toLocaleDateString("en-CA", { weekday: "long", timeZone: "UTC" });
+// Quiet hours for texts to the owner: after the cut-off, or before 9 am, a text waits until 9 am shop time.
+function quietUntil(settings, now) {
+  const l = local(now), cut = +settings.text_cutoff_hour || 19;
+  if (l.hour >= 9 && l.hour < cut) return null;
+  const day = l.hour >= cut ? addDays(l.date, 1) : l.date;
+  for (const off of [4, 5]) { const t = new Date(`${day}T${String(9 + off).padStart(2, "0")}:00:00Z`); if (local(t).hour === 9) return t.toISOString().slice(0, 19) + "Z"; }
+  return null;
+}
+
+// ---- alerts for a new delivery request (called by src/checkout.js) ----
+export async function newRequestAlerts(env, o, origin) {
+  const db = env.DB; if (!(await appReady(db))) return;
+  const s = await appSettings(db), now = new Date(), a = parse(o.address), quiet = quietUntil(s, now);
+  const link = `${String(env.SITE_ORIGIN || origin || "").replace(/\/$/, "")}/admin/o/${o.id}`;
+  const area = [a.city, String(a.postal || "").slice(0, 3)].filter(Boolean).join(" ");
+  const pays = o.pay_choice === "etransfer" ? "e-transfer" : "cash at the door";
+  const stmts = [
+    queueAlert(db, { audience: "customer", recipient: o.phone || "", kind: "order_placed", order_id: o.id, body: `One Stop Shop: order ${o.id} is in. We check the shelf, then text you to confirm. Nothing is paid yet.` }),
+    queueAlert(db, { audience: "owner", recipient: s.owner_phone, kind: "new_order", order_id: o.id, at_iso: quiet, body: `New order: ${first(o.name)}, ${area}, ${money(o.total_cents)}, ${pays}. ${link}` }),
+    queueAlert(db, { channel: "email", audience: "owner", recipient: s.shop_email || env.OWNER_EMAIL || "", kind: "new_order", order_id: o.id, body: `New delivery order ${o.id} from ${first(o.name)}, ${area}, ${money(o.total_cents)}, paying by ${pays}. Open it: ${link}` }),
+    queueAlert(db, { audience: "shop", recipient: "shop device", kind: "look", order_id: o.id, body: `Look for order ${o.id}` }),
+  ];
+  await db.batch(s.alerts_on === "1" ? stmts : [stmts[0], stmts[3]]);
+}
+
+// ---- the routes ----
+export async function appRoute(c) {
+  const { request, env, url, db, session, json } = c, method = request.method, path = c.path.replace(/^\/app/, ""), actor = session.actor;
+  if (!(await appReady(db))) return json({ error: "The app needs the database update (migration 0015) first.", needs_migration: true }, 503);
+  const canConfirm = !!(session.owner || session.can_confirm);
+  const body = method === "GET" ? {} : await request.json().catch(() => ({}));
+  const settings = await appSettings(db), now = shopNow(env, request, url), today = local(now).date;
+  const audit = (action, target, before, after) => db.prepare("INSERT INTO audit_log (actor, action, target, before, after) VALUES (?,?,?,?,?)").bind(actor, action, target, before ? JSON.stringify(before) : null, after ? JSON.stringify(after) : null);
+  const auditIf = (action, target, before, after) => db.prepare("INSERT INTO audit_log (actor, action, target, before, after) SELECT ?,?,?,?,? WHERE changes() = 1").bind(actor, action, target, before ? JSON.stringify(before) : null, after ? JSON.stringify(after) : null);
+  const ONLY = "Only the owner sends orders and ticks money in. Ask them, or set it aside for them.";
+  let m;
+
+  if (path === "/home" && method === "GET") return json(await home(db, session, settings, today, url.searchParams.get("focus")));
+
+  // one order, for a link from a text that is no longer on the cards (already sent, or cancelled): who did it and when
+  if ((m = path.match(/^\/orders\/([A-Z0-9]{3,12})$/)) && method === "GET") {
+    const o = await db.prepare("SELECT id, name, status, pay_status, confirmed_at, confirmed_by, delivered_at, delivered_by, cancelled_at, cancelled_by, deliver_on, total_cents, paid_cents FROM orders WHERE id = ?").bind(m[1]).first();
+    return o ? json({ order: { ...o, confirmed_by: who(o.confirmed_by), delivered_by: who(o.delivered_by), cancelled_by: who(o.cancelled_by) } }) : json({ error: "No such order." }, 404);
+  }
+
+  if ((m = path.match(/^\/orders\/([A-Z0-9]{3,12})\/(send|unsend|ask|line|money|unmoney|refund-sent|handover|unhandover|cant)$/)) && method === "POST") {
+    const id = m[1], act = m[2], op = cleanOp(body.op);
+    if (!op) return json({ error: "Refresh and tap again." }, 400);
+    const o = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(id).first();
+    if (o && act === "refund-sent") {   // any order with money owed back, delivery or not
+      if (!canConfirm) return json({ error: ONLY }, 403);
+      const res = await db.batch([db.prepare(`UPDATE orders SET refund_sent_at = ${NOW}, updated_at = ${NOW} WHERE id = ? AND refund_owed_cents > 0 AND refund_sent_at IS NULL`).bind(id), auditIf("order.refund_sent", id, null, { amount_cents: o.refund_owed_cents, op })]);
+      return res[0].meta.changes ? json({ ok: true }) : json({ error: "Already ticked as sent back.", already: true }, 409);
+    }
+    if (!o || o.ship_service !== LOCAL) return json({ error: "No such delivery order." }, 404);
+    // a tap whose answer was lost and is sent again (same op) answers ok and changes nothing
+    if (["money", "unmoney", "cant", "handover", "ask"].includes(act) && await db.prepare("SELECT 1 AS y FROM audit_log WHERE target = ? AND json_extract(after, '$.op') = ? LIMIT 1").bind(id, op).first("y")) return json({ ok: true, replayed: true });
+    const done = () => json({ error: o.confirmed_at ? `${who(o.confirmed_by)} sent this at ${hm(o.confirmed_at)}.` : o.status === "cancelled" ? `${who(o.cancelled_by) || "Someone"} cancelled this order.` : "This order changed. It is up to date now.", already: true }, 409);
+    const isRequest = o.status === "pending" && o.pay_status === "pay_at_pickup" && !o.release_op && !o.cancel_op && !o.confirmed_at;
+    const items = (await db.prepare("SELECT i.sku, i.name, i.qty, COALESCE(p.stock, 0) AS stock, EXISTS (SELECT 1 FROM stock_moves sm WHERE sm.ref = i.order_id AND sm.sku = i.sku AND sm.reason = 'sale') AS held FROM order_items i LEFT JOIN products p ON p.sku = i.sku WHERE i.order_id = ? ORDER BY i.sku").bind(id).all()).results;
+    const missing = parse(o.missing);
+
+    if (act === "ask") {
+      if (!isRequest) return done();
+      await db.batch([db.prepare(`UPDATE orders SET look_asked_at = ${NOW}, updated_at = ${NOW} WHERE id = ? AND look_asked_at IS NULL`).bind(id), auditIf("order.ask_look", id, null, { op }),
+        queueAlert(db, { audience: "shop", recipient: "shop device", kind: "look_asked", order_id: id, body: `${who(actor)} asked: look for order ${id}`, op, actor })]);
+      return json({ ok: true });
+    }
+
+    if (act === "line") {   // the shop's look at the shelf, one line at a time
+      if (!isRequest) return done();
+      const it = items.find(i => i.sku === body.sku); if (!it) return json({ error: "That item is not on this order." }, 404);
+      if (body.found === true) {
+        if (!it.held) {
+          const ref = `look ${id}`;
+          await db.batch([
+            // they are looking at it: a count lower than the order is written up to it first (a count move, with their name)
+            db.prepare("INSERT INTO stock_moves (sku, delta, reason, ref, actor) SELECT sku, ?2 - stock, 'count', ?3, ?4 FROM products WHERE sku = ?1 AND stock < ?2 AND NOT EXISTS (SELECT 1 FROM stock_moves WHERE ref = ?5 AND sku = ?1 AND reason = 'sale') AND EXISTS (SELECT 1 FROM orders WHERE id = ?5 AND status = 'pending' AND cancel_op IS NULL AND release_op IS NULL AND confirmed_at IS NULL)").bind(it.sku, it.qty, ref, actor, id),
+            db.prepare(`UPDATE products SET stock = ?2, updated_at = ${NOW} WHERE sku = ?1 AND stock < ?2 AND NOT EXISTS (SELECT 1 FROM stock_moves WHERE ref = ?5 AND sku = ?1 AND reason = 'sale') AND EXISTS (SELECT 1 FROM orders WHERE id = ?5 AND status = 'pending' AND cancel_op IS NULL AND release_op IS NULL AND confirmed_at IS NULL)`).bind(it.sku, it.qty, null, null, id),
+            db.prepare(`UPDATE products SET stock = stock - ?1, stock_checked_at = ${NOW}, updated_at = ${NOW} WHERE sku = ?2 AND stock >= ?1 AND EXISTS (SELECT 1 FROM orders WHERE id = ?3 AND status = 'pending' AND cancel_op IS NULL AND release_op IS NULL AND confirmed_at IS NULL) AND NOT EXISTS (SELECT 1 FROM stock_moves WHERE ref = ?3 AND sku = ?2 AND reason = 'sale')`).bind(it.qty, it.sku, id),
+            db.prepare("INSERT INTO stock_moves (sku, delta, reason, ref, actor, op) SELECT ?2, -?1, 'sale', ?3, ?4, ?5 WHERE changes() = 1").bind(it.qty, it.sku, id, actor, op),
+          ]);
+        }
+        delete missing[it.sku];
+      } else if (body.found === false) { if (it.held) return json({ error: "That one is already set aside." }, 409); missing[it.sku] = it.qty; }
+      else return json({ error: "Send found: true or false." }, 400);
+      const now = (await db.prepare("SELECT i.sku, EXISTS (SELECT 1 FROM stock_moves sm WHERE sm.ref = i.order_id AND sm.sku = i.sku AND sm.reason = 'sale') AS held FROM order_items i WHERE i.order_id = ?").bind(id).all()).results;
+      const all = now.every(i => i.held);
+      await db.batch([db.prepare(`UPDATE orders SET missing = ?2, set_aside_at = CASE WHEN ?3 = 1 THEN COALESCE(set_aside_at, ${NOW}) ELSE NULL END, set_aside_by = CASE WHEN ?3 = 1 THEN COALESCE(set_aside_by, ?4) ELSE NULL END, updated_at = ${NOW} WHERE id = ?1`).bind(id, Object.keys(missing).length ? JSON.stringify(missing) : null, all ? 1 : 0, actor),
+        audit("order.look", id, null, { sku: it.sku, found: body.found, op })]);
+      return json({ ok: true, held: now.filter(i => i.held).map(i => i.sku), missing, set_aside: all });
+    }
+
+    if (act === "send") {
+      if (!canConfirm) return json({ error: ONLY }, 403);
+      if (!isRequest) return done();
+      // "Send the rest": lines he says are missing come off the order first (never one already set aside), and the total is redone
+      const drop = Array.isArray(body.drop) ? [...new Set(body.drop)].filter(s => items.some(i => i.sku === s && !i.held)) : [];
+      if (drop.length && drop.length === items.length) return json({ error: "Nothing would be left to send. Cancel the order instead." }, 409);
+      if (drop.length) {
+        const keep = items.filter(i => !drop.includes(i.sku)), unit = new Map((await db.prepare("SELECT sku, unit_cents FROM order_items WHERE order_id = ?").bind(id).all()).results.map(r => [r.sku, r.unit_cents]));
+        const subtotal = keep.reduce((t, i) => t + unit.get(i.sku) * i.qty, 0), q = parse(o.ship_quote), reward = Math.min(o.reward_cents || 0, subtotal);
+        const shipping = Number.isInteger(q.base_fee_cents) ? Math.min(o.shipping_cents, rates.localDue(q.base_fee_cents, subtotal)) : o.shipping_cents, t = rates.orderTotals(subtotal - reward, shipping, "ON");   // never more than the customer agreed to
+        const res = await db.batch([
+          db.prepare(`UPDATE orders SET subtotal_cents = ?2, shipping_cents = ?3, tax_cents = ?4, total_cents = ?5, missing = ?6, updated_at = ${NOW} WHERE id = ?1 AND status = 'pending' AND confirmed_at IS NULL AND cancel_op IS NULL AND total_cents = ?7 AND NOT EXISTS (SELECT 1 FROM stock_moves WHERE ref = ?1 AND reason = 'sale' AND sku IN (SELECT value FROM json_each(?8)))`).bind(id, subtotal, shipping, t.tax, t.total, JSON.stringify(Object.fromEntries(drop.map(s => [s, items.find(i => i.sku === s).qty]))), o.total_cents, JSON.stringify(drop)),
+          db.prepare("DELETE FROM order_items WHERE order_id = ?1 AND sku IN (SELECT value FROM json_each(?2)) AND changes() = 1").bind(id, JSON.stringify(drop)),
+          audit("order.drop_lines", id, { total_cents: o.total_cents }, { dropped: drop, total_cents: t.total, op }),
+        ]);
+        if (!res[0].meta.changes) return done();
+      }
+      // his yes beats the record: a count lower than the order is written up to it, so the take below never fails on an old count
+      const left = items.filter(i => !i.held && !drop.includes(i.sku) && i.stock < i.qty);
+      if (left.length) await db.batch(left.flatMap(i => [
+        db.prepare("INSERT INTO stock_moves (sku, delta, reason, ref, actor) SELECT sku, ?2 - stock, 'count', ?3, ?4 FROM products WHERE sku = ?1 AND stock < ?2 AND NOT EXISTS (SELECT 1 FROM stock_moves WHERE ref = ?5 AND sku = ?1 AND reason = 'sale') AND EXISTS (SELECT 1 FROM orders WHERE id = ?5 AND status = 'pending' AND cancel_op IS NULL AND release_op IS NULL AND confirmed_at IS NULL)").bind(i.sku, i.qty, `send ${id}`, actor, id),
+        db.prepare(`UPDATE products SET stock = ?2, updated_at = ${NOW} WHERE sku = ?1 AND stock < ?2 AND NOT EXISTS (SELECT 1 FROM stock_moves WHERE ref = ?5 AND sku = ?1 AND reason = 'sale') AND EXISTS (SELECT 1 FROM orders WHERE id = ?5 AND status = 'pending' AND cancel_op IS NULL AND release_op IS NULL AND confirmed_at IS NULL)`).bind(i.sku, i.qty, null, null, id)]));
+      const r = await c.takeForReady(db, id, actor);
+      if (r.error) { const now = await db.prepare("SELECT confirmed_at, confirmed_by, status, cancelled_by FROM orders WHERE id = ?").bind(id).first(); if (now && (now.confirmed_at || now.status === "cancelled")) { Object.assign(o, now); return done(); } return r.error; }
+      const fresh = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(id).first(), day = nextRun(settings, today);
+      const pay = fresh.pay_choice === "etransfer" && settings.etransfer_email ? `Please send ${money(fresh.total_cents)} by e-transfer to ${settings.etransfer_email} with ${id} in the message.` : `Pay ${money(fresh.total_cents)} cash at the door.`;
+      const gone = drop.length ? `${drop.map(s => items.find(i => i.sku === s).name).join(" and ")} ${drop.length > 1 ? "were" : "was"} not on the shelf, so we took ${drop.length > 1 ? "them" : "it"} off. ` : "";
+      const text = `Hi ${first(fresh.name)}, it's One Stop Shop. ${gone}Your order ${id} is ready and comes ${dayWords(day, today)} between ${settings.delivery_window}. ${pay}`;
+      const res = await db.batch([
+        db.prepare(`UPDATE orders SET confirmed_at = ${NOW}, confirmed_by = ?2, deliver_on = ?3, updated_at = ${NOW} WHERE id = ?1 AND confirmed_at IS NULL AND status = 'ready'`).bind(id, actor, day),
+        queueAlert(db, { audience: "customer", recipient: fresh.phone || "", kind: "order_confirmed", order_id: id, body: text, delay_s: UNDO_S, op, actor }),
+        audit("order.send", id, null, { deliver_on: day, op }),
+      ]);
+      if (!res[0].meta.changes) return done();
+      return json({ ok: true, deliver_on: day, day: dayWords(day, today), undo_s: UNDO_S, text, to: first(fresh.name) });
+    }
+
+    if (act === "unsend") {   // inside the Undo window only: the text has not gone, the order goes back on his card (its stock stays set aside)
+      if (!canConfirm) return json({ error: ONLY }, 403);
+      const res = await db.batch([
+        db.prepare(`UPDATE alerts SET status = 'undone', detail = ?3 WHERE order_id = ?1 AND op = ?2 AND kind = 'order_confirmed' AND status = 'waiting'`).bind(id, op, "undone by " + actor),
+        db.prepare(`UPDATE orders SET status = 'pending', confirmed_at = NULL, confirmed_by = NULL, deliver_on = NULL, ready_at = NULL, set_aside_at = COALESCE(set_aside_at, ${NOW}), set_aside_by = COALESCE(set_aside_by, confirmed_by), updated_at = ${NOW} WHERE id = ?1 AND status = 'ready' AND confirmed_at IS NOT NULL AND paid_cents = 0 AND changes() = 1`).bind(id),
+        auditIf("order.unsend", id, null, { op }),
+      ]);
+      if (!res[1].meta.changes) { if (res[0].meta.changes) await db.prepare("UPDATE alerts SET status = 'waiting', detail = NULL WHERE order_id = ?1 AND op = ?2 AND kind = 'order_confirmed' AND status = 'undone'").bind(id, op).run();
+        return json({ error: "Too late to take back: the text went, or money is already in. Call or text them if something changed." }, 409); }
+      return json({ ok: true });
+    }
+
+    if (act === "money" || act === "unmoney") {
+      if (!canConfirm) return json({ error: ONLY }, 403);
+      if (o.status !== "ready" || !o.confirmed_at || o.pay_choice !== "etransfer") return done();
+      const owed = o.total_cents - o.paid_cents, amt = body.amount_cents === undefined ? owed : body.amount_cents;
+      if (act === "money") {
+        if (owed <= 0) return json({ error: "That one is already paid.", already: true }, 409);
+        if (!Number.isInteger(amt) || amt < 1 || amt > owed) return json({ error: `Type what came in, up to ${money(owed)}.` }, 400);
+        const res = await db.batch([
+          db.prepare(`UPDATE orders SET paid_cents = paid_cents + ?2, paid_by = 'etransfer', payment_ref = 'etransfer', pay_status = CASE WHEN paid_cents + ?2 >= total_cents THEN 'paid' ELSE pay_status END, paid_at = CASE WHEN paid_cents + ?2 >= total_cents THEN ${NOW} ELSE paid_at END, updated_at = ${NOW} WHERE id = ?1 AND status = 'ready' AND paid_cents = ?3`).bind(id, amt, o.paid_cents),
+          auditIf("order.etransfer_in", id, { paid_cents: o.paid_cents, pay_status: o.pay_status }, { amount_cents: amt, op }),
+        ]);
+        if (!res[0].meta.changes) return done();
+        return json({ ok: true, amount_cents: amt, short_cents: owed - amt });
+      }
+      if (!Number.isInteger(amt) || amt < 1) return json({ error: "Which amount?" }, 400);
+      const res = await db.batch([
+        db.prepare(`UPDATE orders SET paid_cents = paid_cents - ?2, pay_status = 'pay_at_pickup', paid_at = NULL, paid_by = CASE WHEN paid_cents - ?2 = 0 THEN NULL ELSE paid_by END, payment_ref = CASE WHEN paid_cents - ?2 = 0 THEN NULL ELSE payment_ref END, updated_at = ${NOW} WHERE id = ?1 AND status = 'ready' AND paid_cents >= ?2`).bind(id, amt),
+        auditIf("order.etransfer_undo", id, null, { amount_cents: amt, op })]);
+      return res[0].meta.changes ? json({ ok: true }) : done();
+    }
+
+
+    if (act === "handover") {   // anyone signed in: the driver at the door. Cash owed must be collected, never a handover unpaid.
+      if (o.status !== "ready" || !o.confirmed_at) return json({ error: o.status === "collected" ? `${who(o.delivered_by)} handed this over at ${hm(o.delivered_at)}.` : "This order is not out for delivery.", already: o.status === "collected" }, 409);
+      const collect = o.total_cents - o.paid_cents, got = body.got_cents ?? 0;
+      if (collect > 0 && got !== collect) return json({ error: `Collect ${money(collect)} first.`, collect_cents: collect }, 409);
+      if (collect <= 0 && got !== 0) return json({ error: "This one is paid. Nothing to collect." }, 409);
+      const by = got > 0 ? (o.paid_cents > 0 ? "etransfer+cash" : "cash") : o.paid_by;
+      const res = await db.batch([
+        db.prepare(`UPDATE orders SET status = 'collected', delivered_at = ${NOW}, delivered_by = ?2, id_checked_by = ?2, id_checked_at = ${NOW}, paid_cents = total_cents, pay_status = 'paid', paid_by = ?3, payment_ref = COALESCE(payment_ref, ?3), paid_at = COALESCE(paid_at, ${NOW}), handover_fail = NULL, updated_at = ${NOW} WHERE id = ?1 AND status = 'ready' AND paid_cents = ?4`).bind(id, actor, by, o.paid_cents),
+        auditIf("order.delivered", id, { paid_cents: o.paid_cents, pay_status: o.pay_status, paid_by: o.paid_by, paid_at: o.paid_at, payment_ref: o.payment_ref }, { got_cents: got, id_checked: true, op }),
+        db.prepare("INSERT INTO alerts (channel, audience, recipient, kind, order_id, body, send_after, op, actor) SELECT 'sms', 'customer', ?2, 'delivered', ?1, ?3, strftime('%Y-%m-%dT%H:%M:%SZ','now','+" + UNDO_S + " seconds'), ?4, ?5 WHERE EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status = 'collected' AND delivered_by = ?5)")
+          .bind(id, o.phone || "", `Thanks ${first(o.name)}. Order ${id} from One Stop Shop is handed over${got ? `, ${money(got)} cash received` : ""}. Questions? Call 519-255-2222.`, op, actor),
+      ]);
+      if (!res[0].meta.changes) return done();
+      return json({ ok: true, got_cents: got });
+    }
+    if (act === "unhandover") {   // a minute to take a wrong tap back
+      const a = await db.prepare("SELECT before FROM audit_log WHERE target = ? AND action = 'order.delivered' AND json_extract(after, '$.op') = ? ORDER BY id DESC LIMIT 1").bind(id, op).first();
+      if (!a) return json({ error: "Nothing to undo." }, 404);
+      const b = parse(a.before);
+      const res = await db.batch([
+        db.prepare(`UPDATE orders SET status = 'ready', delivered_at = NULL, delivered_by = NULL, id_checked_by = NULL, id_checked_at = NULL, paid_cents = ?2, pay_status = ?3, paid_by = ?4, paid_at = ?5, payment_ref = ?6, updated_at = ${NOW} WHERE id = ?1 AND status = 'collected' AND delivered_at >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-2 minutes')`).bind(id, b.paid_cents ?? 0, b.pay_status || "pay_at_pickup", b.paid_by ?? null, b.paid_at ?? null, b.payment_ref ?? null),
+        db.prepare("UPDATE alerts SET status = 'undone' WHERE order_id = ? AND op = ? AND kind = 'delivered' AND status = 'waiting' AND changes() = 1").bind(id, op),
+        auditIf("order.delivered_undo", id, null, { op })]);
+      return res[0].meta.changes ? json({ ok: true }) : json({ error: "Too late to undo here. Open the order under More." }, 409);
+    }
+    if (act === "cant") {   // kept for the next run; the customer hears when
+      const why = ["no_id", "no_answer", "pay_other"].includes(body.why) ? body.why : null; if (!why) return json({ error: "Pick what happened." }, 400);
+      if (o.status !== "ready" || !o.confirmed_at) return done();
+      const day = nextRun(settings, today), words = dayWords(day, today);
+      const said = why === "no_answer" ? `We came by with order ${o.id} and missed you. We bring it again ${words} between ${settings.delivery_window}. Reply to pick another day.`
+        : why === "pay_other" ? `We could not take payment for order ${o.id} at the door. We bring it again ${words}. Reply and we sort out how you pay.`
+        : `We could not hand over order ${o.id} today. We bring it again ${words} between ${settings.delivery_window}. Reply with any questions.`;
+      await db.batch([db.prepare(`UPDATE orders SET deliver_on = ?2, handover_fail = ?3, updated_at = ${NOW} WHERE id = ?1 AND status = 'ready'`).bind(id, day, why),
+        audit("order.cant_hand_over", id, { deliver_on: o.deliver_on }, { deliver_on: day, why, op }),
+        queueAlert(db, { audience: "customer", recipient: o.phone || "", kind: "missed", order_id: id, body: `One Stop Shop: ${said}`, op, actor })]);
+      return json({ ok: true, deliver_on: day, day: words });
+    }
+  }
+
+  // ---- floor sales: "Sold one" ----
+  if (path === "/tiles" && method === "GET") {
+    const top = (await db.prepare(`SELECT p.sku, p.name, p.img, p.img_dark, p.photo_ver, p.stock, p.category_id, p.details, COALESCE(SUM(-m.delta), 0) AS sold FROM products p LEFT JOIN stock_moves m ON m.sku = p.sku AND m.reason = 'sale' AND m.at >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-60 days')
+      WHERE p.active = 1 AND p.price_cents > 0 AND p.stock > 0 GROUP BY p.sku ORDER BY sold DESC, p.sort, p.sku LIMIT 6`).all()).results;
+    return json({ tiles: top.map(tile) });
+  }
+  if (path === "/find" && method === "GET") {
+    const q = String(url.searchParams.get("q") || "").trim().toLowerCase();
+    if (q.length < 2 || q.length > 60) return json({ items: [] });
+    const like = "%" + q.replace(/[\\%_]/g, x => "\\" + x) + "%";
+    const r = (await db.prepare("SELECT sku, name, img, img_dark, photo_ver, stock, category_id, details, price_cents, active FROM products WHERE (active = 1 OR listed = 1) AND (lower(name) LIKE ?1 ESCAPE '\\' OR lower(sku) LIKE ?1 ESCAPE '\\') ORDER BY active DESC, sort, sku LIMIT 20").bind(like).all()).results;
+    return json({ items: r.map(p => ({ ...tile(p), price_cents: p.price_cents, on_sale: p.active === 1 && p.price_cents > 0 })) });
+  }
+  if (path === "/sold" && method === "POST") {
+    const op = cleanOp(body.op), sku = typeof body.sku === "string" && /^OSS-\d{4,6}$/.test(body.sku) ? body.sku : null;
+    if (!op || !sku) return json({ error: "Tap the item again." }, 400);
+    const res = await db.batch([
+      db.prepare(`UPDATE products SET stock = stock - 1, updated_at = ${NOW} WHERE sku = ?1 AND stock >= 1 AND NOT EXISTS (SELECT 1 FROM stock_moves WHERE op = ?2)`).bind(sku, op),
+      db.prepare("INSERT INTO stock_moves (sku, delta, reason, ref, actor, op) SELECT ?1, -1, 'sale', 'floor', ?2, ?3 WHERE changes() = 1").bind(sku, actor, op),
+      db.prepare("SELECT name, stock FROM products WHERE sku = ?").bind(sku)]);
+    const p = res[2].results[0]; if (!p) return json({ error: "No such item." }, 404);
+    if (!res[0].meta.changes) { const again = await db.prepare("SELECT 1 AS y FROM stock_moves WHERE op = ?").bind(op).first("y"); return json({ ok: true, stock: p.stock, name: p.name, ...(again ? { replayed: true } : { was_zero: true }) }); }
+    return json({ ok: true, stock: p.stock, name: p.name });
+  }
+  if (path === "/sold/undo" && method === "POST") {
+    const ops = Array.isArray(body.ops) ? body.ops.map(cleanOp).filter(Boolean).slice(0, 20) : [];
+    if (!ops.length) return json({ error: "Nothing to undo." }, 400);
+    const stmts = ops.flatMap(op => {
+      const back = (op + "-u").slice(0, 64), sale = "SELECT sku FROM stock_moves WHERE op = ?1 AND reason = 'sale' AND ref = 'floor' AND at >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-10 minutes')";
+      return [db.prepare(`UPDATE products SET stock = stock + 1, updated_at = ${NOW} WHERE sku = (${sale}) AND NOT EXISTS (SELECT 1 FROM stock_moves WHERE op = ?2)`).bind(op, back),
+        db.prepare(`INSERT INTO stock_moves (sku, delta, reason, ref, actor, op) SELECT sku, 1, 'correction', 'floor undo', ?3, ?2 FROM stock_moves WHERE op = ?1 AND changes() = 1`).bind(op, back, actor)];
+    });
+    const res = await db.batch(stmts);
+    return json({ ok: true, undone: res.filter((r, i) => i % 2 === 1 && r.meta.changes).length });
+  }
+  // "Gone / can't find it": the shelf has none. The count goes to 0 (a count move, with the person's name), logged as gone.
+  if (path === "/gone" && method === "POST") {
+    const sku = typeof body.sku === "string" && /^OSS-\d{4,6}$/.test(body.sku) ? body.sku : null; if (!sku) return json({ error: "Which item?" }, 400);
+    return c.itemInfo(db, sku, request, session, "/app/gone", { gone: true });
+  }
+
+  // ---- settings, people and the long sign-in (owner) ----
+  if (path === "/settings" && method === "GET") {
+    if (!session.owner) return json({ error: "Only the owner can open settings." }, 403);
+    const staff = (await db.prepare("SELECT id, name, role, can_confirm FROM staff WHERE active = 1 ORDER BY lower(name)").all()).results;
+    const phones = await db.prepare(`SELECT COUNT(*) AS n FROM sessions WHERE long = 1 AND expires_at > ${NOW}`).first("n");
+    const outbox = (await db.prepare("SELECT id, channel, audience, kind, order_id, body, status, detail, at FROM alerts ORDER BY id DESC LIMIT 15").all()).results;
+    return json({ settings, staff, long_sessions: phones, outbox, sms_live: smsReady(env) });
+  }
+  if (path === "/settings" && method === "PUT") {
+    if (!session.owner) return json({ error: "Only the owner can change settings." }, 403);
+    const changes = Object.entries(body || {}).filter(([k]) => k in VALID).map(([k, v]) => [k, typeof v === "number" ? String(v) : typeof v === "string" ? v.trim() : null]);
+    const bad = changes.filter(([k, v]) => v === null || !VALID[k](v)).map(([k]) => k);
+    if (!changes.length) return json({ error: "Nothing to save." }, 400);
+    if (bad.length) return json({ error: "Check: " + bad.join(", ").replace(/_/g, " ") + ".", fields: bad }, 400);
+    await db.batch(changes.flatMap(([k, v]) => [
+      db.prepare(`INSERT INTO settings (key, value, updated_by, updated_at) VALUES (?1, ?2, ?3, ${NOW}) ON CONFLICT(key) DO UPDATE SET value = ?2, updated_by = ?3, updated_at = ${NOW}`).bind(k, v, actor),
+      audit("settings." + k, "settings", { value: settings[k] }, { value: v })]));
+    onCache = { at: 0, v: null };
+    return json({ ok: true, settings: await appSettings(db) });
+  }
+  if ((m = path.match(/^\/staff\/(\d{1,9})$/)) && method === "PUT") {
+    if (!session.owner) return json({ error: "Only the owner can change who does what." }, 403);
+    const st = await db.prepare("SELECT id, name, role, can_confirm FROM staff WHERE id = ? AND active = 1").bind(+m[1]).first(); if (!st) return json({ error: "No such person." }, 404);
+    const role = body.role === undefined ? st.role : ["owner", "staff"].includes(body.role) ? body.role : null, can = body.can_confirm === undefined ? st.can_confirm : body.can_confirm === true ? 1 : body.can_confirm === false ? 0 : null;
+    if (role === null || can === null) return json({ error: "Send role (owner or staff) and can_confirm (true or false)." }, 400);
+    // a change of rights ends that person's sign-ins, so the new rights apply from their next sign-in
+    await db.batch([db.prepare("UPDATE staff SET role = ?2, can_confirm = ?3 WHERE id = ?1").bind(st.id, role, can), db.prepare("DELETE FROM sessions WHERE staff_id = ?").bind(st.id),
+      audit("staff.rights", `staff #${st.id}`, { role: st.role, can_confirm: st.can_confirm }, { role, can_confirm: can })]);
+    return json({ ok: true });
+  }
+  if (path === "/sessions/revoke-all" && method === "POST") {
+    if (!session.owner) return json({ error: "Only the owner can do this." }, 403);
+    const r = await db.batch([db.prepare("DELETE FROM sessions WHERE long = 1"), audit("session.revoke_all", "sessions", null, { op: cleanOp(body.op) })]);
+    return json({ ok: true, ended: r[0].meta.changes });
+  }
+  return json({ error: "Not found" }, 404);
+}
+
+const hm = iso => new Date(String(iso).replace(/Z?$/, "Z")).toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit", timeZone: TZ }).replace(/\./g, "").replace(/\s?([ap])m/i, " $1m");
+const thumb = p => p.photo_ver ? `/api/photo/${p.sku}?v=${p.photo_ver}` : p.img ? `img/pc/${p.img}-s.webp` : null;
+const tile = p => ({ sku: p.sku, name: p.name, img: thumb(p), stock: p.stock });
+
+// Everything the home screen shows, for the person holding the phone. Cards in the plan's order: orders to send (owner) or to look for
+// (shop), the money check, the run; then the three quiet numbers. Each list is capped; the client shows one card at a time.
+async function home(db, session, settings, today, focus) {
+  const canConfirm = !!(session.owner || session.can_confirm);
+  const REQ = `o.status = 'pending' AND o.pay_status = 'pay_at_pickup' AND o.release_op IS NULL AND o.cancel_op IS NULL AND o.ship_service = '${LOCAL}' AND o.confirmed_at IS NULL`;
+  const [reqs, money, refunds, run, later, quiet, pickups] = await db.batch([
+    db.prepare(`SELECT o.id, o.name, o.phone, o.address, o.total_cents, o.pay_choice, o.created_at, o.look_asked_at, o.set_aside_at, o.set_aside_by, o.missing, o.ship_quote FROM orders o WHERE ${REQ} ORDER BY o.created_at, o.id LIMIT 30`),
+    db.prepare(`SELECT o.id, o.name, o.total_cents, o.paid_cents, o.deliver_on FROM orders o WHERE o.status = 'ready' AND o.ship_service = '${LOCAL}' AND o.confirmed_at IS NOT NULL AND o.pay_choice = 'etransfer' AND o.paid_cents < o.total_cents ORDER BY o.deliver_on, o.confirmed_at LIMIT 30`),
+    db.prepare("SELECT o.id, o.name, o.refund_owed_cents, o.pay_choice FROM orders o WHERE o.refund_owed_cents > 0 AND o.refund_sent_at IS NULL ORDER BY o.cancelled_at LIMIT 20"),
+    db.prepare(`SELECT o.id, o.name, o.phone, o.address, o.total_cents, o.paid_cents, o.pay_choice, o.deliver_on, o.handover_fail, (SELECT SUM(qty) FROM order_items i WHERE i.order_id = o.id) AS units FROM orders o WHERE o.status = 'ready' AND o.ship_service = '${LOCAL}' AND o.confirmed_at IS NOT NULL AND o.deliver_on <= ?1 LIMIT 40`).bind(today),
+    db.prepare(`SELECT deliver_on, COUNT(*) AS n FROM orders WHERE status = 'ready' AND ship_service = '${LOCAL}' AND confirmed_at IS NOT NULL AND deliver_on > ?1 GROUP BY deliver_on ORDER BY deliver_on LIMIT 1`).bind(today),
+    db.prepare(`SELECT (SELECT COUNT(*) FROM orders WHERE date(created_at, '-5 hours') = ?1 AND status NOT IN ('cancelled','refunded') AND COALESCE(pay_status,'') NOT IN ('expired','failed')) AS online_n,
+      (SELECT COALESCE(SUM(total_cents), 0) FROM orders WHERE date(created_at, '-5 hours') = ?1 AND status NOT IN ('cancelled','refunded') AND COALESCE(pay_status,'') NOT IN ('expired','failed')) AS online_cents,
+      (SELECT COALESCE(SUM(-delta), 0) FROM stock_moves WHERE ref IN ('floor','floor undo') AND date(at, '-5 hours') = ?1) AS shop_sold`).bind(today),
+    db.prepare("SELECT COUNT(*) AS n FROM orders o WHERE o.method = 'pickup' AND o.status = 'pending' AND o.pay_status = 'pay_at_pickup' AND o.release_op IS NULL AND NOT EXISTS (SELECT 1 FROM stock_moves sm WHERE sm.ref = o.id AND sm.reason = 'sale')"),
+  ]);
+  const ids = reqs.results.map(o => o.id);
+  const items = ids.length ? (await db.prepare(`SELECT i.order_id, i.sku, i.name, i.qty, p.img, p.photo_ver, p.stock, EXISTS (SELECT 1 FROM stock_moves sm WHERE sm.ref = i.order_id AND sm.sku = i.sku AND sm.reason = 'sale') AS held FROM order_items i LEFT JOIN products p ON p.sku = i.sku WHERE i.order_id IN (SELECT value FROM json_each(?1)) ORDER BY i.order_id, i.sku`).bind(JSON.stringify(ids)).all()).results : [];
+  const area = o => { const a = parse(o.address), q = parse(o.ship_quote); return { street: a.line1 || "", city: a.city || "", postal: a.postal || "", km: Number.isFinite(q.metres) ? Math.round(q.metres / 100) / 10 : null }; };
+  const orders = reqs.results.map(o => {
+    const lines = items.filter(i => i.order_id === o.id).map(i => ({ sku: i.sku, name: i.name, qty: i.qty, img: thumb(i), stock: i.stock ?? 0, held: !!i.held, missing: o.missing ? parse(o.missing)[i.sku] > 0 : false, last: (i.stock ?? 0) <= i.qty }));
+    const { address, ship_quote, missing, ...rest } = o;
+    return { ...rest, ...area(o), first: first(o.name), set_aside_by: o.set_aside_by ? who(o.set_aside_by) : null, lines, set_aside: lines.length > 0 && lines.every(l => l.held), any_missing: lines.some(l => l.missing) };
+  });
+  const stops = run.results.map(o => { const { address, ...rest } = o, a = area(o); return { ...rest, ...a, first: first(o.name), collect_cents: Math.max(0, o.total_cents - o.paid_cents) }; })
+    .sort((a, b) => a.postal.localeCompare(b.postal) || a.street.localeCompare(b.street));
+  let focusOrder = null;
+  if (focus && /^[A-Z0-9]{3,12}$/.test(focus) && !ids.includes(focus)) {
+    const f = await db.prepare("SELECT id, name, status, confirmed_at, confirmed_by, delivered_at, delivered_by, cancelled_by, deliver_on FROM orders WHERE id = ?").bind(focus).first();
+    if (f) focusOrder = { id: f.id, first: first(f.name), status: f.status, confirmed_by: f.confirmed_by ? who(f.confirmed_by) : null, confirmed_at: f.confirmed_at, delivered_by: f.delivered_by ? who(f.delivered_by) : null, delivered_at: f.delivered_at, cancelled_by: f.cancelled_by ? who(f.cancelled_by) : null, deliver_on: f.deliver_on };
+  }
+  const q = quiet.results[0], next = later.results[0];
+  return { me: { actor: session.actor, name: who(session.actor), owner: !!session.owner, can_confirm: canConfirm, long: !!session.long },
+    today, window: settings.delivery_window, delivery_on: settings.delivery_requests === "1", etransfer_email: settings.etransfer_email,
+    orders, money: canConfirm ? money.results.map(o => ({ ...o, first: first(o.name), owed_cents: o.total_cents - o.paid_cents })) : [],
+    refunds: canConfirm ? refunds.results.map(o => ({ ...o, first: first(o.name) })) : [], run: stops,
+    quiet: { online_n: q.online_n, online_cents: q.online_cents, shop_sold: q.shop_sold, next_day: next ? next.deliver_on : null, next_n: next ? next.n : 0, next_words: next ? dayWords(next.deliver_on, today) : null },
+    pickups: pickups.results[0].n, focus: focusOrder };
+}

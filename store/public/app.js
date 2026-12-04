@@ -23,14 +23,19 @@ const isSold = p => forSale(p) && p.stock === 0;   // stock is the one truth: th
 // off, every order is a pickup paid at the counter, so nothing on the site offers delivery or shipping (breaker, 2026-11-27), and
 // an unpaid pickup holds at most 5 of one item and 15 in all (src/guard.js PICKUP_CAPS), so the cart stops there too.
 const CARD_ON = document.querySelector('meta[name="oss-pay"]')?.content === "card";
-const PICKUP_ONLY = !CARD_ON;
+// Local delivery paid by e-transfer before delivery or cash at the door (2026-12-03, the owner app): the Worker writes which ways are
+// open into meta oss-deliver ("etransfer,cash;19", "cash;19" or "off"), the same switch checkout.js reads. With card off and these on,
+// the cart offers pickup and our own local delivery only (no carrier), and a delivery order is a request the shop confirms by text.
+const DELIVER = (c => { const [w, cut] = String(c || "off").split(";"), ways = w.split(",").filter(x => x === "etransfer" || x === "cash"); return { on: ways.length > 0, ways, cut: Number(cut) || 19 }; })(document.querySelector('meta[name="oss-deliver"]')?.content);
+const LOCAL_ONLY = !CARD_ON && DELIVER.on;
+const PICKUP_ONLY = !CARD_ON && !LOCAL_ONLY;
 // The shop's mail connected or not: the Worker writes it into every page (meta oss-mail, from the same switch the server uses,
 // src/email.js mailReady). While it is off no email reaches a customer, so every line says the shop calls or texts instead, and a
 // pickup request needs a phone (checked by the server too). REQ_SPAN: how long an unconfirmed request waits (PICKUP_REQUEST_HOURS).
 const MAIL_ON = document.querySelector('meta[name="oss-mail"]')?.content === "on";
 const REQ_SPAN = (h => h >= 48 && h % 24 === 0 ? `${h / 24} days` : `${h} hours`)((n => Number.isInteger(n) && n >= 1 && n <= 720 ? n : 72)(Number(document.querySelector('meta[name="oss-req-hours"]')?.content)));
 const TELL = MAIL_ON ? "email you" : "call or text you", TOLD = MAIL_ON ? "that email" : "our call";   // "we check the shelf and TELL when it is ready; please wait for TOLD"
-const LINE_MAX = PICKUP_ONLY ? 5 : MAX_QTY, PICKUP_UNITS = 15;
+const LINE_MAX = PICKUP_ONLY || LOCAL_ONLY ? 5 : MAX_QTY, PICKUP_UNITS = 15;   // a delivery request is staff time at the shelf too: the same 5 of one item, 15 in all
 const stockFor = p => !forSale(p) || isSold(p) ? 0 : Number.isInteger(p.stock) ? Math.min(LINE_MAX, Math.max(0, p.stock)) : LINE_MAX;   // the most of this piece one cart can hold
 const stockShort = (p, qty) => Number.isInteger(p.stock) && p.stock < LINE_MAX && qty >= p.stock;   // the shelf, not the cart's rule, is what stops it
 // Anything not known yet is said plainly, in one quiet style, never guessed and never left blank.
@@ -751,7 +756,7 @@ function shipChoice(lines) {
   const counter = lines.some(l => localOnly(l.product)), mixed = counter && lines.some(l => !localOnly(l.product));
   // card payment off: the only way is pickup, paid at the counter (checkout.js refuses delivery and shipping without card)
   if (PICKUP_ONLY) return { parcels: [], opts: [], canLocal: false, checking: false, localFee: null, status: null, pickup: true, local: false, counter, mixed: false, chosen: null };
-  const parcels = pack(lines), opts = cpQuote(lines), q = localQ();
+  const parcels = pack(lines), opts = LOCAL_ONLY ? [] : cpQuote(lines), q = localQ();   // no carrier until card payment opens
   const near = localArea(state.dest) && !!state.dest.complete && state.localOff !== state.dest.full;
   const checking = near && (!q || q.status === "checking"), canLocal = near && !!q && (q.status === "ok" || q.status === "address" || q.status === "unsure");
   const localFee = canLocal && q.status === "ok" ? localDue(q.fee_cents, cartCents(lines)) / 100 : null;
@@ -771,7 +776,7 @@ function viewCart() {
   if (!lines.length) return `${band("cart", "gilt", "Your cart", "Nothing in it yet.")}<section class="empty">${news}<p class="lead">${(() => { const on = CATEGORIES.filter(c => liveCat(c.id).length).slice(0, 3).map(c => `<a class="link" href="/shop/${c.id}">${esc(c.name.toLowerCase())}</a>`); return on.length ? `Start with the ${on.length > 1 ? on.slice(0, -1).join(", ") + " or the " + on.at(-1) : on[0]}.` : `See <a class="link" href="/shop">everything on the shelf</a>.`; })()}</p></section>`;
   const was = shipChoice(lines); if (state.ship === "local" && !was.canLocal && !was.checking) { state.ship = null; store.set("ship", null); }   // the cart is where a new way of sending it is shown and chosen
   const { parcels, opts, canLocal, checking, localFee, status, pickup, local, chosen, counter, mixed } = shipChoice(lines), sub = lines.reduce((a, l) => a + l.product.price * l.qty, 0);
-  const shishaIn = counterPayIn(lines).length > 0, atCounter = shishaIn || PICKUP_ONLY, overUnits = PICKUP_ONLY && cartCount() > PICKUP_UNITS, ready = !overUnits && (pickup || local || !!chosen), inShop = pickup && (!CARD_ON || atCounter), otherWay = carried(lines) ? "You can still ship it or pick it up free." : "You can still pick it up free.";
+  const shishaIn = counterPayIn(lines).length > 0, atCounter = shishaIn || PICKUP_ONLY, overUnits = (PICKUP_ONLY || LOCAL_ONLY) && cartCount() > PICKUP_UNITS, ready = !overUnits && (pickup || local || !!chosen), inShop = pickup && (!CARD_ON || atCounter), otherWay = carried(lines) ? "You can still ship it or pick it up free." : "You can still pick it up free.";
   const localNote = !state.dest ? "" : !state.dest.complete && localArea(state.dest) ? `<p class="note">Add your full postal code to see your delivery price. <button class="link" type="button" data-open-postal>Add it</button></p>`
     : checking ? `<p class="note" role="status">Checking delivery to ${esc(state.dest.full)}.</p>`
     : status === "far" || (state.dest.complete && !localArea(state.dest) && state.dest.prov === "ON" && /^N[089]/.test(state.dest.fsa)) ? `<p class="note">${esc(state.dest.full)} is past our 25 km delivery area. ${otherWay}</p>`
@@ -1195,11 +1200,18 @@ function orderKeyDone() { state.orderKey = null; try { sessionStorage.removeItem
 const SHISHA_CARD = document.querySelector('meta[name="oss-shisha-card"]')?.content === "1";
 const counterPay = p => !!p && (p.cat === "shisha" || !!p.details?.tobacco) && !SHISHA_CARD;   // the same rule as checkout.js tobacco()
 const counterPayIn = lines => lines.filter(l => counterPay(l.product));
-const payWay = sc => !sc.pickup ? "card" : !CARD_ON || counterPayIn(cartLines()).length ? "at_pickup" : state.pay === "at_pickup" ? "at_pickup" : "card";
-const payLabel = (sc, total) => sc.local && deliveryFeeNow() === null ? "Check delivery price" : payWay(sc) === "card" ? `Pay ${money(total / 100)}` : "Send pickup request";   // paid at the counter: nothing is charged, so no total on the button
+const payWay = sc => !sc.pickup ? (LOCAL_ONLY && sc.local ? (DELIVER.ways.includes(state.pay) ? state.pay : DELIVER.ways[0]) : "card") : !CARD_ON || counterPayIn(cartLines()).length ? "at_pickup" : state.pay === "at_pickup" ? "at_pickup" : "card";
+const payLabel = (sc, total) => sc.local && deliveryFeeNow() === null ? "Check delivery price" : payWay(sc) === "card" ? `Pay ${money(total / 100)}` : sc.local ? "Send order request" : "Send pickup request";   // paid at the counter: nothing is charged, so no total on the button
 function payBlock(sc, total) {
   const shisha = counterPayIn(cartLines());
   if (shisha.length) return `<fieldset class="co__set co__pay"><legend class="h3">Payment</legend><p class="co__p">${sc.pickup ? "At the counter when you pick it up. Shisha is paid in the shop." : `Shisha is paid at the counter when you pick it up, so this order needs pickup. <a class="link" href="/cart">Choose pickup</a>, or take ${shisha.length === 1 ? esc(shisha[0].product.name) : "the shisha"} out to have the rest delivered.`}</p></fieldset>`;
+  if (!sc.pickup && LOCAL_ONLY && sc.local) {
+    const way = payWay(sc), opt = (v, name, small) => `<label class="opt"><input type="radio" name="pay" value="${v}" ${way === v ? "checked" : ""}><span class="opt__name">${name}<small>${small}</small></span></label>`;
+    return `<fieldset class="co__set co__pay"><legend class="h3">Payment</legend><div class="opts">
+      ${DELIVER.ways.includes("etransfer") ? opt("etransfer", "E-transfer", "Before we deliver. Our text has the details.") : ""}
+      ${opt("cash", "Cash at the door", "Exact change helps the driver")}</div>
+      <p class="co__p" data-deliver-note>Nothing is paid now. We text you to confirm. Orders after ${DELIVER.cut > 12 ? DELIVER.cut - 12 : DELIVER.cut} pm hear back next morning.</p></fieldset>`;
+  }
   if (!sc.pickup) return `<fieldset class="co__set co__pay"><legend class="h3">Payment</legend><p class="co__p">${CARD_ON ? "By card on the next page. Apple Pay and Google Pay work there too." : "Card payment is not switched on yet. Choose pickup to pay at the counter, or call 519-255-2222."}</p></fieldset>`;
   if (!CARD_ON) return `<fieldset class="co__set co__pay"><legend class="h3">Payment</legend><p class="co__p">At the counter when you pick it up.</p></fieldset>`;
   const way = payWay(sc), opt = (v, name, small, right) => `<label class="opt"><input type="radio" name="pay" value="${v}" ${way === v ? "checked" : ""}><span class="opt__name">${name}<small>${small}</small></span><span class="num">${right}</span></label>`;
@@ -1267,7 +1279,7 @@ function viewCheckout() {
       ${coLines(lines)}
       ${coTotals(lines, sc)}
       <p class="field__err" role="alert" data-co-err hidden></p>
-      <button class="btn btn--wide" type="submit" ${(!pickup && !state.dest.complete) || (!pickup && !CARD_ON) || (!pickup && counterPayIn(lines).length) ? "disabled" : ""}>${payLabel(sc, shownTotals(lines, sc).total)}</button>
+      <button class="btn btn--wide" type="submit" ${(!pickup && !state.dest.complete) || (!pickup && !CARD_ON && !(LOCAL_ONLY && local)) || (!pickup && counterPayIn(lines).length) ? "disabled" : ""}>${payLabel(sc, shownTotals(lines, sc).total)}</button>
       ${CARD_ON ? `<p class="fine" data-pay-fine ${payWay(sc) === "card" ? "" : "hidden"}>Payment is taken by Stripe. We never see your card number.</p>` : ""}
       </div>
     </form>
@@ -1287,28 +1299,31 @@ function payWords(o) {
   return {
     head: closed ? "This payment did not go through." : p.method === "card" && p.status !== "paid" ? `One moment, ${first}.` : `Thank you, ${first}.`,
     lead: closed ? `Nothing was charged. <a class="link" href="/cart">Your cart</a> is still here.`
+      : p.method === "etransfer" || p.method === "cash" ? `Order ${esc(o.id)} is in. We check the shelf, then text you at <b class="num">${esc(o.phone || "")}</b> to confirm. Nothing is paid yet: ${p.method === "etransfer" ? "you pay by e-transfer before we deliver, and our text has the details" : "you pay cash at the door"}.`
       : p.method === "at_pickup" && byCall(o) ? `This is an order request. We check the shelf first. ${callLine(o)} ${askLine(o)} Please wait for our call before you come in: nothing is set aside until then. You pay at the counter.`
       : p.method === "at_pickup" ? `This is an order request. We check the shelf and email ${esc(o.email)} when it is ready. Please wait for that email before you come in: nothing is set aside until then. You pay at the counter.`
       : p.status === "paid" && byCall(o) ? `Paid. ${o.method === "pickup" ? `${callLine(o)} ${askLine(o)}` : o.service === "Local delivery" ? "Our driver calls before coming." : `For tracking, call <a class="link" href="tel:+15192552222">519-255-2222</a> with your order number, <b class="num">${esc(o.id)}</b>.`}`
       : p.status === "paid" ? `Paid. Your receipt is on its way to ${esc(o.email)}. ${o.method === "pickup" ? "We email you again when it is ready." : o.service === "Local delivery" ? "Our driver calls before coming." : "The tracking number follows when it ships."}`
       : p.slow ? (byCall(o) ? `Your payment is still being confirmed. This page shows it as soon as it is. ${askLine(o)}` : `Your payment is still being confirmed. The receipt comes to ${esc(o.email)} as soon as it is.`)
       : "Confirming your payment. This page updates by itself.",
-    door: p.status === "paid" ? "Paid" : p.method === "at_pickup" ? "To pay at pickup" : "Total",
+    door: p.status === "paid" ? "Paid" : p.method === "at_pickup" ? "To pay at pickup" : p.method === "etransfer" || p.method === "cash" ? "To pay" : "Total",
   };
 }
 // ---------- the customer's own order status page: /order/<id>?k=<key> (2026-11-27) ----------
 // The link is shown on the confirmation page. The key is checked by the shop (src/checkout.js orderStatus), which answers only the
 // first name, what was asked for and where it stands. The page draws a holding line, then fills in once the answer is back.
 const STATUS = {
-  requested: (s, call) => [`We have your request, ${esc(s.first)}.`, `We check the shelf and ${call ? "call or text you" : "email you"} when it is ready. Please wait for ${call ? "our call" : "that email"} before you come in: nothing is set aside until then.${s.pay_at_counter ? " You pay at the counter." : ""}`],
+  requested: (s, call) => s.local && s.pay_choice ? [`We have your order, ${esc(s.first)}.`, "We check the shelf, then text you to confirm. Nothing is paid yet."] : [`We have your request, ${esc(s.first)}.`, `We check the shelf and ${call ? "call or text you" : "email you"} when it is ready. Please wait for ${call ? "our call" : "that email"} before you come in: nothing is set aside until then.${s.pay_at_counter ? " You pay at the counter." : ""}`],
   payment: s => ["Waiting for the card payment.", "Nothing is ready yet. If you closed the payment page, nothing was charged."],
   preparing: s => [`We are getting it ready, ${esc(s.first)}.`, s.method === "pickup" ? "It is paid. We tell you when it is on the counter." : "It is paid. We tell you when it leaves the shop."],
   ready: s => ["It is ready for pickup.", `It is waiting at ${SHOP_ADDRESS}${s.held_until ? `, held until ${esc(new Date(s.held_until).toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric" }))}` : ""}. Bring your order number.${s.pay_at_counter ? " You pay at the counter." : ""} ${directions()}`],
   shipped: s => [s.local ? "It is out for delivery." : "It is on its way.", s.local ? "Our driver calls before coming." : "It left our Windsor shop."],
   collected: s => [`Picked up. Thank you, ${esc(s.first)}.`, "We hope you enjoy it."],
+  confirmed: s => [`It is on the way soon, ${esc(s.first)}.`, `We set it aside${s.deliver_words ? ` and bring it ${esc(s.deliver_words)}` : ""}. ${s.pay_choice === "etransfer" && !s.paid ? "Our text has the e-transfer details." : s.pay_choice === "cash" && !s.paid ? "You pay cash at the door." : ""}`],
+  delivered: s => [`Delivered. Thank you, ${esc(s.first)}.`, "We hope you enjoy it."],
   cancelled: s => ["This order is cancelled.", "Nothing is held for it. To order again, visit the shop or call the counter."],
 };
-const STATUS_TAG = { requested: "Requested", payment: "Waiting for payment", preparing: "Being prepared", ready: "Ready for pickup", shipped: "On its way", collected: "Collected", cancelled: "Cancelled" };
+const STATUS_TAG = { confirmed: "Confirmed", delivered: "Delivered", requested: "Requested", payment: "Waiting for payment", preparing: "Being prepared", ready: "Ready for pickup", shipped: "On its way", collected: "Collected", cancelled: "Cancelled" };
 function statusHtml(id, s) {
   if (s && s.unreachable) return `<section class="cart done" data-status-page><p class="done__tag"><span>Order</span> <b class="num">${esc(id)}</b></p><h1 class="h2 h2--xl">We could not reach the shop.</h1><p class="lead" role="status">Check your connection and reload this page, or call the counter at <a class="link" href="tel:+15192552222">519-255-2222</a> with your order number.</p></section>`;
   // drawn in place of the holding line, inside the same page: no new band, so nothing else on the page starts again
@@ -1319,7 +1334,7 @@ function statusHtml(id, s) {
     <h1 class="h2 h2--xl">${head}</h1>
     <p class="lead" role="status" aria-live="polite">${lead}</p>
     <ul class="done__lines">${s.items.map(i => `<li><span><b class="num">${i.qty}</b> &times; ${esc(i.name)}${i.sku ? `<small class="line__sku num">${esc(i.sku)}</small>` : ""}</span></li>`).join("")}</ul>
-    ${Number.isInteger(s.total_cents) ? `<dl class="totals"><div class="totals__door"><dt>${s.pay_at_counter && !["collected", "cancelled"].includes(s.status) ? "To pay at pickup" : "Total"}</dt><dd class="num">${money(s.total_cents / 100)}</dd></div></dl>` : ""}
+    ${Number.isInteger(s.total_cents) ? `<dl class="totals"><div class="totals__door"><dt>${s.pay_choice && !s.paid && !["delivered", "cancelled"].includes(s.status) ? "To pay" : s.pay_at_counter && !["collected", "cancelled"].includes(s.status) ? "To pay at pickup" : "Total"}</dt><dd class="num">${money(s.total_cents / 100)}</dd></div></dl>` : ""}
     ${s.method === "pickup" && !["cancelled", "collected"].includes(s.status) ? `<p class="fine">${s.status === "ready" ? `${SHOP_OPEN}.` : pickupWhere()}</p>` : ""}
     <p class="fine">Questions? Call the counter at <a class="link" href="tel:+15192552222">519-255-2222</a> with your order number.</p>
     <a class="btn btn--wide" href="/shop">Keep looking</a>
@@ -1390,7 +1405,7 @@ document.addEventListener("click", async e => {
 document.addEventListener("change", e => {   // the choice changes the button and the small print in place; the form is never rebuilt
   const f = e.target.name === "pay" && e.target.closest("[data-checkout]"); if (!f) return;
   state.pay = e.target.value; const lines = cartLines(), sc = shipChoice(lines);
-  swapTotals(f, lines, sc); f.querySelector('button[type="submit"]').textContent = payLabel(sc, shownTotals(lines, sc).total); f.querySelector("[data-pay-fine]").hidden = payWay(sc) !== "card";
+  swapTotals(f, lines, sc); f.querySelector('button[type="submit"]').textContent = payLabel(sc, shownTotals(lines, sc).total); { const pf = f.querySelector("[data-pay-fine]"); if (pf) pf.hidden = payWay(sc) !== "card"; }
 });
 // a field's own error goes as soon as it is being put right
 function clearFieldErrs(f, only) { for (const el of f.querySelectorAll("input[aria-invalid]")) { if (only && el !== only) continue; el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby"); const own = f.querySelector(`#co-${el.name}-err`); if (own) own.hidden = true; } }
