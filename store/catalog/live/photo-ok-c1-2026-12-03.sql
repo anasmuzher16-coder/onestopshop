@@ -1,0 +1,108 @@
+-- photo-ok-c1-2026-12-03.sql: cologne photo wave C1: 45 batch 4 colognes (OSS-160087..160294) whose existing photo passed review get photo_ok = 1, so each shows on theonestopshop.ca as soon as the shop prices it.
+-- Each photo is the batch 4 cologne photo already on the preview (a cut-out of the listing photo the owner picked, or a clean
+-- pack shot of the exact product), checked side by side against its source for the right product, name and size letter for
+-- letter, no watermark, no stickers (security seals held for the owner) and clean edges on the coal background; then by the
+-- design reviewer and an adversarial pass with two known-bad canaries that both failed (oss-work/regen/all/cw/REVIEW-colognes.txt).
+-- These rows are still Price TBD and off sale: photo_ok alone shows nothing; each one goes live only once the shop prices it.
+-- No image file changes. Writes photo_ok and photo_ok_at only; never price_cents, stock or anything else.
+-- Guarded on sku, img and photo_ok = 0: safe to run twice; a row whose photo changed since is left alone.
+-- Expected: 45 rows the first run, 0 after.
+-- Check: SELECT COUNT(*) FROM products WHERE photo_ok_at = 'photos-c1 2026-12-03';
+-- Rollback:
+--   UPDATE products SET photo_ok = 0, photo_ok_at = NULL WHERE photo_ok_at = 'photos-c1 2026-12-03';
+--   INSERT INTO audit_log (actor, action, target) VALUES ('photo-wave', 'photo_ok.rollback', 'photos-c1 2026-12-03');
+INSERT INTO audit_log (actor, action, target, before, after)
+SELECT 'photo-wave', 'photo_ok', 'photos-c1 2026-12-03', json_object('photo_ok', 0), json_object('photo_ok', 1)
+WHERE EXISTS (SELECT 1 FROM products WHERE photo_ok = 0 AND (sku, img) IN (VALUES
+('OSS-160088','cologne/hot-black-eau-de-toilette-100-ml-0088'),
+('OSS-160097','cologne/lattafa-asad-eau-de-parfum-100-ml-0097'),
+('OSS-160098','cologne/afnan-9pm-eau-de-parfum-100-ml-0098'),
+('OSS-160105','cologne/rehlat-lattafa-0105'),
+('OSS-160108','cologne/lattafa-hayaati-al-maleky-eau-de-parfum-100-ml-0108'),
+('OSS-160109','cologne/maison-alhambra-la-voie-eau-de-parfum-100-ml-0109'),
+('OSS-160117','cologne/al-fursan-concentrated-perfume-oil-0117'),
+('OSS-160123','cologne/lattafa-pride-nebras-eau-de-parfum-100-ml-0123'),
+('OSS-160126','cologne/rasasi-hawas-for-him-fire-eau-de-parfum-100-ml-0126'),
+('OSS-160127','cologne/rave-now-women-eau-de-parfum-0127'),
+('OSS-160135','cologne/assel-oud-eau-de-parfum-100-ml-0135'),
+('OSS-160141','cologne/lattafa-hayaati-florence-eau-de-parfum-100-ml-0141'),
+('OSS-160144','cologne/arabiyat-by-my-perfumes-oud-al-faris-eau-de-parfum-90-ml-0144'),
+('OSS-160145','cologne/armaf-club-de-nuit-intense-man-eau-de-toilette-0145'),
+('OSS-160146','cologne/al-astura-eau-de-parfum-100-ml-0146'),
+('OSS-160165','cologne/gissah-akoya-0165'),
+('OSS-160169','cologne/lattafa-asad-bourbon-eau-de-parfum-100-ml-0169'),
+('OSS-160182','cologne/fakhar-lattafa-0182'),
+('OSS-160192','cologne/lattafa-bade-e-al-oud-honor-glory-0192'),
+('OSS-160194','cologne/efolia-parfums-sara-blaze-eau-de-parfum-100-ml-0194'),
+('OSS-160199','cologne/french-corner-modern-lady-eau-de-parfum-100-ml-0199'),
+('OSS-160200','cologne/persona-eau-de-parfum-100-ml-0200'),
+('OSS-160209','cologne/lattafa-emaan-eau-de-parfum-100-ml-0209'),
+('OSS-160214','cologne/zaan-black-eau-de-parfum-100-ml-0214'),
+('OSS-160218','cologne/lattafa-oud-lail-maleki-eau-de-parfum-0218'),
+('OSS-160223','cologne/maison-alhambra-infini-musk-eau-de-parfum-100-ml-0223'),
+('OSS-160231','cologne/xerjoff-soprano-eau-de-parfum-50-ml-0231'),
+('OSS-160232','cologne/afnan-9pm-night-out-extrait-de-parfum-100-ml-0232'),
+('OSS-160233','cologne/aliyah-eau-de-parfum-0233'),
+('OSS-160237','cologne/amaran-crescent-avalon-extrait-de-parfum-85-ml-0237'),
+('OSS-160240','cologne/aromatic-rouge-eau-de-parfum-100-ml-0240'),
+('OSS-160241','cologne/french-avenue-vulcan-0241'),
+('OSS-160247','cologne/swiss-arabian-shaghaf-oud-royale-eau-de-parfum-0247'),
+('OSS-160249','cologne/bharara-bleu-eau-de-parfum-100-ml-0249'),
+('OSS-160250','cologne/gissah-capri-200-ml-0250'),
+('OSS-160256','cologne/le-falcon-bonita-pour-femme-100-ml-0256'),
+('OSS-160259','cologne/alhambra-amber-leather-eau-de-parfum-100-ml-0259'),
+('OSS-160261','cologne/oud-alsheiwok-eau-de-parfum-100-ml-0261'),
+('OSS-160262','cologne/ameer-al-oud-special-edition-eau-de-parfum-100-ml-0262'),
+('OSS-160274','cologne/gissah-one-only-0274'),
+('OSS-160275','cologne/arabiyat-prestige-revolt-uprising-eau-de-parfum-100-ml-0275'),
+('OSS-160276','cologne/lattafa-his-confession-eau-de-parfum-100-ml-0276'),
+('OSS-160278','cologne/maison-alhambra-opera-noir-eau-de-parfum-100-ml-0278'),
+('OSS-160292','cologne/legend-de-men-black-eau-de-toilette-100-ml-0292'),
+('OSS-160293','cologne/afnan-9pm-rebel-eau-de-parfum-100-ml-0293')));
+UPDATE products SET photo_ok = 1, photo_ok_at = 'photos-c1 2026-12-03'
+WHERE photo_ok = 0 AND (sku, img) IN (VALUES
+('OSS-160088','cologne/hot-black-eau-de-toilette-100-ml-0088'),
+('OSS-160097','cologne/lattafa-asad-eau-de-parfum-100-ml-0097'),
+('OSS-160098','cologne/afnan-9pm-eau-de-parfum-100-ml-0098'),
+('OSS-160105','cologne/rehlat-lattafa-0105'),
+('OSS-160108','cologne/lattafa-hayaati-al-maleky-eau-de-parfum-100-ml-0108'),
+('OSS-160109','cologne/maison-alhambra-la-voie-eau-de-parfum-100-ml-0109'),
+('OSS-160117','cologne/al-fursan-concentrated-perfume-oil-0117'),
+('OSS-160123','cologne/lattafa-pride-nebras-eau-de-parfum-100-ml-0123'),
+('OSS-160126','cologne/rasasi-hawas-for-him-fire-eau-de-parfum-100-ml-0126'),
+('OSS-160127','cologne/rave-now-women-eau-de-parfum-0127'),
+('OSS-160135','cologne/assel-oud-eau-de-parfum-100-ml-0135'),
+('OSS-160141','cologne/lattafa-hayaati-florence-eau-de-parfum-100-ml-0141'),
+('OSS-160144','cologne/arabiyat-by-my-perfumes-oud-al-faris-eau-de-parfum-90-ml-0144'),
+('OSS-160145','cologne/armaf-club-de-nuit-intense-man-eau-de-toilette-0145'),
+('OSS-160146','cologne/al-astura-eau-de-parfum-100-ml-0146'),
+('OSS-160165','cologne/gissah-akoya-0165'),
+('OSS-160169','cologne/lattafa-asad-bourbon-eau-de-parfum-100-ml-0169'),
+('OSS-160182','cologne/fakhar-lattafa-0182'),
+('OSS-160192','cologne/lattafa-bade-e-al-oud-honor-glory-0192'),
+('OSS-160194','cologne/efolia-parfums-sara-blaze-eau-de-parfum-100-ml-0194'),
+('OSS-160199','cologne/french-corner-modern-lady-eau-de-parfum-100-ml-0199'),
+('OSS-160200','cologne/persona-eau-de-parfum-100-ml-0200'),
+('OSS-160209','cologne/lattafa-emaan-eau-de-parfum-100-ml-0209'),
+('OSS-160214','cologne/zaan-black-eau-de-parfum-100-ml-0214'),
+('OSS-160218','cologne/lattafa-oud-lail-maleki-eau-de-parfum-0218'),
+('OSS-160223','cologne/maison-alhambra-infini-musk-eau-de-parfum-100-ml-0223'),
+('OSS-160231','cologne/xerjoff-soprano-eau-de-parfum-50-ml-0231'),
+('OSS-160232','cologne/afnan-9pm-night-out-extrait-de-parfum-100-ml-0232'),
+('OSS-160233','cologne/aliyah-eau-de-parfum-0233'),
+('OSS-160237','cologne/amaran-crescent-avalon-extrait-de-parfum-85-ml-0237'),
+('OSS-160240','cologne/aromatic-rouge-eau-de-parfum-100-ml-0240'),
+('OSS-160241','cologne/french-avenue-vulcan-0241'),
+('OSS-160247','cologne/swiss-arabian-shaghaf-oud-royale-eau-de-parfum-0247'),
+('OSS-160249','cologne/bharara-bleu-eau-de-parfum-100-ml-0249'),
+('OSS-160250','cologne/gissah-capri-200-ml-0250'),
+('OSS-160256','cologne/le-falcon-bonita-pour-femme-100-ml-0256'),
+('OSS-160259','cologne/alhambra-amber-leather-eau-de-parfum-100-ml-0259'),
+('OSS-160261','cologne/oud-alsheiwok-eau-de-parfum-100-ml-0261'),
+('OSS-160262','cologne/ameer-al-oud-special-edition-eau-de-parfum-100-ml-0262'),
+('OSS-160274','cologne/gissah-one-only-0274'),
+('OSS-160275','cologne/arabiyat-prestige-revolt-uprising-eau-de-parfum-100-ml-0275'),
+('OSS-160276','cologne/lattafa-his-confession-eau-de-parfum-100-ml-0276'),
+('OSS-160278','cologne/maison-alhambra-opera-noir-eau-de-parfum-100-ml-0278'),
+('OSS-160292','cologne/legend-de-men-black-eau-de-toilette-100-ml-0292'),
+('OSS-160293','cologne/afnan-9pm-rebel-eau-de-parfum-100-ml-0293'));
