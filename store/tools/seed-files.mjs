@@ -130,6 +130,8 @@ export const SEED_FILES = [
   "catalog/live/photo-ok-c1-2026-12-03.sql",     // run twice: proves it is safe twice
   "catalog/live/photo-ok-w5-2026-12-03.sql",     // photo wave W5: OSS-170027 footed glass mug on its new cut-out (sticker and box flecks removed); photo_ok = 1
   "catalog/live/photo-ok-w5-2026-12-03.sql",     // run twice: proves it is safe twice
+  "catalog/live/dupes-2026-12-04.sql",           // three duplicate listings (batch 4, unpriced, renamed REMOVE by the shop) retired and merged into the listing they duplicate; old addresses redirect while the keeper shows; never price or stock
+  "catalog/live/dupes-2026-12-04.sql",           // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 

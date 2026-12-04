@@ -66,8 +66,15 @@ function describe(path, cat, site) {
 // A product that has been taken off the shop (the demo's made-up samples, 2026-11-24) is never deleted, because orders
 // point at it. Its old address sends people to its section (which says what is coming) instead of a dead end. One small
 // read, and only on a miss.
-async function retiredTo(env, path) {
+async function retiredTo(env, path, cat) {
   const m = path.match(/^\/p\/(OSS-\d{4,6})\/?$/); if (!m) return null;
+  // a duplicate listing merged into another (catalog/live/dupes-*.sql, 2026-12-04): its old address goes to the item it was merged
+  // into, and only while that item is in this store's own catalogue, so theonestopshop.ca never points at an item it does not show
+  // (an unpriced keeper there stays a plain 404). The merge is read from the change log line the SQL wrote, never from a guess, and
+  // the row must still be off and off view (listed is never rewritten by a catalogue re-seed, availability can be). The caller
+  // answers it with a 302, not cached: it holds only while the keeper is shown.
+  const merged = await env.DB.prepare("SELECT json_extract(a.after, '$.merged_into') AS to_sku FROM audit_log a JOIN products p ON p.sku = a.target WHERE a.target = ?1 AND a.action = 'product.merged' AND p.active = 0 AND p.listed = 0 ORDER BY a.id DESC LIMIT 1").bind(m[1]).first();
+  if (merged && merged.to_sku !== m[1] && cat && cat.products.some(p => p.sku === merged.to_sku)) return `/p/${merged.to_sku}`;
   if (isSample(m[1])) {   // the retired samples (src/samples.js)
     const row = await env.DB.prepare("SELECT p.category_id FROM products p JOIN categories c ON c.id = p.category_id WHERE p.sku = ?1 AND p.active = 0 AND p.listed = 0 AND p.supplier_id IS NULL AND c.active = 1").bind(m[1]).first();
     return row ? `/shop/${SHELF_OF[row.category_id] || row.category_id}` : null;
@@ -115,7 +122,8 @@ async function page(request, env, url, ctx) {
   const cat = await shopCatalog(env, ctx);
   const site = env.SITE_NAME || "One Stop Shop";
   const d = describe(url.pathname, cat, site);
-  if (!d) { const to = await retiredTo(env, url.pathname); if (to) return new Response(null, { status: 301, headers: { ...SECURITY, Location: url.origin + to, "Cache-Control": "public, max-age=3600", "X-Robots-Tag": "noindex, nofollow" } }); }
+  if (!d) { const to = await retiredTo(env, url.pathname, cat); if (to) { const moved = to.startsWith("/p/");   // a merged duplicate (302, held only while its keeper shows) or a retired section item (301)
+    return new Response(null, { status: moved ? 302 : 301, headers: { ...SECURITY, Location: url.origin + to, "Cache-Control": moved ? "no-store" : "public, max-age=3600", "X-Robots-Tag": "noindex, nofollow" } }); } }
   const meta = d || { title: `Page not found | ${site}`, desc: "That page does not exist.", index: false, missing: true };
   // indexable only when the shop is live AND this is its own address (SITE_ORIGIN); the workers.dev copy stays noindex
   const live = liveHere(env, url); if (env.LIVE === "1" && originProblem(env)) console.error(JSON.stringify({ at: "seo", problem: originProblem(env) }));
