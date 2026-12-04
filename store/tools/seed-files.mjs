@@ -122,6 +122,8 @@ export const SEED_FILES = [
   "catalog/live/photo-ok-w2-2026-12-03.sql",     // run twice: proves it is safe twice
   "catalog/live/photo-ok-w4-2026-12-03.sql",     // photo wave W4: 38 priced items on the shop's own cut-out (or Ace's image of the exact model) get photo_ok = 1; guarded on sku+img
   "catalog/live/photo-ok-w4-2026-12-03.sql",     // run twice: proves it is safe twice
+  "catalog/live/photo-ok-w3-2026-12-03.sql",     // photo wave W3: 170007 sticker filled from its own wood grain, 110021 insert windows kept (acc-p63 pin in suppliers/ace-acc/upscaled.json updated); photo_ok = 1
+  "catalog/live/photo-ok-w3-2026-12-03.sql",     // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 

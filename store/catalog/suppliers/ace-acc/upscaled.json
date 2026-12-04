@@ -215,10 +215,10 @@
   },
   "acc/acc-p63": {
    "sku": "OSS-110021",
-   "method": "the shop's own photo of this bowl (IMG_0632), cut out (rembg birefnet-general-lite) and framed like the Ace accessories (frame_cutouts.py --kind bowl); it replaces Ace's catalogue group shot (several bowls, several colours)",
+   "method": "the shop's own photo of this bowl (IMG_0632), cut out (rembg birefnet-general-lite) and framed like the Ace accessories (frame_cutouts.py --kind bowl); it replaces Ace's catalogue group shot (several bowls, several colours); re-cut 2026-12-03 (photo wave W3, oss-work/regen/all/composite.py): the same shop photo at full size (drive2/full/IMG_0632.jpg), white-balanced from the backdrop, holes inside the outline filled so the glass insert's four windows show what the photo shows (they were cut see-through and read as dark holes on the tiles), mild unsharp; no generated pixel",
    "was": "ready",
    "was_scale": 0.747,
-   "date": "2026-11-29",
+   "date": "2026-12-03",
    "lw": 1440,
    "xref": 2144,
    "crop": [
@@ -228,12 +228,12 @@
     723
    ],
    "files": {
-    "acc-p63-l.webp": "68606ebd9222b10e9651d293890abf48b3bee36b09aa7f5d5abe2ae31daec88d",
-    "acc-p63.webp": "d6c6ac3662c26faad743f8606f4c0185c8dce020bf6f992fb3cc1941301803ef",
-    "acc-p63-m.webp": "54baa5ad0facfc7c323dea5bd904c416a743cafa30b5a5a582ddbdd4082d8197",
-    "acc-p63-s.webp": "d0a30052c82ae64b059df4413ae3760d05c95e86d01021bb8ac88b29ba676a6b"
+    "acc-p63-l.webp": "568ada561c5de855b43bf5e68727924a9653a29bed8af60903a6237d377b4fc0",
+    "acc-p63.webp": "c499d5ebeac56779c9b4c74b24c08971c0f68f036739a7465792881851c8f351",
+    "acc-p63-m.webp": "f9e6886df7e8a0005c6bcf44b89184e0553775a0abc94f13bc1f0b3917067335",
+    "acc-p63-s.webp": "a5b3b8cc1ee824b3dd33b49317777606d263fd3425fbb32a029b0c165894f3cc"
    },
-   "review": "audit 2 (oss-work/audit2/ISSUES.csv): the shop photo is the truth; it was live as this bowl's second gallery photo since deploy 5",
+   "review": "audit 2 (oss-work/audit2/ISSUES.csv): the shop photo is the truth; it was live as this bowl's second gallery photo since deploy 5; W3 2026-12-03: design reviewer SHIP, breaker not broken (window colour within 1:1)",
    "source_sha256": "200ff2f8e963786ad1e7048a6b4d6419e3d9b2bfb238f5bda88adb5316ee8c18"
   },
   "acc/acc-p65": {
