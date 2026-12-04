@@ -36,7 +36,7 @@ const B4L = new Set([...B4].filter(s => !MERGED.has(s)));   // batch 4 as shown
 const K4 = new Set(SEED_FILES.filter(f => /\/batch4-colognes2?-/.test(f)).flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^INSERT OR IGNORE INTO products .* VALUES \('(OSS-16\d{4})'/gm)].map(m => m[1])));
 // the Drive folder "One stop batch 5" (batch5-2026-12-03.sql): the shop's home pieces (mirrors, clocks, glassware, wall art), new rows
 // in Misc, Price TBD, each its own card on its own photo; + batch5b (the owner's answers): the decorative sword, OSS-170081
-const B5 = new Set(SEED_FILES.filter(f => /\/batch5b?-/.test(f)).flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^INSERT OR IGNORE INTO products .* VALUES \('(OSS-17\d{4})'/gm)].map(m => m[1])));
+const B5 = new Set(SEED_FILES.filter(f => /\/batch5[bc]?-/.test(f)).flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^INSERT OR IGNORE INTO products .* VALUES \('(OSS-17\d{4})'/gm)].map(m => m[1])));
 // "One stop Batch 6" (batch6-2026-12-03.sql): the shop's bowls (Bowls) and 35 ml pen sprays (Cologne), OSS-18NNNN, Price TBD
 const B6 = new Set(SEED_FILES.filter(f => /\/batch6-/.test(f)).flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^INSERT OR IGNORE INTO products .* VALUES \('(OSS-18\d{4})'/gm)].map(m => m[1])));
 const BASES = ["hookah-cup-hookah-base", "hookah-tumbler-hookah-base"];
@@ -121,7 +121,7 @@ ok(m.PRODUCTS.length === 69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3
   for (const p of withPhoto) for (const suf of ["", "-s"]) { const r = await fetch(B + `/img/pc/${p.img}${suf}.webp`); ok(r.status === 200, `photo ${p.img}${suf}.webp: ${r.status}`); } }
 // "One stop batch 5": the same model (Misc, Price TBD, not counted, its own card and photo, 720 px, no colour, no internal note)
 { const home5 = m.PRODUCTS.filter(p => /^OSS-17\d{4}$/.test(p.sku));
-  ok(B5.size === 81 && home5.length === B5.size && home5.every(p => B5.has(p.sku) && p.cat === "home" && p.sub && p.state === "tbd" && p.price === null && p.stock === 0 && !p.colour && !p.chip && p.weightTbd && p.facts.stamp === "shelf" && p.facts.photo === "own" && /^home5\/[a-z0-9-]+-\d{4}$/.test(p.img) && !p.lw && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts)),
+  ok(B5.size === 82 && home5.length === B5.size && home5.every(p => B5.has(p.sku) && p.cat === "home" && p.sub && p.state === "tbd" && p.price === null && p.stock === 0 && !p.colour && !p.chip && p.weightTbd && p.facts.stamp === "shelf" && p.facts.photo === "own" && /^home5\/[a-z0-9-]+-\d{4}$/.test(p.img) && !p.lw && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts)),
     `the ${B5.size} batch-5 pieces are in Home and hosting (on a sub-shelf), Price TBD, not counted, one card each on its own photo, no internal notes: ${home5.length}`);
   for (const p of home5) for (const suf of ["", "-s"]) { const r = await fetch(B + `/img/pc/${p.img}${suf}.webp`); ok(r.status === 200, `photo ${p.img}${suf}.webp: ${r.status}`); } }
 // the shop's own hookahs (2026-11-27, + the Drive folder's 75 colours in 57 cards on 2026-11-28, drive2-2026-11-28.sql): 102 colours

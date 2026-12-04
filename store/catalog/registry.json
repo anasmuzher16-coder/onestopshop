@@ -24,7 +24,7 @@
   "14": 213,
   "15": 3,
   "16": 300,
-  "17": 82,
+  "17": 83,
   "18": 58
  },
  "skus": {
@@ -8397,6 +8397,13 @@
   "OSS-160299": {
    "supplier": "shop-home",
    "key": "cologne4-160299",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-170082": {
+   "supplier": "shop-home5",
+   "key": "home5-170082",
    "status": "active",
    "assigned": "2026-12-04",
    "pinned": true

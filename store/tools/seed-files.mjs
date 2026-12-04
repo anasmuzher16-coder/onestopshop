@@ -142,6 +142,10 @@ export const SEED_FILES = [
   "catalog/live/batch6-2026-12-03.sql",          // run twice: proves it is safe twice
   "catalog/live/batch4-colognes2-2026-12-04.sql", // five more batch 4 colognes (link shares added 2026-12-03 22:16-22:20 UTC): 20 ml OUD COLLECTION pocket sprays, OSS-160295..160299, Price TBD; new rows only
   "catalog/live/batch4-colognes2-2026-12-04.sql", // run twice: proves it is safe twice
+  "catalog/live/batch5c-2026-12-04.sql",          // the third filigree box of batch 5 (owner 2026-12-04: three boxes, not angles of one): OSS-170082, Price TBD, off; new row only
+  "catalog/live/batch5c-2026-12-04.sql",          // run twice: proves it is safe twice
+  "catalog/live/gallery-2026-12-04.sql",          // gallery wave 1: the shop's extra angles as img_more on live items (Gemini edit B, reviewed); img_more only, guarded on sku+img+empty img_more
+  "catalog/live/gallery-2026-12-04.sql",          // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 

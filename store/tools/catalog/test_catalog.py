@@ -2474,7 +2474,7 @@ class TestBatch5(Base):
         self.assertFalse(set(used) & (set(H.LISTED) | set(H.HELD) | set(H.NOT_PRODUCT)))
         self.assertTrue(all(it[5] in it[4] for it in H.ITEMS))
         skus = [it[0] for it in H.ITEMS]
-        self.assertEqual(skus, [f"OSS-17{n:04d}" for n in range(1, 82)])   # 170081: the sword, listed on the owner's word (batch5b)
+        self.assertEqual(skus, [f"OSS-17{n:04d}" for n in range(1, 83)])   # 170081: the sword (batch5b); 170082: the lattice box (batch5c)
         self.assertEqual(set(H.NOT_PRODUCT), {"IMG_4803"})   # the forks photographed by accident: never listed (owner 2026-12-03)
         self.assertEqual(H.HELD, {})
         for s in skus:
@@ -2493,9 +2493,9 @@ class TestBatch5(Base):
         m = C.load_master("shop-home5")
         C.validate_master(m, self.reg)
         rows = K.desired_rows("shop-home5", m)
-        self.assertEqual(len(rows), 81)
+        self.assertEqual(len(rows), 82)   # 170082: the lattice box (batch5c, owner 2026-12-04)
         sorts = {r["shop"]["sort"] for r in rows}
-        self.assertEqual(len(sorts), 81)
+        self.assertEqual(len(sorts), 82)
         b4 = {r["shop"]["sort"] for r in K.desired_rows("shop-home", C.load_master("shop-home"))}
         self.assertGreater(min(sorts), max(b4))   # after batch 4, never between its rows
         for r in rows:
