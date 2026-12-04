@@ -14,8 +14,6 @@ export const P = {
 };
 // how present the air is: every section carries the same weight as the hookah smoke and cologne mist; the quiet pages stay quiet
 for (const k in P) { const c = P[k], m = k === "calm" ? 1.3 : 1; if (c.n) { c.n = Math.round(c.n * (k === "calm" ? 1.4 : 1.8)); c.a = [c.a[0] * 1.2 * m / (k === "calm" ? 1.3 : 1), Math.min(.95, c.a[1] * 1.25)]; } c.haze *= k === "calm" ? 1.6 : 2.7; }
-// Home and hosting (/shop/home, 2026-12-03) borrows the Misc air until its own is drawn; set after the weighting above, so it is weighted once
-P.home = P.misc;
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 // canvas: the visible canvas (an OffscreenCanvas in the worker); make(n): a fresh n x n canvas for the sprites
