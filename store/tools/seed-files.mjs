@@ -126,6 +126,8 @@ export const SEED_FILES = [
   "catalog/live/photo-ok-w3-2026-12-03.sql",     // run twice: proves it is safe twice
   "catalog/live/batch4-colognes-2026-12-03.sql", // the owner's updated "One stop batch 4" folder: its colognes (OSS-160087 on), Cologne, Price TBD, each on the listing photo the owner picked; new rows only
   "catalog/live/batch4-colognes-2026-12-03.sql", // run twice: proves it is safe twice
+  "catalog/live/photo-ok-w5-2026-12-03.sql",     // photo wave W5: OSS-170027 footed glass mug on its new cut-out (sticker and box flecks removed); photo_ok = 1
+  "catalog/live/photo-ok-w5-2026-12-03.sql",     // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 
