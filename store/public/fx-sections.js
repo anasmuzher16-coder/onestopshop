@@ -52,7 +52,12 @@ function fit(layer, o) {
   if (beside >= Math.max(72, size * .6)) { o.style.height = Math.floor(beside) + "px"; return; } // still big enough to read beside the title
   // the title's box, not its tall line box; a title with no tails (g, j, p, q, y) leaves a little more room under it
   const foot = Math.min(T.bottom, h1.getBoundingClientRect().bottom) - (/[gjpqy,]/.test(h1.textContent) ? 0 : 10);
-  const under = L.bottom - foot - 4, s = Math.max(56, Math.floor(Math.min(size, under)));
+  // a two-line title whose last line is short ("Bases and / parts") leaves room beside that line and the note under it all the way down:
+  // the object takes that room and stands taller, so no shelf's object reads small beside the others (council 2026-12-03)
+  const lines = range.getClientRects(), last = lines.length > 1 ? lines[lines.length - 1] : null, nt = band.querySelector(".shophead__n");
+  let nr = 0; if (nt) { const r2 = document.createRange(); r2.selectNodeContents(nt); nr = r2.getBoundingClientRect().right; }
+  const tall = last ? Math.floor(Math.min(size, L.right - gutter - Math.max(last.right, nr) - 10, L.bottom - last.top - 4)) : 0;
+  const under = L.bottom - foot - 4, s = Math.max(56, tall, Math.floor(Math.min(size, under)));
   o.style.cssText = `height:${s}px;top:auto;bottom:4px;translate:none`;
 }
 let uid = 0;
@@ -1040,7 +1045,7 @@ ACT.charcoal = function ({ layer, K, P, pin, move }) {
 function piece(layer, go, host, cat) {
   if (!go) return;
   let hit = T0; const born = performance.now();
-  if (cat === "misc" || cat === "home") { // the price gun: the one label on the page lands with a thump
+  if (cat === "misc") { // the price gun: the one label on the page lands with a thump
     const s = host.querySelector(".sticker");
     if (s && arrivals) { // a first load has already shown the price: nothing already seen is hidden
       // where the page change carries this label across (app.js names it "tag") it lands at 500 and is pressed home; elsewhere it is new and is stamped on
@@ -1074,7 +1079,31 @@ function piece(layer, go, host, cat) {
   if (img.complete && img.naturalWidth) start(false); else img.addEventListener("load", () => start(true), { once: true });
 }
 // Home and hosting (/shop/home, 2026-12-03) borrows the Misc act until its own is drawn (the price gun over the shelf)
-FX.home = FX.misc; ACT.home = ACT.misc;
+// Home and hosting (/shop/home): its own object and its own act, never the Misc price gun (council 2026-12-03, PLAN.md)
+FX.home = function (layer, go, host, re) {
+  // A brass tray with a teapot and a tea glass. The pot tips about its foot and pours: the stream reaches the glass, the tea rises in it
+  // from the foot, the stream lets go from the spout and the pot sets back down. A tap pours a short top-up. No steam: that is smoke's.
+  const o = obj(layer, OBJ.home), q = c => o.querySelector(c), pot = q(".tpot"), tea = q(".ttea"), surf = q(".tsurf"), stream = q(".tstream");
+  idle(layer, () => play(surf, [{ transform: "scale(1,1)", easing: SINE }, { transform: "scale(.94,1.6)", offset: .35, easing: SINE }, { transform: "scale(1.02,.9)", offset: .7, easing: SINE }, { transform: "scale(1,1)" }], 900, 0, "none"));
+  if (!go) return;
+  const tip = re ? 8 : 12, from = re ? .72 : .3, POUR = T0 + 60, FULL = re ? T0 + 420 : T0 + 760, BACK = FULL + 80;
+  play(pot, [{ transform: "translateY(0px) rotate(0deg)", easing: ENTER }, { transform: "translateY(-2px) rotate(2deg)", offset: .12, easing: STATE },
+    { transform: `translateY(-1px) rotate(${tip}deg)`, offset: .3, easing: STATE }, { transform: `translateY(-1px) rotate(${tip}deg)`, offset: .74, easing: STATE },
+    { transform: "translateY(.6px) rotate(-.8deg)", offset: .9, easing: ENTER }, { transform: "translateY(0px) rotate(0deg)" }], BACK + 360 - WIND, WIND, "none");
+  play(stream, [{ opacity: 1, strokeDashoffset: 1, easing: "cubic-bezier(.55,0,1,.45)" }, { opacity: 1, strokeDashoffset: 0, offset: .25 }, { opacity: 1, strokeDashoffset: 0, offset: .75, easing: STATE }, { opacity: 1, strokeDashoffset: -1 }], FULL - POUR + 180, POUR, "none");
+  const rise = [{ transform: `scale(1,${from})`, easing: STATE }, { transform: "scale(1,1)" }], dy = (1 - from) * 13;
+  play(tea, rise, FULL - POUR - 100, POUR + 150);
+  play(surf, [{ transform: `translateY(${dy.toFixed(2)}px)`, easing: STATE }, { transform: "translateY(0px)" }], FULL - POUR - 100, POUR + 150);
+  play(q(".tglass"), [{ transform: "translateY(0px)", easing: STATE }, { transform: "translateY(.5px)", offset: .3, easing: STATE }, { transform: "translateY(0px)" }], 420, POUR + 160, "none");
+};
+// a Home and hosting piece is served: it is set down on its tile like a glass on a tray, and settles. Never tipped or turned over
+// (the shopper's seat: mirrors and glassware must not look dropped)
+ACT.home = function ({ layer, K, P, pin, move, hit }) {
+  pin((K.l + K.r) / 2, K.b);
+  shade(layer, P, K, [{ opacity: 0, transform: "scale(.8,.8)", easing: ENTER }, { opacity: .6, transform: "scale(.92,.9)", offset: .55, easing: STRIKE }, { opacity: .9, transform: "scale(1.04,1.02)", offset: .72, easing: STATE }, { opacity: 0, transform: "scale(1,1)" }], 1000, hit);
+  move([{ transform: "translateY(-14px) scale(1.015)", easing: ENTER }, { transform: "translateY(0px) scale(1)", offset: .62, easing: STRIKE },
+    { transform: "translateY(-1.6px) scale(1)", offset: .8, easing: ENTER }, { transform: "translateY(0px) scale(1)" }], 720, hit);
+};
 const PIECES = new Set(Object.keys(ACT));
 
 // One layer per page. A re-draw of the same page (add to cart, a quantity change) moves the live layer into the

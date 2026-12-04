@@ -8,14 +8,13 @@ export const P = {
   charcoal: { sprite: "dot", rgb: [255, 112, 44], n: 130, r: [.4, 1.5], a: [.26, .85], vx: 4, vy: [-18, -5], life: [5, 12], sway: 6, haze: .015, flicker: 2.4 },   // deeper, slower sparks off lit coals
   hoses: { threads: 14, rgb: [132, 232, 176], haze: .012 },
   parts: { sprite: "star", rgb: [244, 208, 122], n: 46, r: [.7, 2.2], a: [.22, .85], vx: .8, vy: [-1.2, 1.2], life: [5, 11], sway: 1.5, haze: .012, flicker: .9, peak: 8 },
+  shisha: { sprite: "dot", rgb: [214, 196, 118], n: 120, r: [.5, 1.6], a: [.14, .5], vx: 5, vy: [3, 11], life: [7, 15], sway: 10, haze: .012 },   // fine leaf flecks settling, the colour of cut tobacco
   misc: { sprite: "dot", rgb: [238, 226, 204], n: 140, r: [.5, 2.4], a: [.08, .3], vx: 7, vy: [-4, 7], life: [7, 16], sway: 8, haze: .014 },
   house: { sprite: "dot", rgb: [236, 222, 200], n: 120, r: [.5, 2.2], a: [.08, .3], vx: 6, vy: [-8, -1], life: [7, 16], sway: 7, haze: .013 },
   calm: { sprite: "dot", rgb: [226, 216, 200], n: 110, r: [.28, 1], a: [.09, .3], vx: 3.5, vy: [-4, -.5], life: [9, 18], sway: 4, haze: .007 },
 };
 // how present the air is: every section carries the same weight as the hookah smoke and cologne mist; the quiet pages stay quiet
 for (const k in P) { const c = P[k], m = k === "calm" ? 1.3 : 1; if (c.n) { c.n = Math.round(c.n * (k === "calm" ? 1.4 : 1.8)); c.a = [c.a[0] * 1.2 * m / (k === "calm" ? 1.3 : 1), Math.min(.95, c.a[1] * 1.25)]; } c.haze *= k === "calm" ? 1.6 : 2.7; }
-// Home and hosting (/shop/home, 2026-12-03) borrows the Misc air until its own is drawn; set after the weighting above, so it is weighted once
-P.home = P.misc;
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 // canvas: the visible canvas (an OffscreenCanvas in the worker); make(n): a fresh n x n canvas for the sprites

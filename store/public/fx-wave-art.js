@@ -5,10 +5,8 @@ export const ART = {
  "kit-bowls.webp": "20cecdc5b1",
  "kit-cart.webp": "8c7abace74",
  "kit-gifts.webp": "34c29b9b92",
- "kit-misc.webp": "b5ddf0d40a",
  "kit-search.webp": "e2acede93f",
  "kit-set.webp": "f68a8e78e2",
  "kit-shipping.webp": "cdc096cf8a",
- "parts.webp": "6e6b5d6934",
  "smoke.webp": "14509ba490"
 };

@@ -8,7 +8,7 @@ const { chromium, webkit } = createRequire(process.env.PW_FROM || "C:/dev/puckem
 const B = (process.env.BASE || "http://127.0.0.1:4420").replace(/\/+$/, ""), ENGINE = process.env.ENGINE === "webkit" ? "webkit" : "chromium";
 const DESK = process.env.VIEW === "desk", RATE = +(process.env.RATE || (ENGINE === "webkit" ? 1 : 4)), ROUNDS = +(process.env.ROUNDS || 2), JSONOUT = process.env.JSON;
 const R = (process.env.ONLY ? process.env.ONLY.split(",") : null);
-const WALK = [["hookahs", "/shop/hookahs"], ["heat", "/shop/heat"], ["charcoal", "/shop/charcoal"], ["shisha", "/shop/shisha"], ["bases", "/shop/bases"], ["bowls", "/shop/bowls"], ["hoses", "/shop/hoses"], ["parts", "/shop/parts"], ["cologne", "/shop/cologne"], ["misc", "/shop/misc"], ["home", "/"], ["all", "/shop"], ["set", "/set"], ["shipping", "/shipping"], ["search", "/search"], ["cart", "/cart"]].filter(([k]) => !R || R.includes(k));
+const WALK = [["hookahs", "/shop/hookahs"], ["heat", "/shop/heat"], ["charcoal", "/shop/charcoal"], ["shisha", "/shop/shisha"], ["bowls", "/shop/bowls"], ["hoses", "/shop/hoses"], ["parts", "/shop/parts"], ["cologne", "/shop/cologne"], ["hosting", "/shop/home"], ["home", "/"], ["all", "/shop"], ["set", "/set"], ["shipping", "/shipping"], ["search", "/search"], ["cart", "/cart"]].filter(([k]) => !R || R.includes(k));
 const GPU = process.env.GPU === "0" ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--use-angle=d3d11", "--ignore-gpu-blocklist", "--enable-gpu"];
 const q = (a, p) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * (s.length - 1) + .5))]; };
 const b = ENGINE === "webkit" ? await webkit.launch() : await chromium.launch({ args: GPU, channel: process.env.GPU === "0" ? undefined : "chromium" });   // full Chromium headless reaches the real (integrated) GPU here
@@ -25,11 +25,11 @@ try {
   const p = await ctx.newPage(), errs = []; p.on("pageerror", e => errs.push(e.message));
   let cdp = null; if (ENGINE === "chromium") { cdp = await ctx.newCDPSession(p); }
   const renderer = await p.evaluate(() => { const g = document.createElement("canvas").getContext("webgl2"); const i = g && g.getExtension("WEBGL_debug_renderer_info"); return i ? g.getParameter(i.UNMASKED_RENDERER_WEBGL) : "?"; });
-  await p.goto(B + "/shop/misc", { waitUntil: "load" }); await p.waitForTimeout(2500);
+  await p.goto(B + "/shop/home", { waitUntil: "load" }); await p.waitForTimeout(2500);
   if (cdp && RATE > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: RATE });
   console.log("before the first tap:", JSON.stringify(await p.evaluate(() => ({ gauge: window.__wave?.gauge ?? null, tier: window.__wave?.tier, res: window.__wave?.res, canvas: !!window.__wave?.canvas }))));
   for (let round = 1; round <= ROUNDS; round++) for (const [key, href] of WALK) {
-    if (await p.evaluate(() => location.pathname) === href.split("?")[0]) { await p.goto(B + "/shop/misc", { waitUntil: "load" }); await p.waitForTimeout(1500); if (key === "misc") { await p.goto(B + "/shop/heat", { waitUntil: "load" }); await p.waitForTimeout(1500); } }
+    if (await p.evaluate(() => location.pathname) === href.split("?")[0]) { await p.goto(B + "/shop/home", { waitUntil: "load" }); await p.waitForTimeout(1500); if (key === "hosting") { await p.goto(B + "/shop/heat", { waitUntil: "load" }); await p.waitForTimeout(1500); } }
     await p.waitForTimeout(300);
     // a real tap: pointerdown, a human 70 ms, then the click
     const t0 = await p.evaluate(h => { let a = [...document.querySelectorAll(`a[href="${h}"]`)].find(x => x.getClientRects().length) || null; if (!a) { a = document.createElement("a"); a.href = h; a.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;opacity:0"; document.body.append(a); } window.__tapEl = a;

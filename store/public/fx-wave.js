@@ -22,13 +22,12 @@ const W = {
   hookahs: { m: "smoke", d: [S2, S2], e: 400, p: [C.bone, C.ash, C.coal, C.bonelt] },   // flowing inked clouds in bone and ash, never pink
   heat: { m: "fire", d: [0, 1], e: 290, p: [C.emberlt, C.ember, C.coal, C.gilt] },      // drawn flames: ember, the Heat tile's orange and gilt, with a coal ink line
   charcoal: { m: "motes", d: [-.38, .925], e: 130, p: [C.ashlt, ok(.50, .17, 32), C.coal2, ok(.72, .17, 50)] },   // a coal burning down to ash: the ash tile arrives behind a glowing ember edge, throwing ember sparks
-  bases: { m: "water", d: [0, 1], e: 80, p: tone(C.teal, 190) },
   bowls: { m: "fly", sprite: "bowls", d: [0, -1], e: 300, p: tone(C.cobalt, 265) },
-  shisha: { m: "fly", sprite: "bowls", d: [0, -1], e: 300, p: tone(C.chartreuse, 118) },   // the clay bowl shisha is packed into flies (there is no tub sheet), on Shisha's own chartreuse (2026-11-26), so the wave's body is the band it uncovers
+  shisha: { m: "molasses", d: [0, -1], e: 380, p: [C.chartreuse, ok(.3, .06, 65), ok(.18, .03, 60), ok(.9, .08, 100)] },
   hoses: { m: "rope", d: [1, 0], e: 2, p: tone(C.emerald, 155), c: 340, ms: 500 },
-  parts: { m: "fly", sprite: "parts", d: [-1, 0], e: 300, p: tone(C.gilt, 88) },
+  parts: { m: "thread", d: [1, 0], e: 40, p: [C.gilt, ok(.355, .055, 272), C.coal, ok(.93, .09, 90)] },   // the band's kit, as a steel thread screwing across (owner: "in the style of those objects", never loose metal)
   cologne: { m: "mist", d: [-S2, -S2], e: 380, p: [C.amethyst, ok(.62, .1, 312), deep(312), ok(.86, .06, 312)] },
-  misc: { m: "fly", sprite: "misc", d: [S2, -S2], e: 300, p: tone(C.bonelt, 80) },
+  hosting: { m: "tea", d: [0, 1], e: 90, c: 340, p: [C.teal, C.emberlt, ok(.34, .07, 50), C.gilt] },   // Home and hosting (/shop/home): tea poured, on the shelf's teal
   home: { m: "motes", d: [.38, .925], e: 110, c: 220, ms: 360, p: [C.coal, C.gilt, C.coal2, C.ember] },
   all: { m: "fly", sprite: "all", d: [0, 1], e: 300, p: tone(C.bonelt, 80) },
   gifts: { m: "fly", sprite: "gifts", d: [S2, S2], e: 300, p: tone(C.cobalt, 265) },
@@ -83,16 +82,35 @@ const MAT = {
   ${SIG} { vec3 col; vec2 g = vec2(f.x + 130. * (fbm(vec2(f.x / 3400., h / 4600. - uTime * .22)) - .5), h); float k0 = floor(h / 136.);
     for (float k = k0 + 1.; k >= max(0., k0 - 2.); k--) { float d = row(g, k, col); if (d > 0.) { c = mix(uC, col, E(d - 2.6)); break; } }
     h = row(g, 0., col); float b = t - 40. * abs(sin(f.x / 48. + uTime * 2.)); c = mix(uC, c, E(b - 3.)); t = b; }`,
-  // bases: the screen fills like a glass base. A foaming water line surges up, layered currents behind it, big bubbles rising through all of it
-  water: `void bub(vec2 q, float P, float v, float sd, inout vec3 c) { vec2 g = vec2(q.x + 9. * sin(q.y / 60. + sd + uTime * 3.), q.y - uTime * v) / P + sd, id = floor(g); if (H2(id + sd) > .56) return; vec2 j = (vec2(H2(id + 1.), H2(id + 2.)) - .5) * .36, u = (fract(g) - .5 - j) * P; float z = H2(id + 3.), r = P * (.1 + .2 * z), d = length(u) - r; if (d > 1.5) return;
-    vec3 b = mix(c, uE, .2); b = mix(b, uC, ss(-2.6, -1.6, d)); b = mix(b, uE, 1. - E(length(u + vec2(r * .34, -r * .38)) - r * .22)); c = mix(b, c, ss(.6, 1.4, d)); }
-  ${SIG} { float T = uTime, z = clamp(uV.x / 620., 1., 1.5), w = 14. * sin(f.x / 61. + T * 5.) + 8. * sin(f.x / 27. - T * 7. + 1.), hh = h + w - 30., b1 = hh - 48. - 12. * sin(f.x / 83. - T * 4.), b2 = hh - 150. - 18. * sin(f.x / 120. + T * 3. + 2.), b3 = hh - 310. - 22. * sin(f.x / 150. - T * 2.4), tb = t + 12. * sin(f.x / 70. + T * 3.); vec2 q = f / z;
-    c = uE; c = mix(c, mix(uA, uE, .38), E(hh - 13.)); c = mix(c, uA, E(b1)); c = mix(c, mix(uA, uB, .2), E(b2)); c = mix(c, mix(uA, uB, .36), E(b3)); c = mix(uA, c, E(tb - 120.)); c = mix(uC, c, E(abs(b1) - 1.2));
-    if (hh > 18.) { bub(q, 118., 250., 1., c); bub(q, 62., 360., 7., c); } c = mix(uC, c, E(hh - 2.6)); c = mix(uC, c, E(tb - 2.5)); h = hh; t = tb; }`,
   // hoses: one long braided hose with a brass tip coils in from the edge to the centre until it covers the page, then unwinds from the centre out to show the new one
   rope: `${SIG} { float P = clamp(uV.x / 6.2, 56., 96.), W = P * .5, TAU = 6.28318, r = length(p), th = mod(atan(p.y, p.x) + uTime * 1.2, TAU), ring = floor(r / P - th / TAU + .5), phi = max(th + TAU * ring, 0.), vr = r - P * phi / TAU, arc = P / (2. * TAU) * phi * phi, Rm = length(uV) * .5 + P, pm = TAU * (Rm / P + 1.2), Am = P / (2. * TAU) * pm * pm, span = Am + W + 40., Ah = -W - 20. + span * (1. - clamp(uH, 0., 1.)), At = -W - 20. + span * clamp(uT, 0., 1.), cap = W - sqrt(max(W * W - vr * vr, 0.)), a = arc - Ah, v = clamp(vr / W, -1., 1.), ed = (1. - abs(v)) * W;
     vec3 b = uA; b = mix(b, mix(b, uC, .4), ss(.26, .31, v)); b = mix(b, mix(b, uC, .24), ss(.68, .73, fract((arc + v * W * .9) / 15.))); b = mix(b, mix(b, uE, .68), 1. - ss(.12, .18, abs(v + .44)));
     if (a < 58.) { b = mix(vec3(${C.gilt}), vec3(.98, .94, .78), 1. - ss(.13, .2, abs(v + .42))); b = mix(b, mix(vec3(${C.gilt}), uC, .45), ss(.3, .36, v)); } b = mix(uC, b, E(abs(a - 58.) - 1.4)); c = mix(uC, b, ss(1.6, 2.8, ed)); float hh = a - cap, tb = arc - At - cap; c = mix(uC, c, E(hh - 2.6)); c = mix(uC, c, E(tb - 2.6)); h = hh; t = tb; }`,
+  // home and hosting: tea is poured. A stream curls down from the top edge, lands, and the level rises up the screen under a tea
+  // glass's gilt rim and a coal ink line, rippling out from where the stream lands; the shelf's teal is under the tea. Down, then up
+  tea: `${SIG} { float T = uTime, z = clamp(uV.x / 620., 1., 1.5), x0 = -uV.x * .17 + 12. * sin(T * 2.3), dx = f.x - x0;
+    float rip = 8. * exp(-abs(dx) / 140.) * sin(abs(dx) / 14. - T * 13.) * ss(0., 60., h + 40.), w = 9. * sin(f.x / 83. + T * 3.1) + 5. * sin(f.x / 31. - T * 5.3 + 1.3), hh = h + w + rip - 24.;
+    float lay = 64. * z + 10. * sin(f.x / 57. - T * 2.), deep = lay + 46. * z + 8. * sin(f.x / 71. + T * 1.7); vec3 col = mix(uB, mix(uB, uC, .38), E(hh - lay)); col = mix(col, uA, E(hh - deep)); col = mix(uC, col, E(abs(hh - deep) - 1.2)); col = mix(col, mix(uB, uE, .72), 1. - ss(3.5, 8.5, abs(hh - 9.))); col = mix(uC, col, E(hh - 2.6));
+    float s = f.y, fall = L - 5600. * T * T, sx = dx + 9. * sin(s / 52. - T * 9.) * ss(0., 260., L - s), sw = (14. + 2.5 * sin(s / 31. + T * 12.)) * z, sd = min(sw - abs(sx), s - fall + sw);
+    vec3 sc = mix(uB, mix(uB, uE, .75), 1. - ss(.05, .4, abs(sx / sw + .38))); sc = mix(uC, sc, E(sd - 2.4));
+    c = sd > hh ? sc : col; float tb = t + 8. * sin(f.x / 66. + T * 4.) - 6.; c = mix(mix(uB, uE, .6), c, E(tb - 9.)); c = mix(uC, c, E(tb - 2.4)); h = max(hh, sd); t = tb; }`,
+  // bases and parts: a steel thread the height of the screen screws across, drawn in the band's own hand (the kit's navy steel, a lit and
+  // a shaded flank, a gilt line on every crest, a coal root); the crests travel along the edge as it turns. Both ends are threaded
+  thread: `vec3 stem(float u, float tri) { vec3 k = u < .5 ? vec3(${ok(.6, .07, 272)}) : uB; k = mix(k, vec3(${ok(.29, .045, 272)}), ss(.75, .8, u)); k = mix(k, uE, ss(.9, .95, tri)); return mix(k, uC, 1. - ss(.05, .1, tri)); }
+  ${SIG} { float z = clamp(uV.x / 620., 1., 1.5), P = 46. * z, D = 26. * z, SW = 150. * z, T = uTime * 190., u0 = fract((f.x - T) / P), tri0 = 1. - abs(u0 - .5) * 2., hh = h + D * tri0 - D, tt = t + D * tri0 - D;
+    c = uA; if (hh < SW + 3.) { float u = fract((f.x + max(hh, 0.) * .22 - T) / P); c = mix(stem(u, 1. - abs(u - .5) * 2.), uA, E(hh - SW)); c = mix(uC, c, E(abs(hh - SW) - 1.3)); }
+    if (tt < SW + 3.) { float u = fract((f.x - max(tt, 0.) * .22 - T) / P); c = mix(stem(u, 1. - abs(u - .5) * 2.), c, E(tt - SW)); c = mix(uC, c, E(abs(tt - SW) - 1.3)); }
+    c = mix(uC, c, E(hh - 2.4)); c = mix(uC, c, E(tt - 2.4)); h = hh; t = tt; }`,
+  // shisha: molasses. A glossy dark sheet slides down with a scalloped lip, strings that stretch and end in round beads (never
+  // teardrops, so it never reads as fire turned over), one highlight along the lip; the shelf's chartreuse behind. The wake's strings stretch up and let go
+  molasses: `float smn(float a, float b, float k) { float q = clamp(.5 + .5 * (b - a) / k, 0., 1.); return mix(b, a, q) - k * q * (1. - q); }
+  float drip(vec2 f, float y, float sd, float W, float grow, out float x, out float rr) { float id = floor(f.x / W), s = H2(vec2(id, sd)), len = W * (.3 + 2.1 * s * s) * grow, rad = W * (.1 + .06 * H2(vec2(id, sd + 7.)));
+    x = (fract(f.x / W) - .5) * W + (H2(vec2(id, sd + 3.)) - .5) * W * .3; rr = rad * mix(1., .5, clamp(y / max(len, 1.), 0., 1.)); return min(max(abs(x) - rr, max(-y, y - len)), length(vec2(x, y - len)) - rad * 1.5); }
+  ${SIG} { float z = clamp(uV.x / 620., 1., 1.5), W = 64. * z, sc = 1. - pow(2. * abs(fract(f.x / W) - .5), 2.), grow = .5 + .5 * min(uTime * 2.6, 1.), x, rr;
+    float hl = h + 12. * z * sc, dd = drip(f, -h, 3., W, grow, x, rr), hh = -smn(-hl, dd, 9. * z), tl = t + 10. * z * sc, x2, r2, d2 = drip(f + vec2(W * .5, 0.), -t, 11., W, .8, x2, r2), tt = -smn(-tl, d2, 9. * z);
+    vec3 m = mix(uB, mix(uB, uE, .5), (1. - ss(1.2, 3.4, abs(hl - 9. * z))) * .9); if (hl < 0.) m = mix(uB, mix(uB, uE, .7), 1. - ss(.15, .5, abs(x / max(rr, 1.) + .42)));
+    c = mix(m, uA, ss(46. * z, 96. * z, min(hl, tl + 60. * z))); if (tl < 0.) c = mix(uB, mix(uB, uE, .6), 1. - ss(.15, .5, abs(x2 / max(r2, 1.) + .42)));
+    c = mix(uC, c, E(hh - 2.2)); c = mix(uC, c, E(tt - 2.2)); h = hh; t = tt; }`,
   // home: the coal itself arrives behind a burning edge of gilt and ember, with embers rising through it
   motes: `${SIG} { float e = h - 26. + 130. * (fbm(vec2(f.x / 3400., h / 4600.)) - .5); c = mix(uB, mix(uE, uA, E(e - 18.)), E(e - 7.)); vec2 g = vec2(p.x + 12. * sin(p.y / 90. + uTime * 3.), p.y - uTime * 190.) / 44., id = floor(g); if (e > 20. && H2(id) > .55) { vec2 j = (vec2(H2(id + 1.), H2(id + 2.)) - .5) * .5, u = (fract(g) - .5 - j) * 44.; float z = H2(id + 3.), d = 1.3 + 3.4 * z * z - length(u * vec2(1., .42)); c = mix(c, mix(uE, uB, H2(id + 4.)), E(d)); } h = e; }`,
 };
@@ -168,11 +186,14 @@ function ready(P) {
   const u = {}, n = gl.getProgramParameter(P.p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const name = gl.getActiveUniform(P.p, i).name.replace("[0]", ""); u[name] = gl.getUniformLocation(P.p, name); }
   P.u = u; return P;
 }
+// A material whose shader will not build is put aside on its own: its taps get the plain page change and every other wave keeps
+// playing (a WebKit-only compile failure in one new material must never switch off the approved smoke, fire and mist). Anything else is the whole canvas
+const bad = new Set(), fail = (e, m) => { console.error("fx-wave: " + e); if (m && /wave shader/.test(String(e))) bad.add(m); else broken = true; };
 const srcOf = key => key === "flip" ? FLIP : HEAD + MAT[key] + FOOT;
 const prog = key => ready(progs[key] || (progs[key] = start(srcOf(key))));
 const compiling = key => { const P = progs[key]; return !!P && !P.u && !!par && !gl.getProgramParameter(P.p, par.COMPLETION_STATUS_KHR); };
 // THE SLOT for the baked art. A new bake only changes its entry here: file, grid, cell size, full-cover frame, and optionally flow (a same-grid RG map) with flowMax (its reach in cell UV).
-const BOOKS = { parts: { file: "parts.webp", mip: true }, bowls: { file: "kit-bowls.webp", mip: true }, misc: { file: "kit-misc.webp", mip: true }, set: { file: "kit-set.webp", mip: true }, shipping: { file: "kit-shipping.webp", mip: true }, search: { file: "kit-search.webp", mip: true }, cart: { file: "kit-cart.webp", mip: true }, gifts: { file: "kit-gifts.webp", mip: true }, all: { file: "kit-all.webp", mip: true } };   // empty: smoke and fire are drawn in their shaders now, so nothing extra downloads
+const BOOKS = { bowls: { file: "kit-bowls.webp", mip: true }, set: { file: "kit-set.webp", mip: true }, shipping: { file: "kit-shipping.webp", mip: true }, search: { file: "kit-search.webp", mip: true }, cart: { file: "kit-cart.webp", mip: true }, gifts: { file: "kit-gifts.webp", mip: true }, all: { file: "kit-all.webp", mip: true } };   // empty: smoke and fire are drawn in their shaders now, so nothing extra downloads
 // the flipbooks are asked for when the browser is idle, never on Save-Data or reduced motion
 const FIRST_BOOKS = ["all", "cart", "search"];   // what the dock and the hero reach first; the other six wait for the shopper's first touch, scroll or key
 function loadAtlas() {
@@ -219,18 +240,18 @@ function view() {
 function lower(to) { to = Math.max(.5, to); if (to >= res) return; res = to; try { sessionStorage.setItem("oss:wave-res", res); } catch {} }
 
 // which section a path belongs to
-const CATS = new Set(["hookahs", "shisha", "bases", "bowls", "heat", "charcoal", "hoses", "parts", "cologne", "misc"]);
+const CATS = new Set(["hookahs", "shisha", "bases", "bowls", "heat", "charcoal", "hoses", "parts", "cologne"]);
 function sectionOf(path) {
   const [a = "", b] = path.split(/[?#]/)[0].replace(/^\/+|\/+$/g, "").split("/");
   // (The gifts/set/shipping/search/cart line below once sat after a comment on this line, which commented it out: those
   // pages lost their waves. Keep it on its own line.) Shisha has its own wave since 2026-11-26.
-  if (!a) return "home"; if (a === "shop") return !b ? "all" : b === "home" ? "misc" : CATS.has(b) ? b : "missing";   // Home and hosting (2026-12-03) rides the Misc wave; "home" is the home page's
+  if (!a) return "home"; if (a === "shop") return !b ? "all" : b === "home" ? "hosting" : CATS.has(b) ? b : "missing";   // the Home and hosting shelf's wave is "hosting": "home" is the home page's
   if (a === "gifts" || a === "set" || a === "shipping" || a === "search" || a === "cart") return a;
   if (a === "p") return "piece"; return a === "checkout" || a === "order" || a === "terms" || a === "privacy" ? "quiet" : "missing";
 }
 function waveFor(path) {
-  const to = sectionOf(path), from = sectionOf(location.pathname); if (!W[to] || to === from || from === "quiet") return null;
-  if (from === "piece" && document.querySelector(".pdp[data-cat]")?.dataset.cat === to) return null;
+  const to = sectionOf(path), from = sectionOf(location.pathname); if (!W[to] || to === from || from === "quiet" || bad.has(W[to].m)) return null;
+  const pc = document.querySelector(".pdp[data-cat]")?.dataset.cat; if (from === "piece" && (pc === "home" ? "hosting" : pc) === to) return null;   // a piece goes back to its own shelf with no wave (Home and hosting pieces carry data-cat "home")
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || saveData() || document.hidden || broken) return null; return to;
 }
 
@@ -296,7 +317,7 @@ function unveil(now) {
 }
 function tick(now) {
   raf = 0; if (!w) return; raf = requestAnimationFrame(tick); now = Math.max(now, performance.now() - 40);
-  if (w.hold) { try { if (!release(now)) return; } catch (e) { console.error("fx-wave: " + e); broken = true; abort(); return; } now = w.t0; }
+  if (w.hold) { try { if (!release(now)) return; } catch (e) { fail(e, w.o.m); abort(); return; } now = w.t0; }
   const dt = now - w.last; w.last = now;
   if (w.frames++ > 0 && !w.skip) { w.sum += dt; w.n++;   // frame times for the governor, leaving out the swap and the frame that first paints the new page
     // three frames in a row under 25 fps: fewer pixels from the next frame on, for the rest of the visit. A steady 30 fps (Low Power Mode) is left alone
@@ -306,7 +327,7 @@ function tick(now) {
     const done = paint(now);
     if (w.phase === "cover" && done) { if (w.peak) swap(); else w.peak = true; }
     else if (w.phase === "reveal" && done) finish();
-  } catch (e) { console.error("fx-wave: " + e); broken = true; abort(); }
+  } catch (e) { fail(e, w?.o.m); abort(); }
 }
 function clearTimers() { if (!w) return; clearTimeout(w.swapT); clearTimeout(w.goneT); }
 function hide() {
@@ -330,13 +351,13 @@ function play(key, path, under = null) {
   // a tap that beats the warm-up to this material: the driver is still compiling it on its own threads, so the wave waits a frame or
   // two for it with the page still answering, instead of freezing the page until the compile is done
   let hold = false; try { hold = !o.atlasOn && compiling(o.m); } catch { hold = false; }
-  try { if (o.atlasOn) { if (!atlasTex(o.atlas)) o.atlasOn = null; else prog("flip"); } if (!o.atlasOn && !hold) prog(o.m); } catch (e) { console.error("fx-wave: " + e); broken = true; return false; }
+  try { if (o.atlasOn) { if (!atlasTex(o.atlas)) o.atlasOn = null; else prog("flip"); } if (!o.atlasOn && !hold) prog(o.m); } catch (e) { fail(e, o.atlasOn ? null : o.m); return false; }
   clearTimeout(freeTimer); const t = performance.now(); lastD = o.d;
   o.t0 = t; w = { key, o, path, under, t0: t, last: t, phase: "cover", frames: 0, sum: 0, n: 0, skip: 0, slow: 0, swapped: false, peak: false, rt: t, rd: o.ms, p: 0 };
   if (!cv.isConnected) document.body.append(cv); cv.style.opacity = "1"; if (key === "search") holdKeyboard();
   try { dispatchEvent(new CustomEvent("wave:start", { detail: { key, path } })); } catch {}   // the page behind can start its own slow setup while the wave covers it
   underline(path); if (hold) { w.hold = true; w.swapT = setTimeout(() => { if (w?.hold) { try { release(1e12); } catch { abort(); } } }, 450); raf = requestAnimationFrame(tick); return true; }   // a hidden tab has no frames: the timer still starts it
-  try { paint(t); } catch (e) { console.error("fx-wave: " + e); broken = true; w.path = null; undo?.(); abort(); return false; }
+  try { paint(t); } catch (e) { fail(e, o.m); w.path = null; undo?.(); abort(); return false; }
   arm(); raf = requestAnimationFrame(tick);
   return true;
 }
@@ -402,7 +423,7 @@ function warm() {
     if (w) { setTimeout(() => idle(next), 600); return; }   // never during a wave
     const k = todo[0]; if (k == null) { warming = false; warmed = true; try { gauge(); } catch {} idle(upAll); try { dispatchEvent(new Event("wave:warmed")); } catch {} return; }   // fx-pour.js warms its smoke after this
     if (compiling(k)) { setTimeout(() => idle(next, { timeout: 200 }), 40); return; }
-    try { hush(k); todo.shift(); } catch (e) { console.error("fx-wave: " + e); broken = true; warming = false; return; }
+    try { hush(k); todo.shift(); } catch (e) { fail(e, k); if (broken) { warming = false; return; } todo.shift(); }
     idle(next, { timeout: 200 });   // a page that is always animating has few idle moments: each step still runs within 200 ms
   };
   idle(next, { timeout: 200 });
