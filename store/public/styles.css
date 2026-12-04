@@ -1181,6 +1181,7 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 .doors{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-2);margin-top:var(--s-6)}
 .door{display:flex;align-items:end;justify-content:space-between;gap:var(--s-3);min-height:64px;padding:var(--s-3);border-radius:var(--radius);background:var(--tile);color:var(--color-on-tile);text-decoration:none;font-kerning:normal}
 .door__n{font-family:var(--font-display);font-size:clamp(1.25rem,1.05rem + .9vw,1.6rem);line-height:1;text-wrap:balance}
-.door__c{font-size:.875rem;font-variant-numeric:tabular-nums}
+.door__c{font-size:.875rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .door:hover .door__n,.door:focus-visible .door__n{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}
 @media (min-width:720px){.doors{grid-template-columns:repeat(3,minmax(0,1fr))}.door{min-height:96px}}
+@media (min-width:960px){.empty .doors{width:min(1344px,calc(100vw - 2 * var(--gutter)))}}   /* the doors span the page, not the narrow reading column */

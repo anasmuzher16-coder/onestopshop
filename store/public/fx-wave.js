@@ -23,11 +23,11 @@ const W = {
   heat: { m: "fire", d: [0, 1], e: 290, p: [C.emberlt, C.ember, C.coal, C.gilt] },      // drawn flames: ember, the Heat tile's orange and gilt, with a coal ink line
   charcoal: { m: "motes", d: [-.38, .925], e: 130, p: [C.ashlt, ok(.50, .17, 32), C.coal2, ok(.72, .17, 50)] },   // a coal burning down to ash: the ash tile arrives behind a glowing ember edge, throwing ember sparks
   bowls: { m: "fly", sprite: "bowls", d: [0, -1], e: 300, p: tone(C.cobalt, 265) },
-  shisha: { m: "molasses", d: [0, -1], e: 380, p: [C.chartreuse, ok(.2, .035, 55), ok(.12, .02, 50), ok(.78, .09, 75)] },
+  shisha: { m: "molasses", d: [0, -1], e: 380, p: [C.chartreuse, ok(.32, .07, 58), ok(.14, .02, 50), ok(.86, .1, 80)] },
   hoses: { m: "rope", d: [1, 0], e: 2, p: tone(C.emerald, 155), c: 340, ms: 500 },
   parts: { m: "thread", d: [1, 0], e: 100, c: 340, p: [C.gilt, ok(.355, .055, 272), C.coal, ok(.93, .09, 90)] },   // the band's kit, as a steel thread screwing across (owner: "in the style of those objects", never loose metal)
   cologne: { m: "mist", d: [-S2, -S2], e: 380, p: [C.amethyst, ok(.62, .1, 312), deep(312), ok(.86, .06, 312)] },
-  hosting: { m: "tea", d: [0, 1], e: 90, c: 360, p: [C.teal, C.emberlt, ok(.34, .07, 50), C.gilt] },   // Home and hosting (/shop/home): tea poured, on the shelf's teal
+  hosting: { m: "tea", d: [0, 1], e: 90, c: 360, p: [C.teal, ok(.56, .15, 38), ok(.3, .08, 36), ok(.84, .12, 70)] },   // Home and hosting (/shop/home): tea poured, on the shelf's teal
   home: { m: "motes", d: [.38, .925], e: 110, c: 220, ms: 360, p: [C.coal, C.gilt, C.coal2, C.ember] },
   all: { m: "fly", sprite: "all", d: [0, 1], e: 300, p: tone(C.bonelt, 80) },
   gifts: { m: "fly", sprite: "gifts", d: [S2, S2], e: 300, p: tone(C.cobalt, 265) },
@@ -93,7 +93,7 @@ const MAT = {
     float rip = 8. * exp(-abs(dx) / 140.) * sin(abs(dx) / 14. - T * 13.) * ss(0., 60., h + 40.), w = 9. * sin(f.x / 83. + T * 3.1) + 5. * sin(f.x / 31. - T * 5.3 + 1.3), hh = h + w + rip - 24. - late;
     float b1 = 90. * z + 12. * sin(f.x / 57. - T * 2.), b2 = 230. * z + 16. * sin(f.x / 91. + T * 1.7), b3 = 420. * z + 18. * sin(f.x / 73. - T * 1.3);
     vec3 col = mix(uB, uE, .22); col = mix(col, uB, E(hh - b1)); col = mix(col, mix(uB, uC, .3), E(hh - b2)); col = mix(col, mix(uB, uC, .5), E(hh - b3));
-    vec2 g = vec2(f.x + 10. * sin(f.y / 50. + T * 4.), f.y - T * 260.) / (52. * z), id = floor(g); if (hh > 16. && H2(id + 5.) > .72) { vec2 u = (fract(g) - .5 - (vec2(H2(id + 1.), H2(id + 2.)) - .5) * .5) * 52. * z; float r = (2.2 + 3.4 * H2(id + 3.)) * z, d = length(u) - r; col = mix(mix(uB, uE, .7), col, E(d)); col = mix(uC, col, E(abs(d) - .9)); }
+    vec2 g = vec2(f.x + 10. * sin(f.y / 50. + T * 4.), f.y - T * 260.) / (52. * z), id = floor(g); if (hh > 16. && hh < b2 && H2(id + 5.) > .72) { vec2 u = (fract(g) - .5 - (vec2(H2(id + 1.), H2(id + 2.)) - .5) * .5) * 52. * z; float r = (2.2 + 3.4 * H2(id + 3.)) * z, d = length(u) - r; col = mix(mix(uB, uE, .7), col, E(d)); }
     col = mix(uC, col, E(hh - 2.6));
     float s = f.y, fall = L - 16000. * T * T, sx = dx + 9. * sin(s / 52. - T * 9.) * ss(0., 260., L - s), sw = (15. + 2.5 * sin(s / 31. + T * 12.)) * z, sd = min(sw - abs(sx), s - fall + sw);
     vec3 sc = mix(uB, uE, .22); sc = mix(sc, mix(uB, uE, .6), 1. - E(abs(sx / sw + .45) - .16)); sc = mix(uC, sc, E(sd - 2.4));
@@ -112,7 +112,7 @@ const MAT = {
     x = (fract(f.x / W) - .5) * W + (H2(vec2(id, sd + 3.)) - .5) * W * .3; rr = rad * mix(1., .5, clamp(y / max(len, 1.), 0., 1.)); return min(max(abs(x) - rr, max(-y, y - len)), length(vec2(x, y - len)) - rad * 1.5); }
   ${SIG} { float z = clamp(uV.x / 620., 1., 1.5), W = 64. * z, sc = 1. - pow(2. * abs(fract(f.x / W) - .5), 2.), grow = .5 + .5 * min(uTime * 2.6, 1.), x, rr;
     float hl = h + 12. * z * sc, dd = drip(f, -h, 3., W, grow, x, rr), hh = -smn(-hl, dd, 9. * z), tt = t + 8. * z * sin(f.x / (41. * z) + uTime * 3.);
-    vec3 gl = mix(uB, uE, .55); c = uB; float run = abs(fract((f.x + 22. * sin(f.y / 140. + uTime)) / (96. * z)) - .5) * 96. * z; c = mix(gl, c, min(1., E(run - 2.4 * z) + 1. - E(hh - 60. * z)));
+    vec3 gl = mix(uB, uE, .55); c = uB; float run = abs(fract((f.x + 22. * sin(f.y / 140. + uTime)) / (96. * z)) - .5) * 96. * z; c = mix(gl, c, min(1., E(run - 5. * z) + 1. - E(hh - 60. * z)));
     c = mix(gl, c, E(abs(hl - 9. * z) - 1.6 * z)); if (hl < 0.) c = mix(gl, uB, E(abs(x / max(rr, 1.) + .42) - .16));
     c = mix(uA, c, E(tt - 64. * z)); c = mix(uC, c, E(abs(tt - 64. * z) - 1.2)); c = mix(uC, c, E(hh - 2.2)); c = mix(uC, c, E(tt - 2.2)); h = hh; t = tt; }`,
   // home: the coal itself arrives behind a burning edge of gilt and ember, with embers rising through it
