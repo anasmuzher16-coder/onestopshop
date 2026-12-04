@@ -2723,7 +2723,7 @@ class TestBatch6(Base):
         self.assertNotRegex(body, r"\bprice_cents\s*=|\bstock\s*=")   # never a price or a stock count
         self.assertEqual(set(re.findall(r"OSS-\d{4,}", body)), set(L.SKUS))
         seeds = (C.STORE / "tools" / "seed-files.mjs").read_text(encoding="utf-8")
-        self.assertGreater(seeds.index(self.LIVE), seeds.index("photo-ok-w5-2026-12-03.sql"))
+        self.assertGreater(seeds.index(self.LIVE), seeds.index("photo-pending-bs-2026-12-04.sql"))
 
     def test_adds_its_rows_and_a_second_run_changes_nothing(self):
         self.con.executescript("INSERT OR IGNORE INTO categories (id, name, tone, sort, active) VALUES ('bowls', 'Bowls', 'bone', 5, 1);"
