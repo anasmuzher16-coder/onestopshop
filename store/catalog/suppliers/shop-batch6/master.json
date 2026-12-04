@@ -1,0 +1,4423 @@
+{
+ "schema": "oss-catalog/1",
+ "supplier": {
+  "id": "shop-batch6",
+  "name": "The shop's bowls and colognes (batch 6)",
+  "sku_block": "OSS-18NNNN",
+  "credit": "No supplier credit needed."
+ },
+ "sources": [
+  {
+   "id": "shop-batch6-2026-12-03",
+   "kind": "shop photos and listing photos the owner picked",
+   "file": "Google Drive folder 'One stop Batch 6' (66 files: IMG_1277..IMG_1330, 409.jpg..418.jpg, File_000..File_013.tmp)",
+   "sha256": "dc86be90e934c43314f3521dd77bc45b84545180632114211860c48b64d45037",
+   "products": 57,
+   "edition": "Shop photos and listing photos the owner picked, Google Drive folder 'One stop Batch 6', 2026-12-03",
+   "received": "2026-12-03"
+  }
+ ],
+ "rulings": [
+  "owner 2026-12-03: list every product in 'One stop Batch 6' on the preview; prices come from the shop later",
+  "facts only from the print or stamp on the product or its box, letter for letter (Arabic-only print transliterated and flagged); a name with no print describes the photo and is flagged to confirm",
+  "every colour is its own listing (owner 2026-11-30): no colour field, chip or colour word",
+  "a bowl already on the site is not added again; second views of one product are not new items",
+  "in the shop, Price TBD, stock not counted, weight unknown (pickup or local delivery once priced); bowls in Bowls, pen sprays in Cologne"
+ ],
+ "families": [
+  {
+   "family_id": "b6-180001",
+   "order": 0,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Speckled Funnel Bowl, multi-hole",
+    "src": "photo:IMG_1277 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1277"
+   },
+   "photos": [
+    "IMG_1277"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180001",
+     "key": "b6-180001",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/speckled-funnel-bowl-multi-hole-0001",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1277 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180002",
+   "order": 1,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Glazed Phunnel Bowl, ribbed stem",
+    "src": "photo:IMG_1278 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1278"
+   },
+   "photos": [
+    "IMG_1278"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180002",
+     "key": "b6-180002",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/glazed-phunnel-bowl-ribbed-stem-0002",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1278 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180003",
+   "order": 2,
+   "category": "bowls",
+   "glass": true,
+   "name": {
+    "v": "HuQQabaz Bowl with Heat Management Device",
+    "src": "photo:IMG_1279 (HuQQabaz printed on the silicone sleeve, Q logo); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "HuQQabaz printed on the silicone sleeve, Q logo",
+    "src": "photo:IMG_1279"
+   },
+   "photos": [
+    "IMG_1279",
+    "IMG_1280",
+    "IMG_1281"
+   ],
+   "facts": {
+    "brand": {
+     "v": "HuQQabaz",
+     "src": "photo:IMG_1279 (HuQQabaz printed on the silicone sleeve, Q logo); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print on the sleeve (HuQQabaz); IMG_1281 shows a faceted glass bowl, the sleeve, the heat manager and its lid; sold with its heat management device as one item (owner 2026-12-04)"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180003",
+     "key": "b6-180003",
+     "confirm": {
+      "v": "named from the print on the sleeve (HuQQabaz); IMG_1281 shows a faceted glass bowl, the sleeve, the heat manager and its lid; sold with its heat management device as one item (owner 2026-12-04)",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/huqqabaz-bowl-with-heat-management-device-0003",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1279 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180004",
+   "order": 3,
+   "category": "bowls",
+   "glass": true,
+   "name": {
+    "v": "Glass Bowl on Silicone Base with Heat Management Device",
+    "src": "photo:IMG_1282 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1282"
+   },
+   "photos": [
+    "IMG_1282",
+    "IMG_1284"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name; sold with its heat management device as one item (owner 2026-12-04)"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180004",
+     "key": "b6-180004",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name; sold with its heat management device as one item (owner 2026-12-04)",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/glass-bowl-on-silicone-base-with-heat-management-device-0004",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1282 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180005",
+   "order": 4,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Amy Deluxe Bowl with Heat Management Device",
+    "src": "photo:IMG_1285 (AMY DELUXE engraved on the heat manager); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "AMY DELUXE engraved on the heat manager",
+    "src": "photo:IMG_1285"
+   },
+   "photos": [
+    "IMG_1285",
+    "IMG_1286"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Amy Deluxe",
+     "src": "photo:IMG_1285 (AMY DELUXE engraved on the heat manager); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the engraving (AMY DELUXE) on the bowl; the shape words are ours: check the name; sold with its heat management device as one item (owner 2026-12-04)"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180005",
+     "key": "b6-180005",
+     "confirm": {
+      "v": "named from the engraving (AMY DELUXE) on the bowl; the shape words are ours: check the name; sold with its heat management device as one item (owner 2026-12-04)",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/amy-deluxe-bowl-with-heat-management-device-0005",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1285 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180006",
+   "order": 5,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Amy Deluxe Bowl with Heat Management Device",
+    "src": "photo:IMG_1287 (AMY DELUXE moulded on the bowl); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "AMY DELUXE moulded on the bowl",
+    "src": "photo:IMG_1287"
+   },
+   "photos": [
+    "IMG_1287",
+    "IMG_1288"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Amy Deluxe",
+     "src": "photo:IMG_1287 (AMY DELUXE moulded on the bowl); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the moulding (AMY DELUXE) on the bowl; the shape words are ours: check the name; sold with its heat management device as one item (owner 2026-12-04); IMG_1288 also shows a mesh screen"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180006",
+     "key": "b6-180006",
+     "confirm": {
+      "v": "named from the moulding (AMY DELUXE) on the bowl; the shape words are ours: check the name; sold with its heat management device as one item (owner 2026-12-04); IMG_1288 also shows a mesh screen",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/amy-deluxe-bowl-with-heat-management-device-0006",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1287 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180007",
+   "order": 6,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Glazed Phunnel Bowl, wrapped stem",
+    "src": "photo:IMG_1289 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1289"
+   },
+   "photos": [
+    "IMG_1289"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180007",
+     "key": "b6-180007",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/glazed-phunnel-bowl-wrapped-stem-0007",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1289 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180008",
+   "order": 7,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Zanobia Star Bowl",
+    "src": "photo:IMG_1290 (ZANOBIA moulded on the stem); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "ZANOBIA moulded on the stem",
+    "src": "photo:IMG_1290"
+   },
+   "photos": [
+    "IMG_1290"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Zanobia",
+     "src": "photo:IMG_1290 (ZANOBIA moulded on the stem); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the moulding (ZANOBIA) on the bowl; the shape words are ours: check the name; same shape as OSS-130028"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180008",
+     "key": "b6-180008",
+     "confirm": {
+      "v": "named from the moulding (ZANOBIA) on the bowl; the shape words are ours: check the name; same shape as OSS-130028",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/zanobia-star-bowl-0008",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1290 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180009",
+   "order": 8,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Zanobia Silicone Bowl",
+    "src": "photo:IMG_1292 (ZANOBIA Tobacco printed on the side and inside the rim); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "ZANOBIA Tobacco printed on the side and inside the rim",
+    "src": "photo:IMG_1292"
+   },
+   "photos": [
+    "IMG_1292"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Zanobia",
+     "src": "photo:IMG_1292 (ZANOBIA Tobacco printed on the side and inside the rim); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print (ZANOBIA Tobacco) on the bowl; the shape words are ours: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180009",
+     "key": "b6-180009",
+     "confirm": {
+      "v": "named from the print (ZANOBIA Tobacco) on the bowl; the shape words are ours: check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/zanobia-silicone-bowl-0009",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1292 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180010",
+   "order": 9,
+   "category": "bowls",
+   "glass": true,
+   "name": {
+    "v": "Yahya Glass Bowl",
+    "src": "photo:IMG_1293 (YAHYA moulded in the glass (partly read)); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "YAHYA moulded in the glass (partly read)",
+    "src": "photo:IMG_1293"
+   },
+   "photos": [
+    "IMG_1293"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Yahya",
+     "src": "photo:IMG_1293 (YAHYA moulded in the glass (partly read)); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the moulding in the glass (read as YAHYA) on the bowl; the shape words are ours: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180010",
+     "key": "b6-180010",
+     "confirm": {
+      "v": "named from the moulding in the glass (read as YAHYA) on the bowl; the shape words are ours: check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/yahya-glass-bowl-0010",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1293 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180011",
+   "order": 10,
+   "category": "bowls",
+   "glass": true,
+   "name": {
+    "v": "Glass Bowl, tall stem",
+    "src": "photo:IMG_1294 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1294"
+   },
+   "photos": [
+    "IMG_1294"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180011",
+     "key": "b6-180011",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/glass-bowl-tall-stem-0011",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1294 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180012",
+   "order": 11,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Zanobia Bowl, straight stem",
+    "src": "photo:IMG_1295 (ZANOBIA moulded on the stem); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "ZANOBIA moulded on the stem",
+    "src": "photo:IMG_1295"
+   },
+   "photos": [
+    "IMG_1295"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Zanobia",
+     "src": "photo:IMG_1295 (ZANOBIA moulded on the stem); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the moulding (ZANOBIA) on the bowl; the shape words are ours: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180012",
+     "key": "b6-180012",
+     "confirm": {
+      "v": "named from the moulding (ZANOBIA) on the bowl; the shape words are ours: check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/zanobia-bowl-straight-stem-0012",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1295 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180013",
+   "order": 12,
+   "category": "bowls",
+   "glass": true,
+   "name": {
+    "v": "Shark Frosted Glass Bowl",
+    "src": "photo:IMG_1296 (SHARK printed on the glass, with a shark drawing); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "SHARK printed on the glass, with a shark drawing",
+    "src": "photo:IMG_1296"
+   },
+   "photos": [
+    "IMG_1296"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Shark",
+     "src": "photo:IMG_1296 (SHARK printed on the glass, with a shark drawing); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print (SHARK) on the bowl; the shape words are ours: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180013",
+     "key": "b6-180013",
+     "confirm": {
+      "v": "named from the print (SHARK) on the bowl; the shape words are ours: check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/shark-frosted-glass-bowl-0013",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1296 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180014",
+   "order": 13,
+   "category": "bowls",
+   "glass": true,
+   "name": {
+    "v": "Glass Bowl on Silicone Base with Heat Management Device",
+    "src": "photo:IMG_1297 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1297"
+   },
+   "photos": [
+    "IMG_1297",
+    "IMG_1298"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name; sold with its heat management device as one item (owner 2026-12-04)"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180014",
+     "key": "b6-180014",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name; sold with its heat management device as one item (owner 2026-12-04)",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/glass-bowl-on-silicone-base-with-heat-management-device-0014",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1297 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180015",
+   "order": 14,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Speckled Funnel Bowl",
+    "src": "photo:IMG_1300 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1300"
+   },
+   "photos": [
+    "IMG_1300"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name; same shape as OSS-130034"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180015",
+     "key": "b6-180015",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name; same shape as OSS-130034",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/speckled-funnel-bowl-0015",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1300 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180016",
+   "order": 15,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Speckled Funnel Bowl, multi-hole",
+    "src": "photo:IMG_1301 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1301"
+   },
+   "photos": [
+    "IMG_1301"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180016",
+     "key": "b6-180016",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/speckled-funnel-bowl-multi-hole-0016",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1301 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180017",
+   "order": 16,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Speckled Funnel Bowl",
+    "src": "photo:IMG_1303 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1303"
+   },
+   "photos": [
+    "IMG_1303"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name; same shape as OSS-130034"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180017",
+     "key": "b6-180017",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name; same shape as OSS-130034",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/speckled-funnel-bowl-0017",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1303 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180018",
+   "order": 17,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "5 Star Bowl",
+    "src": "photo:IMG_1304 (5 above STAR moulded on the stem); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "5 above STAR moulded on the stem",
+    "src": "photo:IMG_1304"
+   },
+   "photos": [
+    "IMG_1304"
+   ],
+   "facts": {
+    "brand": {
+     "v": "5 Star",
+     "src": "photo:IMG_1304 (5 above STAR moulded on the stem); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the moulding (5 over STAR) on the bowl; the shape words are ours: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180018",
+     "key": "b6-180018",
+     "confirm": {
+      "v": "named from the moulding (5 over STAR) on the bowl; the shape words are ours: check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/5-star-bowl-0018",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1304 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180019",
+   "order": 18,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "HJ Phunnel Bowl, petal centre",
+    "src": "photo:IMG_1305 (HJ monogram moulded on the foot); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "HJ monogram moulded on the foot",
+    "src": "photo:IMG_1305"
+   },
+   "photos": [
+    "IMG_1305",
+    "IMG_1309"
+   ],
+   "facts": {
+    "brand": {
+     "v": "HJ",
+     "src": "photo:IMG_1305 (HJ monogram moulded on the foot); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the monogram (HJ) on the bowl; the shape words are ours: check the name; IMG_1309 is the same bowl with its price sticker"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180019",
+     "key": "b6-180019",
+     "confirm": {
+      "v": "named from the monogram (HJ) on the bowl; the shape words are ours: check the name; IMG_1309 is the same bowl with its price sticker",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/hj-phunnel-bowl-petal-centre-0019",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1305 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180020",
+   "order": 19,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Glazed Phunnel Bowl, wrapped stem",
+    "src": "photo:IMG_1306 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1306"
+   },
+   "photos": [
+    "IMG_1306"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180020",
+     "key": "b6-180020",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/glazed-phunnel-bowl-wrapped-stem-0020",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1306 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180021",
+   "order": 20,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Carved Face Bowl",
+    "src": "photo:IMG_1307 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1307"
+   },
+   "photos": [
+    "IMG_1307"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name; not the same face as OSS-130062"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180021",
+     "key": "b6-180021",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name; not the same face as OSS-130062",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/carved-face-bowl-0021",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1307 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180022",
+   "order": 21,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "HJ Phunnel Bowl",
+    "src": "photo:IMG_1308 (HJ monogram moulded on the foot); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "HJ monogram moulded on the foot",
+    "src": "photo:IMG_1308"
+   },
+   "photos": [
+    "IMG_1308"
+   ],
+   "facts": {
+    "brand": {
+     "v": "HJ",
+     "src": "photo:IMG_1308 (HJ monogram moulded on the foot); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the monogram (HJ) on the bowl; the shape words are ours: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180022",
+     "key": "b6-180022",
+     "confirm": {
+      "v": "named from the monogram (HJ) on the bowl; the shape words are ours: check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/hj-phunnel-bowl-0022",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1308 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180023",
+   "order": 22,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "5 Star Bowl",
+    "src": "photo:IMG_1310 (5 above STAR moulded on the stem); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "5 above STAR moulded on the stem",
+    "src": "photo:IMG_1310"
+   },
+   "photos": [
+    "IMG_1310"
+   ],
+   "facts": {
+    "brand": {
+     "v": "5 Star",
+     "src": "photo:IMG_1310 (5 above STAR moulded on the stem); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the moulding (5 over STAR) on the bowl; the shape words are ours: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180023",
+     "key": "b6-180023",
+     "confirm": {
+      "v": "named from the moulding (5 over STAR) on the bowl; the shape words are ours: check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/5-star-bowl-0023",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1310 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180024",
+   "order": 23,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Glazed Phunnel Bowl, petal centre",
+    "src": "photo:IMG_1311 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1311"
+   },
+   "photos": [
+    "IMG_1311"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180024",
+     "key": "b6-180024",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/glazed-phunnel-bowl-petal-centre-0024",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1311 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180025",
+   "order": 24,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Speckled Funnel Bowl",
+    "src": "photo:IMG_1312 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1312"
+   },
+   "photos": [
+    "IMG_1312"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name; same shape as OSS-130034"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180025",
+     "key": "b6-180025",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name; same shape as OSS-130034",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/speckled-funnel-bowl-0025",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1312 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180026",
+   "order": 25,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Glazed Cup Bowl, bulb stem",
+    "src": "photo:IMG_1313 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1313"
+   },
+   "photos": [
+    "IMG_1313"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180026",
+     "key": "b6-180026",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/glazed-cup-bowl-bulb-stem-0026",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1313 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180027",
+   "order": 26,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Glazed Cup Bowl, bulb stem",
+    "src": "photo:IMG_1314 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1314"
+   },
+   "photos": [
+    "IMG_1314"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180027",
+     "key": "b6-180027",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/glazed-cup-bowl-bulb-stem-0027",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1314 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180028",
+   "order": 27,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Glazed Phunnel Bowl, wrapped stem",
+    "src": "photo:IMG_1315 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1315"
+   },
+   "photos": [
+    "IMG_1315"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name; a different glaze from OSS-180020"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180028",
+     "key": "b6-180028",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name; a different glaze from OSS-180020",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/glazed-phunnel-bowl-wrapped-stem-0028",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1315 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180029",
+   "order": 28,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Speckled Funnel Bowl",
+    "src": "photo:IMG_1316 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1316"
+   },
+   "photos": [
+    "IMG_1316"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name; same shape as OSS-130034"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180029",
+     "key": "b6-180029",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name; same shape as OSS-130034",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/speckled-funnel-bowl-0029",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1316 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180030",
+   "order": 29,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Glazed Cup Bowl, bulb stem",
+    "src": "photo:IMG_1317 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1317"
+   },
+   "photos": [
+    "IMG_1317"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180030",
+     "key": "b6-180030",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/glazed-cup-bowl-bulb-stem-0030",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1317 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180031",
+   "order": 30,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Speckled Funnel Bowl",
+    "src": "photo:IMG_1318 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1318"
+   },
+   "photos": [
+    "IMG_1318"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name; same shape as OSS-130034"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180031",
+     "key": "b6-180031",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name; same shape as OSS-130034",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/speckled-funnel-bowl-0031",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1318 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180032",
+   "order": 31,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Glazed Cup Bowl, bulb stem",
+    "src": "photo:IMG_1319 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1319"
+   },
+   "photos": [
+    "IMG_1319"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180032",
+     "key": "b6-180032",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/glazed-cup-bowl-bulb-stem-0032",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1319 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180033",
+   "order": 32,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Glazed Cup Bowl, bulb stem",
+    "src": "photo:IMG_1320 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1320"
+   },
+   "photos": [
+    "IMG_1320"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180033",
+     "key": "b6-180033",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/glazed-cup-bowl-bulb-stem-0033",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1320 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180034",
+   "order": 33,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Glazed Cup Bowl, bulb stem",
+    "src": "photo:IMG_1321 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1321"
+   },
+   "photos": [
+    "IMG_1321"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180034",
+     "key": "b6-180034",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/glazed-cup-bowl-bulb-stem-0034",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1321 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180035",
+   "order": 34,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "HJ Phunnel Bowl, ribbed stem",
+    "src": "photo:IMG_1322 (HJ monogram moulded on the foot); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "HJ monogram moulded on the foot",
+    "src": "photo:IMG_1322"
+   },
+   "photos": [
+    "IMG_1322"
+   ],
+   "facts": {
+    "brand": {
+     "v": "HJ",
+     "src": "photo:IMG_1322 (HJ monogram moulded on the foot); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the monogram (HJ) on the bowl; the shape words are ours: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180035",
+     "key": "b6-180035",
+     "confirm": {
+      "v": "named from the monogram (HJ) on the bowl; the shape words are ours: check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/hj-phunnel-bowl-ribbed-stem-0035",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1322 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180036",
+   "order": 35,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "HJ Phunnel Bowl, ringed stem",
+    "src": "photo:IMG_1323 (HJ monogram moulded on the foot); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "HJ monogram moulded on the foot",
+    "src": "photo:IMG_1323"
+   },
+   "photos": [
+    "IMG_1323"
+   ],
+   "facts": {
+    "brand": {
+     "v": "HJ",
+     "src": "photo:IMG_1323 (HJ monogram moulded on the foot); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the monogram (HJ) on the bowl; the shape words are ours: check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180036",
+     "key": "b6-180036",
+     "confirm": {
+      "v": "named from the monogram (HJ) on the bowl; the shape words are ours: check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/hj-phunnel-bowl-ringed-stem-0036",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1323 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180037",
+   "order": 36,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Clay Cup Bowl, three holes",
+    "src": "photo:IMG_1324 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1324"
+   },
+   "photos": [
+    "IMG_1324"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180037",
+     "key": "b6-180037",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/clay-cup-bowl-three-holes-0037",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1324 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180038",
+   "order": 37,
+   "category": "bowls",
+   "glass": true,
+   "name": {
+    "v": "Faceted Glass Bowl",
+    "src": "photo:IMG_1325 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1325"
+   },
+   "photos": [
+    "IMG_1325"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180038",
+     "key": "b6-180038",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/faceted-glass-bowl-0038",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1325 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180039",
+   "order": 38,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Speckled Funnel Bowl",
+    "src": "photo:IMG_1326 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1326"
+   },
+   "photos": [
+    "IMG_1326"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name; same shape as OSS-130034"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180039",
+     "key": "b6-180039",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name; same shape as OSS-130034",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/speckled-funnel-bowl-0039",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1326 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180040",
+   "order": 39,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "VON Speckled Bowl",
+    "src": "photo:IMG_1327 (VON swing tag); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "VON swing tag",
+    "src": "photo:IMG_1327"
+   },
+   "photos": [
+    "IMG_1327"
+   ],
+   "facts": {
+    "brand": {
+     "v": "VON",
+     "src": "photo:IMG_1327 (VON swing tag); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the swing tag (VON) on the bowl; the shape words are ours: check the name; same shape as OSS-130014"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180040",
+     "key": "b6-180040",
+     "confirm": {
+      "v": "named from the swing tag (VON) on the bowl; the shape words are ours: check the name; same shape as OSS-130014",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/von-speckled-bowl-0040",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1327 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180041",
+   "order": 40,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Faceted Phunnel Bowl, ribbed stem",
+    "src": "photo:IMG_1328 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1328"
+   },
+   "photos": [
+    "IMG_1328"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name; not the same stem as OSS-130059"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180041",
+     "key": "b6-180041",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name; not the same stem as OSS-130059",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/faceted-phunnel-bowl-ribbed-stem-0041",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1328 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180042",
+   "order": 41,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Glazed Phunnel Bowl, ribbed clay base",
+    "src": "photo:IMG_1329 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1329"
+   },
+   "photos": [
+    "IMG_1329"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180042",
+     "key": "b6-180042",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/glazed-phunnel-bowl-ribbed-clay-base-0042",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1329 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180043",
+   "order": 42,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Speckled Phunnel Bowl",
+    "src": "photo:IMG_1330 (nothing printed); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "nothing printed",
+    "src": "photo:IMG_1330"
+   },
+   "photos": [
+    "IMG_1330"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name; same shape as OSS-130112"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180043",
+     "key": "b6-180043",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name; same shape as OSS-130112",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/speckled-phunnel-bowl-0043",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1330 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180044",
+   "order": 43,
+   "category": "cologne",
+   "glass": true,
+   "name": {
+    "v": "Emaan Eau de Parfum, 35 ml",
+    "src": "photo:409 (EMAAN (and Arabic); EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 1.17FL.OZ.35ML); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "EMAAN (and Arabic); EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 1.17FL.OZ.35ML",
+    "src": "photo:409"
+   },
+   "photos": [
+    "409"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "35 ml",
+     "src": "photo:409 (print: 35ML)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print on the pen and its box in the shop's photo; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180044",
+     "key": "b6-180044",
+     "confirm": {
+      "v": "named from the print on the pen and its box in the shop's photo; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "cologne/emaan-eau-de-parfum-35-ml-0044",
+      "status": "ready",
+      "large": false,
+      "src": "photo:409 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180045",
+   "order": 44,
+   "category": "cologne",
+   "glass": true,
+   "name": {
+    "v": "Qissa Eau de Parfum, 35 ml",
+    "src": "photo:411 (name in Arabic only (qissa); EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 1.18 FL. OZ / 35 ML); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "name in Arabic only (qissa); EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 1.18 FL. OZ / 35 ML",
+    "src": "photo:411"
+   },
+   "photos": [
+    "411"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "35 ml",
+     "src": "photo:411 (print: 35 ML)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print on the pen and its box in the shop's photo; check the name; the name is printed in Arabic only (qissa): the Latin spelling is ours; the owner sells this single black pen (2026-12-04)"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180045",
+     "key": "b6-180045",
+     "confirm": {
+      "v": "named from the print on the pen and its box in the shop's photo; check the name; the name is printed in Arabic only (qissa): the Latin spelling is ours; the owner sells this single black pen (2026-12-04)",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "cologne/qissa-eau-de-parfum-35-ml-0045",
+      "status": "ready",
+      "large": false,
+      "src": "photo:411 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180046",
+   "order": 45,
+   "category": "cologne",
+   "glass": true,
+   "name": {
+    "v": "Jakhar Rayana Eau de Parfum, 35 ml",
+    "src": "photo:412 (Jakhar Rayana (script) under Arabic; EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 35ML/1.17 FL.OZ.); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "Jakhar Rayana (script) under Arabic; EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 35ML/1.17 FL.OZ.",
+    "src": "photo:412"
+   },
+   "photos": [
+    "412"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "35 ml",
+     "src": "photo:412 (print: 35ML)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print on the pen and its box in the shop's photo; check the name; the Latin script reads Jakhar Rayana while the Arabic above it reads Fakhar Lattafa; the owner keeps the name Jakhar Rayana (2026-12-04)"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180046",
+     "key": "b6-180046",
+     "confirm": {
+      "v": "named from the print on the pen and its box in the shop's photo; check the name; the Latin script reads Jakhar Rayana while the Arabic above it reads Fakhar Lattafa; the owner keeps the name Jakhar Rayana (2026-12-04)",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "cologne/jakhar-rayana-eau-de-parfum-35-ml-0046",
+      "status": "ready",
+      "large": false,
+      "src": "photo:412 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180047",
+   "order": 46,
+   "category": "cologne",
+   "glass": true,
+   "name": {
+    "v": "Yara Moi Eau de Parfum, 35 ml",
+    "src": "photo:413 (YARA (and Arabic), Moi; EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 1.18 FL. OZ / 35 ML); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "YARA (and Arabic), Moi; EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 1.18 FL. OZ / 35 ML",
+    "src": "photo:413"
+   },
+   "photos": [
+    "413"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "35 ml",
+     "src": "photo:413 (print: 35 ML)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print on the pen and its box in the shop's photo; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180047",
+     "key": "b6-180047",
+     "confirm": {
+      "v": "named from the print on the pen and its box in the shop's photo; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "cologne/yara-moi-eau-de-parfum-35-ml-0047",
+      "status": "ready",
+      "large": false,
+      "src": "photo:413 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180048",
+   "order": 47,
+   "category": "cologne",
+   "glass": true,
+   "name": {
+    "v": "Body CEO Musamam Eau de Parfum, 35 ml",
+    "src": "photo:414 (BODY CEO MUSAMAM; EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 35ML/1.17 FL.OZ.); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "BODY CEO MUSAMAM; EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 35ML/1.17 FL.OZ.",
+    "src": "photo:414"
+   },
+   "photos": [
+    "414"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Body CEO",
+     "src": "photo:414 (BODY CEO MUSAMAM; EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 35ML/1.17 FL.OZ.); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "size": {
+     "v": "35 ml",
+     "src": "photo:414 (print: 35ML)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print on the pen and its box in the shop's photo; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180048",
+     "key": "b6-180048",
+     "confirm": {
+      "v": "named from the print on the pen and its box in the shop's photo; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "cologne/body-ceo-musamam-eau-de-parfum-35-ml-0048",
+      "status": "ready",
+      "large": false,
+      "src": "photo:414 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180049",
+   "order": 48,
+   "category": "cologne",
+   "glass": true,
+   "name": {
+    "v": "Yara Candy Eau de Parfum, 35 ml",
+    "src": "photo:415 (YARA (and Arabic), Candy, ORIGINAL; EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 1.18 FL. OZ / 35 ML); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "YARA (and Arabic), Candy, ORIGINAL; EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 1.18 FL. OZ / 35 ML",
+    "src": "photo:415"
+   },
+   "photos": [
+    "415"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "35 ml",
+     "src": "photo:415 (print: 35 ML)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print on the pen and its box in the shop's photo; check the name; the seal also reads FRAGRANCE MIST BRUME POUR LE CORPS"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180049",
+     "key": "b6-180049",
+     "confirm": {
+      "v": "named from the print on the pen and its box in the shop's photo; check the name; the seal also reads FRAGRANCE MIST BRUME POUR LE CORPS",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "cologne/yara-candy-eau-de-parfum-35-ml-0049",
+      "status": "ready",
+      "large": false,
+      "src": "photo:415 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180050",
+   "order": 49,
+   "category": "cologne",
+   "glass": true,
+   "name": {
+    "v": "Afnan 9pm Eau de Parfum, 35 ml",
+    "src": "photo:416 (9 pm, AFNAN; EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 1.18 FL. OZ / 35 ML); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "9 pm, AFNAN; EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 1.18 FL. OZ / 35 ML",
+    "src": "photo:416"
+   },
+   "photos": [
+    "416"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Afnan",
+     "src": "photo:416 (9 pm, AFNAN; EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 1.18 FL. OZ / 35 ML); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "size": {
+     "v": "35 ml",
+     "src": "photo:416 (print: 35 ML)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print on the pen and its box in the shop's photo; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180050",
+     "key": "b6-180050",
+     "confirm": {
+      "v": "named from the print on the pen and its box in the shop's photo; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "cologne/afnan-9pm-eau-de-parfum-35-ml-0050",
+      "status": "ready",
+      "large": false,
+      "src": "photo:416 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180051",
+   "order": 50,
+   "category": "cologne",
+   "glass": true,
+   "name": {
+    "v": "Khamrah Qahwa Eau de Parfum, 35 ml",
+    "src": "photo:417 (KHAMRAH (and Arabic), QAHWA; EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 1.18 FL. OZ / 35 ML); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "KHAMRAH (and Arabic), QAHWA; EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 1.18 FL. OZ / 35 ML",
+    "src": "photo:417"
+   },
+   "photos": [
+    "417"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "35 ml",
+     "src": "photo:417 (print: 35 ML)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print on the pen and its box in the shop's photo; check the name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180051",
+     "key": "b6-180051",
+     "confirm": {
+      "v": "named from the print on the pen and its box in the shop's photo; check the name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "cologne/khamrah-qahwa-eau-de-parfum-35-ml-0051",
+      "status": "ready",
+      "large": false,
+      "src": "photo:417 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180052",
+   "order": 51,
+   "category": "cologne",
+   "glass": true,
+   "name": {
+    "v": "Body CEO Yawa Eau de Parfum, 35 ml",
+    "src": "photo:418 (BODY CEO, YAWA (Arabic above reads yara); EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 35ML/1.17 FL.OZ.); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "BODY CEO, YAWA (Arabic above reads yara); EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 35ML/1.17 FL.OZ.",
+    "src": "photo:418"
+   },
+   "photos": [
+    "418"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Body CEO",
+     "src": "photo:418 (BODY CEO, YAWA (Arabic above reads yara); EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 35ML/1.17 FL.OZ.); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "size": {
+     "v": "35 ml",
+     "src": "photo:418 (print: 35ML)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print on the pen and its box in the shop's photo; check the name; the Latin print is YAWA while the Arabic reads Yara"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180052",
+     "key": "b6-180052",
+     "confirm": {
+      "v": "named from the print on the pen and its box in the shop's photo; check the name; the Latin print is YAWA while the Arabic reads Yara",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "cologne/body-ceo-yawa-eau-de-parfum-35-ml-0052",
+      "status": "ready",
+      "large": false,
+      "src": "photo:418 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180053",
+   "order": 52,
+   "category": "cologne",
+   "glass": true,
+   "name": {
+    "v": "Qissa Eau de Parfum, 35 ml",
+    "src": "listing photo File_002 (https://inbusiness.aliexpress.com/wholesale/Maison-Alhambra-Unisex-EDP.html) (name in Arabic only (qissa); EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 1.18 FL. OZ / 35 ML); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "name in Arabic only (qissa); EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 1.18 FL. OZ / 35 ML",
+    "src": "listing photo File_002 (https://inbusiness.aliexpress.com/wholesale/Maison-Alhambra-Unisex-EDP.html)"
+   },
+   "photos": [
+    "File_002"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "35 ml",
+     "src": "listing photo File_002 (https://inbusiness.aliexpress.com/wholesale/Maison-Alhambra-Unisex-EDP.html) (print: 35 ML)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print on the bottle and box in the listing photo the owner picked; check it is the shop's bottle, size and kind; the name is printed in Arabic only (qissa): the Latin spelling is ours"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180053",
+     "key": "b6-180053",
+     "confirm": {
+      "v": "named from the print on the bottle and box in the listing photo the owner picked; check it is the shop's bottle, size and kind; the name is printed in Arabic only (qissa): the Latin spelling is ours",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "cologne/qissa-eau-de-parfum-35-ml-0053",
+      "status": "ready",
+      "large": false,
+      "src": "photo:File_002 (listing photo the owner picked, cut out)",
+      "web_src": "https://inbusiness.aliexpress.com/wholesale/Maison-Alhambra-Unisex-EDP.html"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180054",
+   "order": 53,
+   "category": "cologne",
+   "glass": true,
+   "name": {
+    "v": "Body CEO Musk Mood Eau de Parfum, 35 ml",
+    "src": "listing photo File_003 (https://www.mercari.com/us/item/m92434257278/) (BODY CEO, Musk Mood; EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 35ML/1.17 FL.OZ.); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "BODY CEO, Musk Mood; EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 35ML/1.17 FL.OZ.",
+    "src": "listing photo File_003 (https://www.mercari.com/us/item/m92434257278/)"
+   },
+   "photos": [
+    "File_003"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Body CEO",
+     "src": "listing photo File_003 (https://www.mercari.com/us/item/m92434257278/) (BODY CEO, Musk Mood; EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 35ML/1.17 FL.OZ.); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "size": {
+     "v": "35 ml",
+     "src": "listing photo File_003 (https://www.mercari.com/us/item/m92434257278/) (print: 35ML)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print on the bottle and box in the listing photo the owner picked; check it is the shop's bottle, size and kind"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180054",
+     "key": "b6-180054",
+     "confirm": {
+      "v": "named from the print on the bottle and box in the listing photo the owner picked; check it is the shop's bottle, size and kind",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "cologne/body-ceo-musk-mood-eau-de-parfum-35-ml-0054",
+      "status": "ready",
+      "large": false,
+      "src": "photo:File_003 (listing photo the owner picked, cut out)",
+      "web_src": "https://www.mercari.com/us/item/m92434257278/"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180055",
+   "order": 54,
+   "category": "cologne",
+   "glass": true,
+   "name": {
+    "v": "Lattafa Victoria",
+    "src": "listing photo File_013 (https://perfumeonline.ca/products/victoria) (VICTORIA (and Arabic), Lattafa on the box); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "VICTORIA (and Arabic), Lattafa on the box",
+    "src": "listing photo File_013 (https://perfumeonline.ca/products/victoria)"
+   },
+   "photos": [
+    "File_013"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Lattafa",
+     "src": "listing photo File_013 (https://perfumeonline.ca/products/victoria) (VICTORIA (and Arabic), Lattafa on the box); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print on the bottle and box in the listing photo the owner picked; check it is the shop's bottle, size and kind; size and kind not shown"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180055",
+     "key": "b6-180055",
+     "confirm": {
+      "v": "named from the print on the bottle and box in the listing photo the owner picked; check it is the shop's bottle, size and kind; size and kind not shown",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "cologne/lattafa-victoria-0055",
+      "status": "ready",
+      "large": false,
+      "src": "photo:File_013 (listing photo the owner picked, cut out)",
+      "web_src": "https://perfumeonline.ca/products/victoria"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180056",
+   "order": 55,
+   "category": "bowls",
+   "glass": false,
+   "name": {
+    "v": "Textured Funnel Bowl, multi-hole",
+    "src": "photo:IMG_1299 (no maker printed; an Arabic paper label stuck on the side reads roughly al-za'faran al-dhahabi (golden saffron)); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "no maker printed; an Arabic paper label stuck on the side reads roughly al-za'faran al-dhahabi (golden saffron)",
+    "src": "photo:IMG_1299"
+   },
+   "photos": [
+    "IMG_1299"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no maker is printed: the name only describes what the shop's photo shows; check the name; a different bowl from OSS-130103 (owner 2026-12-04); the Arabic label sticker comes off in the photo pass"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180056",
+     "key": "b6-180056",
+     "confirm": {
+      "v": "no maker is printed: the name only describes what the shop's photo shows; check the name; a different bowl from OSS-130103 (owner 2026-12-04); the Arabic label sticker comes off in the photo pass",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "bowl6/textured-funnel-bowl-multi-hole-0056",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_1299 (the shop's own photo from 'One stop Batch 6', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "b6-180057",
+   "order": 56,
+   "category": "cologne",
+   "glass": true,
+   "name": {
+    "v": "Body CEO Badee Al Eau de Parfum, 35 ml",
+    "src": "listing photo File_000 (https://www.faire.com/product/p_7ur6ycqcda) (BODY CEO, Badee Al ... (script, cut off at the box edge); EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 35ML/1.17 FL.OZ.); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+   },
+   "supplier_ref": {
+    "v": "BODY CEO, Badee Al ... (script, cut off at the box edge); EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 35ML/1.17 FL.OZ.",
+    "src": "listing photo File_000 (https://www.faire.com/product/p_7ur6ycqcda)"
+   },
+   "photos": [
+    "File_000"
+   ],
+   "facts": {
+    "brand": {
+     "v": "Body CEO",
+     "src": "listing photo File_000 (https://www.faire.com/product/p_7ur6ycqcda) (BODY CEO, Badee Al ... (script, cut off at the box edge); EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 35ML/1.17 FL.OZ.); rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+    },
+    "size": {
+     "v": "35 ml",
+     "src": "listing photo File_000 (https://www.faire.com/product/p_7ur6ycqcda) (print: 35ML)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print on the bottle and box in the listing photo the owner picked; check it is the shop's bottle, size and kind; the script name is cut off after 'Badee Al' and the Faire page could not be read (HTTP 403): check the full name"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-180057",
+     "key": "b6-180057",
+     "confirm": {
+      "v": "named from the print on the bottle and box in the listing photo the owner picked; check it is the shop's bottle, size and kind; the script name is cut off after 'Badee Al' and the Faire page could not be read (HTTP 403): check the full name",
+      "src": "rule 2026-12-03 (owner: list 'One stop Batch 6' on the preview; facts only from the print on the product or box)"
+     },
+     "photo": {
+      "img": "cologne/body-ceo-badee-al-eau-de-parfum-35-ml-0057",
+      "status": "ready",
+      "large": false,
+      "src": "photo:File_000 (listing photo the owner picked, cut out)",
+      "web_src": "https://www.faire.com/product/p_7ur6ycqcda"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "retired": {},
+ "shop_answers": [],
+ "retired_shop": {}
+}

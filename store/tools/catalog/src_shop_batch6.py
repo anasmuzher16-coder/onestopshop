@@ -143,9 +143,9 @@ ITEMS = [
     ("OSS-180055", "Lattafa Victoria", "cologne", None, "Lattafa", "VICTORIA (and Arabic), Lattafa on the box", ["File_013"], "File_013", {}, True,
      f"{WEB}; size and kind not shown", "https://perfumeonline.ca/products/victoria"),
     # the owner's answers, 2026-12-04
-    ("OSS-180056", "Textured Funnel Bowl, multi-hole", "bowls", "clay", None, "nothing printed (an Arabic paper label is stuck on the side)", ["IMG_1299"], "IMG_1299",
+    ("OSS-180056", "Textured Funnel Bowl, multi-hole", "bowls", "clay", None, "no maker printed; an Arabic paper label stuck on the side reads roughly al-za'faran al-dhahabi (golden saffron)", ["IMG_1299"], "IMG_1299",
      {}, False, f"{PLAIN}; a different bowl from OSS-130103 (owner 2026-12-04); the Arabic label sticker comes off in the photo pass", None),
-    ("OSS-180057", "Body CEO Badee Al Eau de Parfum pen spray, 35 ml", "cologne", None, "Body CEO",
+    ("OSS-180057", "Body CEO Badee Al Eau de Parfum, 35 ml", "cologne", None, "Body CEO",
      "BODY CEO, Badee Al ... (script, cut off at the box edge); EAU DE PARFUM NATURAL SPRAY VAPORISATEUR; 35ML/1.17 FL.OZ.",
      ["File_000"], "File_000", {"size": ("35 ml", "35ML")}, True,
      f"{WEB}; the script name is cut off after 'Badee Al' and the Faire page could not be read (HTTP 403): check the full name",

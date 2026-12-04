@@ -238,6 +238,39 @@ ITEMS = [
 ]
 
 
+# Five more link shares the owner added to the folder at 2026-12-03 22:16-22:20 UTC (after the list above was taken; found 2026-12-04):
+# saved Google image result pages (no extension) of 20 ml "OUD COLLECTION" pocket sprays. Recorded in
+# C:/dev/oss-work/batch4/update-2026-12-04/PLAN.csv. A different product from the 100 ml bottles of the same names (OSS-160089 is
+# the Bint Hooran 100 ml bottle): every size is its own listing. Their own SQL file: batch4-colognes2-2026-12-04.sql.
+LATE = [
+    ('OSS-160295', 'Oud Collection Mousuf Eau de Parfum, 20 ml', None,
+     'box and bottle: OUD COLLECTION / موصوف MOUSUF / EAU DE PARFUM VAPORISATEUR-NATURAL SPRAY / e20ml. 0.65 FL.OZ.', 'w223',
+     "Google Drive folder 'One stop batch 4', link share MwzyRTVg5dZ0zfvK1 (a Google image result from www.intenseoud.com)",
+     'https://www.intenseoud.com/cdn/shop/files/ard-al-zaafaran-mousuf-eau-de-parfum-20ml-miniature-spray-bottle.png?v=1792869229&width=1024',
+     {'size': '20 ml, 0.65 fl oz'}, 'a 20 ml pocket spray with its box'),
+    ('OSS-160296', 'Oud Collection Ana Abiyedh Eau de Parfum, 20 ml', None,
+     'box and bottle: OUD COLLECTION / انا الأبيض ANA ABIYEDH / I AM WHITE / EAU DE PARFUM NATURAL SPRAY / e20ml. 0.65 FL.OZ.', 'w224',
+     "Google Drive folder 'One stop batch 4', link share ZHE8wUVfeOHqOUXXn (a Google image result from www.intenseoud.com)",
+     'https://intensoud.myshopify.com/cdn/shop/files/ard-al-zaafaran-ana-abiyedh-edp-20ml-miniature-bottle.jpg',
+     {'size': '20 ml, 0.65 fl oz'}, 'a 20 ml pocket spray with its box'),
+    ('OSS-160297', 'Oud Collection Hayaati Eau de Parfum, 20 ml', None,
+     'box and bottle: OUD COLLECTION / حياتي HAYAATI / EAU DE PARFUM VAPORISATEUR-NATURAL SPRAY / e20ml. 0.65 FL.OZ.', 'w225',
+     "Google Drive folder 'One stop batch 4', link share ejU79b36WpkO5HCtc (a Google image result from www.intenseoud.com)",
+     'https://intensoud.myshopify.com/cdn/shop/files/ard-al-zaafaran-hayaati-eau-de-parfum-20ml-bottle.png',
+     {'size': '20 ml, 0.65 fl oz'}, 'a 20 ml pocket spray with its box'),
+    ('OSS-160298', 'Oud Collection Bint Hooran Eau de Parfum, 20 ml', None,
+     'box and bottle: OUD COLLECTION / بنت حوران BINT HOORAN / EAU DE PARFUM NATURAL SPRAY / e20ml. 0.65 FL.OZ.', 'w226',
+     "Google Drive folder 'One stop batch 4', link share fRTJPp7Mckp3GpS7w (a Google image result from lamilas.com.au)",
+     'http://lamilas.com.au/cdn/shop/files/Bint-Hooran-Oud-Collection-Lattafa_-12784492.png?v=1750683883',
+     {'size': '20 ml, 0.65 fl oz'}, 'a 20 ml pocket spray with its box; not the 100 ml bottle OSS-160089'),
+    ('OSS-160299', 'Oud Collection Dirham Wardi Eau de Parfum, 20 ml', None,
+     'box and bottle: OUD COLLECTION / درهم وردي DIRHAM WARDI / EAU DE PARFUM NATURAL SPRAY / e20ml 0.65 FL.OZ.', 'w227',
+     "Google Drive folder 'One stop batch 4', link share tm7SH5eIhnSeriaTH (a Google image result from www.intenseoud.com)",
+     'https://www.intenseoud.com/cdn/shop/files/ard-al-zaafaran-dirham-wardi-eau-de-parfum-20ml-image-1.png?v=1792871323&width=1024',
+     {'size': '20 ml, 0.65 fl oz'}, 'a 20 ml pocket spray with its box'),
+]
+
+
 def photo_name(sku: str, name: str) -> str:
     """The photo's address under store/public/img/pc/ (no extension); the SKU keeps names that repeat apart."""
     return "cologne/" + slug(name.replace(",", "").replace(".", "-")) + "-" + sku[-4:]
@@ -245,7 +278,7 @@ def photo_name(sku: str, name: str) -> str:
 
 def families():
     out = []
-    for i, (sku, name, brand, printed, sid, page, img_url, facts_in, note) in enumerate(ITEMS):
+    for i, (sku, name, brand, printed, sid, page, img_url, facts_in, note) in enumerate(ITEMS + LATE):
         fid = "cologne4-" + sku[4:].lower()
         src = f"listing photo {sid} ({page}): {printed}; {RULE}"
         facts = {"brand": cell(brand, src if brand else None)}
