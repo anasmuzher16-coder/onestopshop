@@ -98,3 +98,15 @@ site/ is frozen history; everything above describes how the look was reached, no
   Chrome at 390 and 1440 (tools/webkit-check.mjs, ENGINE=webkit on the fx tools).
 - Checks: tools/fx-robust.mjs, e2e.mjs, phone-audit.mjs, smoke-http.mjs. Frame sheets for judging motion:
   tools/fx-sheet.mjs (section bands), fx-pages-sheet.mjs (page bands), fx-piece-sheet.mjs (product acts).
+
+## SHELF MATTER (2026-12-03, branch fleet/site-cohesion; council plan C:\dev\oss-work\design-council\PLAN.md)
+Owner: "some pages feel more special because they have their own animations and transitions while others feel blank".
+Every shelf is one substance shown at four scales: the wave (screen), the band object (header), the air (page ground), the piece act.
+Approved and kept: hookah smoke, heat fire, cologne mist, hose braid. New on this branch, awaiting his look at the stills:
+- Home and hosting: wave key "hosting" (the address stays /shop/home): tea poured, a stream lands and the screen fills with tea, the
+  shelf's teal last; band object a brass tray, a teapot that pours into a tea glass; pieces are "served" (set down, never tipped);
+  no air (dust over glass reads as dirty goods). The Misc sunglasses, price gun and dust are gone from the shelf.
+- Bases and parts: one steel rod screws across, drawn in the kit's flat steel (his ask: "in the style of those objects").
+- Shisha: molasses, a near-black glossy sheet with strings and beads; its own leaf-fleck air.
+- Empty cart and missing page: the shelf doors (every shelf as a jewel band).
+Phase 2, after his yes: charcoal's own wave (lit cubes), bowls' own wave (a clay turntable), a fixed object box for every band.
