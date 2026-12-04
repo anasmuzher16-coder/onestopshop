@@ -1081,7 +1081,7 @@ FX.home = function (layer, go, host, re) {
   const o = obj(layer, OBJ.home), q = c => o.querySelector(c), pot = q(".tpot"), tea = q(".ttea"), surf = q(".tsurf"), stream = q(".tstream");
   idle(layer, () => play(surf, [{ transform: "scale(1,1)", easing: SINE }, { transform: "scale(.94,1.6)", offset: .35, easing: SINE }, { transform: "scale(1.02,.9)", offset: .7, easing: SINE }, { transform: "scale(1,1)" }], 900, 0, "none"));
   if (!go) return;
-  const tip = re ? 8 : 12, from = re ? .72 : .3, POUR = T0 + 60, FULL = re ? T0 + 420 : T0 + 760, BACK = FULL + 80;
+  const tip = 12, from = re ? .72 : .3, FULL = re ? T0 + 420 : T0 + 760, BACK = FULL + 80, POUR = Math.round(WIND + .3 * (BACK + 360 - WIND)) - 30;   // the stream leaves the spout once the pot has tipped
   play(pot, [{ transform: "translateY(0px) rotate(0deg)", easing: ENTER }, { transform: "translateY(-2px) rotate(2deg)", offset: .12, easing: STATE },
     { transform: `translateY(-1px) rotate(${tip}deg)`, offset: .3, easing: STATE }, { transform: `translateY(-1px) rotate(${tip}deg)`, offset: .74, easing: STATE },
     { transform: "translateY(.6px) rotate(-.8deg)", offset: .9, easing: ENTER }, { transform: "translateY(0px) rotate(0deg)" }], BACK + 360 - WIND, WIND, "none");
