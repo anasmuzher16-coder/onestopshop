@@ -1073,7 +1073,7 @@ function piece(layer, go, host, cat) {
   };
   // ink() draws the photo into a small canvas to find its outline. A photo not yet decoded is decoded right there, on the main thread,
   // inside the tap (210 ms at 4x CPU on a heat piece, 2026-12-04 profile): it is decoded off the thread first, then read
-  const ready = late => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => start(late || performance.now() - born > 80));
+  const ready = late => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => { const el = performance.now() - born; if (!late && el > 30) { T0 = Math.max(140, T0 - el); WIND = T0 - 140; hit = T0; } start(late); });
   if (img.complete && img.naturalWidth) ready(false); else img.addEventListener("load", () => ready(true), { once: true });
 }
 // Home and hosting (/shop/home): its own object and its own act, never the Misc price gun (council 2026-12-03, PLAN.md; owner's yes 2026-12-04)

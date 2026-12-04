@@ -388,7 +388,8 @@ const soon = (f, o) => window.requestIdleCallback ? requestIdleCallback(f, o) : 
 // waits until nobody has touched, scrolled or typed for QUIET ms and no wave is playing, then runs one piece and looks again.
 let lastInput = -1e9; const QUIET = 700;
 for (const e of ["pointerdown", "pointermove", "touchstart", "touchmove", "wheel", "scroll", "keydown"]) addEventListener(e, () => { lastInput = performance.now(); }, { passive: true, capture: true });
-const idle = (f, o) => { const look = () => { if (w || performance.now() - lastInput < QUIET || document.hidden) { setTimeout(look, 180); return; } soon(f, o); }; look(); };
+const CAP = 4000;   // the longest anything waits for a quiet moment
+const idle = (f, o) => { const t0 = performance.now(); const look = () => { if ((w || performance.now() - lastInput < QUIET || document.hidden) && performance.now() - t0 < CAP) { setTimeout(look, 180); return; } if (w) { setTimeout(look, 180); return; } soon(f, o); }; look(); };
 // WARM. After the page has loaded and gone quiet, every material is compiled, linked and drawn once into a single hidden pixel, so the
 // driver's last-minute work (it often finishes a program only at its first draw) is never paid inside a tap. With the parallel-compile
 // extension all of them compile at once off the main thread and are only asked for when done; without it, one per idle moment.
@@ -434,5 +435,5 @@ addEventListener("pointerdown", e => {   // only the book this finger is about t
   const a = e.target.closest?.("a[href]"); if (!a) return; let u; try { u = new URL(a.href); } catch { return; } if (u.origin !== location.origin) return;
   const key = waveFor(u.pathname), k = key && (W[key].atlas || W[key].sprite); if (!k || !imgs[k]) return; soon(() => { if (!gl || w || gl.isContextLost()) return; try { atlasTex(k); } catch {} });
 }, { passive: true, capture: true });
-idle(loadAtlas);
+soon(loadAtlas, { timeout: 1500 });   // fetch and off-thread decode only: the uploads that cost the page still wait for idle()
 window.__wave = { palette: () => w ? w.o.p : null, get active() { return w ? { key: w.key, phase: w.phase, p: w.p, pending: w.path } : null; }, get canvas() { return cv; }, get tier() { return tier; }, get res() { return res; }, sectionOf, waveFor };

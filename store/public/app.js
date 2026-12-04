@@ -989,9 +989,10 @@ function pickColour(btn, focus) {
 // in yet waits unseen on its own jewel tile and comes up over 280 ms once it has loaded and decoded. One that is already in shows at once.
 // An image that fails is shown as the browser has it, so nothing is ever left hidden.
 const landShot = img => { if (img.complete) return; img.classList.add("shot--wait"); const done = () => { (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => img.classList.remove("shot--wait")); };
-  img.addEventListener("load", done, { once: true }); img.addEventListener("error", () => img.classList.remove("shot--wait"), { once: true }); };
-new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) (n.matches?.(".tile img.shot") ? [n] : n.querySelectorAll?.(".tile img.shot") || []).forEach(landShot); }).observe(document.getElementById("main"), { childList: true, subtree: true });
-document.querySelectorAll("#main .tile img.shot").forEach(landShot);
+  img.addEventListener("load", done, { once: true }); img.addEventListener("error", () => img.classList.remove("shot--wait"), { once: true });
+  img.addEventListener("load", () => setTimeout(() => img.classList.remove("shot--wait"), 1500), { once: true }); };   // a decode that never settles still shows the photo
+new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) (n.matches?.(".grid .tile img.shot") ? [n] : n.querySelectorAll?.(".grid .tile img.shot") || []).forEach(landShot); }).observe(document.getElementById("main"), { childList: true, subtree: true });
+document.querySelectorAll("#main .grid .tile img.shot").forEach(landShot);
 const PHOTO_GUARD = "img.shot, .gal__t img, .lu__img, .zoom__img";
 for (const t of ["contextmenu", "dragstart"]) document.addEventListener(t, e => { if (e.target.closest?.(PHOTO_GUARD)) e.preventDefault(); });
 // Arrow keys move through the colours like any radio group; Home and End jump to the ends.

@@ -1179,8 +1179,8 @@ a[href^="tel:"]{white-space:nowrap}
 img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 
 /* Photos never pop (2026-12-04): a card photo still loading waits unseen on its jewel tile, then rises in once decoded (app.js landShot) */
-.tile img.shot{transition:opacity 280ms cubic-bezier(.16,1,.3,1)} .tile img.shot.shot--wait{opacity:0;transition:none}
-@media (prefers-reduced-motion:reduce){.tile img.shot{transition:none}}
+.grid .tile img.shot{transition:opacity 280ms cubic-bezier(.16,1,.3,1)} .grid .tile img.shot.shot--wait{opacity:0;transition:none}
+@media (prefers-reduced-motion:reduce){.grid .tile img.shot{transition:none}}
 /* Gallery strip arrows: a 24 px column was too narrow a target for a thumb (audit 2026-12-04, 24x96 at 390) */
 @media (pointer:coarse){.gal[data-over] .gal__go{width:44px}}
 /* Press feel on touch (2026-12-04, "polished micro-interactions on every tap"): buttons, chips and the dock give under the thumb at once
