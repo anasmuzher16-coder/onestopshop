@@ -7,6 +7,8 @@ import { report, reportCsv, monthOf } from "./report.js";
 import { isSample } from "./samples.js";
 import { sourceOf, TAKEN_SQL, keyedHash, normEmailSql, normEmail, phoneKey } from "./guard.js";
 import { openScope, openActor } from "./preview.js";
+import { appRoute, appReady } from "./shopapp.js";
+import { queueAlert } from "./alerts.js";
 // The shop's back office: sign-in, shop numbers, stock and orders. Every route here needs the admin cookie,
 // and every write also needs a same-site JSON request, so another website cannot trigger one.
 // Two kinds of sign-in: the owner's passcode (ADMIN_KEY), and named staff with a 6-digit PIN. Every change is
@@ -22,12 +24,15 @@ export async function signedIn(request, env) {
   // each sign-in is its own random token, kept only as a hash. It ends after 12 hours, after 2 hours left alone,
   // on sign-out, and (for staff) the moment the owner removes that person.
   const t = cookieToken(request); if (!t) return null;
-  const h = await sha(t);
-  const s = await env.DB.prepare(`SELECT s.actor, s.staff_id, s.last_seen, st.active FROM sessions s LEFT JOIN staff st ON st.id = s.staff_id
-    WHERE s.token_hash = ? AND s.expires_at > ${NOW} AND (s.last_seen IS NULL OR s.last_seen > strftime('%Y-%m-%dT%H:%M:%SZ','now','-2 hours'))`).bind(h).first();
+  // The owner's phone (sessions.long, migration 0015) stays signed in for 30 days without the 2-hour idle end; it is "fresh" for
+  // 12 hours after the PIN or passcode was typed, and prices, refunds, people and settings need a fresh sign-in (admin() below).
+  // A staff row with role 'owner' (Anjel's own PIN) acts as the owner; can_confirm lets one other person send orders.
+  const h = await sha(t), app = await appReady(env.DB);
+  const s = await env.DB.prepare(`SELECT s.actor, s.staff_id, s.last_seen, st.active${app ? `, s.long, s.fresh_until > ${NOW} AS fresh, st.role, st.can_confirm` : ""} FROM sessions s LEFT JOIN staff st ON st.id = s.staff_id
+    WHERE s.token_hash = ? AND s.expires_at > ${NOW} AND (${app ? "s.long = 1 OR " : ""}s.last_seen IS NULL OR s.last_seen > strftime('%Y-%m-%dT%H:%M:%SZ','now','-2 hours'))`).bind(h).first();
   if (!s || (s.staff_id !== null && s.active !== 1)) return null;
   if (!s.last_seen || Date.parse(s.last_seen) < Date.now() - 5 * 60e3) await env.DB.prepare(`UPDATE sessions SET last_seen = ${NOW} WHERE token_hash = ?`).bind(h).run();
-  return { actor: s.actor, staff_id: s.staff_id, owner: s.staff_id === null };
+  return { actor: s.actor, staff_id: s.staff_id, owner: s.staff_id === null || s.role === "owner", can_confirm: s.can_confirm === 1, long: s.long === 1, fresh: s.long !== 1 || s.fresh === 1 };
 }
 const LOCKED = "Too many wrong tries. Wait 15 minutes and try again.";
 const NAME_DAY_CAP = 20;   // wrong tries on one staff name in a day from unfamiliar devices and places (docs/BACKEND-NOTES.md)
@@ -189,8 +194,14 @@ async function itemInfo(db, sku, request, session, path, parsed) {
     // checkout read, so typing it is what makes the weight known for shipping (src/catalog.js weightUnknown). Staff may set it.
     let grams = null;
     if ("weight" in body) { grams = weightGrams(body.weight); if (grams === null) bad.push("weight (like 250 g or 1.2 kg, from 1 g up to 30 kg)"); }
+    // "Gone / can't find it" (owner, 2026-12-03: it replaces typing $9,999 or REMOVE): the shelf has none, so the count goes to 0,
+    // written as a count move like any count and logged as gone. Whatever the count was a moment ago, gone wins.
+    const gone = body.gone === true;
+    if ("gone" in body && !gone) bad.push("gone (true only)");
+    if (gone) { if (count) bad.push("gone or a count, not both"); else count = { counted: 0, seen: before.stock }; }
     if (bad.length) return json({ error: "Check: " + bad.join(", ") + "." }, 400);
     if (price !== null && price !== before.price_cents && !session.owner) { log("forbidden", { actor, path, field: "price" }); return json({ error: NOT_YOURS }, 403); }
+    if (price !== null && price !== before.price_cents && session.long && !session.fresh) return json({ error: "Type your PIN again to change a price.", reauth: true }, 401);
     if (price !== null && price !== before.price_cents) out.price_cents = price;
     let had = {}; try { had = JSON.parse(before.details || "{}") || {}; } catch {}
     if (colours) {
@@ -224,6 +235,7 @@ async function itemInfo(db, sku, request, session, path, parsed) {
     const logged = { ...out }; if (logged.details) { if (colours) logged.colours = colours.map(c => c.name); if (body.checked === true && !had.checked) logged.checked = true; if (length && length !== had.length) logged.length = length; delete logged.details; }
     if (weighNow) logged.weight_g = grams;   // the audit log names a weight change, even one that only marks a placeholder as weighed
     if (count) logged.stock = count.counted;
+    if (gone) logged.gone = true;
     if (!cols.length && !count) return json({ ok: true, changed: false, stock: before.stock });
     // One transaction. With a count, every statement holds only while the stock is still the number the screen showed, so an
     // order landing mid-save leaves the whole save unwritten (never half of it, never a log line for a count that did not happen).
@@ -235,7 +247,7 @@ async function itemInfo(db, sku, request, session, path, parsed) {
     let countAt = -1;
     if (count) {   // the shelf count, written as a count move like Count mode, and the item marked as counted
       countAt = stmts.length;
-      stmts.push(db.prepare(`INSERT INTO stock_moves (sku, delta, reason, ref, actor) SELECT sku, ?2 - stock, 'count', ?4, ?3 FROM products WHERE sku = ?1 AND stock = ?5`).bind(m[1], count.counted, actor, "counted " + count.counted, count.seen));
+      stmts.push(db.prepare(`INSERT INTO stock_moves (sku, delta, reason, ref, actor) SELECT sku, ?2 - stock, 'count', ?4, ?3 FROM products WHERE sku = ?1 AND stock = ?5`).bind(m[1], count.counted, actor, gone ? "gone" : "counted " + count.counted, count.seen));
       stmts.push(db.prepare(`UPDATE products SET stock = ?2, availability = CASE WHEN availability = 'dropped' THEN availability ELSE 'counted' END, updated_at = ${NOW} WHERE sku = ?1 AND changes() = 1`).bind(m[1], count.counted));
     }
     stmts.push(db.prepare("SELECT stock, price_cents, active, availability FROM products WHERE sku = ?").bind(m[1]));
@@ -338,7 +350,8 @@ export async function admin(request, env, url) {
     //  - the owner's passcode: no shop-wide lock. Past 20 wrong tries shop-wide, each try from an unfamiliar device and place is
     //    slowed (doubling, up to 8 s). The passcode (ADMIN_KEY) must be long and random.
     // Addresses, names and devices are stored only as keyed hashes (src/guard.js keyedHash). Signed-in sessions are never touched.
-    let staff = staffLogin && name ? await db.prepare("SELECT id, name, pin_hash FROM staff WHERE lower(name) = lower(?) AND active = 1").bind(name).first() : null;
+    const app = await appReady(db);
+    let staff = staffLogin && name ? await db.prepare(`SELECT id, name, pin_hash${app ? ", role" : ""} FROM staff WHERE lower(name) = lower(?) AND active = 1`).bind(name).first() : null;
     const nameKey = (staff ? "n:" : "u:") + await keyedHash(env, "name", (name || String(body.name || "")).toLowerCase());
     const who = await keyedHash(env, "who", sourceOf(request)), side = (staffLogin ? "s:" : "p:") + await keyedHash(env, "from", sourceOf(request, 48));   // the /48, its own count
     const dev = await deviceFrom(request, env), devKey = dev ? "d:" + await keyedHash(env, "dev", dev) : null, devWrong = dev ? "e:" + await keyedHash(env, "dev", dev) : null;
@@ -381,16 +394,19 @@ export async function admin(request, env, url) {
       // this device is now familiar for this person (deviceFrom); one row per device and person a day, so rows do not pile up
       db.prepare("INSERT INTO login_attempts (who, ok, staff_id) SELECT ?1, 1, ?2 WHERE NOT EXISTS (SELECT 1 FROM login_attempts WHERE who = ?1 AND ok = 1 AND staff_id IS ?2 AND at >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-1 day'))").bind(deviceKey, staff ? staff.id : null)]);
     const actor = staff ? `${staff.name} #${staff.id}` : "owner", t = hex(crypto.getRandomValues(new Uint8Array(32)));
+    // "Keep me signed in on this phone": the owner only (the passcode, or a staff row with role owner), 30 days (sessions.long)
+    const keep = app && body.keep === true && (!staff || staff.role === "owner"), life = keep ? "+30 days" : "+12 hours";
     await db.batch([
-      db.prepare(`INSERT INTO sessions (token_hash, expires_at, actor, staff_id, last_seen) VALUES (?, strftime('%Y-%m-%dT%H:%M:%SZ','now','+12 hours'), ?, ?, ${NOW})`).bind(await sha(t), actor, staff ? staff.id : null),
-      db.prepare("DELETE FROM sessions WHERE expires_at <= strftime('%Y-%m-%dT%H:%M:%SZ','now') OR last_seen <= strftime('%Y-%m-%dT%H:%M:%SZ','now','-2 hours')"), db.prepare("DELETE FROM login_attempts WHERE ok = 0 AND at < strftime('%Y-%m-%dT%H:%M:%SZ','now','-1 day')"),
+      app ? db.prepare(`INSERT INTO sessions (token_hash, expires_at, actor, staff_id, last_seen, long, fresh_until) VALUES (?, strftime('%Y-%m-%dT%H:%M:%SZ','now','${life}'), ?, ?, ${NOW}, ?, strftime('%Y-%m-%dT%H:%M:%SZ','now','+12 hours'))`).bind(await sha(t), actor, staff ? staff.id : null, keep ? 1 : 0)
+        : db.prepare(`INSERT INTO sessions (token_hash, expires_at, actor, staff_id, last_seen) VALUES (?, strftime('%Y-%m-%dT%H:%M:%SZ','now','+12 hours'), ?, ?, ${NOW})`).bind(await sha(t), actor, staff ? staff.id : null),
+      db.prepare(`DELETE FROM sessions WHERE expires_at <= strftime('%Y-%m-%dT%H:%M:%SZ','now') OR (last_seen <= strftime('%Y-%m-%dT%H:%M:%SZ','now','-2 hours')${app ? " AND long = 0" : ""})`), db.prepare("DELETE FROM login_attempts WHERE ok = 0 AND at < strftime('%Y-%m-%dT%H:%M:%SZ','now','-1 day')"),
       db.prepare("INSERT INTO audit_log (actor, action) VALUES (?, 'session.login')").bind(actor),
     ]);
     const secure = url.protocol === "https:" ? " Secure;" : "";
     const h = new Headers({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
-    h.append("Set-Cookie", `${COOKIE}=${t}; Path=/; HttpOnly;${secure} SameSite=Strict; Max-Age=${60 * 60 * 12}`);
+    h.append("Set-Cookie", `${COOKIE}=${t}; Path=/; HttpOnly;${secure} SameSite=Strict; Max-Age=${keep ? 30 * 86400 : 60 * 60 * 12}`);
     h.append("Set-Cookie", `${DEV_COOKIE}=${device}.${await deviceSig(env, device)}; Path=/; HttpOnly;${secure} SameSite=Strict; Max-Age=${DEVICE_DAYS * 86400}`);
-    return new Response(JSON.stringify({ ok: true, actor, owner: !staff }), { status: 200, headers: h });
+    return new Response(JSON.stringify({ ok: true, actor, owner: !staff || staff.role === "owner", long: keep }), { status: 200, headers: h });
   }
   if (path === "/logout" && method === "POST") { const t = cookieToken(request); if (t) await db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha(t)).run(); }
   if (path === "/logout" && method === "POST") return json({ ok: true }, 200, { "Set-Cookie": `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0` });
@@ -407,7 +423,12 @@ export async function admin(request, env, url) {
   const actor = session.actor;
   const ownerOnly = /^\/(staff|settings|report|backup)/.test(path);
   if (ownerOnly && !session.owner) { log("forbidden", { actor, path }); return json({ error: "Only the owner can open this." }, 403); }
-  if (path === "/me" && method === "GET") return json({ actor, owner: session.owner });
+  // a phone kept signed in for 30 days asks for the PIN again (after 12 hours) before money, prices, people or settings
+  const sensitive = ownerOnly || /\/(refund|counter-refund)$/.test(path) || (path === "/products" && method === "POST") || (/^\/app\/(settings|staff|sessions)/.test(path) && method !== "GET");
+  if (session.long && !session.fresh && sensitive) return json({ error: "Type your PIN again to do this.", reauth: true }, 401);
+  const canConfirm = !!(session.owner || session.can_confirm);
+  if (path === "/me" && method === "GET") return json({ actor, owner: session.owner, can_confirm: canConfirm, long: !!session.long });
+  if (path.startsWith("/app/")) return appRoute({ request, env, url, path, db, session, json, takeForReady, itemInfo });
 
   if (path === "/summary" && method === "GET") {
     const [tot, daily, top, slow, low, prov, ship, value, todo] = await db.batch([
@@ -504,6 +525,7 @@ export async function admin(request, env, url) {
       if (PRICE_FIELDS.some(k => k in out && out[k] !== before[k])) { log("forbidden", { actor, path, field: "price" }); return json({ error: NOT_YOURS }, 403); }
       for (const k of PRICE_FIELDS) delete out[k];
     }
+    if (session.long && !session.fresh && PRICE_FIELDS.some(k => k in out && out[k] !== before[k])) return json({ error: "Type your PIN again to change a price.", reauth: true }, 401);
     // The form edits only the cologne fields. Everything else in details (the charcoal mark, photo status, brand,
     // source lines, a roll's box) is kept, so saving a charcoal item in the back office never erases its rules.
     let had = {}; try { had = JSON.parse(before.details || "{}"); } catch {}
@@ -645,13 +667,15 @@ export async function admin(request, env, url) {
     const note = text(body.note ?? "", 200); if (note === null) return json({ error: "Keep the note under 200 characters." }, 400);
     const op = cleanOp(body.op) || crypto.randomUUID(), why = note || "Cleared as junk", list = JSON.stringify(ids);
     const after = JSON.stringify({ status: "cancelled", reason: "other", note: why, bulk: ids.length });
+    // a delivery order is the owner's to cancel (or a can_confirm person's); nothing with money in is ever cleared as junk
+    const mine = t => `${t}.paid_cents = 0 AND (${canConfirm ? 1 : 0} = 1 OR COALESCE(${t}.ship_service, '') <> 'Local delivery')`;
     const res = await db.batch([
-      db.prepare(`INSERT INTO audit_log (actor, action, target, before, after) SELECT ?2, 'order.cancel', o.id, '{"status":"pending"}', ?3 FROM orders o WHERE o.id IN (SELECT value FROM json_each(?1)) AND ${TO_CONFIRM("o")} AND o.cancel_op IS NULL`).bind(list, actor, after),
-      db.prepare(`UPDATE orders SET status = 'cancelled', cancelled_at = ${NOW}, cancelled_by = ?2, cancel_reason = 'other', cancel_note = ?3, cancel_op = ?4 || ':' || id, updated_at = ${NOW} WHERE id IN (SELECT value FROM json_each(?1)) AND ${TO_CONFIRM("orders")} AND cancel_op IS NULL`).bind(list, actor, why, op),
+      db.prepare(`INSERT INTO audit_log (actor, action, target, before, after) SELECT ?2, 'order.cancel', o.id, '{"status":"pending"}', ?3 FROM orders o WHERE o.id IN (SELECT value FROM json_each(?1)) AND ${TO_CONFIRM("o")} AND o.cancel_op IS NULL AND ${mine("o")}`).bind(list, actor, after),
+      db.prepare(`UPDATE orders SET status = 'cancelled', cancelled_at = ${NOW}, cancelled_by = ?2, cancel_reason = 'other', cancel_note = ?3, cancel_op = ?4 || ':' || id, updated_at = ${NOW} WHERE id IN (SELECT value FROM json_each(?1)) AND ${TO_CONFIRM("orders")} AND cancel_op IS NULL AND ${mine("orders")}`).bind(list, actor, why, op),
       db.prepare("SELECT id, status, cancel_op FROM orders WHERE id IN (SELECT value FROM json_each(?1))").bind(list),
     ]);
     const now = new Map(res[2].results.map(r => [r.id, r])), cancelled = ids.filter(i => now.get(i)?.cancel_op === op + ":" + i);
-    const skipped = ids.filter(i => !cancelled.includes(i)).map(i => ({ id: i, why: !now.has(i) ? "No such order." : now.get(i).status === "cancelled" ? "Already cancelled." : "No longer a request to confirm: open it to cancel." }));
+    const skipped = ids.filter(i => !cancelled.includes(i)).map(i => ({ id: i, why: !now.has(i) ? "No such order." : now.get(i).status === "cancelled" ? "Already cancelled." : "No longer a request to confirm, or a delivery order only the owner cancels: open it to cancel." }));
     log("bulk_cancel", { actor, asked: ids.length, cancelled: res[1].meta.changes });
     return json({ ok: true, cancelled, skipped });
   }
@@ -675,9 +699,11 @@ export async function admin(request, env, url) {
     if (!reason) return json({ error: "Pick why it is cancelled." }, 400);
     if (note === null) return json({ error: "Keep the note under 200 characters." }, 400);
     if (reason === "other" && !note) return json({ error: "Say why in a few words." }, 400);
-    const o = await db.prepare("SELECT status, cancel_op, pay_status, pay_method FROM orders WHERE id = ?").bind(m[1]).first();
+    const o = await db.prepare("SELECT status, cancel_op, pay_status, pay_method, ship_service, paid_cents, refunded_cents, name, phone FROM orders WHERE id = ?").bind(m[1]).first();
     if (!o) return json({ error: "No such order." }, 404);
     if (o.cancel_op && o.cancel_op === op) return json({ ok: true, status: "cancelled", replayed: true });
+    // a delivery order, and any order with money in, is cancelled by the owner (or a can_confirm person) only (PLAN.md, roles)
+    if ((o.ship_service === "Local delivery" || o.paid_cents > 0) && !canConfirm) { log("forbidden", { actor, path }); return json({ error: "Only the owner can cancel this order." }, 403); }
     // a pay-at-counter pickup is still "pending" (nothing paid): it can be cancelled too, which is the usual no-show
     if (!["paid", "packed", "ready"].includes(o.status) && !(o.status === "pending" && o.pay_status === "pay_at_pickup")) return json({ error: o.status === "cancelled" ? "This order is already cancelled." : "Only orders not yet sent or collected can be cancelled here." }, 409);
     // Part of a counter payment already given back at the till: a cancel would count the order as given back whole while
@@ -691,17 +717,24 @@ export async function admin(request, env, url) {
     // stock only when the shop marks it ready (2026-11-27), so it gets back exactly what its own stock moves show it took, once:
     // a request never confirmed gives back nothing, a ready order gives back what readying took.
     const back = o.pay_method === "at_pickup" ? TAKEN_SQL("?1") : "(SELECT sku, qty FROM order_items WHERE order_id = ?1)";
+    // Money in and not given back by card (an e-transfer, cash, a counter payment): what was paid less what was refunded is owed back,
+    // and recorded on the order so the money check shows it until someone ticks it sent (before 2026-12-03 only cards were named).
+    const owed = o.pay_method === "card" ? 0 : Math.max(0, (o.paid_cents || 0) - (o.refunded_cents || 0)), app = await appReady(db);
     const res = await db.batch([
       db.prepare(`UPDATE products SET stock = stock + (SELECT t.qty FROM ${back} t WHERE t.sku = products.sku), updated_at = ${NOW} WHERE sku IN (SELECT t.sku FROM ${back} t) AND ${open}`).bind(m[1]),
       db.prepare(`INSERT INTO stock_moves (sku, delta, reason, ref, actor) SELECT t.sku, t.qty, 'released', ?1, ?2 FROM ${back} t WHERE ${open}`).bind(m[1], actor),
       db.prepare(`INSERT INTO audit_log (actor, action, target, before, after) SELECT ?2, 'order.cancel', ?1, ?3, ?4 WHERE ${open}`).bind(m[1], actor, JSON.stringify({ status: o.status }), JSON.stringify({ status: "cancelled", reason, ...(note ? { note } : {}) })),
       db.prepare(`UPDATE orders SET status = 'cancelled', cancelled_at = ${NOW}, cancelled_by = ?3, cancel_reason = ?4, cancel_note = ?5, cancel_op = ?2, updated_at = ${NOW} WHERE id = ?1 AND (status IN ('paid','packed','ready') OR (status = 'pending' AND pay_status = 'pay_at_pickup' AND release_op IS NULL)) AND cancel_op IS NULL AND ${tillPart}`).bind(m[1], op, actor, reason, note || null),
       db.prepare("SELECT status, cancel_op FROM orders WHERE id = ?1").bind(m[1]),
+      ...(app ? [db.prepare("UPDATE orders SET refund_owed_cents = ?3 WHERE id = ?1 AND cancel_op = ?2 AND ?3 > 0").bind(m[1], op, owed)] : []),
     ]);
     const now = res[4].results[0];
     if (!res[3].meta.changes) return now.cancel_op === op ? json({ ok: true, status: "cancelled", replayed: true }) : json({ error: now.status === "cancelled" ? "This order is already cancelled." : "This order changed. Reload it." }, 409);
-    // a card payment is not given back by cancelling: the sheet keeps the refund button until it is refunded
-    return json({ ok: true, status: "cancelled", restocked: res[1].meta.changes, refund_owed: o.pay_method === "card" && ["paid", "part_refunded"].includes(o.pay_status) });
+    // a delivery customer hears it by text (the outbox, src/alerts.js), with the money owed back if they had paid
+    if (app && o.ship_service === "Local delivery") await queueAlert(db, { audience: "customer", recipient: o.phone || "", kind: "cancelled", order_id: m[1], op, actor,
+      body: `One Stop Shop: sorry ${String(o.name || "").split(" ")[0]}, we had to cancel order ${m[1]}.${owed ? ` We send your $${(owed / 100).toFixed(2)} back by e-transfer.` : " Nothing was charged."} Questions? Call 519-255-2222.` }).run();
+    // a card payment is not given back by cancelling: the sheet keeps the refund button until it is refunded; any other money in is owed back
+    return json({ ok: true, status: "cancelled", restocked: res[1].meta.changes, refund_owed: (o.pay_method === "card" && ["paid", "part_refunded"].includes(o.pay_status)) || owed > 0, ...(owed ? { refund_owed_cents: owed } : {}) });
   }
   // Staff-only: the ID tick on a charcoal order. Never part of anything a customer sees (order page, emails, catalogue).
   if ((m = path.match(/^\/orders\/([A-Z0-9]{3,12})\/id-check$/)) && method === "POST") {
@@ -713,7 +746,7 @@ export async function admin(request, env, url) {
     return json({ ok: true, checked: on, by: on ? actor : null });
   }
   if ((m = path.match(/^\/orders\/([A-Z0-9]{3,12})\/status$/)) && method === "POST") {
-    const body = await request.json().catch(() => ({})), o = await db.prepare("SELECT status, method, pay_status FROM orders WHERE id = ?").bind(m[1]).first();
+    const body = await request.json().catch(() => ({})), o = await db.prepare("SELECT status, method, pay_status, ship_service FROM orders WHERE id = ?").bind(m[1]).first();
     if (!o) return json({ error: "No such order." }, 404);
     // a pay-at-counter pickup can be got ready before it is paid, but never handed over unpaid
     const next = { paid: o.method === "pickup" ? ["ready"] : ["packed"], packed: ["shipped"], ready: ["collected"], pending: o.pay_status === "pay_at_pickup" ? ["ready"] : [] }[o.status] || [];
@@ -721,6 +754,7 @@ export async function admin(request, env, url) {
     if (!next.includes(body.status)) return json({ error: "That step is not available for this order." }, 409);
     // A pickup request (pay at the counter, nothing taken yet) is confirmed here: marking it ready takes its stock (takeForReady).
     const confirming = o.status === "pending" && o.pay_status === "pay_at_pickup" && body.status === "ready";
+    if (o.ship_service === "Local delivery" && !canConfirm) { log("forbidden", { actor, path }); return json({ error: "Only the owner sends delivery orders. Set it aside in the app instead." }, 403); }
     if (confirming) {
       const r = await takeForReady(db, m[1], actor);
       if (r.error) return r.error;
@@ -743,6 +777,7 @@ export async function admin(request, env, url) {
   }
   if ((m = path.match(/^\/orders\/([A-Z0-9]{3,12})\/(refund|paid|counter-refund)$/)) && method === "POST") {   // src/pay.js
     if (m[2] !== "paid" && !session.owner) { log("forbidden", { actor, path }); return json({ error: m[2] === "refund" ? "Only the owner can refund to a card." : "Only the owner can record a refund." }, 403); }   // money back is the owner's call; staff take counter payments
+    if (m[2] === "paid" && !canConfirm && (await db.prepare("SELECT ship_service FROM orders WHERE id = ?").bind(m[1]).first("ship_service")) === "Local delivery") { log("forbidden", { actor, path }); return json({ error: "Only the owner marks a delivery order paid. Use the app's money check or the run." }, 403); }
     return adminPay(request, env, m[1], m[2], actor);
   }
   if ((m = path.match(/^\/orders\/([A-Z0-9]{3,12})\/refunds$/)) && method === "GET") return json({ refunds: (await db.prepare("SELECT amount_cents, status, reason, actor, detail, at FROM refunds WHERE order_id = ? ORDER BY id").bind(m[1]).all()).results });
@@ -857,7 +892,7 @@ export async function admin(request, env, url) {
 //    this order has no sale of that item yet. Nothing else runs inside the transaction, so 1 covering every item means every 3
 //    goes through; a second tap finds the order ready and the sale written, and changes nothing.
 // If the count cannot cover it, nothing moves and staff are told which items are short, to call the customer.
-async function takeForReady(db, id, actor) {
+export async function takeForReady(db, id, actor) {
   const items = (await db.prepare("SELECT i.sku, i.name, i.qty, EXISTS (SELECT 1 FROM stock_moves m WHERE m.ref = i.order_id AND m.sku = i.sku AND m.reason = 'sale') AS had FROM order_items i WHERE i.order_id = ? ORDER BY i.sku").bind(id).all()).results;
   const need = items.filter(i => !i.had);
   const short = `EXISTS (SELECT 1 FROM order_items i LEFT JOIN products p ON p.sku = i.sku WHERE i.order_id = ?1 AND COALESCE(p.stock, 0) < i.qty AND NOT EXISTS (SELECT 1 FROM stock_moves m WHERE m.ref = ?1 AND m.sku = i.sku AND m.reason = 'sale'))`;

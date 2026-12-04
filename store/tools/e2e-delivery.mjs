@@ -180,8 +180,8 @@ for (const [engine, w, h, mobile] of [["chromium", 390, 844, true], ["webkit", 3
       t(`${tag} no keys: the pickup order is placed, to pay at the counter`, /counter/i.test(await p.locator("#main").innerText()) && !/tracking/i.test(await p.locator("#main").innerText()));
       await snap("done");
       const id = new URL(p.url()).pathname.split("/").pop();
-      await p.goto(B + "/admin", { waitUntil: "networkidle" }); if (await p.locator("#passcode").count()) { await p.fill("#passcode", KEY); await press(p.locator('button[type="submit"]')); } await p.waitForSelector(".hero__fig");
-      await press(p.locator('[data-tab="orders"]')); await press(p.locator(`[data-order="${id}"]`)); await p.waitForSelector("dialog[open]");
+      await p.goto(B + "/admin", { waitUntil: "networkidle" }); if (await p.locator("#passcode").count()) { await p.fill("#passcode", KEY); await press(p.locator('button[type="submit"]')); } await p.waitForSelector("[data-app]"); await press(p.locator(".more summary")); await press(p.locator("[data-to=\"orders\"]"));
+      await press(p.locator(`[data-order="${id}"]`)); await p.waitForSelector("dialog[open]");
       t(`${tag} no keys: the back office has the pickup order, to be paid at the counter`, /Dee Livery/.test(await p.locator("dialog[open]").innerText()) && /counter/i.test(await p.locator("dialog[open]").innerText()));
       await ctx.close(); t(`${tag} no page errors`, !errs.length, errs.slice(0, 2).join(" | ")); continue;   // the browser closes in finally
     }
@@ -201,8 +201,8 @@ for (const [engine, w, h, mobile] of [["chromium", 390, 844, true], ["webkit", 3
     t(`${tag} no tracking promise`, !/tracking/i.test(await p.locator("#main").innerText()));
     await snap("done");
     const id = new URL(p.url()).pathname.split("/").pop();
-    await p.goto(B + "/admin", { waitUntil: "networkidle" }); if (await p.locator("#passcode").count()) { await p.fill("#passcode", KEY); await press(p.locator('button[type="submit"]')); } await p.waitForSelector(".hero__fig");
-    await press(p.locator('[data-tab="orders"]')); await press(p.locator(`[data-order="${id}"]`)); await p.waitForSelector("dialog[open] [data-next]");
+    await p.goto(B + "/admin", { waitUntil: "networkidle" }); if (await p.locator("#passcode").count()) { await p.fill("#passcode", KEY); await press(p.locator('button[type="submit"]')); } await p.waitForSelector("[data-app]"); await press(p.locator(".more summary")); await press(p.locator("[data-to=\"orders\"]"));
+    await press(p.locator(`[data-order="${id}"]`)); await p.waitForSelector("dialog[open] [data-next]");
     const sheet = await p.locator("dialog[open]").innerText();
     t(`${tag} back office shows address and phone`, sheet.includes(`7 LZ12500W13500 ${run} St`) && sheet.includes("519-555-0101") && /Local delivery/.test(sheet), sheet.slice(0, 200));
     t(`${tag} back office shows the road distance`, /Road distance: 13\.5 km/.test(sheet), sheet.slice(0, 300));

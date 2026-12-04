@@ -83,7 +83,8 @@ async function openSheet(sku) {
       <div><label class="field__label" for="oe-price">Price, $ CAD</label><input class="field num" id="oe-price" name="price" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${d.price_cents ? (d.price_cents / 100).toFixed(2) : ""}" aria-describedby="oe-price-say">
         <p class="oe__help" id="oe-price-say">${d.price_cents ? "In dollars, like 24.99." : "In dollars, like 24.99. A price puts it on sale in place of Price TBD."}</p></div></div>
     <p class="field__err" role="alert" data-oe-err hidden></p>
-    <div class="sheet__row oe__act"><button class="btn" type="submit" data-then="stay">Save</button>${d.next ? `<button class="btn btn--ghost" type="submit" data-then="next">Save and next item</button>` : ""}</div></form>`;
+    <div class="sheet__row oe__act"><button class="btn" type="submit" data-then="stay">Save</button>${d.next ? `<button class="btn btn--ghost" type="submit" data-then="next">Save and next item</button>` : ""}</div>
+    <div class="sheet__row oe__gone"><button class="btn btn--ghost" type="submit" data-then="gone" data-oe-gone>Gone / can't find it</button><p class="oe__help">Not in the shop any more? Tap this instead of typing 9999 or REMOVE. The count goes to 0 and it is logged.</p></div></form>`;
   const f = $("[data-oe-form]", sheet); f.dataset.next = d.next || ""; f.dataset.priceWas = d.price_cents || ""; f.dataset.nameWas = d.name; f.dataset.lengthWas = d.length || "";
   count(f);
   if (!sheet.open) sheet.showModal();
@@ -123,6 +124,14 @@ document.addEventListener("submit", async e => {
   if (f.dataset.busy === "1") return;   // a second tap while the first save is on its way never writes twice
   const sku = f.dataset.oeForm, then = e.submitter?.dataset.then || "stay";
   fail(f, ""); $$("[aria-invalid]", f).forEach(i => i.removeAttribute("aria-invalid"));
+  if (then === "gone") {   // "Gone / can't find it" (owner, 2026-12-03): the count goes to 0 on the server, logged as gone; nothing else is sent
+    const b = e.submitter; f.dataset.busy = "1"; b.disabled = true; b.textContent = "Saving...";
+    try { const r = await fetch("/api/open-edit/" + sku, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-OSS-Admin": "1" }, body: JSON.stringify({ gone: true }) }), d = await r.json().catch(() => ({}));
+      if (!r.ok) { f.dataset.busy = ""; b.disabled = false; b.textContent = "Gone / can't find it"; return fail(f, d.error || "That did not save. Try again."); }
+      store.set("saved", { sku, msg: "Marked gone. The count is 0." }); if (f.dataset.next) { store.set("open", f.dataset.next); location.assign("/p/" + f.dataset.next); } else location.reload(); }
+    catch { f.dataset.busy = ""; b.disabled = false; b.textContent = "Gone / can't find it"; fail(f, "No answer from the site. Try again."); }
+    return;
+  }
   const body = {}, name = f.name.value.trim(), stock = f.stock.value.trim(), price = f.price.value.trim().replace(/^\$\s*/, "").replace(/,/g, "");
   if (!name) return fail(f, "Give it a name.", f.name);
   if (name !== f.dataset.nameWas) body.name = name;
