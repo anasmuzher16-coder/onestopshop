@@ -61,7 +61,9 @@ ok((await call("/products/OSS-8004", { method: "PUT", body: { price_cents: 549, 
 const mod = await (await fetch(B + "/api/catalog-module")).text(), m = await import("data:text/javascript;base64," + Buffer.from(mod).toString("base64"));
 const sp = m.PRODUCTS.find(x => x.sku === "OSS-8004"); ok(sp.price === 5.49 && sp.note === 'Clips <b>on</b> "tight"', "storefront sees the edit");
 await call("/products/OSS-8004", { method: "PUT", body: { price_cents: 5400, note: "Soy candle, salted caramel, 50 hour burn" } });
-ok(m.PRODUCTS.filter(x => x.cat === "cologne").every(x => x.ship === "ground_only" && x.details.ml > 0), "cologne is ground only with a size");
+ok(m.PRODUCTS.filter(x => x.cat === "cologne" && !/^OSS-16\d{4}$/.test(x.sku)).every(x => x.ship === "ground_only" && x.details.ml > 0), "cologne is ground only with a size");
+// batch 4's colognes (batch4-colognes-2026-12-03.sql): Price TBD, weight unknown, so pickup or local until weighed; the size is a printed fact
+ok(m.PRODUCTS.filter(x => x.cat === "cologne" && /^OSS-16\d{4}$/.test(x.sku)).every(x => x.ship === "pickup_only" && x.weightTbd && x.state === "tbd"), "batch 4's colognes: Price TBD, pickup or local until weighed");
 const made = await call("/products", { method: "POST", body: { name: "Test bottle", category_id: "cologne", price_cents: 4200, weight_g: 300, box_id: "XS", ship_class: "ground_only", details: { ml: 50, kind: "Eau de parfum", notes: "Test" }, stock: 2, active: false } });
 ok(made.status === 201 && /^OSS-70\d\d$/.test(made.data.sku), "new product gets a number in its section: " + made.data.sku);
 ok((await call("/products", { method: "POST", body: { name: "", category_id: "misc" } })).status === 400, "product with no name refused");
