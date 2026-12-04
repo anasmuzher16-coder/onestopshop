@@ -116,15 +116,12 @@ export const SEED_FILES = [
   "catalog/live/photos-w1-2026-12-03.sql",       // run twice: proves it is safe twice
   "catalog/live/batch5b-2026-12-03.sql",         // owner's answers on batch 5: the decorative sword listed (OSS-170081, Price TBD); OSS-170013 sized 31 L, 38 cm from its model code
   "catalog/live/batch5b-2026-12-03.sql",         // run twice: proves it is safe twice
-<<<<<<< HEAD
-  "catalog/live/batch4-colognes-2026-12-03.sql", // the owner's updated "One stop batch 4" folder: its colognes (OSS-160087 on), Cologne, Price TBD, each on the listing photo the owner picked; new rows only
-  "catalog/live/batch4-colognes-2026-12-03.sql", // run twice: proves it is safe twice
-=======
   "catalog/live/photo-ok-2026-12-03.sql",        // photo approval baseline (migration 0014): what was priced before 2026-12-03's price entry stays on theonestopshop.ca
   "catalog/live/photo-ok-2026-12-03.sql",        // run twice: proves it is safe twice
   "catalog/live/photo-ok-w2-2026-12-03.sql",     // photo wave W2: 50 priced items whose photo is a cut-out of the shop's own photo get photo_ok = 1 (guarded on sku, img, photo_ok; needs migration 0014)
   "catalog/live/photo-ok-w2-2026-12-03.sql",     // run twice: proves it is safe twice
->>>>>>> origin/shop-quality
+  "catalog/live/batch4-colognes-2026-12-03.sql", // the owner's updated "One stop batch 4" folder: its colognes (OSS-160087 on), Cologne, Price TBD, each on the listing photo the owner picked; new rows only
+  "catalog/live/batch4-colognes-2026-12-03.sql", // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 
