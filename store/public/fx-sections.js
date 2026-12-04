@@ -52,12 +52,7 @@ function fit(layer, o) {
   if (beside >= Math.max(72, size * .6)) { o.style.height = Math.floor(beside) + "px"; return; } // still big enough to read beside the title
   // the title's box, not its tall line box; a title with no tails (g, j, p, q, y) leaves a little more room under it
   const foot = Math.min(T.bottom, h1.getBoundingClientRect().bottom) - (/[gjpqy,]/.test(h1.textContent) ? 0 : 10);
-  // a two-line title whose last line is short ("Bases and / parts") leaves room beside that line and the note under it all the way down:
-  // the object takes that room and stands taller, so no shelf's object reads small beside the others (council 2026-12-03)
-  const lines = range.getClientRects(), last = lines.length > 1 ? lines[lines.length - 1] : null, nt = band.querySelector(".shophead__n");
-  let nr = 0; if (nt) { const r2 = document.createRange(); r2.selectNodeContents(nt); nr = r2.getBoundingClientRect().right; }
-  const tall = last ? Math.floor(Math.min(size, L.right - gutter - Math.max(last.right, nr) - 10, L.bottom - last.top - 4)) : 0;
-  const under = L.bottom - foot - 4, s = Math.max(56, tall, Math.floor(Math.min(size, under)));
+  const under = L.bottom - foot - 4, s = Math.max(56, Math.floor(Math.min(size, under)));
   o.style.cssText = `height:${s}px;top:auto;bottom:4px;translate:none`;
 }
 let uid = 0;
@@ -1091,7 +1086,7 @@ FX.home = function (layer, go, host, re) {
     { transform: `translateY(-1px) rotate(${tip}deg)`, offset: .3, easing: STATE }, { transform: `translateY(-1px) rotate(${tip}deg)`, offset: .74, easing: STATE },
     { transform: "translateY(.6px) rotate(-.8deg)", offset: .9, easing: ENTER }, { transform: "translateY(0px) rotate(0deg)" }], BACK + 360 - WIND, WIND, "none");
   play(stream, [{ opacity: 1, strokeDashoffset: 1, easing: "cubic-bezier(.55,0,1,.45)" }, { opacity: 1, strokeDashoffset: 0, offset: .25 }, { opacity: 1, strokeDashoffset: 0, offset: .75, easing: STATE }, { opacity: 1, strokeDashoffset: -1 }], FULL - POUR + 180, POUR, "none");
-  const rise = [{ transform: `scale(1,${from})`, easing: STATE }, { transform: "scale(1,1)" }], dy = (1 - from) * 13;
+  const rise = [{ transform: `scale(1,${from})`, easing: STATE }, { transform: "scale(1,1)" }], dy = (1 - from) * 15.6;
   play(tea, rise, FULL - POUR - 100, POUR + 150);
   play(surf, [{ transform: `translateY(${dy.toFixed(2)}px)`, easing: STATE }, { transform: "translateY(0px)" }], FULL - POUR - 100, POUR + 150);
   play(q(".tglass"), [{ transform: "translateY(0px)", easing: STATE }, { transform: "translateY(.5px)", offset: .3, easing: STATE }, { transform: "translateY(0px)" }], 420, POUR + 160, "none");

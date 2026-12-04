@@ -630,7 +630,7 @@ html.air-still[data-air="bowls"] body::before{background-image:url(img/air-bowls
 html.air-still[data-air="heat"] body::before{background-image:url(img/air-heat.webp)}
 html.air-still[data-air="hoses"] body::before{background-image:url(img/air-hoses.webp)}
 html.air-still[data-air="parts"] body::before{background-image:url(img/air-parts.webp)}
-html.air-still[data-air="misc"] body::before,html.air-still[data-air="home"] body::before{background-image:url(img/air-misc.webp)}
+html.air-still[data-air="misc"] body::before{background-image:url(img/air-misc.webp)}
 html.air-still[data-air="house"] body::before,html.air-still[data-air="shisha"] body::before{background-image:url(img/air-house.webp)}
 html.air-still[data-air="calm"] body::before{background-image:url(img/air-calm.webp)}
 html.air-page .top{background:var(--color-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -683,7 +683,7 @@ html.pour-still.pour-mist body::before{background-image:url(img/mist-still.webp)
 .fx .stl{fill:none;stroke:#6f7ca3;stroke-width:1.3;stroke-linecap:round} .fx .grom{fill:#141a2a} .fx .gromhl{fill:none;stroke:#5b6788;stroke-width:.9;stroke-linecap:round}
 .fx .head{transform-box:view-box}
 /* Home and hosting (2026-12-03): the brass tray, the teapot tips about its foot and pours, the glass fills from its foot */
-.fx .tpot{transform-box:view-box;transform-origin:34px 87px} .fx .ttea{transform-box:view-box;transform-origin:80px 85.6px} .fx .tsurf{transform-box:view-box} .fx .tstream{fill:none;stroke:#d98a1c;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0}
+.fx .tpot{transform-box:view-box;transform-origin:34px 87px} .fx .ttea{transform-box:view-box;transform-origin:80px 85px} .fx .tsurf{transform-box:view-box;transform-origin:80px 69.4px} .fx .tstream{fill:none;stroke:#d98a1c;stroke-width:3.6;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0}
 .fx .mset{transform-box:view-box;transform-origin:50px 81px} .fx .mtag{transform-box:fill-box;transform-origin:50% 0%} .fx .gun{opacity:0;transform:translate(0px,-96px)} .fx .marm{fill:#232b42} .fx .mlens2{fill:#27304a} .fx .mhinge{fill:#9aa6c8} .fx .mdollar{fill:none;stroke:#1c1410;stroke-width:1.9;stroke-linecap:round} .fx .mpaper{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round} .fx .mlens{fill:#141a2a} .fx .mglint{fill:#7d8bb5;opacity:.5} .fx .mwhite{fill:#fff} .fx .mstrip{fill:var(--ember)} .fx .mink{fill:#1c1410} .fx .mroll{fill:none;stroke:#7d8bb5;stroke-width:1.3} .fx .mtrig{fill:#5b6788}
 .fx .cglass{fill:#fff;opacity:.5} .fx .cplane{fill:#8c63b8;opacity:.3} .fx .cedge{fill:none;stroke:#fff;stroke-width:1.4;stroke-linejoin:round;opacity:.95} .fx .cedge.in{stroke-width:.7;opacity:.5} .fx .cbase{fill:none;stroke:#fff;stroke-width:1;opacity:.7} .fx .cl1{fill:#d98a1c;opacity:.92} .fx .cl2{fill:#ffcf73} .fx .cliq{transform-box:view-box;transform-origin:50px 54px} .fx .clab{fill:none;stroke:#f3cf6b;stroke-width:1.1;stroke-linejoin:round} .fx .clab.thin{stroke-width:.6} .fx .chl{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;opacity:.85} .fx .chl.thin{stroke-width:1.2;opacity:.7} .fx .md{fill:#fffdf6;opacity:0;transform-box:fill-box;transform-origin:center}
 .fx .cg1{fill:#f3cf6b} .fx .cg2{fill:#cf9c33} .fx .cg3{fill:#94691c}
@@ -1177,10 +1177,10 @@ a[href^="tel:"]{white-space:nowrap}
    and drag on the same pictures. A deterrent only: nothing stops a screenshot. */
 img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 
-/* THE SHELF DOORS (2026-12-03): every shelf as a flat jewel tile on the empty pages. Two across on a phone, up to five wide */
-.doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2);margin-top:var(--s-6)}
-.door{display:grid;align-content:end;gap:2px;min-height:96px;padding:var(--s-3);border-radius:var(--radius);background:var(--tile);color:var(--color-on-tile);text-decoration:none;font-kerning:normal}
+/* THE SHELF DOORS (2026-12-03): every shelf as a flat jewel band on the empty pages. One per row on a phone, like aisle signs; three across from 720 */
+.doors{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-2);margin-top:var(--s-6)}
+.door{display:flex;align-items:end;justify-content:space-between;gap:var(--s-3);min-height:64px;padding:var(--s-3);border-radius:var(--radius);background:var(--tile);color:var(--color-on-tile);text-decoration:none;font-kerning:normal}
 .door__n{font-family:var(--font-display);font-size:clamp(1.25rem,1.05rem + .9vw,1.6rem);line-height:1;text-wrap:balance}
 .door__c{font-size:.875rem;font-variant-numeric:tabular-nums}
 .door:hover .door__n,.door:focus-visible .door__n{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}
-@media (min-width:720px){.doors{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:720px){.doors{grid-template-columns:repeat(3,minmax(0,1fr))}.door{min-height:96px}}

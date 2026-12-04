@@ -1552,7 +1552,7 @@ const viewTerms = () => doc("Terms of sale", "The plain rules for buying from us
   ["Faulty, wrong or damaged", ["If an item is faulty, is not what you ordered, or arrives broken, call 519-255-2222 or bring it to 760 Wyandotte St E and talk to the store manager. We will repair it, replace it or refund it. Nothing here takes away your rights under Ontario's Consumer Protection Act."]],
   ["If it does not arrive", ["If we do not deliver within 30 days of the delivery date we gave you (or of your order, if we gave none), you can cancel for a full refund. We refund within 15 days of your cancelling, to the way you paid."]],
 ]);
-// THE SHELF DOORS: an empty page (cart, missing address) still shows the whole shop, every shelf that has something to buy, in its own
+// THE SHELF DOORS: an empty page (cart, missing address) still shows the whole shop, every shelf this store shows, in its own
 // jewel; a tap is a shelf tap, so it plays that shelf's wave (council 2026-12-03: the empty pages felt blank)
 const doors = () => { const on = CATEGORIES.map(c => [c, inCat(c.id).length]).filter(x => x[1]); return on.length ? `<nav class="doors" aria-label="The shelves">${on.map(([c, n]) => `<a class="door" data-tone="${esc(c.tone || "bone")}" href="/shop/${c.id}"><span class="door__n">${esc(c.name)}</span><span class="door__c">${n} ${n === 1 ? "piece" : "pieces"}</span></a>`).join("")}</nav>` : ""; };   // the count is the one on the shelf's own band
 const viewMissing = () => `${band("missing", "ruby", "Nothing at this address.")}<section class="empty"><p class="lead">The link may be old. <a class="link" href="/shop">See what is on the counter</a>.</p>${doors()}</section>`;

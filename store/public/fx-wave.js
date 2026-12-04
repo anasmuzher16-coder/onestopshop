@@ -23,11 +23,11 @@ const W = {
   heat: { m: "fire", d: [0, 1], e: 290, p: [C.emberlt, C.ember, C.coal, C.gilt] },      // drawn flames: ember, the Heat tile's orange and gilt, with a coal ink line
   charcoal: { m: "motes", d: [-.38, .925], e: 130, p: [C.ashlt, ok(.50, .17, 32), C.coal2, ok(.72, .17, 50)] },   // a coal burning down to ash: the ash tile arrives behind a glowing ember edge, throwing ember sparks
   bowls: { m: "fly", sprite: "bowls", d: [0, -1], e: 300, p: tone(C.cobalt, 265) },
-  shisha: { m: "molasses", d: [0, -1], e: 380, p: [C.chartreuse, ok(.3, .06, 65), ok(.18, .03, 60), ok(.9, .08, 100)] },
+  shisha: { m: "molasses", d: [0, -1], e: 380, p: [C.chartreuse, ok(.2, .035, 55), ok(.12, .02, 50), ok(.78, .09, 75)] },
   hoses: { m: "rope", d: [1, 0], e: 2, p: tone(C.emerald, 155), c: 340, ms: 500 },
-  parts: { m: "thread", d: [1, 0], e: 40, p: [C.gilt, ok(.355, .055, 272), C.coal, ok(.93, .09, 90)] },   // the band's kit, as a steel thread screwing across (owner: "in the style of those objects", never loose metal)
+  parts: { m: "thread", d: [1, 0], e: 100, c: 340, p: [C.gilt, ok(.355, .055, 272), C.coal, ok(.93, .09, 90)] },   // the band's kit, as a steel thread screwing across (owner: "in the style of those objects", never loose metal)
   cologne: { m: "mist", d: [-S2, -S2], e: 380, p: [C.amethyst, ok(.62, .1, 312), deep(312), ok(.86, .06, 312)] },
-  hosting: { m: "tea", d: [0, 1], e: 90, c: 340, p: [C.teal, C.emberlt, ok(.34, .07, 50), C.gilt] },   // Home and hosting (/shop/home): tea poured, on the shelf's teal
+  hosting: { m: "tea", d: [0, 1], e: 90, c: 360, p: [C.teal, C.emberlt, ok(.34, .07, 50), C.gilt] },   // Home and hosting (/shop/home): tea poured, on the shelf's teal
   home: { m: "motes", d: [.38, .925], e: 110, c: 220, ms: 360, p: [C.coal, C.gilt, C.coal2, C.ember] },
   all: { m: "fly", sprite: "all", d: [0, 1], e: 300, p: tone(C.bonelt, 80) },
   gifts: { m: "fly", sprite: "gifts", d: [S2, S2], e: 300, p: tone(C.cobalt, 265) },
@@ -86,31 +86,35 @@ const MAT = {
   rope: `${SIG} { float P = clamp(uV.x / 6.2, 56., 96.), W = P * .5, TAU = 6.28318, r = length(p), th = mod(atan(p.y, p.x) + uTime * 1.2, TAU), ring = floor(r / P - th / TAU + .5), phi = max(th + TAU * ring, 0.), vr = r - P * phi / TAU, arc = P / (2. * TAU) * phi * phi, Rm = length(uV) * .5 + P, pm = TAU * (Rm / P + 1.2), Am = P / (2. * TAU) * pm * pm, span = Am + W + 40., Ah = -W - 20. + span * (1. - clamp(uH, 0., 1.)), At = -W - 20. + span * clamp(uT, 0., 1.), cap = W - sqrt(max(W * W - vr * vr, 0.)), a = arc - Ah, v = clamp(vr / W, -1., 1.), ed = (1. - abs(v)) * W;
     vec3 b = uA; b = mix(b, mix(b, uC, .4), ss(.26, .31, v)); b = mix(b, mix(b, uC, .24), ss(.68, .73, fract((arc + v * W * .9) / 15.))); b = mix(b, mix(b, uE, .68), 1. - ss(.12, .18, abs(v + .44)));
     if (a < 58.) { b = mix(vec3(${C.gilt}), vec3(.98, .94, .78), 1. - ss(.13, .2, abs(v + .42))); b = mix(b, mix(vec3(${C.gilt}), uC, .45), ss(.3, .36, v)); } b = mix(uC, b, E(abs(a - 58.) - 1.4)); c = mix(uC, b, ss(1.6, 2.8, ed)); float hh = a - cap, tb = arc - At - cap; c = mix(uC, c, E(hh - 2.6)); c = mix(uC, c, E(tb - 2.6)); h = hh; t = tb; }`,
-  // home and hosting: tea is poured. A stream curls down from the top edge, lands, and the level rises up the screen under a tea
-  // glass's gilt rim and a coal ink line, rippling out from where the stream lands; the shelf's teal is under the tea. Down, then up
-  tea: `${SIG} { float T = uTime, z = clamp(uV.x / 620., 1., 1.5), x0 = -uV.x * .17 + 12. * sin(T * 2.3), dx = f.x - x0;
-    float rip = 8. * exp(-abs(dx) / 140.) * sin(abs(dx) / 14. - T * 13.) * ss(0., 60., h + 40.), w = 9. * sin(f.x / 83. + T * 3.1) + 5. * sin(f.x / 31. - T * 5.3 + 1.3), hh = h + w + rip - 24.;
-    float lay = 64. * z + 10. * sin(f.x / 57. - T * 2.), deep = lay + 46. * z + 8. * sin(f.x / 71. + T * 1.7); vec3 col = mix(uB, mix(uB, uC, .38), E(hh - lay)); col = mix(col, uA, E(hh - deep)); col = mix(uC, col, E(abs(hh - deep) - 1.2)); col = mix(col, mix(uB, uE, .72), 1. - ss(3.5, 8.5, abs(hh - 9.))); col = mix(uC, col, E(hh - 2.6));
-    float s = f.y, fall = L - 5600. * T * T, sx = dx + 9. * sin(s / 52. - T * 9.) * ss(0., 260., L - s), sw = (14. + 2.5 * sin(s / 31. + T * 12.)) * z, sd = min(sw - abs(sx), s - fall + sw);
-    vec3 sc = mix(uB, mix(uB, uE, .75), 1. - ss(.05, .4, abs(sx / sw + .38))); sc = mix(uC, sc, E(sd - 2.4));
-    c = sd > hh ? sc : col; float tb = t + 8. * sin(f.x / 66. + T * 4.) - 6.; c = mix(mix(uB, uE, .6), c, E(tb - 9.)); c = mix(uC, c, E(tb - 2.4)); h = max(hh, sd); t = tb; }`,
-  // bases and parts: a steel thread the height of the screen screws across, drawn in the band's own hand (the kit's navy steel, a lit and
-  // a shaded flank, a gilt line on every crest, a coal root); the crests travel along the edge as it turns. Both ends are threaded
-  thread: `vec3 stem(float u, float tri) { vec3 k = u < .5 ? vec3(${ok(.6, .07, 272)}) : uB; k = mix(k, vec3(${ok(.29, .045, 272)}), ss(.75, .8, u)); k = mix(k, uE, ss(.9, .95, tri)); return mix(k, uC, 1. - ss(.05, .1, tri)); }
-  ${SIG} { float z = clamp(uV.x / 620., 1., 1.5), P = 46. * z, D = 26. * z, SW = 150. * z, T = uTime * 190., u0 = fract((f.x - T) / P), tri0 = 1. - abs(u0 - .5) * 2., hh = h + D * tri0 - D, tt = t + D * tri0 - D;
-    c = uA; if (hh < SW + 3.) { float u = fract((f.x + max(hh, 0.) * .22 - T) / P); c = mix(stem(u, 1. - abs(u - .5) * 2.), uA, E(hh - SW)); c = mix(uC, c, E(abs(hh - SW) - 1.3)); }
-    if (tt < SW + 3.) { float u = fract((f.x - max(tt, 0.) * .22 - T) / P); c = mix(stem(u, 1. - abs(u - .5) * 2.), c, E(tt - SW)); c = mix(uC, c, E(abs(tt - SW) - 1.3)); }
-    c = mix(uC, c, E(hh - 2.4)); c = mix(uC, c, E(tt - 2.4)); h = hh; t = tt; }`,
-  // shisha: molasses. A glossy dark sheet slides down with a scalloped lip, strings that stretch and end in round beads (never
-  // teardrops, so it never reads as fire turned over), one highlight along the lip; the shelf's chartreuse behind. The wake's strings stretch up and let go
+  // home and hosting: tea is poured. The stream curls down from the top edge first; where it lands the level rises up the screen, the
+  // whole screen fills with tea in flat layers (the colour a tea glass holds) with a few bubbles drawn rising, and the shelf's teal
+  // comes last, just ahead of the wake. One coal ink line on the surface. Down, then up
+  tea: `${SIG} { float T = uTime, z = clamp(uV.x / 620., 1., 1.5), x0 = -uV.x * .17 + 12. * sin(T * 2.3), dx = f.x - x0, late = 300. * z * (1. - ss(0., .2, T));
+    float rip = 8. * exp(-abs(dx) / 140.) * sin(abs(dx) / 14. - T * 13.) * ss(0., 60., h + 40.), w = 9. * sin(f.x / 83. + T * 3.1) + 5. * sin(f.x / 31. - T * 5.3 + 1.3), hh = h + w + rip - 24. - late;
+    float b1 = 90. * z + 12. * sin(f.x / 57. - T * 2.), b2 = 230. * z + 16. * sin(f.x / 91. + T * 1.7), b3 = 420. * z + 18. * sin(f.x / 73. - T * 1.3);
+    vec3 col = mix(uB, uE, .22); col = mix(col, uB, E(hh - b1)); col = mix(col, mix(uB, uC, .3), E(hh - b2)); col = mix(col, mix(uB, uC, .5), E(hh - b3));
+    vec2 g = vec2(f.x + 10. * sin(f.y / 50. + T * 4.), f.y - T * 260.) / (52. * z), id = floor(g); if (hh > 16. && H2(id + 5.) > .72) { vec2 u = (fract(g) - .5 - (vec2(H2(id + 1.), H2(id + 2.)) - .5) * .5) * 52. * z; float r = (2.2 + 3.4 * H2(id + 3.)) * z, d = length(u) - r; col = mix(mix(uB, uE, .7), col, E(d)); col = mix(uC, col, E(abs(d) - .9)); }
+    col = mix(uC, col, E(hh - 2.6));
+    float s = f.y, fall = L - 16000. * T * T, sx = dx + 9. * sin(s / 52. - T * 9.) * ss(0., 260., L - s), sw = (15. + 2.5 * sin(s / 31. + T * 12.)) * z, sd = min(sw - abs(sx), s - fall + sw);
+    vec3 sc = mix(uB, uE, .22); sc = mix(sc, mix(uB, uE, .6), 1. - E(abs(sx / sw + .45) - .16)); sc = mix(uC, sc, E(sd - 2.4));
+    c = sd > hh ? sc : col; float tb = t + 8. * sin(f.x / 66. + T * 4.) - 6.; c = mix(uA, c, E(tb - 70. * z)); c = mix(uC, c, E(abs(tb - 70. * z) - 1.2)); c = mix(uC, c, E(tb - 2.4)); h = max(hh, sd); t = tb; }`,
+  // bases and parts: one steel rod screws across, its threaded end first, drawn as the band draws its kit: flat steel, a lit flank and a
+  // shaded flank, the thread slanted as a real thread is and sliding along the edge as the rod turns. The rod's plain far end is the wake
+  thread: `${SIG} { float z = clamp(uV.x / 620., 1., 1.5), P = 46. * z, D = 30. * z, SW = 4000., T = uTime * 210., u0 = fract((f.x - T) / P), tri0 = 1. - abs(u0 - .5) * 2., hh = h + D * tri0 - D;
+    c = uA; if (hh < SW + 3.) { float u = fract((f.x + max(hh, 0.) * .5 - T) / P); vec3 k = u < .46 ? vec3(${ok(.6, .07, 272)}) : u < .9 ? uB : vec3(${ok(.29, .045, 272)}); c = mix(k, uA, E(hh - SW)); }
+    float tt = t; c = mix(vec3(${ok(.6, .07, 272)}), c, E(abs(tt - 76. * z) - 10. * z)); c = mix(uA, c, E(tt - 64. * z));   // the rod's plain lit end, then the band's gilt just ahead of the wake
+    h = hh; t = tt; }`,
+  // shisha: molasses. A glossy near-black sheet slides down with a scalloped lip, strings that stretch and end in round beads (never
+  // teardrops, so it never reads as fire turned over); the whole screen is molasses, slow glossy runs drawn down it; the shelf's
+  // chartreuse arrives just ahead of the wake. Every edge is drawn hard
   molasses: `float smn(float a, float b, float k) { float q = clamp(.5 + .5 * (b - a) / k, 0., 1.); return mix(b, a, q) - k * q * (1. - q); }
   float drip(vec2 f, float y, float sd, float W, float grow, out float x, out float rr) { float id = floor(f.x / W), s = H2(vec2(id, sd)), len = W * (.3 + 2.1 * s * s) * grow, rad = W * (.1 + .06 * H2(vec2(id, sd + 7.)));
     x = (fract(f.x / W) - .5) * W + (H2(vec2(id, sd + 3.)) - .5) * W * .3; rr = rad * mix(1., .5, clamp(y / max(len, 1.), 0., 1.)); return min(max(abs(x) - rr, max(-y, y - len)), length(vec2(x, y - len)) - rad * 1.5); }
   ${SIG} { float z = clamp(uV.x / 620., 1., 1.5), W = 64. * z, sc = 1. - pow(2. * abs(fract(f.x / W) - .5), 2.), grow = .5 + .5 * min(uTime * 2.6, 1.), x, rr;
-    float hl = h + 12. * z * sc, dd = drip(f, -h, 3., W, grow, x, rr), hh = -smn(-hl, dd, 9. * z), tl = t + 10. * z * sc, x2, r2, d2 = drip(f + vec2(W * .5, 0.), -t, 11., W, .8, x2, r2), tt = -smn(-tl, d2, 9. * z);
-    vec3 m = mix(uB, mix(uB, uE, .5), (1. - ss(1.2, 3.4, abs(hl - 9. * z))) * .9); if (hl < 0.) m = mix(uB, mix(uB, uE, .7), 1. - ss(.15, .5, abs(x / max(rr, 1.) + .42)));
-    c = mix(m, uA, ss(46. * z, 96. * z, min(hl, tl + 60. * z))); if (tl < 0.) c = mix(uB, mix(uB, uE, .6), 1. - ss(.15, .5, abs(x2 / max(r2, 1.) + .42)));
-    c = mix(uC, c, E(hh - 2.2)); c = mix(uC, c, E(tt - 2.2)); h = hh; t = tt; }`,
+    float hl = h + 12. * z * sc, dd = drip(f, -h, 3., W, grow, x, rr), hh = -smn(-hl, dd, 9. * z), tt = t + 8. * z * sin(f.x / (41. * z) + uTime * 3.);
+    vec3 gl = mix(uB, uE, .55); c = uB; float run = abs(fract((f.x + 22. * sin(f.y / 140. + uTime)) / (96. * z)) - .5) * 96. * z; c = mix(gl, c, min(1., E(run - 2.4 * z) + 1. - E(hh - 60. * z)));
+    c = mix(gl, c, E(abs(hl - 9. * z) - 1.6 * z)); if (hl < 0.) c = mix(gl, uB, E(abs(x / max(rr, 1.) + .42) - .16));
+    c = mix(uA, c, E(tt - 64. * z)); c = mix(uC, c, E(abs(tt - 64. * z) - 1.2)); c = mix(uC, c, E(hh - 2.2)); c = mix(uC, c, E(tt - 2.2)); h = hh; t = tt; }`,
   // home: the coal itself arrives behind a burning edge of gilt and ember, with embers rising through it
   motes: `${SIG} { float e = h - 26. + 130. * (fbm(vec2(f.x / 3400., h / 4600.)) - .5); c = mix(uB, mix(uE, uA, E(e - 18.)), E(e - 7.)); vec2 g = vec2(p.x + 12. * sin(p.y / 90. + uTime * 3.), p.y - uTime * 190.) / 44., id = floor(g); if (e > 20. && H2(id) > .55) { vec2 j = (vec2(H2(id + 1.), H2(id + 2.)) - .5) * .5, u = (fract(g) - .5 - j) * 44.; float z = H2(id + 3.), d = 1.3 + 3.4 * z * z - length(u * vec2(1., .42)); c = mix(c, mix(uE, uB, H2(id + 4.)), E(d)); } h = e; }`,
 };
@@ -384,7 +388,7 @@ setNavGate({
     return true;
   },
   same() {   // a tap back to the page still showing, under a wave heading elsewhere: that page gets its own wave too
-    if (!w?.path) return; const p = location.pathname + location.search, k = sectionOf(p); if (w.path === p) return; if (k === "search" || !W[k] || RM.matches || saveData() || document.hidden || broken || tooFast(performance.now())) { drop(true); return; }
+    if (!w?.path) return; const p = location.pathname + location.search, k = sectionOf(p); if (w.path === p) return; if (k === "search" || !W[k] || RM.matches || saveData() || document.hidden || broken || bad.has(W[k].m) || tooFast(performance.now())) { drop(true); return; }
     const under = keeper(); drop(true); clearTimers(); w = null; if (raf) cancelAnimationFrame(raf); raf = 0; if (!play(k, p, under)) hide();
   },
   pop() { drop(false); },
