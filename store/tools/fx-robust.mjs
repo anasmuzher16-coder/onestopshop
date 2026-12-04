@@ -145,7 +145,9 @@ const SECS = ["hookahs", "shisha", "bases", "bowls", "heat", "charcoal", "hoses"
 const CANVAS = new Set([]), LONG = new Set(["hookahs", "hoses"]), SMOKY = new Set(["hookahs"]);
 // a piece with a drawn-on-tile photo (the act plays on it); since the samples came off (2026-11-24) some sections hold items with no photo yet
 const pick = c => shop.prods.find(x => x.cat === c && !x.photo && x.img) || shop.prods.find(x => x.cat === c && !x.photo) || shop.prods.find(x => x.cat === c);
-t("the shop has the ten sections (charcoal its own since 2026-11-24, shisha its own act since 2026-11-26)", SECS.length === 10 || only.length > 0, SECS.join(","));
+// every shelf the shop serves is walked (Option A, 2026-12-03: nine shelves; bases and misc became Parts and Home and hosting). The count is
+// the live shelf list itself, so a shelf can never drop out of the walk unseen
+t("the walk covers every shelf the shop serves (" + shop.cats.length + ")", SECS.length === shop.cats.length && SECS.length >= 9 || only.length > 0, SECS.join(",") + " vs " + shop.cats.join(","));
 
 // ---------- 2. every section: direct load, in-site arrival, three re-draws, six seconds on, five taps ----------
 for (const c of SECS) {
