@@ -34,7 +34,7 @@ function gate() {
     ${owner ? `<label class="field"><span>Owner passcode</span><input class="input" id="passcode" name="passcode" type="password" autocomplete="current-password" required></label>`
       : `<label class="field"><span>Your name</span><input class="input" id="staffname" name="staffname" autocomplete="username" autocapitalize="words" spellcheck="false" maxlength="30" required></label>
     <label class="field"><span>PIN, 6 digits</span><input class="input input--pin num" id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" required></label>`}
-    <label class="keep"><input type="checkbox" name="keep" checked> Keep me signed in on this phone <span class="fineprint">(the owner only, 30 days)</span></label>
+    <label class="keep"><input type="checkbox" name="keep"> Keep me signed in on this phone <span class="fineprint">(the owner only, 30 days)</span></label>
     <p class="err" role="alert" data-err></p>
     <button class="btn" type="submit">Sign in</button>
     <button class="gate__swap" type="button" data-gate-swap>${owner ? "Sign in with your name and PIN" : "Owner? Use the passcode"}</button></form>`;

@@ -59,8 +59,9 @@ export function mountApp({ api, main, onMore, onSignOut }) {
       const order = list.slice().sort((a, b) => (b.id === st.focus) - (a.id === st.focus))[0];
       if (order) return { kind: d.me.can_confirm ? "send" : "look", order, n: list.length };
     }
-    if (d.money.length || d.refunds.length) return { kind: "money" };
+    if (d.money.length) return { kind: "money" };
     if (d.run.length) return { kind: "run" };
+    if (d.refunds.length) return { kind: "money" };
     return { kind: "clear" };
   }
   function paint() {
@@ -317,7 +318,8 @@ export function mountApp({ api, main, onMore, onSignOut }) {
   const onSubmit = async e => {
     const less = e.target.closest("[data-less]"), set = e.target.closest("[data-settings]"); if (!less && !set) return; e.preventDefault();
     if (set) return saveSettings(set);
-    const id = less.dataset.less, cents = Math.round(parseFloat(String(less.amt.value).replace(/[$,\s]/g, "")) * 100), op = key();
+    const id = less.dataset.less, raw = String(less.amt.value).replace(/[$,\s]/g, ""), cents = /^\d{1,5}(\.\d{1,2})?$/.test(raw) ? Math.round(+raw * 100) : NaN, op = key();
+    if (!(cents > 0)) { strip("Type the amount that came in, like 20 or 20.50.", null, 5, true); less.amt.focus(); return; }
     try { const r = await call(`/orders/${id}/money`, { op, amount_cents: cents }); st.lessFor = null; strip(`${money(r.amount_cents)} in. ${money(r.short_cents)} still to collect: the run says so.`, async () => { await call(`/orders/${id}/unmoney`, { op: key(), amount_cents: r.amount_cents }); load(true); }, 10); } catch {}
     load(true);
   };

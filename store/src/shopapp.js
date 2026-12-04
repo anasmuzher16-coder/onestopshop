@@ -11,7 +11,7 @@
 //   run      on its day: handed over (cash collected at the door), or "Can't hand over" (kept for the next run)
 // No delivery order ever cancels itself (src/pay.js), and a cancel with money in always records what is owed back (src/admin.js).
 import * as rates from "../public/rates-core.js";
-import { queueAlert, UNDO_S } from "./alerts.js";
+import { queueAlert, UNDO_S, smsReady } from "./alerts.js";
 import { strictAddr } from "./email.js";
 
 const NOW = "strftime('%Y-%m-%dT%H:%M:%SZ','now')";
@@ -101,8 +101,7 @@ export async function newRequestAlerts(env, o, origin) {
     queueAlert(db, { channel: "email", audience: "owner", recipient: s.shop_email || env.OWNER_EMAIL || "", kind: "new_order", order_id: o.id, body: `New delivery order ${o.id} from ${first(o.name)}, ${area}, ${money(o.total_cents)}, paying by ${pays}. Open it: ${link}` }),
     queueAlert(db, { audience: "shop", recipient: "shop device", kind: "look", order_id: o.id, body: `Look for order ${o.id}` }),
   ];
-  if (s.alerts_on !== "1") return;
-  await db.batch(stmts);
+  await db.batch(s.alerts_on === "1" ? stmts : [stmts[0], stmts[3]]);
 }
 
 // ---- the routes ----
@@ -129,7 +128,14 @@ export async function appRoute(c) {
     const id = m[1], act = m[2], op = cleanOp(body.op);
     if (!op) return json({ error: "Refresh and tap again." }, 400);
     const o = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(id).first();
+    if (o && act === "refund-sent") {   // any order with money owed back, delivery or not
+      if (!canConfirm) return json({ error: ONLY }, 403);
+      const res = await db.batch([db.prepare(`UPDATE orders SET refund_sent_at = ${NOW}, updated_at = ${NOW} WHERE id = ? AND refund_owed_cents > 0 AND refund_sent_at IS NULL`).bind(id), auditIf("order.refund_sent", id, null, { amount_cents: o.refund_owed_cents, op })]);
+      return res[0].meta.changes ? json({ ok: true }) : json({ error: "Already ticked as sent back.", already: true }, 409);
+    }
     if (!o || o.ship_service !== LOCAL) return json({ error: "No such delivery order." }, 404);
+    // a tap whose answer was lost and is sent again (same op) answers ok and changes nothing
+    if (["money", "unmoney", "cant", "handover", "ask"].includes(act) && await db.prepare("SELECT 1 AS y FROM audit_log WHERE target = ? AND json_extract(after, '$.op') = ? LIMIT 1").bind(id, op).first("y")) return json({ ok: true, replayed: true });
     const done = () => json({ error: o.confirmed_at ? `${who(o.confirmed_by)} sent this at ${hm(o.confirmed_at)}.` : o.status === "cancelled" ? `${who(o.cancelled_by) || "Someone"} cancelled this order.` : "This order changed. It is up to date now.", already: true }, 409);
     const isRequest = o.status === "pending" && o.pay_status === "pay_at_pickup" && !o.release_op && !o.cancel_op && !o.confirmed_at;
     const items = (await db.prepare("SELECT i.sku, i.name, i.qty, COALESCE(p.stock, 0) AS stock, EXISTS (SELECT 1 FROM stock_moves sm WHERE sm.ref = i.order_id AND sm.sku = i.sku AND sm.reason = 'sale') AS held FROM order_items i LEFT JOIN products p ON p.sku = i.sku WHERE i.order_id = ? ORDER BY i.sku").bind(id).all()).results;
@@ -150,8 +156,8 @@ export async function appRoute(c) {
           const ref = `look ${id}`;
           await db.batch([
             // they are looking at it: a count lower than the order is written up to it first (a count move, with their name)
-            db.prepare("INSERT INTO stock_moves (sku, delta, reason, ref, actor) SELECT sku, ?2 - stock, 'count', ?3, ?4 FROM products WHERE sku = ?1 AND stock < ?2").bind(it.sku, it.qty, ref, actor),
-            db.prepare(`UPDATE products SET stock = ?2, updated_at = ${NOW} WHERE sku = ?1 AND stock < ?2`).bind(it.sku, it.qty),
+            db.prepare("INSERT INTO stock_moves (sku, delta, reason, ref, actor) SELECT sku, ?2 - stock, 'count', ?3, ?4 FROM products WHERE sku = ?1 AND stock < ?2 AND NOT EXISTS (SELECT 1 FROM stock_moves WHERE ref = ?5 AND sku = ?1 AND reason = 'sale') AND EXISTS (SELECT 1 FROM orders WHERE id = ?5 AND status = 'pending' AND cancel_op IS NULL AND release_op IS NULL AND confirmed_at IS NULL)").bind(it.sku, it.qty, ref, actor, id),
+            db.prepare(`UPDATE products SET stock = ?2, updated_at = ${NOW} WHERE sku = ?1 AND stock < ?2 AND NOT EXISTS (SELECT 1 FROM stock_moves WHERE ref = ?5 AND sku = ?1 AND reason = 'sale') AND EXISTS (SELECT 1 FROM orders WHERE id = ?5 AND status = 'pending' AND cancel_op IS NULL AND release_op IS NULL AND confirmed_at IS NULL)`).bind(it.sku, it.qty, null, null, id),
             db.prepare(`UPDATE products SET stock = stock - ?1, stock_checked_at = ${NOW}, updated_at = ${NOW} WHERE sku = ?2 AND stock >= ?1 AND EXISTS (SELECT 1 FROM orders WHERE id = ?3 AND status = 'pending' AND cancel_op IS NULL AND release_op IS NULL AND confirmed_at IS NULL) AND NOT EXISTS (SELECT 1 FROM stock_moves WHERE ref = ?3 AND sku = ?2 AND reason = 'sale')`).bind(it.qty, it.sku, id),
             db.prepare("INSERT INTO stock_moves (sku, delta, reason, ref, actor, op) SELECT ?2, -?1, 'sale', ?3, ?4, ?5 WHERE changes() = 1").bind(it.qty, it.sku, id, actor, op),
           ]);
@@ -175,9 +181,9 @@ export async function appRoute(c) {
       if (drop.length) {
         const keep = items.filter(i => !drop.includes(i.sku)), unit = new Map((await db.prepare("SELECT sku, unit_cents FROM order_items WHERE order_id = ?").bind(id).all()).results.map(r => [r.sku, r.unit_cents]));
         const subtotal = keep.reduce((t, i) => t + unit.get(i.sku) * i.qty, 0), q = parse(o.ship_quote), reward = Math.min(o.reward_cents || 0, subtotal);
-        const shipping = Number.isInteger(q.base_fee_cents) ? rates.localDue(q.base_fee_cents, subtotal) : o.shipping_cents, t = rates.orderTotals(subtotal - reward, shipping, "ON");
+        const shipping = Number.isInteger(q.base_fee_cents) ? Math.min(o.shipping_cents, rates.localDue(q.base_fee_cents, subtotal)) : o.shipping_cents, t = rates.orderTotals(subtotal - reward, shipping, "ON");   // never more than the customer agreed to
         const res = await db.batch([
-          db.prepare(`UPDATE orders SET subtotal_cents = ?2, shipping_cents = ?3, tax_cents = ?4, total_cents = ?5, missing = ?6, updated_at = ${NOW} WHERE id = ?1 AND status = 'pending' AND confirmed_at IS NULL AND cancel_op IS NULL AND total_cents = ?7`).bind(id, subtotal, shipping, t.tax, t.total, JSON.stringify(Object.fromEntries(drop.map(s => [s, items.find(i => i.sku === s).qty]))), o.total_cents),
+          db.prepare(`UPDATE orders SET subtotal_cents = ?2, shipping_cents = ?3, tax_cents = ?4, total_cents = ?5, missing = ?6, updated_at = ${NOW} WHERE id = ?1 AND status = 'pending' AND confirmed_at IS NULL AND cancel_op IS NULL AND total_cents = ?7 AND NOT EXISTS (SELECT 1 FROM stock_moves WHERE ref = ?1 AND reason = 'sale' AND sku IN (SELECT value FROM json_each(?8)))`).bind(id, subtotal, shipping, t.tax, t.total, JSON.stringify(Object.fromEntries(drop.map(s => [s, items.find(i => i.sku === s).qty]))), o.total_cents, JSON.stringify(drop)),
           db.prepare("DELETE FROM order_items WHERE order_id = ?1 AND sku IN (SELECT value FROM json_each(?2)) AND changes() = 1").bind(id, JSON.stringify(drop)),
           audit("order.drop_lines", id, { total_cents: o.total_cents }, { dropped: drop, total_cents: t.total, op }),
         ]);
@@ -186,8 +192,8 @@ export async function appRoute(c) {
       // his yes beats the record: a count lower than the order is written up to it, so the take below never fails on an old count
       const left = items.filter(i => !i.held && !drop.includes(i.sku) && i.stock < i.qty);
       if (left.length) await db.batch(left.flatMap(i => [
-        db.prepare("INSERT INTO stock_moves (sku, delta, reason, ref, actor) SELECT sku, ?2 - stock, 'count', ?3, ?4 FROM products WHERE sku = ?1 AND stock < ?2").bind(i.sku, i.qty, `send ${id}`, actor),
-        db.prepare(`UPDATE products SET stock = ?2, updated_at = ${NOW} WHERE sku = ?1 AND stock < ?2`).bind(i.sku, i.qty)]));
+        db.prepare("INSERT INTO stock_moves (sku, delta, reason, ref, actor) SELECT sku, ?2 - stock, 'count', ?3, ?4 FROM products WHERE sku = ?1 AND stock < ?2 AND NOT EXISTS (SELECT 1 FROM stock_moves WHERE ref = ?5 AND sku = ?1 AND reason = 'sale') AND EXISTS (SELECT 1 FROM orders WHERE id = ?5 AND status = 'pending' AND cancel_op IS NULL AND release_op IS NULL AND confirmed_at IS NULL)").bind(i.sku, i.qty, `send ${id}`, actor, id),
+        db.prepare(`UPDATE products SET stock = ?2, updated_at = ${NOW} WHERE sku = ?1 AND stock < ?2 AND NOT EXISTS (SELECT 1 FROM stock_moves WHERE ref = ?5 AND sku = ?1 AND reason = 'sale') AND EXISTS (SELECT 1 FROM orders WHERE id = ?5 AND status = 'pending' AND cancel_op IS NULL AND release_op IS NULL AND confirmed_at IS NULL)`).bind(i.sku, i.qty, null, null, id)]));
       const r = await c.takeForReady(db, id, actor);
       if (r.error) { const now = await db.prepare("SELECT confirmed_at, confirmed_by, status, cancelled_by FROM orders WHERE id = ?").bind(id).first(); if (now && (now.confirmed_at || now.status === "cancelled")) { Object.assign(o, now); return done(); } return r.error; }
       const fresh = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(id).first(), day = nextRun(settings, today);
@@ -207,17 +213,18 @@ export async function appRoute(c) {
       if (!canConfirm) return json({ error: ONLY }, 403);
       const res = await db.batch([
         db.prepare(`UPDATE alerts SET status = 'undone', detail = ?3 WHERE order_id = ?1 AND op = ?2 AND kind = 'order_confirmed' AND status = 'waiting'`).bind(id, op, "undone by " + actor),
-        db.prepare(`UPDATE orders SET status = 'pending', confirmed_at = NULL, confirmed_by = NULL, deliver_on = NULL, ready_at = NULL, set_aside_at = COALESCE(set_aside_at, ${NOW}), set_aside_by = COALESCE(set_aside_by, confirmed_by), updated_at = ${NOW} WHERE id = ?1 AND status = 'ready' AND confirmed_at IS NOT NULL AND changes() = 1`).bind(id),
+        db.prepare(`UPDATE orders SET status = 'pending', confirmed_at = NULL, confirmed_by = NULL, deliver_on = NULL, ready_at = NULL, set_aside_at = COALESCE(set_aside_at, ${NOW}), set_aside_by = COALESCE(set_aside_by, confirmed_by), updated_at = ${NOW} WHERE id = ?1 AND status = 'ready' AND confirmed_at IS NOT NULL AND paid_cents = 0 AND changes() = 1`).bind(id),
         auditIf("order.unsend", id, null, { op }),
       ]);
-      if (!res[1].meta.changes) return json({ error: "The text already went. Call or text them if something changed." }, 409);
+      if (!res[1].meta.changes) { if (res[0].meta.changes) await db.prepare("UPDATE alerts SET status = 'waiting', detail = NULL WHERE order_id = ?1 AND op = ?2 AND kind = 'order_confirmed' AND status = 'undone'").bind(id, op).run();
+        return json({ error: "Too late to take back: the text went, or money is already in. Call or text them if something changed." }, 409); }
       return json({ ok: true });
     }
 
     if (act === "money" || act === "unmoney") {
       if (!canConfirm) return json({ error: ONLY }, 403);
       if (o.status !== "ready" || !o.confirmed_at || o.pay_choice !== "etransfer") return done();
-      const owed = o.total_cents - o.paid_cents, amt = body.amount_cents === undefined || body.amount_cents === null ? owed : body.amount_cents;
+      const owed = o.total_cents - o.paid_cents, amt = body.amount_cents === undefined ? owed : body.amount_cents;
       if (act === "money") {
         if (owed <= 0) return json({ error: "That one is already paid.", already: true }, 409);
         if (!Number.isInteger(amt) || amt < 1 || amt > owed) return json({ error: `Type what came in, up to ${money(owed)}.` }, 400);
@@ -235,11 +242,6 @@ export async function appRoute(c) {
       return res[0].meta.changes ? json({ ok: true }) : done();
     }
 
-    if (act === "refund-sent") {
-      if (!canConfirm) return json({ error: ONLY }, 403);
-      const res = await db.batch([db.prepare(`UPDATE orders SET refund_sent_at = ${NOW}, updated_at = ${NOW} WHERE id = ? AND refund_owed_cents > 0 AND refund_sent_at IS NULL`).bind(id), auditIf("order.refund_sent", id, null, { amount_cents: o.refund_owed_cents, op })]);
-      return res[0].meta.changes ? json({ ok: true }) : json({ error: "Already ticked as sent back.", already: true }, 409);
-    }
 
     if (act === "handover") {   // anyone signed in: the driver at the door. Cash owed must be collected, never a handover unpaid.
       if (o.status !== "ready" || !o.confirmed_at) return json({ error: o.status === "collected" ? `${who(o.delivered_by)} handed this over at ${hm(o.delivered_at)}.` : "This order is not out for delivery.", already: o.status === "collected" }, 409);
@@ -327,7 +329,7 @@ export async function appRoute(c) {
     const staff = (await db.prepare("SELECT id, name, role, can_confirm FROM staff WHERE active = 1 ORDER BY lower(name)").all()).results;
     const phones = await db.prepare(`SELECT COUNT(*) AS n FROM sessions WHERE long = 1 AND expires_at > ${NOW}`).first("n");
     const outbox = (await db.prepare("SELECT id, channel, audience, kind, order_id, body, status, detail, at FROM alerts ORDER BY id DESC LIMIT 15").all()).results;
-    return json({ settings, staff, long_sessions: phones, outbox, sms_live: false });
+    return json({ settings, staff, long_sessions: phones, outbox, sms_live: smsReady(env) });
   }
   if (path === "/settings" && method === "PUT") {
     if (!session.owner) return json({ error: "Only the owner can change settings." }, 403);

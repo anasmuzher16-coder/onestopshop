@@ -703,7 +703,7 @@ export async function admin(request, env, url) {
     if (!o) return json({ error: "No such order." }, 404);
     if (o.cancel_op && o.cancel_op === op) return json({ ok: true, status: "cancelled", replayed: true });
     // a delivery order, and any order with money in, is cancelled by the owner (or a can_confirm person) only (PLAN.md, roles)
-    if ((o.ship_service === "Local delivery" || o.paid_cents > 0) && !canConfirm) { log("forbidden", { actor, path }); return json({ error: "Only the owner can cancel this order." }, 403); }
+    if (o.ship_service === "Local delivery" && !canConfirm) { log("forbidden", { actor, path }); return json({ error: "Only the owner can cancel a delivery order." }, 403); }
     // a pay-at-counter pickup is still "pending" (nothing paid): it can be cancelled too, which is the usual no-show
     if (!["paid", "packed", "ready"].includes(o.status) && !(o.status === "pending" && o.pay_status === "pay_at_pickup")) return json({ error: o.status === "cancelled" ? "This order is already cancelled." : "Only orders not yet sent or collected can be cancelled here." }, 409);
     // Part of a counter payment already given back at the till: a cancel would count the order as given back whole while
@@ -726,12 +726,13 @@ export async function admin(request, env, url) {
       db.prepare(`INSERT INTO audit_log (actor, action, target, before, after) SELECT ?2, 'order.cancel', ?1, ?3, ?4 WHERE ${open}`).bind(m[1], actor, JSON.stringify({ status: o.status }), JSON.stringify({ status: "cancelled", reason, ...(note ? { note } : {}) })),
       db.prepare(`UPDATE orders SET status = 'cancelled', cancelled_at = ${NOW}, cancelled_by = ?3, cancel_reason = ?4, cancel_note = ?5, cancel_op = ?2, updated_at = ${NOW} WHERE id = ?1 AND (status IN ('paid','packed','ready') OR (status = 'pending' AND pay_status = 'pay_at_pickup' AND release_op IS NULL)) AND cancel_op IS NULL AND ${tillPart}`).bind(m[1], op, actor, reason, note || null),
       db.prepare("SELECT status, cancel_op FROM orders WHERE id = ?1").bind(m[1]),
-      ...(app ? [db.prepare("UPDATE orders SET refund_owed_cents = ?3 WHERE id = ?1 AND cancel_op = ?2 AND ?3 > 0").bind(m[1], op, owed)] : []),
+      ...(app ? [db.prepare("UPDATE orders SET refund_owed_cents = ?3 WHERE id = ?1 AND cancel_op = ?2 AND ?3 > 0").bind(m[1], op, owed),
+        db.prepare("UPDATE alerts SET status = 'undone', detail = 'order cancelled' WHERE order_id = ?1 AND status = 'waiting' AND kind IN ('order_confirmed','delivered') AND EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND cancel_op = ?2)").bind(m[1], op)] : []),
     ]);
     const now = res[4].results[0];
     if (!res[3].meta.changes) return now.cancel_op === op ? json({ ok: true, status: "cancelled", replayed: true }) : json({ error: now.status === "cancelled" ? "This order is already cancelled." : "This order changed. Reload it." }, 409);
     // a delivery customer hears it by text (the outbox, src/alerts.js), with the money owed back if they had paid
-    if (app && o.ship_service === "Local delivery") await queueAlert(db, { audience: "customer", recipient: o.phone || "", kind: "cancelled", order_id: m[1], op, actor,
+    if (app && o.ship_service === "Local delivery" && o.pay_method === "at_pickup") await queueAlert(db, { audience: "customer", recipient: o.phone || "", kind: "cancelled", order_id: m[1], op, actor,
       body: `One Stop Shop: sorry ${String(o.name || "").split(" ")[0]}, we had to cancel order ${m[1]}.${owed ? ` We send your $${(owed / 100).toFixed(2)} back by e-transfer.` : " Nothing was charged."} Questions? Call 519-255-2222.` }).run();
     // a card payment is not given back by cancelling: the sheet keeps the refund button until it is refunded; any other money in is owed back
     return json({ ok: true, status: "cancelled", restocked: res[1].meta.changes, refund_owed: (o.pay_method === "card" && ["paid", "part_refunded"].includes(o.pay_status)) || owed > 0, ...(owed ? { refund_owed_cents: owed } : {}) });
@@ -754,7 +755,7 @@ export async function admin(request, env, url) {
     if (!next.includes(body.status)) return json({ error: "That step is not available for this order." }, 409);
     // A pickup request (pay at the counter, nothing taken yet) is confirmed here: marking it ready takes its stock (takeForReady).
     const confirming = o.status === "pending" && o.pay_status === "pay_at_pickup" && body.status === "ready";
-    if (o.ship_service === "Local delivery" && !canConfirm) { log("forbidden", { actor, path }); return json({ error: "Only the owner sends delivery orders. Set it aside in the app instead." }, 403); }
+    if (o.ship_service === "Local delivery" && o.pay_status === "pay_at_pickup") { log("refused", { actor, path, why: "delivery request" }); return json({ error: canConfirm ? "Send delivery orders from the app's Now screen: it sets the run and texts the customer." : "Only the owner sends delivery orders. Set it aside in the app instead." }, canConfirm ? 409 : 403); }
     if (confirming) {
       const r = await takeForReady(db, m[1], actor);
       if (r.error) return r.error;
@@ -777,7 +778,7 @@ export async function admin(request, env, url) {
   }
   if ((m = path.match(/^\/orders\/([A-Z0-9]{3,12})\/(refund|paid|counter-refund)$/)) && method === "POST") {   // src/pay.js
     if (m[2] !== "paid" && !session.owner) { log("forbidden", { actor, path }); return json({ error: m[2] === "refund" ? "Only the owner can refund to a card." : "Only the owner can record a refund." }, 403); }   // money back is the owner's call; staff take counter payments
-    if (m[2] === "paid" && !canConfirm && (await db.prepare("SELECT ship_service FROM orders WHERE id = ?").bind(m[1]).first("ship_service")) === "Local delivery") { log("forbidden", { actor, path }); return json({ error: "Only the owner marks a delivery order paid. Use the app's money check or the run." }, 403); }
+    if (m[2] === "paid" && (await db.prepare("SELECT ship_service FROM orders WHERE id = ? AND pay_status = 'pay_at_pickup'").bind(m[1]).first("ship_service")) === "Local delivery") { log("refused", { actor, path }); return json({ error: "A delivery order is paid through the app: the money check for an e-transfer, the run for cash at the door." }, 409); }
     return adminPay(request, env, m[1], m[2], actor);
   }
   if ((m = path.match(/^\/orders\/([A-Z0-9]{3,12})\/refunds$/)) && method === "GET") return json({ refunds: (await db.prepare("SELECT amount_cents, status, reason, actor, detail, at FROM refunds WHERE order_id = ? ORDER BY id").bind(m[1]).all()).results });

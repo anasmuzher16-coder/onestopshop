@@ -30,7 +30,7 @@ for (const [engine, device] of [["chromium", { viewport: { width: 390, height: 8
     // sign in on the phone, kept
     await p.goto(B + "/admin", { waitUntil: "networkidle" });
     if (!(await p.locator("#passcode").count())) await p.click("[data-gate-swap]");
-    await p.fill("#passcode", KEY); t(`${tag} the sign-in offers to keep the phone signed in`, await p.locator('input[name="keep"]').isChecked());
+    await p.fill("#passcode", KEY); t(`${tag} the sign-in offers to keep the phone signed in, unticked until he ticks it`, await p.locator('input[name="keep"]').count() === 1 && !(await p.locator('input[name="keep"]').isChecked())); await p.check('input[name="keep"]');
     if (engine === "webkit") await shot(p, "00-sign-in");
     await p.click('button[type="submit"]'); await p.waitForSelector("[data-app]");
     // the text's link, opened from another app: a navigation from a page on another site (here about:blank, an opaque origin)

@@ -3,7 +3,7 @@
 // included (they are large); the product rows that point at them are.
 // Staff rows are copied without their PIN hashes; sign-in sessions, codes and attempts are never copied.
 const TABLES = ["categories", "boxes", "products", "stock_moves", "orders", "order_items", "emails", "audit_log", "settings", "staff", "refunds", "pay_events",
-  "customers", "loyalty_ledger", "favourites", "stock_alerts", "account_settings", "marketing_consents"];   // accounts: points are owed to customers, so they are backed up too
+  "customers", "loyalty_ledger", "alerts", "favourites", "stock_alerts", "account_settings", "marketing_consents"];   // accounts: points are owed to customers, so they are backed up too
 const COLS = { staff: "id, name, active, created_by, created_at, removed_at" };
 export async function snapshot(db) {
   const res = await db.batch(TABLES.map(t => db.prepare(`SELECT ${COLS[t] || "*"} FROM ${t}`)));

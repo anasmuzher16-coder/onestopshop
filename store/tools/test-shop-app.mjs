@@ -70,6 +70,8 @@ ok((await A("/app/settings", { cookie: O })).data.outbox.some(a => a.order_id ==
   ok((await A(`/app/orders/${id}/send`, { method: "POST", cookie: S, body: { op: op() } })).status === 403, "staff cannot send an order");
   ok((await A(`/orders/${id}/cancel`, { method: "POST", cookie: S, body: { reason: "other", note: "x", op: op() } })).status === 403, "staff cannot cancel a delivery order");
   ok((await A(`/orders/${id}/status`, { method: "POST", cookie: S, body: { status: "ready" } })).status === 403, "staff cannot confirm it through the old screen either");
+  ok((await A(`/orders/${id}/status`, { method: "POST", cookie: O, body: { status: "ready" } })).status === 409, "the old Mark ready refuses a delivery request, even for the owner (it is sent from the app)");
+  ok((await A(`/orders/${id}/paid`, { method: "POST", cookie: O, body: {} })).status === 409, "the old counter Paid refuses a delivery request");
   const bc = await A("/orders/bulk-cancel", { method: "POST", cookie: S, body: { ids: [id], confirm: 1, op: op() } });
   ok(bc.status === 200 && bc.data.cancelled.length === 0, "staff bulk-cancel leaves a delivery order alone", bc.t.slice(0, 160));
   const look = await A(`/app/orders/${id}/line`, { method: "POST", cookie: S, body: { sku: "OSS-8004", found: true, op: op() } });
@@ -95,7 +97,10 @@ const day = (await order(id)).deliver_on;
 // money: staff cannot tick it; a short e-transfer, then the rest
 { ok((await A(`/app/orders/${id}/money`, { method: "POST", cookie: S, body: { op: op() } })).status === 403, "staff cannot tick money in");
   const h = await A("/app/home", { cookie: O }), m = h.data.money.find(x => x.id === id); ok(m && m.owed_cents > 0, "the money check lists the e-transfer");
-  const part = await A(`/app/orders/${id}/money`, { method: "POST", cookie: O, body: { op: op(), amount_cents: 1000 } });
+  ok((await A(`/app/orders/${id}/money`, { method: "POST", cookie: O, body: { op: op(), amount_cents: null } })).status === 400, "an amount that is not a number is refused, never read as all of it");
+  const pop = op(), part = await A(`/app/orders/${id}/money`, { method: "POST", cookie: O, body: { op: pop, amount_cents: 1000 } });
+  const again = await A(`/app/orders/${id}/money`, { method: "POST", cookie: O, body: { op: pop, amount_cents: 1000 } }); ok(again.data && again.data.replayed && (await order(id)).paid_cents === 1000, "the same money tap sent twice counts once");
+  ok((await A(`/app/orders/${id}/unsend`, { method: "POST", cookie: O, body: { op: sendOp } })).status === 409, "Undo of a send is refused once money is in");
   ok(part.status === 200 && part.data.short_cents === m.owed_cents - 1000, "a short e-transfer is recorded as partial");
   const o1 = await order(id); ok(o1.paid_cents === 1000 && o1.pay_status === "pay_at_pickup", "partial money keeps the order unpaid", JSON.stringify({ p: o1.paid_cents, s: o1.pay_status }));
   const sweep = await fetch(B + "/__scheduled?cron=" + encodeURIComponent("*/10 * * * *")); await sweep.text(); await new Promise(r => setTimeout(r, 1500));
