@@ -228,13 +228,17 @@ ITEMS = [
      {"count": (3, "three tables in IMG_4838")}, True, f"{PLAIN}; three tables in the photos: check they sell as a set"),
     ("OSS-170077", "Figure Sculpture Side Table, two glass tiers", None, "nothing printed", p((4840, 4843)), "IMG_4840", {}, True, PLAIN),
     ("OSS-170078", "Decorative Plate with Arabic Calligraphy", None, "Arabic calligraphy on the plate", p(4844, 4845), "IMG_4844", {}, True, PLAIN),
-    ("OSS-170079", "Filigree Box with Calligraphy Lid, lined", None, "Arabic calligraphy on the lid", p((4846, 4853)), "IMG_4846", {}, False,
+    ("OSS-170079", "Filigree Box with Calligraphy Lid, lined", None, "Arabic calligraphy on the lid", p((4846, 4851)), "IMG_4846", {}, False,
      f"{PLAIN}; IMG_4850 and IMG_4851 hold a tape measure to it: read the size from the box itself"),
     ("OSS-170080", "Box with Calligraphy Medallion Lid, lined", None, "Arabic calligraphy on the lid", p((4854, 4867)), "IMG_4856", {}, False,
      f"{PLAIN}; IMG_4855 and IMG_4861 hold a tape measure to it: read the size from the box itself"),
     # owner 2026-12-03 (chat): the sword is listed, "decorative sword" and nothing more
     ("OSS-170081", "Decorative Sword with Wall Plaque", None, "Arabic inscription on the plaque and the sword", p((4868, 4872)), "IMG_4868", {}, False,
      f"{PLAIN}; listed on the owner's word (2026-12-03); the inscription is not translated or named here"),
+    # owner 2026-12-04: the eight photos under OSS-170079 are three different boxes; the star-lattice one is its own listing
+    ("OSS-170082", "Filigree Box with Star Lattice Sides, lined", None, "no print; star-lattice sides, velvet lining", p(4853, 4852), "IMG_4853", {}, False,
+     f"{PLAIN}; one of three boxes photographed together with OSS-170079 (owner 2026-12-04: three different boxes, not angles of one); "
+     "this one has star-lattice sides and no jewels; the top of its lid is not photographed; no tape shot, so no size"),
 ]
 
 # photos in the folder that are not a new product (every one of the 291 is accounted for: test_catalog.TestBatch5)

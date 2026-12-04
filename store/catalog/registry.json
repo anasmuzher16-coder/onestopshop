@@ -11,7 +11,8 @@
   "14": "shop-hookahs",
   "15": "shop-charcoal",
   "16": "shop-home",
-  "17": "shop-home5"
+  "17": "shop-home5",
+  "18": "shop-batch6"
  },
  "next": {
   "10": 297,
@@ -22,8 +23,9 @@
   "13": 115,
   "14": 213,
   "15": 3,
-  "16": 295,
-  "17": 82
+  "16": 300,
+  "17": 83,
+  "18": 58
  },
  "skus": {
   "OSS-100001": {
@@ -7963,6 +7965,447 @@
    "key": "cologne4-160294",
    "status": "active",
    "assigned": "2026-12-03",
+   "pinned": true
+  },
+  "OSS-180001": {
+   "supplier": "shop-batch6",
+   "key": "b6-180001",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180002": {
+   "supplier": "shop-batch6",
+   "key": "b6-180002",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180003": {
+   "supplier": "shop-batch6",
+   "key": "b6-180003",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180004": {
+   "supplier": "shop-batch6",
+   "key": "b6-180004",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180005": {
+   "supplier": "shop-batch6",
+   "key": "b6-180005",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180006": {
+   "supplier": "shop-batch6",
+   "key": "b6-180006",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180007": {
+   "supplier": "shop-batch6",
+   "key": "b6-180007",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180008": {
+   "supplier": "shop-batch6",
+   "key": "b6-180008",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180009": {
+   "supplier": "shop-batch6",
+   "key": "b6-180009",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180010": {
+   "supplier": "shop-batch6",
+   "key": "b6-180010",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180011": {
+   "supplier": "shop-batch6",
+   "key": "b6-180011",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180012": {
+   "supplier": "shop-batch6",
+   "key": "b6-180012",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180013": {
+   "supplier": "shop-batch6",
+   "key": "b6-180013",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180014": {
+   "supplier": "shop-batch6",
+   "key": "b6-180014",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180015": {
+   "supplier": "shop-batch6",
+   "key": "b6-180015",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180016": {
+   "supplier": "shop-batch6",
+   "key": "b6-180016",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180017": {
+   "supplier": "shop-batch6",
+   "key": "b6-180017",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180018": {
+   "supplier": "shop-batch6",
+   "key": "b6-180018",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180019": {
+   "supplier": "shop-batch6",
+   "key": "b6-180019",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180020": {
+   "supplier": "shop-batch6",
+   "key": "b6-180020",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180021": {
+   "supplier": "shop-batch6",
+   "key": "b6-180021",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180022": {
+   "supplier": "shop-batch6",
+   "key": "b6-180022",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180023": {
+   "supplier": "shop-batch6",
+   "key": "b6-180023",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180024": {
+   "supplier": "shop-batch6",
+   "key": "b6-180024",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180025": {
+   "supplier": "shop-batch6",
+   "key": "b6-180025",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180026": {
+   "supplier": "shop-batch6",
+   "key": "b6-180026",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180027": {
+   "supplier": "shop-batch6",
+   "key": "b6-180027",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180028": {
+   "supplier": "shop-batch6",
+   "key": "b6-180028",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180029": {
+   "supplier": "shop-batch6",
+   "key": "b6-180029",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180030": {
+   "supplier": "shop-batch6",
+   "key": "b6-180030",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180031": {
+   "supplier": "shop-batch6",
+   "key": "b6-180031",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180032": {
+   "supplier": "shop-batch6",
+   "key": "b6-180032",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180033": {
+   "supplier": "shop-batch6",
+   "key": "b6-180033",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180034": {
+   "supplier": "shop-batch6",
+   "key": "b6-180034",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180035": {
+   "supplier": "shop-batch6",
+   "key": "b6-180035",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180036": {
+   "supplier": "shop-batch6",
+   "key": "b6-180036",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180037": {
+   "supplier": "shop-batch6",
+   "key": "b6-180037",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180038": {
+   "supplier": "shop-batch6",
+   "key": "b6-180038",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180039": {
+   "supplier": "shop-batch6",
+   "key": "b6-180039",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180040": {
+   "supplier": "shop-batch6",
+   "key": "b6-180040",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180041": {
+   "supplier": "shop-batch6",
+   "key": "b6-180041",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180042": {
+   "supplier": "shop-batch6",
+   "key": "b6-180042",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180043": {
+   "supplier": "shop-batch6",
+   "key": "b6-180043",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180044": {
+   "supplier": "shop-batch6",
+   "key": "b6-180044",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180045": {
+   "supplier": "shop-batch6",
+   "key": "b6-180045",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180046": {
+   "supplier": "shop-batch6",
+   "key": "b6-180046",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180047": {
+   "supplier": "shop-batch6",
+   "key": "b6-180047",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180048": {
+   "supplier": "shop-batch6",
+   "key": "b6-180048",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180049": {
+   "supplier": "shop-batch6",
+   "key": "b6-180049",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180050": {
+   "supplier": "shop-batch6",
+   "key": "b6-180050",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180051": {
+   "supplier": "shop-batch6",
+   "key": "b6-180051",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180052": {
+   "supplier": "shop-batch6",
+   "key": "b6-180052",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180053": {
+   "supplier": "shop-batch6",
+   "key": "b6-180053",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180054": {
+   "supplier": "shop-batch6",
+   "key": "b6-180054",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180055": {
+   "supplier": "shop-batch6",
+   "key": "b6-180055",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180056": {
+   "supplier": "shop-batch6",
+   "key": "b6-180056",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-180057": {
+   "supplier": "shop-batch6",
+   "key": "b6-180057",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-160295": {
+   "supplier": "shop-home",
+   "key": "cologne4-160295",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-160296": {
+   "supplier": "shop-home",
+   "key": "cologne4-160296",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-160297": {
+   "supplier": "shop-home",
+   "key": "cologne4-160297",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-160298": {
+   "supplier": "shop-home",
+   "key": "cologne4-160298",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-160299": {
+   "supplier": "shop-home",
+   "key": "cologne4-160299",
+   "status": "active",
+   "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-170082": {
+   "supplier": "shop-home5",
+   "key": "home5-170082",
+   "status": "active",
+   "assigned": "2026-12-04",
    "pinned": true
   }
  }

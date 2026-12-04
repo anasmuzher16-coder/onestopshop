@@ -27,12 +27,18 @@ const ANBOWLS = new Set(ANROWS.filter(r => r[0].startsWith("OSS-13")).map(r => r
 // the Drive folder "One stop batch 4" (batch4-2026-12-03.sql): the shop's kitchen and serving pieces, new rows in Misc, Price TBD,
 // each its own card on its own cut-out photo (every colour its own listing)
 const B4 = new Set(SEED_FILES.filter(f => /\/batch4-2026-/.test(f)).flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^INSERT OR IGNORE INTO products .* VALUES \('(OSS-16\d{4})'/gm)].map(m => m[1])));
+// duplicates merged into another listing (catalog/live/dupes-*.sql, 2026-12-04): seeded, then retired, so they leave the shop's view;
+// read from the file's own merge list (sku, img, keeper), so the counts below follow it exactly
+const MERGED = new Set(SEED_FILES.filter(f => /\/dupes-2026-/.test(f)).flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^\s*\('(OSS-\d+)', '[^']+', 'OSS-\d+',/gm)].map(m => m[1])));
+const B4L = new Set([...B4].filter(s => !MERGED.has(s)));   // batch 4 as shown
 // the same folder, updated later on 2026-12-03 (batch4-colognes-2026-12-03.sql): its colognes, new rows in Cologne, Price TBD, each
 // on the listing photo the owner picked or "Photo coming soon" (the shop-home master, batch 4's block after OSS-160086)
-const K4 = new Set(SEED_FILES.filter(f => /\/batch4-colognes-/.test(f)).flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^INSERT OR IGNORE INTO products .* VALUES \('(OSS-16\d{4})'/gm)].map(m => m[1])));
+const K4 = new Set(SEED_FILES.filter(f => /\/batch4-colognes2?-/.test(f)).flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^INSERT OR IGNORE INTO products .* VALUES \('(OSS-16\d{4})'/gm)].map(m => m[1])));
 // the Drive folder "One stop batch 5" (batch5-2026-12-03.sql): the shop's home pieces (mirrors, clocks, glassware, wall art), new rows
 // in Misc, Price TBD, each its own card on its own photo; + batch5b (the owner's answers): the decorative sword, OSS-170081
-const B5 = new Set(SEED_FILES.filter(f => /\/batch5b?-/.test(f)).flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^INSERT OR IGNORE INTO products .* VALUES \('(OSS-17\d{4})'/gm)].map(m => m[1])));
+const B5 = new Set(SEED_FILES.filter(f => /\/batch5[bc]?-/.test(f)).flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^INSERT OR IGNORE INTO products .* VALUES \('(OSS-17\d{4})'/gm)].map(m => m[1])));
+// "One stop Batch 6" (batch6-2026-12-03.sql): the shop's bowls (Bowls) and 35 ml pen sprays (Cologne), OSS-18NNNN, Price TBD
+const B6 = new Set(SEED_FILES.filter(f => /\/batch6-/.test(f)).flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^INSERT OR IGNORE INTO products .* VALUES \('(OSS-18\d{4})'/gm)].map(m => m[1])));
 const BASES = ["hookah-cup-hookah-base", "hookah-tumbler-hookah-base"];
 let n = 0, f = 0;
 const ok = (cond, msg) => { n++; if (!cond) { f++; console.log("FAIL", msg); } };
@@ -74,6 +80,9 @@ ok(/og:image" content="[^"]+\/img\/pc\/oss-9601\.webp"/.test(prod.t), "og:image 
 ok(/application\/ld\+json">\{[^<]*"@type":"Product"[^<]*"price":"12\.99"/.test(prod.t), "product data block missing or wrong price");
 const tbd = await get("/p/OSS-100024"); ok(/<title>DMX Hookah \| One Stop Shop<\/title>/.test(tbd.t) && !/"offers"/.test(tbd.t) && /Price TBD/.test(tbd.t), "a Price TBD hookah has its page, no offer, and says Price TBD");
 const old = await get("/p/OSS-1001"); ok(old.r.status === 301 && /\/shop\/hookahs$/.test(old.r.headers.get("location") || ""), "a retired sample hookah redirects to its section");
+// a duplicate merged into another listing (catalog/live/dupes-2026-12-04.sql): its old address goes to the listing it was merged into,
+// and it is gone from the catalogue
+const mg = await get("/p/OSS-160062"); ok(mg.r.status === 302 && /\/p\/OSS-160061$/.test(mg.r.headers.get("location") || ""), `a merged duplicate redirects to its keeper: ${mg.r.status} ${mg.r.headers.get("location")}`);
 ok(/<meta name="robots" content="noindex, nofollow">/.test(prod.t) && h.get("x-robots-tag") === "noindex, nofollow", "noindex must be on until launch");
 ok((h.get("content-security-policy") || "").includes("script-src 'self'") && h.get("x-frame-options") === "DENY" && h.get("x-content-type-options") === "nosniff", "security headers missing");
 ok(!/<script(?![^>]*\bsrc=)(?![^>]*ld\+json)/.test(prod.t), "an inline script is still in the page (blocked by the security policy)");
@@ -98,11 +107,11 @@ const acc = m.PRODUCTS.filter(p => p.acc), accBy = id => acc.filter(p => p.cat =
 // 69 listed charcoal items (OSS-9116 off on 2026-11-29, drop-9116; back on 2026-11-30, restore-9116-2026-11-30.sql: the 38 mm box is real)
 // + 3 Titanium single rolls (Price TBD, allnow)
 // + batch 4's kitchen and serving pieces (B4, Misc, 2026-12-03) + batch 5's home pieces (B5, Misc, 2026-12-03)
-ok(m.PRODUCTS.length === 69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size + CB.size + B4.size + B5.size + K4.size && m.CATEGORIES.length === ref.CATEGORIES.length + 3, `catalogue size ${m.PRODUCTS.length}/${69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size + CB.size + B4.size + B5.size + K4.size}, sections ${m.CATEGORIES.length}`);
+ok(m.PRODUCTS.length === 69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size + CB.size + B4L.size + B5.size + K4.size + B6.size && m.CATEGORIES.length === ref.CATEGORIES.length + 3, `catalogue size ${m.PRODUCTS.length}/${69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size + CB.size + B4L.size + B5.size + K4.size + B6.size}, sections ${m.CATEGORIES.length}`);
 // "One stop batch 4": every row in Misc, Price TBD, not counted, its own card and cut-out photo (720 px, no 1440), no colour, no internal note
 { const home = m.PRODUCTS.filter(p => /^OSS-16\d{4}$/.test(p.sku) && !K4.has(p.sku));
-  ok(B4.size === 86 && home.length === B4.size && home.every(p => B4.has(p.sku) && p.cat === "home" && p.sub && p.state === "tbd" && p.price === null && p.stock === 0 && !p.colour && !p.chip && p.weightTbd && p.facts.stamp === "shelf" && p.facts.photo === "own" && /^home\/[a-z0-9-]+-\d{4}$/.test(p.img) && !p.lw && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts)),
-    `the ${B4.size} batch-4 pieces are in Home and hosting (on a sub-shelf), Price TBD, not counted, one card each on its own photo, no internal notes: ${home.length}`);
+  ok(B4.size === 86 && MERGED.size === 3 && [...MERGED].every(s => B4.has(s)) && home.length === B4L.size && home.every(p => B4L.has(p.sku) && p.cat === "home" && p.sub && p.state === "tbd" && p.price === null && p.stock === 0 && !p.colour && !p.chip && p.weightTbd && p.facts.stamp === "shelf" && p.facts.photo === "own" && /^home\/[a-z0-9-]+-\d{4}$/.test(p.img) && !p.lw && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts)),
+    `the ${B4L.size} batch-4 pieces still shown (${B4.size} seeded, ${MERGED.size} merged away) are in Home and hosting (on a sub-shelf), Price TBD, not counted, one card each on its own photo, no internal notes: ${home.length}`);
   for (const p of home) for (const suf of ["", "-s"]) { const r = await fetch(B + `/img/pc/${p.img}${suf}.webp`); ok(r.status === 200, `photo ${p.img}${suf}.webp: ${r.status}`); } }
 // the batch 4 colognes: every row in Cologne, Price TBD, not counted, its own card, its listing photo cut out (720 px, no 1440) or none yet,
 // pickup or local until weighed (ground only once it ships), no colour, no internal note and never the web page the photo came from
@@ -112,7 +121,7 @@ ok(m.PRODUCTS.length === 69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3
   for (const p of withPhoto) for (const suf of ["", "-s"]) { const r = await fetch(B + `/img/pc/${p.img}${suf}.webp`); ok(r.status === 200, `photo ${p.img}${suf}.webp: ${r.status}`); } }
 // "One stop batch 5": the same model (Misc, Price TBD, not counted, its own card and photo, 720 px, no colour, no internal note)
 { const home5 = m.PRODUCTS.filter(p => /^OSS-17\d{4}$/.test(p.sku));
-  ok(B5.size === 81 && home5.length === B5.size && home5.every(p => B5.has(p.sku) && p.cat === "home" && p.sub && p.state === "tbd" && p.price === null && p.stock === 0 && !p.colour && !p.chip && p.weightTbd && p.facts.stamp === "shelf" && p.facts.photo === "own" && /^home5\/[a-z0-9-]+-\d{4}$/.test(p.img) && !p.lw && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts)),
+  ok(B5.size === 82 && home5.length === B5.size && home5.every(p => B5.has(p.sku) && p.cat === "home" && p.sub && p.state === "tbd" && p.price === null && p.stock === 0 && !p.colour && !p.chip && p.weightTbd && p.facts.stamp === "shelf" && p.facts.photo === "own" && /^home5\/[a-z0-9-]+-\d{4}$/.test(p.img) && !p.lw && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts)),
     `the ${B5.size} batch-5 pieces are in Home and hosting (on a sub-shelf), Price TBD, not counted, one card each on its own photo, no internal notes: ${home5.length}`);
   for (const p of home5) for (const suf of ["", "-s"]) { const r = await fetch(B + `/img/pc/${p.img}${suf}.webp`); ok(r.status === 200, `photo ${p.img}${suf}.webp: ${r.status}`); } }
 // the shop's own hookahs (2026-11-27, + the Drive folder's 75 colours in 57 cards on 2026-11-28, drive2-2026-11-28.sql): 102 colours
@@ -182,7 +191,7 @@ ok(m.CATEGORIES.map(c => c.short || c.name).join(",") === "Hookahs,Shisha,Charco
 { const { SHELF_TREE } = await import("../public/shelves.js"), bad = m.PRODUCTS.filter(p => p.sub && !SHELF_TREE.find(s => s.id === p.cat)?.subs.some(([k]) => k === p.sub));
   ok(!bad.length, "every sub-shelf an item names is one its shelf has: " + bad.slice(0, 3).map(p => p.sku + "=" + p.cat + "/" + p.sub).join(" "));
   const home = m.PRODUCTS.filter(p => p.cat === "home");
-  ok(home.length === B4.size + B5.size && home.every(p => p.sub), `Home and hosting holds batch 4 and 5, every piece on a sub-shelf: ${home.length}`);
+  ok(home.length === B4L.size + B5.size && home.every(p => p.sub), `Home and hosting holds batch 4 and 5, every piece on a sub-shelf: ${home.length}`);
   const want = [["OSS-110026", "parts", "grommets"], ["OSS-110027", "parts", "hose"], ["OSS-110028", "parts", "hose"], ["OSS-110030", "parts", "screens"]];
   ok(want.every(([s, c, sub]) => { const p = m.PRODUCTS.find(x => x.sku === s); return !p || (p.cat === c && p.sub === sub); }), "the hose parts and the screen sit in Bases and parts"); }
 for (const [from, to] of [["/shop/bases", "/shop/parts?sub=bases"], ["/shop/misc", "/shop/home"], ["/shop/misc/", "/shop/home"], ["/shop/hookahs?kind=small", "/shop/hookahs?sub=travel"], ["/shop/hookahs?kind=full", "/shop/hookahs"]]) { const r = await fetch(B + from, { redirect: "manual" }); ok(r.status === 301 && (r.headers.get("location") || "").endsWith(to), `${from}: 301 to ${to}: ${r.status} ${r.headers.get("location")}`); }
@@ -247,11 +256,17 @@ if (!cardOn) {   // card off: no page the shop draws promises local delivery or 
     ok(!/local delivery|shipp|across Canada/i.test(desc + " " + foot) && /pickup|Pickup/.test(foot) && /hidden/.test((pg.t.match(/<div class="dstrip"[^>]*>/) || [""])[0]), `card off, ${path}: description and footer offer pickup only, no delivery bar: "${desc}" / "${foot}"`);
   }
 }
+// "One stop Batch 6": 44 bowls (Bowls, on a sub-shelf) and 13 pen sprays (Cologne), Price TBD, not counted, one card each on its own photo, no internal notes
+{ const b6 = m.PRODUCTS.filter(p => /^OSS-18\d{4}$/.test(p.sku));
+  ok(B6.size === 57 && b6.length === B6.size && b6.filter(p => p.cat === "bowls").length === 44 && b6.filter(p => p.cat === "cologne").length === 13 &&
+     b6.every(p => B6.has(p.sku) && (p.cat === "bowls" ? p.sub && /^bowl6\/[a-z0-9-]+-\d{4}$/.test(p.img) : p.cat === "cologne" && /^cologne\/[a-z0-9-]+-\d{4}$/.test(p.img)) && p.state === "tbd" && p.price === null && p.stock === 0 && !p.colour && !p.chip && p.weightTbd && p.ship === "pickup_only" && p.facts.photo === "own" && !p.lw && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts) && !("photo_src" in p.facts)),
+    `the ${B6.size} batch-6 bowls and pens are in Bowls and Cologne, Price TBD, not counted, one card each on its own photo, no internal notes: ${b6.length}`);
+}
 // (the field-by-field match of the samples against the mockup file went with the samples: none is in the catalogue now)
 for (const [id, a] of Object.entries(ref.BOXES)) { const b = m.BOXES[id]; ok(b && a.l === b.l && a.w === b.w && a.h === b.h && Math.abs(a.tare - b.tare) < 1e-9, "box " + id); }
 // an item on sale whose weight is not known yet (foil; an Ace hookah once priced) is pickup or local delivery until it is (2026-11-24)
 // the LT foil box (OSS-150002, Price TBD, a card of its own, weight unknown) is pickup or local like any single item with no weight (src/catalog.js toStorefront)
-ok(m.PRODUCTS.every(p => (p.cat === "cologne" ? p.ship === (K4.has(p.sku) ? "pickup_only" : "ground_only") : p.cat === "charcoal" || (p.weightTbd && p.state === "sale") || p.sku === "OSS-150002" || B4.has(p.sku) || B5.has(p.sku) ? p.ship === "pickup_only" : p.ship === "standard") && Number.isInteger(p.stock) && p.stock >= 0), "ship class and stock come through");
+ok(m.PRODUCTS.every(p => (p.cat === "cologne" ? p.ship === (K4.has(p.sku) || B6.has(p.sku) ? "pickup_only" : "ground_only") : p.cat === "charcoal" || (p.weightTbd && p.state === "sale") || p.sku === "OSS-150002" || B4.has(p.sku) || B5.has(p.sku) || B6.has(p.sku) ? p.ship === "pickup_only" : p.ship === "standard") && Number.isInteger(p.stock) && p.stock >= 0), "ship class and stock come through");
 
 // more photos of one item (products.img_more, 2026-11-28): every SKU the seed gives extra photos carries them, in order, each
 // served at the main photo's sizes (-s, -m, the 720 and the 1440 -l when lw says so); never on an item without a main photo

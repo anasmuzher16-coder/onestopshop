@@ -23478,6 +23478,411 @@
      }
     }
    ]
+  },
+  {
+   "family_id": "cologne4-160295",
+   "order": 208,
+   "category": "cologne",
+   "glass": true,
+   "name": {
+    "v": "Oud Collection Mousuf Eau de Parfum, 20 ml",
+    "src": "listing photo w223 (Google Drive folder 'One stop batch 4', link share MwzyRTVg5dZ0zfvK1 (a Google image result from www.intenseoud.com)): box and bottle: OUD COLLECTION / موصوف MOUSUF / EAU DE PARFUM VAPORISATEUR-NATURAL SPRAY / e20ml. 0.65 FL.OZ.; rule 2026-12-03 (owner: all of the colognes in the updated batch 4 folder on the site at once; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box and bottle: OUD COLLECTION / موصوف MOUSUF / EAU DE PARFUM VAPORISATEUR-NATURAL SPRAY / e20ml. 0.65 FL.OZ.",
+    "src": "listing photo w223"
+   },
+   "photos": [
+    "w223"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "20 ml, 0.65 fl oz",
+     "src": "listing photo w223 (print)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print on the bottle and box in the listing photo the owner picked; check it is the shop's bottle, size and kind; a 20 ml pocket spray with its box"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160295",
+     "key": "cologne4-160295",
+     "confirm": {
+      "v": "named from the print on the bottle and box in the listing photo the owner picked; check it is the shop's bottle, size and kind; a 20 ml pocket spray with its box",
+      "src": "rule 2026-12-03 (owner: all of the colognes in the updated batch 4 folder on the site at once; facts only from the print)"
+     },
+     "photo": {
+      "img": "cologne/oud-collection-mousuf-eau-de-parfum-20-ml-0295",
+      "status": "ready",
+      "large": false,
+      "src": "web:https://www.intenseoud.com/cdn/shop/files/ard-al-zaafaran-mousuf-eau-de-parfum-20ml-miniature-spray-bottle.png?v=1792869229&width=1024 (listing photo the owner picked, cut out)",
+      "web_src": "Google Drive folder 'One stop batch 4', link share MwzyRTVg5dZ0zfvK1 (a Google image result from www.intenseoud.com)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "cologne4-160296",
+   "order": 209,
+   "category": "cologne",
+   "glass": true,
+   "name": {
+    "v": "Oud Collection Ana Abiyedh Eau de Parfum, 20 ml",
+    "src": "listing photo w224 (Google Drive folder 'One stop batch 4', link share ZHE8wUVfeOHqOUXXn (a Google image result from www.intenseoud.com)): box and bottle: OUD COLLECTION / انا الأبيض ANA ABIYEDH / I AM WHITE / EAU DE PARFUM NATURAL SPRAY / e20ml. 0.65 FL.OZ.; rule 2026-12-03 (owner: all of the colognes in the updated batch 4 folder on the site at once; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box and bottle: OUD COLLECTION / انا الأبيض ANA ABIYEDH / I AM WHITE / EAU DE PARFUM NATURAL SPRAY / e20ml. 0.65 FL.OZ.",
+    "src": "listing photo w224"
+   },
+   "photos": [
+    "w224"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "20 ml, 0.65 fl oz",
+     "src": "listing photo w224 (print)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print on the bottle and box in the listing photo the owner picked; check it is the shop's bottle, size and kind; a 20 ml pocket spray with its box"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160296",
+     "key": "cologne4-160296",
+     "confirm": {
+      "v": "named from the print on the bottle and box in the listing photo the owner picked; check it is the shop's bottle, size and kind; a 20 ml pocket spray with its box",
+      "src": "rule 2026-12-03 (owner: all of the colognes in the updated batch 4 folder on the site at once; facts only from the print)"
+     },
+     "photo": {
+      "img": "cologne/oud-collection-ana-abiyedh-eau-de-parfum-20-ml-0296",
+      "status": "ready",
+      "large": false,
+      "src": "web:https://intensoud.myshopify.com/cdn/shop/files/ard-al-zaafaran-ana-abiyedh-edp-20ml-miniature-bottle.jpg (listing photo the owner picked, cut out)",
+      "web_src": "Google Drive folder 'One stop batch 4', link share ZHE8wUVfeOHqOUXXn (a Google image result from www.intenseoud.com)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "cologne4-160297",
+   "order": 210,
+   "category": "cologne",
+   "glass": true,
+   "name": {
+    "v": "Oud Collection Hayaati Eau de Parfum, 20 ml",
+    "src": "listing photo w225 (Google Drive folder 'One stop batch 4', link share ejU79b36WpkO5HCtc (a Google image result from www.intenseoud.com)): box and bottle: OUD COLLECTION / حياتي HAYAATI / EAU DE PARFUM VAPORISATEUR-NATURAL SPRAY / e20ml. 0.65 FL.OZ.; rule 2026-12-03 (owner: all of the colognes in the updated batch 4 folder on the site at once; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box and bottle: OUD COLLECTION / حياتي HAYAATI / EAU DE PARFUM VAPORISATEUR-NATURAL SPRAY / e20ml. 0.65 FL.OZ.",
+    "src": "listing photo w225"
+   },
+   "photos": [
+    "w225"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "20 ml, 0.65 fl oz",
+     "src": "listing photo w225 (print)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print on the bottle and box in the listing photo the owner picked; check it is the shop's bottle, size and kind; a 20 ml pocket spray with its box"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160297",
+     "key": "cologne4-160297",
+     "confirm": {
+      "v": "named from the print on the bottle and box in the listing photo the owner picked; check it is the shop's bottle, size and kind; a 20 ml pocket spray with its box",
+      "src": "rule 2026-12-03 (owner: all of the colognes in the updated batch 4 folder on the site at once; facts only from the print)"
+     },
+     "photo": {
+      "img": "cologne/oud-collection-hayaati-eau-de-parfum-20-ml-0297",
+      "status": "ready",
+      "large": false,
+      "src": "web:https://intensoud.myshopify.com/cdn/shop/files/ard-al-zaafaran-hayaati-eau-de-parfum-20ml-bottle.png (listing photo the owner picked, cut out)",
+      "web_src": "Google Drive folder 'One stop batch 4', link share ejU79b36WpkO5HCtc (a Google image result from www.intenseoud.com)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "cologne4-160298",
+   "order": 211,
+   "category": "cologne",
+   "glass": true,
+   "name": {
+    "v": "Oud Collection Bint Hooran Eau de Parfum, 20 ml",
+    "src": "listing photo w226 (Google Drive folder 'One stop batch 4', link share fRTJPp7Mckp3GpS7w (a Google image result from lamilas.com.au)): box and bottle: OUD COLLECTION / بنت حوران BINT HOORAN / EAU DE PARFUM NATURAL SPRAY / e20ml. 0.65 FL.OZ.; rule 2026-12-03 (owner: all of the colognes in the updated batch 4 folder on the site at once; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box and bottle: OUD COLLECTION / بنت حوران BINT HOORAN / EAU DE PARFUM NATURAL SPRAY / e20ml. 0.65 FL.OZ.",
+    "src": "listing photo w226"
+   },
+   "photos": [
+    "w226"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "20 ml, 0.65 fl oz",
+     "src": "listing photo w226 (print)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print on the bottle and box in the listing photo the owner picked; check it is the shop's bottle, size and kind; a 20 ml pocket spray with its box; not the 100 ml bottle OSS-160089"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160298",
+     "key": "cologne4-160298",
+     "confirm": {
+      "v": "named from the print on the bottle and box in the listing photo the owner picked; check it is the shop's bottle, size and kind; a 20 ml pocket spray with its box; not the 100 ml bottle OSS-160089",
+      "src": "rule 2026-12-03 (owner: all of the colognes in the updated batch 4 folder on the site at once; facts only from the print)"
+     },
+     "photo": {
+      "img": "cologne/oud-collection-bint-hooran-eau-de-parfum-20-ml-0298",
+      "status": "ready",
+      "large": false,
+      "src": "web:http://lamilas.com.au/cdn/shop/files/Bint-Hooran-Oud-Collection-Lattafa_-12784492.png?v=1750683883 (listing photo the owner picked, cut out)",
+      "web_src": "Google Drive folder 'One stop batch 4', link share fRTJPp7Mckp3GpS7w (a Google image result from lamilas.com.au)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "cologne4-160299",
+   "order": 212,
+   "category": "cologne",
+   "glass": true,
+   "name": {
+    "v": "Oud Collection Dirham Wardi Eau de Parfum, 20 ml",
+    "src": "listing photo w227 (Google Drive folder 'One stop batch 4', link share tm7SH5eIhnSeriaTH (a Google image result from www.intenseoud.com)): box and bottle: OUD COLLECTION / درهم وردي DIRHAM WARDI / EAU DE PARFUM NATURAL SPRAY / e20ml 0.65 FL.OZ.; rule 2026-12-03 (owner: all of the colognes in the updated batch 4 folder on the site at once; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "box and bottle: OUD COLLECTION / درهم وردي DIRHAM WARDI / EAU DE PARFUM NATURAL SPRAY / e20ml 0.65 FL.OZ.",
+    "src": "listing photo w227"
+   },
+   "photos": [
+    "w227"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "size": {
+     "v": "20 ml, 0.65 fl oz",
+     "src": "listing photo w227 (print)"
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: named from the print on the bottle and box in the listing photo the owner picked; check it is the shop's bottle, size and kind; a 20 ml pocket spray with its box"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-160299",
+     "key": "cologne4-160299",
+     "confirm": {
+      "v": "named from the print on the bottle and box in the listing photo the owner picked; check it is the shop's bottle, size and kind; a 20 ml pocket spray with its box",
+      "src": "rule 2026-12-03 (owner: all of the colognes in the updated batch 4 folder on the site at once; facts only from the print)"
+     },
+     "photo": {
+      "img": "cologne/oud-collection-dirham-wardi-eau-de-parfum-20-ml-0299",
+      "status": "ready",
+      "large": false,
+      "src": "web:https://www.intenseoud.com/cdn/shop/files/ard-al-zaafaran-dirham-wardi-eau-de-parfum-20ml-image-1.png?v=1792871323&width=1024 (listing photo the owner picked, cut out)",
+      "web_src": "Google Drive folder 'One stop batch 4', link share tm7SH5eIhnSeriaTH (a Google image result from www.intenseoud.com)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
   }
  ],
  "retired": {},

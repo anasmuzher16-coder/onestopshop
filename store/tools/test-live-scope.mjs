@@ -41,6 +41,25 @@ const tbd = sql("SELECT p.sku FROM products p JOIN categories c ON c.id = p.cate
 const shownTbd = tbd.filter(s => P.some(p => p.sku === s));
 if (PRICED) { ok(shownTbd.length === 0, "priced scope: no unpriced row reaches the module"); const s = tbd[0]; if (s) { const c = await status("/p/" + s); ok(c === 404 || c === 301, `priced scope: unpriced /p/${s} gave ${c}, wanted 404`); } }
 else if (shownTbd[0]) ok(await status("/p/" + shownTbd[0]) === 200, "preview: an unpriced item's page still opens");
+// a duplicate merged into another listing (catalog/live/dupes-2026-12-04.sql): never in either module; its old address goes to the
+// keeper only where the keeper is shown (the preview), and is a plain 404 on production while the keeper is not live there
+{ const gone = ["OSS-160065", "OSS-160062", "OSS-160083"], S = PRICED ? "priced" : "full";
+  ok(!P.some(p => gone.includes(p.sku)), `${S} scope: no merged duplicate reaches the module`);
+  if (!PRICED) ok(P.some(p => p.sku === "OSS-160022"), "preview: OSS-160022 (a question for the owner, not merged) is still shown");
+  const loc = async p => { const r = await fetch(B + p, { redirect: "manual" }); await r.arrayBuffer(); return [r.status, r.headers.get("location") || "", r.headers.get("cache-control") || ""]; };
+  // a keeper that is not shown on this site: a plain 404, never a redirect to a page that is not there
+  const kShown = P.some(p => p.sku === "OSS-160061"), [c] = await loc("/p/OSS-160062");
+  ok(kShown ? c === 302 : c === 404, `${S} scope: merged /p/OSS-160062 gave ${c} (keeper ${kShown ? "shown: wanted 302" : "not shown: wanted 404"})`);
+  if (!PRICED) ok(kShown, "preview: the keeper OSS-160061 is shown");
+  // a keeper that is shown on this site (priced and photo-approved, as OSS-160060 is on the real database): a 302 to its page
+  await write("UPDATE products SET price_cents = 2999, photo_ok = 1 WHERE sku = 'OSS-160060'; INSERT INTO audit_log (actor, action, target) VALUES ('test', 'price', 'OSS-160060')");
+  const [c2, to2, cc2] = await loc("/p/OSS-160065");
+  ok(c2 === 302 && to2.endsWith("/p/OSS-160060"), `${S} scope: merged /p/OSS-160065 goes to its shown keeper: ${c2} ${to2}`);
+  ok(cc2 === "no-store", `${S} scope: the merged redirect is never cached: ${cc2}`);
+  // and back to a plain 404 on production the moment that keeper leaves it (the redirect is never cached)
+  await write("UPDATE products SET photo_ok = 0 WHERE sku = 'OSS-160060'; INSERT INTO audit_log (actor, action, target) VALUES ('test', 'photo', 'OSS-160060')");
+  const [c3] = await loc("/p/OSS-160065");
+  ok(PRICED ? c3 === 404 : c3 === 302, `${S} scope: with its keeper off production, merged /p/OSS-160065 gave ${c3}`); }
 
 // a listing the shop renamed "Remove" (OSS-100187, OSS-140041 on the real database): gone from production, still on the preview
 const sale = P.find(p => p.state === "sale" && p.stock > 2 && !p.family);

@@ -2365,7 +2365,8 @@ class TestBatch4Colognes(Base):
     def test_live_file_matches_and_touches_only_its_rows(self):
         import live_batch4_colognes as L
         text = (C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8")
-        self.assertEqual(text, L.sql())
+        keep = lambda t: [l for l in t.splitlines() if not l.startswith("-- master sha256")]   # the master grew (LATE, 2026-12-04): the run file stays as run
+        self.assertEqual(keep(text), keep(L.sql()))
         body = chr(10).join(l for l in text.splitlines() if not l.startswith("--"))
         self.assertNotIn("DELETE", body)
         self.assertNotIn("availability = 'dropped' WHERE", body)   # no whole-supplier sweep
@@ -2390,6 +2391,74 @@ class TestBatch4Colognes(Base):
         self.assertEqual(snap, {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, updated_at FROM products")})
 
 
+class TestBatch4Colognes2(Base):
+    """Five more colognes the owner added to "One stop batch 4" at 2026-12-03 22:16-22:20 UTC, after batch4-colognes-2026-12-03.sql
+    was made (src_shop_cologne4.LATE, pinned OSS-160295..160299, supplier shop-home): 20 ml OUD COLLECTION pocket sprays, each its
+    own card in Cologne on the listing photo the owner picked, Price TBD, not counted, Needs info, ground only once it can ship.
+    batch4-colognes2-2026-12-04.sql adds only those rows, after batch 6's file, and is safe twice."""
+    LIVE = "batch4-colognes2-2026-12-04.sql"
+
+    def test_skus_pinned_after_the_first_list_and_names_from_the_print(self):
+        import src_shop_cologne4 as K4
+        skus = [it[0] for it in K4.LATE]
+        self.assertEqual(skus, [f"OSS-16{n:04d}" for n in range(295, 300)])
+        self.assertEqual(K4.ITEMS[-1][0], "OSS-160294")
+        self.assertFalse({it[4] for it in K4.LATE} & {it[4] for it in K4.ITEMS})
+        for s in skus:
+            self.assertTrue(self.reg["skus"][s].get("pinned"))
+            self.assertEqual(self.reg["skus"][s]["supplier"], "shop-home")
+        for it in K4.LATE:
+            self.assertTrue(it[1].startswith("Oud Collection ") and it[1].endswith(" Eau de Parfum, 20 ml"), it[1])
+            self.assertIn("OUD COLLECTION", it[3]); self.assertIn("20ml", it[3])
+            self.assertEqual((it[2], it[7]), (None, {"size": "20 ml, 0.65 fl oz"}))
+
+    def test_rows_are_tbd_cologne_on_own_photo(self):
+        from PIL import Image
+        import live_batch4_colognes2 as L
+        m = C.load_master("shop-home")
+        C.validate_master(m, self.reg)
+        rows = [r for r in K.desired_rows("shop-home", m) if r["sku"] in set(L.SKUS)]
+        self.assertEqual(len(rows), 5)
+        for r in rows:
+            s, f = r["shop"], json.loads(r["sup"]["facts_known"])
+            self.assertEqual((s["category_id"], s["price_cents"], s["stock"], s["active"], s["listed"], s["availability"], s["ship_class"], s["glass"]),
+                             ("cologne", 0, 0, 0, 1, "in_store_uncounted", "ground_only", 1))
+            self.assertEqual((f["photo"], f["weight_g"]), ("own", None))
+            self.assertTrue(f["needs_confirm"] and f["confirm_why"])
+            for suf, size in (("", (720, 900)), ("-m", (540, 675)), ("-s", (360, 450))):
+                with Image.open(C.STORE / "public" / "img" / "pc" / (r["sup"]["img"] + suf + ".webp")) as im:
+                    self.assertEqual((im.size, im.mode, im.getpixel((0, 0))[3]), (size, "RGBA", 0))
+
+    def test_live_file_matches_and_touches_only_its_rows(self):
+        import live_batch4_colognes2 as L
+        text = (C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8")
+        keep = lambda t: [l for l in t.splitlines() if not l.startswith("-- master sha256")]
+        self.assertEqual(keep(text), keep(L.sql()))
+        body = chr(10).join(l for l in text.splitlines() if not l.startswith("--"))
+        self.assertNotIn("DELETE", body)
+        self.assertNotIn("availability = 'dropped' WHERE", body)
+        self.assertNotIn("catalog_imports", body)
+        self.assertNotIn("photo_ok", body)
+        self.assertNotRegex(body, r"\bprice_cents\s*=|\bstock\s*=")
+        self.assertEqual(set(re.findall(r"'(OSS-\d{4,})'", body)), set(L.SKUS))
+        seeds = (C.STORE / "tools" / "seed-files.mjs").read_text(encoding="utf-8")
+        self.assertGreater(seeds.index(self.LIVE), seeds.index("batch6-2026-12-03.sql"))
+
+    def test_adds_its_rows_and_a_second_run_changes_nothing(self):
+        self.con.executescript("INSERT OR IGNORE INTO categories (id, name, tone, sort, active) VALUES ('cologne', 'Cologne', 'amber', 8, 1);")
+        self.con.executescript(K.seed_sql("charcoal-foil", C.load_master("charcoal-foil")))
+        before = {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, category_id FROM products")}
+        text = (C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8")
+        self.con.executescript(text)
+        after = {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, category_id FROM products")}
+        import live_batch4_colognes2 as L
+        self.assertEqual({s for s in after if before.get(s) != after[s]}, set(L.SKUS))
+        self.assertTrue(all(after[s] == (1, 0, 0, "cologne") for s in L.SKUS))
+        snap = {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, updated_at FROM products")}
+        self.con.executescript(text)
+        self.assertEqual(snap, {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, updated_at FROM products")})
+
+
 class TestBatch5(Base):
     """The owner's Drive folder "One stop batch 5" (2026-12-03): 80 home pieces (src_shop_home5.ITEMS, pinned OSS-170001..170080),
     each its own card in Misc on its own photo, Price TBD, not counted, Needs info, no colour data or colour word; every one of the
@@ -2405,7 +2474,7 @@ class TestBatch5(Base):
         self.assertFalse(set(used) & (set(H.LISTED) | set(H.HELD) | set(H.NOT_PRODUCT)))
         self.assertTrue(all(it[5] in it[4] for it in H.ITEMS))
         skus = [it[0] for it in H.ITEMS]
-        self.assertEqual(skus, [f"OSS-17{n:04d}" for n in range(1, 82)])   # 170081: the sword, listed on the owner's word (batch5b)
+        self.assertEqual(skus, [f"OSS-17{n:04d}" for n in range(1, 83)])   # 170081: the sword (batch5b); 170082: the lattice box (batch5c)
         self.assertEqual(set(H.NOT_PRODUCT), {"IMG_4803"})   # the forks photographed by accident: never listed (owner 2026-12-03)
         self.assertEqual(H.HELD, {})
         for s in skus:
@@ -2424,9 +2493,9 @@ class TestBatch5(Base):
         m = C.load_master("shop-home5")
         C.validate_master(m, self.reg)
         rows = K.desired_rows("shop-home5", m)
-        self.assertEqual(len(rows), 81)
+        self.assertEqual(len(rows), 82)   # 170082: the lattice box (batch5c, owner 2026-12-04)
         sorts = {r["shop"]["sort"] for r in rows}
-        self.assertEqual(len(sorts), 81)
+        self.assertEqual(len(sorts), 82)
         b4 = {r["shop"]["sort"] for r in K.desired_rows("shop-home", C.load_master("shop-home"))}
         self.assertGreater(min(sorts), max(b4))   # after batch 4, never between its rows
         for r in rows:
@@ -2660,6 +2729,90 @@ class TestPhotosW1(unittest.TestCase):
         img, fk, _, _ = self.row(db, "OSS-140024")
         self.assertEqual((img, fk), ("", dict(self.FK24, photo="none")))
         self.assertEqual(db.execute("SELECT COUNT(*) FROM audit_log WHERE action = 'photos-w1-2026-12-03 rollback'").fetchone()[0], 2)
+
+
+class TestBatch6(Base):
+    """The owner's Drive folder "One stop Batch 6" (2026-12-03): 44 bowls in Bowls and 13 colognes in Cologne (src_shop_batch6.ITEMS,
+    pinned OSS-180001..180057, block OSS-18NNNN; 180056-57 from the owner's answers of 2026-12-04), each its own card on its own photo, Price TBD, not counted, Needs info, no colour
+    word; every one of the folder's 66 files is a product's photo, a bowl already listed or a display box the shop does not sell. Each bowl has
+    its sub-shelf in shelf-map.json. batch6-2026-12-03.sql adds only those rows, after the earlier files, and is safe twice."""
+    LIVE = "batch6-2026-12-03.sql"
+
+    def test_every_file_accounted_for_and_skus_pinned(self):
+        import src_shop_batch6 as S
+        used = [p for it in S.ITEMS for p in it[6]]
+        self.assertEqual(len(used), len(set(used)))
+        self.assertEqual(len(used) + len(S.LISTED) + len(S.HELD) + len(S.NOT_SOLD), 66)
+        self.assertFalse(set(used) & (set(S.LISTED) | set(S.HELD) | set(S.NOT_SOLD)))
+        self.assertEqual((S.LISTED, S.HELD, sorted(S.NOT_SOLD)), ({"IMG_1302": "OSS-130034"}, {}, ["File_001"]))   # owner 2026-12-04
+        self.assertTrue(all(it[7] in it[6] for it in S.ITEMS))
+        skus = [it[0] for it in S.ITEMS]
+        self.assertEqual(skus, [f"OSS-18{n:04d}" for n in range(1, 58)])
+        self.assertEqual([it[2] for it in S.ITEMS].count("bowls"), 44)
+        for s in skus:
+            self.assertTrue(self.reg["skus"][s].get("pinned"))
+            self.assertEqual(self.reg["skus"][s]["supplier"], "shop-batch6")
+        colour = re.compile(r"\b(gold(en)?|silver|black|white|red|blue|green|brown|gr[ae]y|copper|bronze|cream|pink|purple|navy|beige|ivory|yellow|orange|amber|olive|teal)\b", re.I)
+        self.assertEqual([it[1] for it in S.ITEMS if colour.search(it[1])], [])
+        for it in S.ITEMS:   # no age or ID wording, no health claims, no weights in a name
+            self.assertNotRegex(it[1].lower(), r"\b(age|id|19\+|adult|health|healthy|\d+\s?(g|kg|lb|oz))\b")
+        shelves = json.loads((C.STORE / "src" / "shelf-map.json").read_text(encoding="utf-8"))
+        for it in S.ITEMS:
+            self.assertEqual(shelves.get(it[0]), ["bowls", "bowls", it[3]] if it[2] == "bowls" else None, it[0])
+
+    def test_rows_are_tbd_on_own_photo_without_colour(self):
+        from PIL import Image
+        m = C.load_master("shop-batch6")
+        C.validate_master(m, self.reg)
+        rows = K.desired_rows("shop-batch6", m)
+        self.assertEqual(len(rows), 57)
+        self.assertEqual(len({r["shop"]["sort"] for r in rows}), 57)
+        for r in rows:
+            s, f = r["shop"], json.loads(r["sup"]["facts_known"])
+            self.assertIn(s["category_id"], ("bowls", "cologne"))
+            self.assertEqual((s["price_cents"], s["stock"], s["active"], s["listed"], s["availability"]), (0, 0, 0, 1, "in_store_uncounted"))
+            self.assertEqual((r["sup"]["supplier_id"], r["sup"]["variant_label"], r["sup"]["swatch_hex"], r["sup"]["img_lw"]), ("shop-batch6", "", None, None))
+            self.assertTrue(r["sup"]["family"].startswith("b6-"))
+            self.assertEqual((f["photo"], f["weight_g"]), ("own", None))
+            self.assertTrue(f["needs_confirm"] and f["confirm_why"])
+            for suf, size in (("", (720, 900)), ("-m", (540, 675)), ("-s", (360, 450))):
+                with Image.open(C.STORE / "public" / "img" / "pc" / (r["sup"]["img"] + suf + ".webp")) as im:
+                    self.assertEqual((im.size, im.mode, im.getpixel((0, 0))[3]), (size, "RGBA", 0))
+
+    def test_live_file_matches_and_touches_only_its_rows(self):
+        import live_batch6 as L
+        text = (C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8")
+        keep = lambda t: [l for l in t.splitlines() if not l.startswith("-- master sha256")]
+        self.assertEqual(keep(text), keep(L.sql()))
+        body = chr(10).join(l for l in text.splitlines() if not l.startswith("--"))
+        self.assertNotIn("DELETE", body)
+        self.assertNotIn("availability = 'dropped' WHERE", body)   # no whole-supplier sweep
+        self.assertNotIn("catalog_imports", body)
+        self.assertNotIn("photo_ok", body)
+        self.assertNotRegex(body, r"\bprice_cents\s*=|\bstock\s*=")   # never a price or a stock count
+        self.assertEqual(set(re.findall(r"'(OSS-\d{4,})'", body)), set(L.SKUS))   # the rows it writes: SKU literals
+        import src_shop_batch6 as S   # any other SKU only inside a note ("same shape as OSS-130034"), never a row it writes
+        notes = set(re.findall(r"OSS-\d{4,}", " ".join(it[10] for it in S.ITEMS)))
+        self.assertEqual(set(re.findall(r"OSS-\d{4,}", body)) - set(L.SKUS), notes - set(L.SKUS))
+        seeds = (C.STORE / "tools" / "seed-files.mjs").read_text(encoding="utf-8")
+        self.assertGreater(seeds.index(self.LIVE), seeds.index("photo-pending-bs-2026-12-04.sql"))
+
+    def test_adds_its_rows_and_a_second_run_changes_nothing(self):
+        self.con.executescript("INSERT OR IGNORE INTO categories (id, name, tone, sort, active) VALUES ('bowls', 'Bowls', 'bone', 5, 1);"
+                               "INSERT OR IGNORE INTO categories (id, name, tone, sort, active) VALUES ('cologne', 'Cologne', 'bone', 11, 1);")
+        self.con.executescript(K.seed_sql("charcoal-foil", C.load_master("charcoal-foil")))
+        before = {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, category_id FROM products")}
+        text = (C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8")
+        self.con.executescript(text)
+        after = {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, category_id FROM products")}
+        import live_batch6 as L
+        import src_shop_batch6 as S
+        self.assertEqual({s for s in after if before.get(s) != after[s]}, set(L.SKUS))
+        cat = {it[0]: it[2] for it in S.ITEMS}
+        self.assertTrue(all(after[s] == (1, 0, 0, cat[s]) for s in L.SKUS))   # on view, never a price
+        snap = {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, updated_at FROM products")}
+        self.con.executescript(text)
+        self.assertEqual(snap, {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, updated_at FROM products")})
 
 
 if __name__ == "__main__":

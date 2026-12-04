@@ -44,6 +44,8 @@ SUPPLIER_META = {
     "shop-home": {"id": "shop-home", "name": "The shop's kitchen and serving pieces", "sku_block": "OSS-16NNNN", "credit": "No supplier credit needed."},
     # The shop's home pieces ("One stop batch 5", 2026-12-03): mirrors, clocks, glassware, cutlery, wall art; in Misc, Price TBD.
     "shop-home5": {"id": "shop-home5", "name": "The shop's home pieces (batch 5)", "sku_block": "OSS-17NNNN", "credit": "No supplier credit needed."},
+    # The shop's bowls and colognes ("One stop Batch 6", 2026-12-03): bowls in Bowls, 35 ml pen sprays in Cologne, Price TBD.
+    "shop-batch6": {"id": "shop-batch6", "name": "The shop's bowls and colognes (batch 6)", "sku_block": "OSS-18NNNN", "credit": "No supplier credit needed."},
 }
 SHISHA_SECTION = "INSERT OR IGNORE INTO categories (id, name, tone, sort, active) VALUES ('shisha', 'Shisha', 'emerald', 8, 0)"
 # Charcoal, its own section after Heat (shop request, 2026-11-24): the sections from place 4 on move down one, once.
@@ -315,6 +317,41 @@ def build_shop_home5(reg, day):
     return m, retired
 
 
+def build_shop_batch6(reg, day):
+    """The owner's folder "One stop Batch 6": the shop's bowls (Bowls) and 35 ml pen sprays (Cologne), and colognes on listing
+    photos the owner picked; one family and one item per product, each on its own photo (every colour its own listing).
+    Every photo must be published already."""
+    import src_shop_batch6 as S6
+    fams = S6.families()
+    live = set()
+    pc = C.STORE / "public" / "img" / "pc"
+    for f in fams:
+        f["variants"] = []
+        for v in f.pop("variants_src"):
+            live.add(v["key"])
+            img = v.pop("img")
+            have = bool(img) and (pc / (img + ".webp")).exists()
+            f["variants"].append({"sku": C.sku_for(reg, "shop-batch6", v["key"], day, pinned=v.get("sku_pin")), "key": v["key"], "confirm": v["confirm"],
+                                  "photo": {"img": img if have else None, "status": "ready" if have else "none",
+                                            "large": have and (pc / (img + "-l.webp")).exists(),
+                                            "src": v["photo_src"] if have else None,
+                                            **({"web_src": v["web_src"]} if have and v.get("web_src") else {})},
+                                  "shop": C.blank_shop()})
+    retired = C.retire_missing(reg, "shop-batch6", live, day, "not in the shop's photos any more")
+    m = {"schema": C.SCHEMA_ID, "supplier": SUPPLIER_META["shop-batch6"],
+         "sources": [{"id": S6.SRC_ID, "kind": "shop photos and listing photos the owner picked", "file": S6.FILE,
+                      "sha256": C.sha256_text(json.dumps(S6.ITEMS, ensure_ascii=False)), "products": len(live),
+                      "edition": S6.EDITION, "received": S6.RECEIVED}],
+         "rulings": ["owner 2026-12-03: list every product in 'One stop Batch 6' on the preview; prices come from the shop later",
+                     "facts only from the print or stamp on the product or its box, letter for letter (Arabic-only print transliterated and flagged); a name with no print describes the photo and is flagged to confirm",
+                     "every colour is its own listing (owner 2026-11-30): no colour field, chip or colour word",
+                     "a bowl already on the site is not added again; second views of one product are not new items",
+                     "in the shop, Price TBD, stock not counted, weight unknown (pickup or local delivery once priced); bowls in Bowls, pen sprays in Cologne"],
+         "families": fams,
+         "retired": {s: reg["skus"][s] for s in sorted(reg["skus"]) if reg["skus"][s]["supplier"] == "shop-batch6" and reg["skus"][s]["status"] == "retired"}}
+    return m, retired
+
+
 def build_hookahs(reg, day):
     """The shop's hookahs: one family per hookah model, one variant per colour photographed. The photo is the shop's
     original, framed by photos_shop_hookahs.py, with status 'replace' ("Photo to be replaced") until a cleaned photo goes in."""
@@ -409,6 +446,14 @@ def build(args):
     C.validate_master(m, reg)
     summary["shop-home5"] = {"families": len(m["families"]), "variants": sum(len(f["variants"]) for f in m["families"]),
                              "newly_retired": retired, "written": C.write_json(C.master_path("shop-home5"), m)}
+    # The shop's batch 6 bowls and colognes (no outside source: always built)
+    old = C.load_master("shop-batch6")
+    m, retired = build_shop_batch6(reg, day)
+    C.carry_shop(old, m)
+    C.carry_truth(old, m)   # the shop photo wins (owner 2026-11-28)
+    C.validate_master(m, reg)
+    summary["shop-batch6"] = {"families": len(m["families"]), "variants": sum(len(f["variants"]) for f in m["families"]),
+                              "newly_retired": retired, "written": C.write_json(C.master_path("shop-batch6"), m)}
     # The shop's hoses (no outside source: always built)
     old = C.load_master("shop-hoses")
     m, retired = build_hoses(reg, day)
@@ -755,6 +800,28 @@ def desired_rows(supplier: str, m):
                         "ship_class": "ground_only" if cologne else "standard", "note": "", "stock": shop["stock"]["v"] or 0, "low_stock_at": 1,
                         "active": 1 if (shop["active"]["v"] and shop["price_cents"]["v"]) else 0,
                         "sort": (6000 if supplier == "shop-home" else 6500) + int(v["sku"][-4:]), "availability": "in_store_uncounted", "listed": 1}
+        elif supplier == "shop-batch6":
+            # "One stop Batch 6" (2026-12-03): a bowl goes in Bowls like the shop's own bowls (small box, standard), a pen spray
+            # or bottle in Cologne like batch 4's colognes (small box, ground only once it can ship). Price TBD, in the shop,
+            # stock not counted, weight unknown (1 g placeholder + facts.weight_g = null). Every colour its own listing: no
+            # colour label, no chip. needs_confirm and its reason are for the back office only.
+            st = v["photo"]["status"]
+            facts = {k: c["v"] for k, c in f["facts"].items() if c["v"] is not None or k == "weight_g"}
+            facts.update({"stamp": "shelf", "photo": "own" if st in USABLE_PHOTO and v["photo"]["img"] else "none"})
+            if facts["photo"] == "own" and v["photo"].get("web_src"):
+                facts["photo_src"] = v["photo"]["web_src"]   # the web page the listing photo came from (back office only)
+            if v["confirm"]["v"]:
+                facts.update({"needs_confirm": True, "confirm_why": v["confirm"]["v"]})
+            cologne = f.get("category") == "cologne"
+            sup = {"supplier_id": supplier, "supplier_ref": f["supplier_ref"]["v"], "supplier_price_cents": None,
+                   "family": f["family_id"], "variant_label": "", "swatch_hex": None,
+                   "img": v["photo"]["img"] or "", "img_lw": 1440 if v["photo"].get("large") else None, "height_cm": None,
+                   "facts_known": json.dumps(facts, sort_keys=True, ensure_ascii=False)}
+            shopcols = {"name": shop["display_name"]["v"] or f["name"]["v"], "category_id": "cologne" if cologne else "bowls",
+                        "price_cents": shop["price_cents"]["v"] or 0, "weight_g": 1, "box_id": "XS", "glass": 1 if f.get("glass") else 0,
+                        "ship_class": "ground_only" if cologne else "standard", "note": "", "stock": shop["stock"]["v"] or 0, "low_stock_at": 1,
+                        "active": 1 if (shop["active"]["v"] and shop["price_cents"]["v"]) else 0,
+                        "sort": (6800 if cologne else 4300) + int(v["sku"][-4:]), "availability": "in_store_uncounted", "listed": 1}
         elif supplier == "shop-hookahs":
             # one family per hookah model, a colour per photo (one card, colour chips, like the bowls; the blue Ace Rose joins the
             # Ace Rose family). In the shop, Price TBD, stock not counted, weight unknown (1 g placeholder + facts.weight_g = null:

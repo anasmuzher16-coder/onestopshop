@@ -130,6 +130,22 @@ export const SEED_FILES = [
   "catalog/live/photo-ok-c1-2026-12-03.sql",     // run twice: proves it is safe twice
   "catalog/live/photo-ok-w5-2026-12-03.sql",     // photo wave W5: OSS-170027 footed glass mug on its new cut-out (sticker and box flecks removed); photo_ok = 1
   "catalog/live/photo-ok-w5-2026-12-03.sql",     // run twice: proves it is safe twice
+  "catalog/live/photo-ok-o1-2026-12-03.sql",     // photo wave O1: 28 older priced items whose photo passed review (2 new photo files); photo_ok = 1
+  "catalog/live/photo-ok-o1-2026-12-03.sql",     // run twice: proves it is safe twice
+  "catalog/live/photo-ok-c2-2026-12-03.sql",     // cologne photo wave C2: 46 batch 4 colognes on a clean re-cut of their listing photo (new photo files); photo_ok = 1
+  "catalog/live/photo-ok-c2-2026-12-03.sql",     // run twice: proves it is safe twice
+  "catalog/live/photo-pending-bs-2026-12-04.sql", // owner rule 2026-12-04, brand hang tags come off: OSS-160256 back to pending
+  "catalog/live/photo-pending-bs-2026-12-04.sql", // run twice: proves it is safe twice
+  "catalog/live/dupes-2026-12-04.sql",           // three duplicate listings (batch 4, unpriced, renamed REMOVE by the shop) retired and merged into the listing they duplicate; old addresses redirect while the keeper shows; never price or stock
+  "catalog/live/dupes-2026-12-04.sql",           // run twice: proves it is safe twice
+  "catalog/live/batch6-2026-12-03.sql",          // the owner's Drive folder "One stop Batch 6": 44 bowls (Bowls) and 13 colognes (Cologne), OSS-180001..180057, Price TBD; new rows only
+  "catalog/live/batch6-2026-12-03.sql",          // run twice: proves it is safe twice
+  "catalog/live/batch4-colognes2-2026-12-04.sql", // five more batch 4 colognes (link shares added 2026-12-03 22:16-22:20 UTC): 20 ml OUD COLLECTION pocket sprays, OSS-160295..160299, Price TBD; new rows only
+  "catalog/live/batch4-colognes2-2026-12-04.sql", // run twice: proves it is safe twice
+  "catalog/live/batch5c-2026-12-04.sql",          // the third filigree box of batch 5 (owner 2026-12-04: three boxes, not angles of one): OSS-170082, Price TBD, off; new row only
+  "catalog/live/batch5c-2026-12-04.sql",          // run twice: proves it is safe twice
+  "catalog/live/gallery-2026-12-04.sql",          // gallery wave 1: the shop's extra angles as img_more on live items (Gemini edit B, reviewed); img_more only, guarded on sku+img+empty img_more
+  "catalog/live/gallery-2026-12-04.sql",          // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 

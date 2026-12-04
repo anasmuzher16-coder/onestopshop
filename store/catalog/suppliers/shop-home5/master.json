@@ -6414,9 +6414,7 @@
     "IMG_4848",
     "IMG_4849",
     "IMG_4850",
-    "IMG_4851",
-    "IMG_4852",
-    "IMG_4853"
+    "IMG_4851"
    ],
    "facts": {
     "brand": {
@@ -6613,6 +6611,83 @@
       "status": "ready",
       "large": false,
       "src": "photo:IMG_4868 (the shop's own photo from 'One stop batch 5', cut out)"
+     },
+     "shop": {
+      "price_cents": {
+       "v": null,
+       "src": null
+      },
+      "display_name": {
+       "v": null,
+       "src": null
+      },
+      "stock": {
+       "v": null,
+       "src": null
+      },
+      "active": {
+       "v": false,
+       "src": "rule: off until the shop's own price is set"
+      },
+      "colour_confirmed": {
+       "v": null,
+       "src": null
+      },
+      "in_stock_here": {
+       "v": null,
+       "src": null
+      },
+      "note": {
+       "v": null,
+       "src": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "family_id": "home5-170082",
+   "order": 81,
+   "category": "misc",
+   "glass": false,
+   "name": {
+    "v": "Filigree Box with Star Lattice Sides, lined",
+    "src": "photo:IMG_4853 (no print; star-lattice sides, velvet lining); rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+   },
+   "supplier_ref": {
+    "v": "no print; star-lattice sides, velvet lining",
+    "src": "photo:IMG_4853"
+   },
+   "photos": [
+    "IMG_4853",
+    "IMG_4852"
+   ],
+   "facts": {
+    "brand": {
+     "v": null,
+     "src": null
+    },
+    "weight_g": {
+     "v": null,
+     "src": null
+    }
+   },
+   "flags": [
+    "NEEDS SHOP: no name is printed: the name only describes what the shop's photo shows; check the name; one of three boxes photographed together with OSS-170079 (owner 2026-12-04: three different boxes, not angles of one); this one has star-lattice sides and no jewels; the top of its lid is not photographed; no tape shot, so no size"
+   ],
+   "variants": [
+    {
+     "sku": "OSS-170082",
+     "key": "home5-170082",
+     "confirm": {
+      "v": "no name is printed: the name only describes what the shop's photo shows; check the name; one of three boxes photographed together with OSS-170079 (owner 2026-12-04: three different boxes, not angles of one); this one has star-lattice sides and no jewels; the top of its lid is not photographed; no tape shot, so no size",
+      "src": "rule 2026-12-03 (owner: every product in 'One stop batch 5' on the site with its photo; facts only from the print)"
+     },
+     "photo": {
+      "img": "home5/filigree-box-with-star-lattice-sides-lined-0082",
+      "status": "ready",
+      "large": false,
+      "src": "photo:IMG_4853 (the shop's own photo from 'One stop batch 5', cut out)"
      },
      "shop": {
       "price_cents": {
