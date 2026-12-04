@@ -985,6 +985,13 @@ function pickColour(btn, focus) {
 // PHOTO_GUARD: product photos get no right-click menu and cannot be dragged off the page (owner, 2026-11-28). Only these pictures;
 // text and links elsewhere keep the browser's menu. Trade-off taken: a photo inside a link (cards, hero pieces, tiles) loses the
 // link's own menu ("open in new tab") on right-click and long-press too, since a menu there would also offer "Save image". The same pictures carry -webkit-touch-callout:none (styles.css).
+// PHOTOS NEVER POP (2026-12-04, the owner's recording: tiles showed their bare colour, then the photo snapped in). A card photo that is not
+// in yet waits unseen on its own jewel tile and comes up over 280 ms once it has loaded and decoded. One that is already in shows at once.
+// An image that fails is shown as the browser has it, so nothing is ever left hidden.
+const landShot = img => { if (img.complete) return; img.classList.add("shot--wait"); const done = () => { (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => img.classList.remove("shot--wait")); };
+  img.addEventListener("load", done, { once: true }); img.addEventListener("error", () => img.classList.remove("shot--wait"), { once: true }); };
+new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) (n.matches?.(".tile img.shot") ? [n] : n.querySelectorAll?.(".tile img.shot") || []).forEach(landShot); }).observe(document.getElementById("main"), { childList: true, subtree: true });
+document.querySelectorAll("#main .tile img.shot").forEach(landShot);
 const PHOTO_GUARD = "img.shot, .gal__t img, .lu__img, .zoom__img";
 for (const t of ["contextmenu", "dragstart"]) document.addEventListener(t, e => { if (e.target.closest?.(PHOTO_GUARD)) e.preventDefault(); });
 // Arrow keys move through the colours like any radio group; Home and End jump to the ends.
