@@ -7,7 +7,7 @@
 -- Exactly the lines `catalog.py seed --supplier shop-batch6` writes for these SKUs (store/tools/catalog/live_batch6.py;
 -- test_catalog.py TestBatch6 checks they still match); no whole-supplier sweep, no import row, no other row touched.
 -- Never writes price_cents or stock. Safe to run twice (INSERT OR IGNORE; the UPDATE changes a row only where a supplier column
--- differs). Run after every earlier file (after photo-pending-bs-2026-12-04.sql). Needs store/public/img/pc/bowl6/*.webp,
+-- differs). Run after every earlier file (after dupes-2026-12-04.sql). Needs store/public/img/pc/bowl6/*.webp,
 -- store/public/img/pc/cologne/*-18NNNN photos, store/src/img-versions.json and store/src/shelf-map.json deployed with the same commit.
 -- Rollback (name: batch6-rollback). First check nothing has been sold or priced:
 --   SELECT COUNT(*) FROM order_items WHERE sku BETWEEN 'OSS-180001' AND 'OSS-180057';

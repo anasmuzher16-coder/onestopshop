@@ -136,6 +136,8 @@ export const SEED_FILES = [
   "catalog/live/photo-ok-c2-2026-12-03.sql",     // run twice: proves it is safe twice
   "catalog/live/photo-pending-bs-2026-12-04.sql", // owner rule 2026-12-04, brand hang tags come off: OSS-160256 back to pending
   "catalog/live/photo-pending-bs-2026-12-04.sql", // run twice: proves it is safe twice
+  "catalog/live/dupes-2026-12-04.sql",           // three duplicate listings (batch 4, unpriced, renamed REMOVE by the shop) retired and merged into the listing they duplicate; old addresses redirect while the keeper shows; never price or stock
+  "catalog/live/dupes-2026-12-04.sql",           // run twice: proves it is safe twice
   "catalog/live/batch6-2026-12-03.sql",          // the owner's Drive folder "One stop Batch 6": 44 bowls (Bowls) and 13 colognes (Cologne), OSS-180001..180057, Price TBD; new rows only
   "catalog/live/batch6-2026-12-03.sql",          // run twice: proves it is safe twice
   "catalog/live/batch4-colognes2-2026-12-04.sql", // five more batch 4 colognes (link shares added 2026-12-03 22:16-22:20 UTC): 20 ml OUD COLLECTION pocket sprays, OSS-160295..160299, Price TBD; new rows only
