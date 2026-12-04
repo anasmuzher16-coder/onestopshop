@@ -1,7 +1,8 @@
 // One Stop Shop store Worker. Answers the page routes (each with its own title, description and a real 404),
 // serves the catalogue from the database, and passes every other request to the static files.
-import { shopCatalog, dropCatalog, catalogModule, counterRow, counterPayRow, setShishaCard, setCardOn, pickupOnly, shipsNow, sellable, weightUnknown, groupedFamily, CHARCOAL, isCharcoalRow, PUBLIC_PHOTO } from "./catalog.js";
+import { shopCatalog, dropCatalog, catalogModule, catalogScope, counterRow, counterPayRow, setShishaCard, setCardOn, pickupOnly, shipsNow, sellable, weightUnknown, groupedFamily, CHARCOAL, isCharcoalRow, PUBLIC_PHOTO } from "./catalog.js";
 import { setPickupOnly } from "../public/band.js";
+import { SHELF_OF, MOVED_SHELVES } from "../public/shelves.js";
 import { seoFor, liveHere, robots, sitemap, view, SSR_STYLE, originProblem, setReady } from "./seo.js";
 import { heroPicks } from "../public/picks.js";
 import { admin, photo, signedIn, shopDevice, openEdit } from "./admin.js";
@@ -69,13 +70,13 @@ async function retiredTo(env, path) {
   const m = path.match(/^\/p\/(OSS-\d{4,6})\/?$/); if (!m) return null;
   if (isSample(m[1])) {   // the retired samples (src/samples.js)
     const row = await env.DB.prepare("SELECT p.category_id FROM products p JOIN categories c ON c.id = p.category_id WHERE p.sku = ?1 AND p.active = 0 AND p.listed = 0 AND p.supplier_id IS NULL AND c.active = 1").bind(m[1]).first();
-    return row ? `/shop/${row.category_id}` : null;
+    return row ? `/shop/${SHELF_OF[row.category_id] || row.category_id}` : null;
   }
   // an unticked catalogue page, on view until 2026-11-26 (owner: a tick means in the shop; the rest came off): its old address goes
   // to its section. Anything else the shop switches off is a plain 404.
   if (!/^OSS-1[01]\d{4}$/.test(m[1])) return null;
   const row = await env.DB.prepare("SELECT p.category_id FROM products p JOIN categories c ON c.id = p.category_id WHERE p.sku = ?1 AND p.supplier_id IN ('ace', 'ace-acc') AND json_extract(p.facts_known, '$.stamp') = 'none' AND c.active = 1").bind(m[1]).first();
-  return row ? `/shop/${row.category_id}` : null;
+  return row ? `/shop/${SHELF_OF[row.category_id] || row.category_id}` : null;
 }
 // Charcoal left Heat for its own section (2026-11-24). Old links to the charcoal side of Heat (the coal finder, its boxes,
 // rolls, shapes, piece counts, sizes and makes, the old search jumps and business cards) go to the same view in Charcoal,
@@ -315,7 +316,10 @@ async function route(request, env, ctx) {
       if (path === "/api/delivery") return await deliveryRoute(request, env, url);
       if (path === "/api/pay/webhook") { const r = await webhook(request, env); if (r.ok) dropCatalog(ctx); return r; }   // Stripe calls this; the signature is the only way in
       if (path === "/api/pay/status") return await payStatus(request, env, url);
-      const ph = path.match(/^\/api\/photo\/(OSS-\d{4,6})$/); if (ph && (request.method === "GET" || request.method === "HEAD")) { if (!photoRefOk(request.headers.get("Referer"), url, env)) return new Response("Forbidden", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } }); const r = await photo(env, ph[1]); return request.method === "HEAD" ? new Response(null, r) : r; }   // link-preview crawlers often ask HEAD first
+      const ph = path.match(/^\/api\/photo\/(OSS-\d{4,6})$/); if (ph && (request.method === "GET" || request.method === "HEAD")) { if (!photoRefOk(request.headers.get("Referer"), url, env)) return new Response("Forbidden", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+        // theonestopshop.ca serves the shop's own upload only for an item it shows (priced and photo approved, src/catalog.js liveShown)
+        if (catalogScope(env) === "priced" && !(await shopCatalog(env, ctx)).products.some(p => p.sku === ph[1])) return new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+        const r = await photo(env, ph[1]); return request.method === "HEAD" ? new Response(null, r) : r; }   // link-preview crawlers often ask HEAD first
       // the shop's questionnaire (2026-11-25): a private link, one page; each Send is kept as its own file in the backups bucket
       if (path === "/api/intake/" + INTAKE) return await intakeSave(request, env);
       if (path === "/intake/" + INTAKE) {
@@ -347,6 +351,16 @@ async function route(request, env, ctx) {
       if (path === "/index.html") return Response.redirect(url.origin + "/", 301);
       // the Gifts section is gone (owner, 2026-11-26: "it just adds clutter"): its old addresses go to the whole shop
       if (/^\/gifts(\/|$)/.test(url.pathname)) return new Response(null, { status: 301, headers: { ...SECURITY, Location: url.origin + "/shop", "Cache-Control": "public, max-age=86400" } });
+      // Bases and Misc became shelf chips and a named shelf (Option A, 2026-12-03): Bases is the Bases chip on Bases and parts, Misc is
+      // Home and hosting. One 301 each; any search words on the old address go along (the sub-shelf chip is the one the move set)
+      { const m = path.match(/^\/shop\/(bases|misc)\/?$/); if (m) { const to = new URL(MOVED_SHELVES[m[1]], url.origin); for (const [k, v] of url.searchParams) if (!to.searchParams.has(k)) to.searchParams.append(k, v);
+        return new Response(null, { status: 301, headers: { ...SECURITY, Location: to.origin + to.pathname + to.search, "Cache-Control": "public, max-age=86400" } }); } }
+      // the hookahs' old Kind filter (?kind=, until 2026-12-03) became their sub-shelves: compact and travel is Travel and mini, statement
+      // pieces Novelty and LED; full size and stem only have no sub-shelf of their own, so those links open the whole shelf
+      if (/^\/shop\/hookahs\/?$/.test(path) && url.searchParams.has("kind")) { const KIND_SUB = { small: "travel", show: "novelty" }, to = new URLSearchParams();
+        for (const [k, v] of url.searchParams) if (k !== "kind") to.append(k, v);
+        const subs = [...new Set((url.searchParams.get("kind") || "").split(",").map(k => KIND_SUB[k]).filter(Boolean))]; if (subs.length && !to.has("sub")) to.set("sub", subs.join(","));
+        const q = to.toString().replace(/%2C/gi, ","); return new Response(null, { status: 301, headers: { ...SECURITY, Location: url.origin + "/shop/hookahs" + (q ? "?" + q : ""), "Cache-Control": "public, max-age=86400" } }); }
   { const to = charcoalMoved(url); if (to) return new Response(null, { status: 301, headers: { ...SECURITY, Location: url.origin + to, "Cache-Control": "public, max-age=86400" } }); }
       const lower = path.match(/^\/p\/([A-Za-z]+-\d+)\/?$/); if (lower && lower[1] !== lower[1].toUpperCase()) return Response.redirect(`${url.origin}/p/${lower[1].toUpperCase()}`, 301);   // an item number typed in small letters
       if (path === "/intake.html") return new Response("Not found", { status: 404, headers: SECURITY });   // the questionnaire is only at its link

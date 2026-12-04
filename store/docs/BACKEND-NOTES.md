@@ -151,6 +151,15 @@ All numbers here are owner-vetoable defaults; they live in src/guard.js (and DEC
   database before or with the deploy (`wrangler d1 migrations apply onestopshop --remote`), then
   `catalog/live/img-more-2026-11-28.sql`. Code that lands first still works: `loadCatalog` falls back to reading without the
   column (src/catalog.js), so the shop shows main photos only until the migration runs.
+- 2026-12-03: migration 0014 adds `products.photo_ok` and `photo_ok_at` (owner: priced items reach theonestopshop.ca only once
+  their photo is approved). theonestopshop.ca (CATALOG_SCOPE priced) shows an item only when priced AND photo_ok = 1
+  (src/catalog.js `liveShown`): module, shelves, search, pages, feed, sitemap, /api/photo and checkout all read that one list. The
+  preview shows everything. photo_ok is set only by dated SQL from the photo pipeline (`catalog/live/photo-ok-*.sql`); no back
+  office or open edit route writes it. Order on the live database: `wrangler d1 migrations apply onestopshop --remote`, then
+  `catalog/live/photo-ok-2026-12-03.sql` (the 295 rows priced before 2026-12-03's price entry), then deploy.
+- 2026-12-03: the storefront shows Option A shelves (public/shelves.js, src/shelf-map.json, src/catalog.js `shelve`). The database
+  keeps each item's own section; the copy of the catalogue the pages read is put on shelves (Bases into Bases and parts, Misc into
+  Home and hosting, the hose parts and the screen into Bases and parts) with a sub-shelf per item. /shop/bases and /shop/misc 301.
 
 ## Mail connected or not: one switch (2026-11-27, branch fleet/guard4)
 - Mail is on when `RESEND_API_KEY` and `EMAIL_FROM` are set (src/email.js `mailReady`), the same way card payment follows its keys.

@@ -2,7 +2,29 @@
 // (/catalog.js), in the same shape the hand-written sample file had.
 // Each photo's own version (store/tools/photo-versions.mjs): a changed photo gets a new address, the rest stay cached.
 import IMG_VERSIONS from "./img-versions.json" with { type: "json" };
+import SHELF_MAP from "./shelf-map.json" with { type: "json" };
+import { SHELF_TREE, SHELF_OF } from "../public/shelves.js";
 export { IMG_VERSIONS };
+// The shelves (Option A, owner 2026-12-03; public/shelves.js): what the storefront shows. The database keeps each item's own
+// section (categories.id), which the back office, checkout and the charcoal and shisha rules read; the shop's copy of the
+// catalogue (shopCatalog) is put on shelves here, once, so pages, search, the sitemap, titles and the feed all agree.
+// SHELF_MAP (src/shelf-map.json, from C:\dev\oss-work\ia\build\gen-map.py): sku -> [the section it was in on 2026-12-03, shelf,
+// sub-shelf]. It holds only while the item is still in that section: one the shop moves in the back office goes to its new
+// section's shelf with no sub-shelf (it shows under All), so the shop's own move always wins.
+// Nothing moves into or out of Charcoal or Shisha, so the charcoal and pay-at-the-counter rules (keyed on the section) see the same rows.
+export function shelve(cat) {
+  const active = new Set(cat.categories.map(c => c.id)), byId = Object.fromEntries(cat.categories.map(c => [c.id, c]));
+  const categories = SHELF_TREE.filter(s => s.from.some(f => active.has(f))).map(s => {
+    const own = byId[s.id] || byId[s.from.find(f => active.has(f))];
+    return { id: s.id, name: s.name, ...(s.short ? { short: s.short } : {}), tone: s.tone || own.tone };
+  }).concat(cat.categories.filter(c => !SHELF_OF[c.id]));   // a section the shop adds later is its own shelf, at the end
+  const shown = new Set(categories.map(c => c.id));
+  const products = cat.products.map(p => {
+    const m = SHELF_MAP[p.sku], fits = m && m[0] === p.category_id, shelf = fits ? m[1] : SHELF_OF[p.category_id] || p.category_id;
+    return { ...p, section: p.category_id, category_id: shelf, sub: fits ? m[2] : null };
+  }).filter(p => shown.has(p.category_id));
+  return { ...cat, categories, products };
+}
 // The tick rule (owner, 2026-11-26: a tick in either Ace catalogue means in the shop): an unticked catalogue page (stamp 'none')
 // never shows, even priced and switched on. One fragment, over products as p, used by the storefront and by anything that
 // must agree with it (account.js: favourites and back-in-stock alerts), so a hidden row can never be reached another way.
@@ -20,11 +42,20 @@ export function morePhotos(p) {
     .map(m => ({ img: m.img, ...(m.lw === 1440 ? { lw: 1440 } : {}), ...(IMG_VERSIONS[m.img] ? { iv: IMG_VERSIONS[m.img] } : {}) }));
 }
 export async function loadCatalog(db) {
-  try { return await readCatalog(db, "p.img_more"); }
-  catch (e) {   // code deployed before migration 0013: the shop keeps working on the main photos alone until it runs
-    if (!/no such column: p?\.?img_more/i.test(String(e && e.message))) throw e;
-    return readCatalog(db, "NULL AS img_more");
+  // columns from migrations, newest first: a column the database does not have yet is read as its safe default, so code that lands
+  // before its migration still works. photo_ok (0014) defaults to 0: theonestopshop.ca shows nothing new until the migration and the
+  // approval file have run (it fails closed, never open; the preview shows everything either way). img_more (0013): main photos only.
+  let cols = { img_more: "p.img_more", photo_ok: "p.photo_ok" };
+  for (let i = 0; i < 3; i++) {
+    try { return await readCatalog(db, `${cols.img_more}, ${cols.photo_ok}`); }
+    catch (e) {
+      const msg = String(e && e.message), miss = Object.keys(cols).find(k => cols[k] === "p." + k && /no such column/i.test(msg) && msg.includes(k));
+      if (!miss) throw e;
+      console.error(JSON.stringify({ at: "catalog", problem: `products.${miss} missing: run the migrations` }));
+      cols = { ...cols, [miss]: miss === "photo_ok" ? "0 AS photo_ok" : "NULL AS img_more" };
+    }
   }
+  return readCatalog(db, `${cols.img_more}, ${cols.photo_ok}`);
 }
 async function readCatalog(db, more) {
   const [cats, boxes, prods] = await db.batch([
@@ -81,7 +112,7 @@ function shownFacts(p) {
 // holding a copy older than the last change reads the database again at once, instead of serving the old copy for up to 20 s
 // (owner, 2026-11-30: a price saved from the item panel must show on the very next page, whichever worker answers it). The Cache
 // API does nothing on workers.dev, where the demo runs, so the version lives in the database, not in the cache.
-const KEY0 = "https://catalogue.internal/v1", FRESH = 20e3, USABLE = 600e3;
+const KEY0 = "https://catalogue.internal/v2", FRESH = 20e3, USABLE = 600e3;
 // Two Workers share one database (2026-12-03): the workers.dev preview shows everything (the shop's working copy, prices typed
 // there), and theonestopshop.ca (wrangler env "live", CATALOG_SCOPE "priced") shows only items with the shop's price, and never
 // a listing the shop renamed "Remove" (OSS-100187, OSS-140041: retired, kept in the database for the preview and old orders).
@@ -89,9 +120,12 @@ const KEY0 = "https://catalogue.internal/v1", FRESH = 20e3, USABLE = 600e3;
 // titles and 404s, and what can be ordered all agree. The scope is part of the cache key, so one copy never serves the other.
 const RETIRED_NAME = /^\s*remove\s*$/i;
 export const catalogScope = env => env && env.CATALOG_SCOPE === "priced" ? "priced" : "all";
+// Photo approval (owner 2026-12-03, migration 0014): theonestopshop.ca also needs the item's photo approved (photo_ok = 1, set only by
+// the photo pipeline's dated SQL). A price typed on the preview puts nothing on theonestopshop.ca until its photo passes.
+export const liveShown = p => p.price_cents > 0 && p.photo_ok === 1 && !RETIRED_NAME.test(String(p.name || ""));
 export function scopeCatalog(env, cat) {
   if (catalogScope(env) !== "priced") return cat;
-  return { ...cat, products: cat.products.filter(p => p.price_cents > 0 && !RETIRED_NAME.test(String(p.name || ""))) };
+  return { ...cat, products: cat.products.filter(liveShown) };
 }
 const keyOf = scope => KEY0 + (scope === "all" ? "" : "/" + scope);
 let KEY = KEY0;
@@ -99,7 +133,7 @@ let mem = null, refreshing = null, dbRef = null;
 const version = async () => { try { const r = await dbRef.prepare("SELECT (SELECT MAX(id) FROM audit_log) AS a, (SELECT MAX(id) FROM stock_moves) AS m").first(); return `${r?.a ?? 0}-${r?.m ?? 0}`; } catch { return null; } };   // null: not known (a database blip), never read as "changed"
 async function refill(env, ver) {
   dbRef = env.DB; KEY = keyOf(catalogScope(env)); if (ver === undefined) ver = await version();
-  const cat = scopeCatalog(env, await loadCatalog(env.DB)); mem = { at: Date.now(), cat, ver };
+  const cat = scopeCatalog(env, shelve(await loadCatalog(env.DB))); mem = { at: Date.now(), cat, ver };
   try { await caches.default.put(KEY, new Response(JSON.stringify(cat), { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=86400", "X-At": String(mem.at), "X-Ver": ver } })); } catch {}
   return cat;
 }
@@ -137,7 +171,7 @@ export function dropCatalog(ctx) {
 export function toStorefront(cat) {
   const BOXES = {};
   for (const b of cat.boxes) BOXES[b.id] = { l: b.l_cm, w: b.w_cm, h: b.h_cm, tare: b.tare_g / 1000, label: b.label };
-  const CATEGORIES = cat.categories.map(c => ({ id: c.id, name: c.name, tone: c.tone }));
+  const CATEGORIES = cat.categories.map(c => ({ id: c.id, name: c.name, ...(c.short ? { short: c.short } : {}), tone: c.tone }));
   // the first colour of each family that has its own photo leads it (one card per family); else its first colour
   const lead = {};
   const grouped = p => groupedFamily(p.family);
@@ -161,7 +195,7 @@ export function toStorefront(cat) {
     const more = morePhotos(p);   // read once: it parses img_more and checks every file
     delete details.colour; delete details.colours; delete details.colour_hex;   // never shown (owner, 2026-11-30)
     if (facts && typeof facts === "object") { delete facts.shown_in; delete facts.colour_confirmed; delete facts.photo_hex; }
-    return { sku: p.sku, name: p.name, cat: p.category_id,
+    return { sku: p.sku, name: p.name, cat: p.category_id, ...(p.sub ? { sub: p.sub } : {}),
       // "sale": can go in the cart. "soon": priced and on view, not switched on yet. "tbd": waiting for the shop's price.
       state: sale ? "sale" : p.price_cents > 0 ? "soon" : "tbd",
       price: p.price_cents > 0 ? p.price_cents / 100 : null,
@@ -192,7 +226,7 @@ export const isCharcoal = p => !!(p && p.details && p.details.charcoal);
 // per request by the worker), so it is a pickup: pages, search results and the feed never promise shipping for it. checkout.js holds the same rule.
 let shishaCard = false;
 export const setShishaCard = v => { shishaCard = v === "1"; };
-export const counterPayRow = p => !!p && !shishaCard && (p.category_id === "shisha" || !!parse(p.details).tobacco);
+export const counterPayRow = p => !!p && !shishaCard && ((p.section || p.category_id) === "shisha" || !!parse(p.details).tobacco);
 // Card payment on or off (src/pay.js cardReady), set per request by the worker like shishaCard. Off, every order is a pickup paid at
 // the counter (checkout.js refuses delivery and shipping without card), so pages, descriptions and the delivery bar promise
 // pickup only (breaker, 2026-11-27). One switch: the same value goes to the page as meta oss-pay.
@@ -204,7 +238,7 @@ export const shipsNow = cat => cardOn && cat.products.some(p => sellable(p) && p
 export const counterRow = p => { if (!p) return false; if (p.ship_class === "pickup_only" || isCharcoalRow(p) || weightUnknown(p)) return true; try { return !!JSON.parse(p.details || "{}").charcoal; } catch { return false; } };
 // A database row is charcoal by its section (anything in Charcoal but foil), or by coming from the charcoal list (family
 // charcoal-...), so moving an item out of Charcoal in the back office never makes it shippable (breaker, 2026-11-24).
-export function isCharcoalRow(p) { const f = String(p.family || ""); return (p.category_id === CHARCOAL && !f.startsWith("foil-")) || f.startsWith("charcoal-"); }
+export function isCharcoalRow(p) { const f = String(p.family || ""); return ((p.section || p.category_id) === CHARCOAL && !f.startsWith("foil-")) || f.startsWith("charcoal-"); }
 // The photo states a page shows; any other note on a photo stays in the back office.
 export const PUBLIC_PHOTO = ["approved", "coming", "upscale", "replace"];
 export function catalogModule(cat) {

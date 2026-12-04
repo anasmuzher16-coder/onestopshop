@@ -42,13 +42,14 @@ ok(!F.groupsFor("hookahs", hk).some(g => g.key === "colour"), "no Colour filter"
 // kindOf, but the page lists neither, so the filter must not keep them either. Made-up rows beside a ticked one, through the
 // same list the page and the filters share (picks.js hookahsListed; app.js hands it to find.js as listed)
 const Pk = await import(new URL("../public/picks.js", import.meta.url));
-const fake = [{ sku: "T-1", cat: "hookahs", family: "f1", lead: true, name: "Ticked", facts: { stamp: "p12" } },
-  { sku: "T-2", cat: "hookahs", family: "f2", lead: true, name: "Unticked", facts: { stamp: "none" } },
-  { sku: "T-3", cat: "hookahs", family: "f3", lead: true, name: "No stamp", facts: {} },
-  { sku: "T-4", cat: "hookahs", name: "No family", facts: {} }];
+// (since 2026-12-03 the hookahs' filter is their sub-shelf, public/shelves.js; the same rule holds for it)
+const fake = [{ sku: "T-1", cat: "hookahs", sub: "modern", family: "f1", lead: true, name: "Ticked", facts: { stamp: "p12" } },
+  { sku: "T-2", cat: "hookahs", sub: "modern", family: "f2", lead: true, name: "Unticked", facts: { stamp: "none" } },
+  { sku: "T-3", cat: "hookahs", sub: "modern", family: "f3", lead: true, name: "No stamp", facts: {} },
+  { sku: "T-4", cat: "hookahs", sub: "modern", name: "No family", facts: {} }];
 ok(fake.every(p => F.kindOf(p) === "full"), "kindOf reads every made-up hookah as full size (so only the list can keep them out)");
 const fakeListed = Pk.hookahsListed(fake);
-ok(JSON.stringify(F.apply("hookahs", fakeListed, { kind: ["full"] }).map(p => p.sku)) === '["T-1"]', "Kind Full size keeps only the ticked hookah the page lists: " + F.apply("hookahs", fakeListed, { kind: ["full"] }).map(p => p.sku));
+ok(JSON.stringify(F.apply("hookahs", fakeListed, { sub: ["modern"] }).map(p => p.sku)) === '["T-1"]', "the Modern sub-shelf keeps only the ticked hookah the page lists: " + F.apply("hookahs", fakeListed, { sub: ["modern"] }).map(p => p.sku));
 ok(Pk.hookahsListed(fake.filter(p => !p.family)) === null, "a Hookahs section with no families lists its whole shelf (null: the filter falls back to it too)");
 const app = (await import("node:fs")).readFileSync(new URL("../public/app.js", import.meta.url), "utf8");
 const findSrc = (await import("node:fs")).readFileSync(new URL("../public/find.js", import.meta.url), "utf8");
@@ -157,18 +158,24 @@ if (b) try {
   ok(await d.locator(".frail").isVisible(), "desktop shows the rail");
   await d.locator('.frail [data-f-toggle="shape"][data-v="cube"]').click(); await d.waitForTimeout(200);
   ok(/shape=cube/.test(d.url()) && await d.locator(".grid--shop .card").count() === F.apply("charcoal", coal, { shape: ["cube"] }).length, "the rail filters at once");
-  // Hookahs: each kind's filter keeps what the page lists under that kind's head (the page said "Full size, 96 hookahs" while
-  // the filter's Full size kept 18, final proof 2026-11-28), read off the rendered page, not the rule
+  // Hookahs: each sub-shelf's chip keeps what the page lists under that sub-shelf's head (the page once said "Full size, 96 hookahs"
+  // while the filter kept 18, final proof 2026-11-28), read off the rendered page, not the rule. Sub-shelves since 2026-12-03.
   await d.goto(B + "/shop/hookahs", { waitUntil: "load" }); await d.waitForSelector(".grid--shop .card");
   const heads = await d.evaluate(() => [...document.querySelectorAll(".grid--shop h2")].map(h => h.innerText.replace(/\s+/g, " ")));
-  for (const [name, v] of [["Full size", "full"], ["Compact and travel", "small"], ["Statement pieces", "show"], ["Stem only, no base", "stem"]]) {
-    const h = heads.find(x => x.startsWith(name + " ")); if (!h) continue;   // a kind the shelf does not hold has no head (and no option)
+  const { subsOf } = await import(new URL("../public/shelves.js", import.meta.url));
+  for (const [v, name] of subsOf("hookahs")) {
+    const h = heads.find(x => x.startsWith(name + " ")); if (!h) continue;   // a sub-shelf the shelf does not hold has no head (and no chip)
     const want = +h.slice(name.length).match(/\d+/)[0];
-    await d.goto(B + "/shop/hookahs?kind=" + v, { waitUntil: "load" }); await d.waitForTimeout(300);
-    const got = await d.locator(".grid--shop .card").count();
-    ok(got === want, `Hookahs Kind ${name}: the page lists ${want} under its head, the filter keeps ${got}`);
+    await d.goto(B + "/shop/hookahs?sub=" + v, { waitUntil: "load" }); await d.waitForTimeout(300);
+    const got = await d.locator(".grid--shop .card").count(), chip = await d.locator(`.qchip[data-f-toggle="sub"][data-v="${v}"][aria-pressed="true"]`).count();
+    ok(got === want && chip >= 1, `Hookahs ${name}: the page lists ${want} under its head, the chip keeps ${got} (chip shown on: ${chip})`);
   }
-  ok(heads.some(x => x.startsWith("Full size ")), "the hookahs page has a Full size head: " + heads.join(" / "));
+  ok(heads.some(x => x.startsWith("Modern ")), "the hookahs page has a Modern head: " + heads.join(" / "));
+  // Home and hosting: a chip per sub-shelf, all seven shown, each keeping what its head lists
+  await d.goto(B + "/shop/home", { waitUntil: "load" }); await d.waitForSelector(".grid--shop .card");
+  const hheads = await d.evaluate(() => [...document.querySelectorAll(".grid--shop h2")].map(h => h.innerText.replace(/\s+/g, " ")));
+  const chips = await d.$$eval('.qchip[data-f-toggle="sub"]', b => b.map(x => x.dataset.v));
+  ok(JSON.stringify(chips) === JSON.stringify(subsOf("home").map(x => x[0])) && hheads.length === subsOf("home").length, "Home and hosting: every sub-shelf has its chip and its head, in order: " + chips.join(",") + " / " + hheads.join(" / "));
 } finally { await b.close(); }
 console.log(f ? `FAIL ${f}/${n}` : `PASS ${n}/${n}`);
 process.exit(f ? 1 : 0);

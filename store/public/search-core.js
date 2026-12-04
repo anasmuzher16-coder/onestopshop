@@ -1,6 +1,6 @@
 // Search, no page code: shop words, synonyms, typo tolerance, grouping by section, "Jump to" rows, and what to
 // say when nothing matches. Used by search.js (the page) and tools/test-find.mjs (node).
-import { groupsFor, labelOf, apply, cards, writeSel, heatKind, shapeOf, madeOf, kindOf, colourOf, flavourOf, brandOf, slug } from "./find-core.js";
+import { groupsFor, labelOf, optionsOf, apply, cards, writeSel, heatKind, shapeOf, madeOf, kindOf, colourOf, flavourOf, brandOf, slug } from "./find-core.js";
 
 export const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/&/g, " and ")
   .replace(/(\d)(mm|cm|g|kg|in|mic)\b/g, "$1 $2").replace(/['’]/g, "").replace(/[^a-z0-9.]+/g, " ").replace(/\s+/g, " ").trim();
@@ -135,7 +135,7 @@ export function jumps(ix, q, { terms } = understand(ix, q)) {
         if (/^\d+$/.test(alt)) { if ((g.key === "mm" && unit(i) === "mm") || (g.key === "mic" && /^mic/.test(unit(i) || ""))) v = alt; }
         else if (g.key === "brand") { const b = [...new Set(list.map(brandOf).filter(Boolean))], one = b.filter(x => slug(x) === slug(alt) || (alt === t.w && !SYN.has(alt) && alt.length >= 4 && toks(x).includes(alt))); if (one.length === 1) v = slug(one[0]); }
         else if (g.opts === "dyn") { if (list.some(p => g.of(p) === alt)) v = alt; }
-        else { const o = g.opts.find(o => o[0] === alt || toks(o[1]).join(" ") === alt || (toks(o[1]).length <= 2 && toks(o[1]).includes(alt)) || (o[2] || []).includes(alt)); if (o) v = o[0]; }
+        else { const o = optionsOf(g, list).find(o => o[0] === alt || toks(o[1]).join(" ") === alt || (toks(o[1]).length <= 2 && toks(o[1]).includes(alt)) || (o[2] || []).includes(alt)); if (o) v = o[0]; }
         if (v != null && list.some(p => g.of(p) === v) && !(sel[g.key] || []).includes(v)) { (sel[g.key] ||= []).push(v); named.push(labelOf(g, list, v)); }
       } });
     }
@@ -146,7 +146,8 @@ export function jumps(ix, q, { terms } = understand(ix, q)) {
   return out.sort((a, b) => (a.whole || 0) - (b.whole || 0) || b.label.split(" ").length - a.label.split(" ").length || b.n - a.n).slice(0, 3);
 }
 // a word that names a whole section opens it
-const SECTION_WORDS = { hookahs: ["hookah"], bases: ["base"], bowls: ["bowl"], charcoal: ["charcoal"], heat: ["foil", "heat management"], hoses: ["hose"], parts: ["part", "brush", "cleaner"], cologne: ["cologne"], misc: ["misc"] };
+// (2026-12-03, Option A: Bases is a chip on Bases and parts, Misc is Home and hosting)
+const SECTION_WORDS = { hookahs: ["hookah"], bowls: ["bowl"], charcoal: ["charcoal"], heat: ["foil", "heat management"], hoses: ["hose"], parts: ["part", "base", "brush", "cleaner"], cologne: ["cologne"], home: ["home", "hosting", "misc", "tray", "teapot", "kettle", "mirror", "clock"] };
 // a word that names a section with nothing in it yet (its stock is on the way): the page says so and links the section
 export function arriving(ix, q, { terms } = understand(ix, q)) {
   // the words as typed count too (singular), before any typo fix: "parts" must not become "pari", nor "misc" "mic"

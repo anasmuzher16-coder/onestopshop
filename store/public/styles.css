@@ -630,7 +630,7 @@ html.air-still[data-air="bowls"] body::before{background-image:url(img/air-bowls
 html.air-still[data-air="heat"] body::before{background-image:url(img/air-heat.webp)}
 html.air-still[data-air="hoses"] body::before{background-image:url(img/air-hoses.webp)}
 html.air-still[data-air="parts"] body::before{background-image:url(img/air-parts.webp)}
-html.air-still[data-air="misc"] body::before{background-image:url(img/air-misc.webp)}
+html.air-still[data-air="misc"] body::before,html.air-still[data-air="home"] body::before{background-image:url(img/air-misc.webp)}
 html.air-still[data-air="house"] body::before{background-image:url(img/air-house.webp)}
 html.air-still[data-air="calm"] body::before{background-image:url(img/air-calm.webp)}
 html.air-page .top{background:var(--color-bg);-webkit-backdrop-filter:none;backdrop-filter:none}

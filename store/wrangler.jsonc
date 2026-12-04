@@ -32,7 +32,10 @@
   "env": {
     "live": {
       "name": "onestopshop-live",
-      "workers_dev": true,
+      // owner 2026-12-03 ("two different workers.dev preview sites is confusing"): production answers only on theonestopshop.ca
+      // (and www); the one workers.dev address is the preview Worker, onestopshop-store
+      "workers_dev": false,
+      "preview_urls": false,
       // zone active 2026-12-03; www answers a 301 to the apex (src/worker.js fetch)
       "routes": [{ "pattern": "theonestopshop.ca", "custom_domain": true }, { "pattern": "www.theonestopshop.ca", "custom_domain": true }],
       "d1_databases": [

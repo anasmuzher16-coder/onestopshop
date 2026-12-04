@@ -39,7 +39,7 @@ const ICON = {
   hose: S(`<path d="M8 32c10 0 6-20 18-20 8 0 10 6 14 6" stroke-width="4"/><path d="M8 32c10 0 6-20 18-20 8 0 10 6 14 6" stroke="${STEEL}" stroke-width="1.6"/><path d="M38 14l5 5" stroke-width="4"/>`),
   hookah: S(`<path d="M19 3h10l-2 6h-6z" fill="${COAL}"/><path d="M14 10h20l-2 3H16z" fill="${STEEL}"/><path d="M22 13h4v13h-4z" fill="${STEEL_D}"/><path d="M18 26h12c4 3 6 6 6 8a12 5 0 0 1-24 0c0-2 2-5 6-8z" fill="${GLASS}"/><path d="M18 26h12c4 3 6 6 6 8a12 5 0 0 1-24 0c0-2 2-5 6-8z"/>`),
 };
-const CAT_ICON = { hookahs: "hookah", bases: "base", bowls: "bowl", charcoal: "coal", heat: "foil", hoses: "hose", parts: "part", cologne: "scent", shisha: "jar", misc: "gift" };
+const CAT_ICON = { hookahs: "hookah", bases: "base", bowls: "bowl", charcoal: "coal", heat: "foil", hoses: "hose", parts: "part", cologne: "scent", shisha: "jar", misc: "gift", home: "gift" };
 const toneOf = id => (X.CATEGORIES.find(c => c.id === id) || {}).tone || "bone";
 const has = cat => X.PRODUCTS.some(p => p.cat === cat);
 
@@ -53,7 +53,7 @@ function ways() {
     ["/shop/charcoal?find=coal", tone("charcoal", "ash"), "coal", "Need coals", "Pick the right box in two taps", X.PRODUCTS.some(p => heatKind(p) === "box")],
     ["/shop/shisha", tone("shisha", "amethyst"), "jar", "Flavours", `${flav} tobacco-free flavours`, flav > 0],
     ["/shop/heat?type=foil", tone("heat", "ember"), "foil", "Foil", `${foil} packs, by size and thickness`, foil > 0],
-    ["/shop/parts", tone("parts", "gilt"), "part", (X.CATEGORIES.find(c => c.id === "parts") || {}).name || "Parts & care", `${X.PRODUCTS.filter(p => p.cat === "parts").length} pieces to fix or clean your setup`, has("parts")],
+    ["/shop/parts", tone("parts", "gilt"), "part", (X.CATEGORIES.find(c => c.id === "parts") || {}).name || "Parts & care", `${X.PRODUCTS.filter(p => p.cat === "parts").length} bases and parts to fix or clean your setup`, has("parts")],
     ["/shop/cologne", tone("cologne", "amethyst"), "scent", "Smell good", "Cologne and fragrance", has("cologne")],
   ].filter(w => w[5]).slice(0, 6);
   return `<div class="ways2">${all.map(([href, tone, icon, name, sub]) => `<a class="way" data-tone="${tone}" href="${href}">${ICON[icon]}<span class="way__name">${X.esc(name)}</span><span class="way__sub">${X.esc(sub)}</span></a>`).join("")}</div>`;
