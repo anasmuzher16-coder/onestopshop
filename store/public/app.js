@@ -197,12 +197,13 @@ const pickupWhere = () => `Pickup at ${SHOP_ADDRESS}. ${SHOP_OPEN}. ${directions
 // one with an extension or from elsewhere could be dialled wrong, so the printed number stands. The hours are the site's one table
 // (rates-core.js SHOP_HOURS, which also drives "open now" and the hours list), in words; his own hours words are not printed until
 // that table can follow them (src/worker.js counterFacts).
-const COUNTER = (c => { const [, phone = ""] = String(c || "").split("|").map(x => x.trim()), d = phone.replace(/\D/g, ""), ok = /^1?[2-9]\d{2}[2-9]\d{6}$/.test(d);
+const COUNTER = (c => { const [, phone = ""] = String(c || "").split("|").map(x => x.trim()), d = phone.replace(/\D/g, ""), ok = /^1?[2-9]\d{2}[2-9]\d{6}$/.test(d) && d.slice(-10) !== "5192552222";   // the printed number in another dress ("+1 519-255-2222") stays printed
   return { hours: "Mon to Sat 10 am to 9 pm, Sun 11 am to 7 pm", phone: ok ? phone : "519-255-2222", tel: ok ? "tel:+1" + d.slice(-10) : "tel:+15192552222" }; })(document.querySelector('meta[name="oss-counter"]')?.content);
 // Every place the page prints the counter's number takes his, so one page never shows two numbers (breaker, 2026-12-04): what render
 // draws, and anything written later (live search, a server's error, the delivery strip, the order page's lead), its links, its text and
 // its spoken labels. Off entirely while his number is the printed one.
-const OWN_NUMBER = COUNTER.phone !== "519-255-2222", PRINTED = /519[-\u2011]255[-\u2011]2222/g;
+// His text never contains the printed number (other digits, checked again here), so a rewrite can never match its own output and loop.
+const PRINTED = /519[-\u2011]255[-\u2011]2222/g, OWN_NUMBER = COUNTER.phone !== "519-255-2222" && !/519[-\u2011 .]?255[-\u2011 .]?2222/.test(COUNTER.phone);
 function ownNumber(root) {
   if (!OWN_NUMBER || !root) return;
   if (root.nodeType === 3) { if (PRINTED.test(root.data)) root.data = root.data.replace(PRINTED, COUNTER.phone); PRINTED.lastIndex = 0; return; }

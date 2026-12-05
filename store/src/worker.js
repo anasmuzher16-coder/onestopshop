@@ -216,7 +216,7 @@ const heroPreload = p => { const u = s => `img/pc/${p.img}${s}.webp${p.iv ? "?v=
 // sets of hours on one page; a structured hours setting is the follow-up.
 // TODO(owner): the delivery towns. No town list is stated anywhere yet (only "within 25 km by road"), so none is printed.
 function counterFacts(w) {
-  const raw = String(w?.shop_phone || "").trim(), d = raw.replace(/\D/g, ""), ok = /^1?[2-9]\d{2}[2-9]\d{6}$/.test(d);
+  const raw = String(w?.shop_phone || "").trim(), d = raw.replace(/\D/g, ""), ok = /^1?[2-9]\d{2}[2-9]\d{6}$/.test(d) && d.slice(-10) !== "5192552222";   // the printed number in another dress stays printed
   const phone = ok ? raw : "", tel = ok ? "tel:+1" + d.slice(-10) : "", ten = d.slice(-10);
   const swap = str => !ok || typeof str !== "string" ? str : str.replace(/tel:\+15192552222/g, tel).replace(/\+1-519-255-2222/g, `+1-${ten.slice(0, 3)}-${ten.slice(3, 6)}-${ten.slice(6)}`).replace(/(?<!\+1-)519(?:-|&#8209;|\u2011)255(?:-|&#8209;|\u2011)2222/g, esc(phone));   // the structured data's +1- form is done above
   return { phone, tel, swap };

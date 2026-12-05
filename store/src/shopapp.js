@@ -48,8 +48,10 @@ export const APP_DEFAULTS = { delivery_requests: "0", etransfer_email: "", deliv
   //   legal_name, hst_number  the terms page's "Who you are buying from" (a TBD mark and an app flag while blank)
   //   till_cash         driver_till / ring_in: how cash taken at the door reaches the till (records)
   //   orders_backup     the one other person who may send orders (their staff row has can_confirm), or "none": only him
-  //   pickup_hours, shop_phone  his own words for the counter's hours and number: the footer and the checkout's facts print them when set,
-  //                     the built-in ones while blank (src/worker.js counterFacts, roadmap 1.9); the other pages still print the built-in ones
+  //   pickup_hours, shop_phone  his own words for the counter's hours and number. shop_phone, when it is a whole North American number
+  //                     other than the printed one, replaces 519-255-2222 on every page (src/worker.js counterFacts, public/app.js ownNumber;
+  //                     roadmap 1.9; emails and texts still print the built-in one). pickup_hours is a record only: the site's hours come
+  //                     from one table (public/rates-core.js SHOP_HOURS) until a structured hours setting exists
   delivery_drivers: "", cash_float_cents: "", etransfer_autodeposit: "", shisha_delivery: "0", legal_name: "", hst_number: "", till_cash: "", orders_backup: "", pickup_hours: "", shop_phone: "" };
 export const phoneish = v => /^\+?[\d\s().-]{10,20}$/.test(v) && v.replace(/\D/g, "").length >= 10;
 export const VALID = {
