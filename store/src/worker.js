@@ -141,7 +141,8 @@ async function page(request, env, url, ctx) {
     `<meta name="twitter:card" content="summary_large_image">`, ...seo.head, SSR_STYLE];
   if (url.pathname === "/") { const hero = heroFirst(cat); if (hero) extra.push(heroPreload(hero)); }   // the picture the first screen is waiting for
   const open = openScope(env); if (open) extra.push(previewHead(open), PREVIEW_SCRIPT);   // the preview's open edit (src/preview.js): off, nothing of it is in the page
-  const ask = !!d && asksHow(request, env, url, cat), reach = reachLine(cat);
+  // local delivery switched on with card off (roadmap 1.4): the footer says pickup and local delivery, as every page does
+  const ask = !!d && asksHow(request, env, url, cat), reach = !cardReady(env) && (await deliveryWays(env)).on ? "Pickup and local delivery in Windsor." : reachLine(cat);
   const out = new HTMLRewriter()
     .on("[data-delivery-strip]", { element(e) { if (ask) { e.removeAttribute("hidden"); e.setAttribute("data-mode", ask); } } })
     .on("[data-delivery-strip] .dstrip__btn", { element(e) { if (ask === "choose") e.setAttribute("hidden", ""); } })
