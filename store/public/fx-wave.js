@@ -27,7 +27,7 @@ const W = {
   hoses: { m: "rope", d: [1, 0], e: 2, p: tone(C.emerald, 155), c: 340, ms: 500 },
   parts: { m: "fly", sprite: "parts", d: [-1, 0], e: 300, p: tone(C.gilt, 88) },
   cologne: { m: "mist", d: [-S2, -S2], e: 380, p: [C.amethyst, ok(.62, .1, 312), deep(312), ok(.86, .06, 312)] },
-  hosting: { m: "tea", d: [0, 1], e: 90, c: 360, p: [C.teal, ok(.56, .15, 38), ok(.3, .08, 36), ok(.84, .12, 70)] },   // Home and hosting (/shop/home): tea poured, on the shelf's teal
+  hosting: { m: "tea", d: [0, 1], e: 90, c: 360, p: [C.teal, ok(.52, .13, 47), ok(.27, .07, 40), ok(.86, .11, 74)] },   // Home and hosting (/shop/home): tea poured, on the shelf's teal
   home: { m: "motes", d: [.38, .925], e: 110, c: 220, ms: 360, p: [C.coal, C.gilt, C.coal2, C.ember] },
   all: { m: "fly", sprite: "all", d: [0, 1], e: 300, p: tone(C.bonelt, 80) },
   gifts: { m: "fly", sprite: "gifts", d: [S2, S2], e: 300, p: tone(C.cobalt, 265) },
@@ -92,9 +92,9 @@ const MAT = {
   // just ahead of the wake. Down, then up. Flat lifts of the tea's own colour, no gradients
   tea: `${SIG} { float T = uTime, z = clamp(uV.x / 620., 1., 1.5), x0 = -uV.x * .17 + 12. * sin(T * 2.3), dx = f.x - x0, late = 300. * z * (1. - ss(0., .2, T));
     float rip = 8. * exp(-abs(dx) / 140.) * sin(abs(dx) / 14. - T * 13.) * ss(0., 60., h + 40.), w = 9. * sin(f.x / 83. + T * 3.1) + 5. * sin(f.x / 31. - T * 5.3 + 1.3), hh = h + w + rip - 24. - late;
-    vec3 hi = mix(uB, uE, .62), col = uB; float sg = fract(f.x / (230. * z) + .2 * sin(T * 1.3)), gl = abs(hh - 13. * z - 3. * sin(f.x / 47. + T * 2.)) - 2.4 * z;
-    col = mix(col, hi, (1. - E(gl)) * ss(.3, .34, sg) * (1. - ss(.88, .92, sg)));
-    float rx = p.x + uV.x * .24 + 26. * z * sin(p.y / (170. * z) + T * 1.6) + 10. * z * sin(p.y / (61. * z) - T * 2.3), rf = min(abs(rx) - 20. * z, abs(rx - 40. * z) - 4. * z); col = mix(col, mix(uB, uE, .2), (1. - E(rf)) * E(hh - 34. * z));
+    vec3 hi = mix(uB, uE, .62), col = uB; float gl = abs(hh - 12. * z - 2.5 * sin(f.x / 47. + T * 2.)) - 3.2 * z;
+    col = mix(col, mix(uB, vec3(1.), .34), 1. - E(gl));   // one continuous shine riding under the surface
+    float rx = p.x + uV.x * .24 + 26. * z * sin(p.y / (170. * z) + T * 1.6) + 10. * z * sin(p.y / (61. * z) - T * 2.3), rf = min(abs(rx) - 20. * z, abs(rx - 40. * z) - 4. * z); col = mix(col, mix(uB, uE, .09), (1. - E(rf)) * E(hh - 34. * z));
     vec2 g = vec2(f.x + 10. * sin(f.y / 50. + T * 4.), f.y - T * 220.) / (52. * z), id = floor(g); if (hh > 22. * z && hh < 120. * z && H2(id + 5.) > .8) { vec2 u = (fract(g) - .5 - (vec2(H2(id + 1.), H2(id + 2.)) - .5) * .5) * 52. * z; float r = (1.8 + 2.6 * H2(id + 3.)) * z, d = length(u) - r; col = mix(hi, col, E(d)); }
     col = mix(uC, col, E(hh - 2.6));
     float s = f.y, fall = L - 16000. * T * T, sx = dx + 9. * sin(s / 52. - T * 9.) * ss(0., 260., L - s), sw = (15. + 2.5 * sin(s / 31. + T * 12.)) * z, sd = min(sw - abs(sx), s - fall + sw);
