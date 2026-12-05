@@ -175,6 +175,15 @@ body:not([data-route]) .foot{visibility:hidden}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-6) var(--s-3)}
 .grid--shop{padding:var(--s-5) var(--gutter) var(--s-16)}
 .grid--shop .card{content-visibility:auto;contain-intrinsic-size:auto var(--card-h,300px)}
+/* RUNS (Hookahs, app.js inRuns): the shelf is one column of runs, each a grid of whole rows with the grid's own columns and gaps
+   (it carries .grid), so every card sits where one grid put it. The run is skipped off screen, not each card: one switch per twelve
+   cards instead of one per card. Its guessed height until it is first drawn is its rows of guessed cards (--card-h, as before). */
+.grid.grid--runs{grid-template-columns:minmax(0,1fr)}
+.grid--runs .card{content-visibility:visible}
+.run{--rows:var(--r2);--rg:var(--s-6);content-visibility:auto;contain-intrinsic-size:auto calc(var(--rows) * (var(--card-h,300px) + var(--rg)) - var(--rg))}
+@media (min-width:640px){.run{--rows:var(--r3);--rg:var(--s-8)}}
+@media (min-width:960px){.run{--rows:var(--r4);--rg:var(--s-12)}}
+@media (min-width:1500px){.run{--rows:var(--r5)}}
 /* a shelf kept for Back while one of its pieces is open (app.js KEEP THE SHELF ALIVE): hidden in place, so the browser keeps its style and
    layout and Back shows it again without rebuilding it. No height and no paint of its own; its content is out of the tab order, find in
    page and the accessibility tree (content-visibility:hidden). Only block-axis spacing is zeroed, so the cards' widths never change. */
@@ -866,10 +875,11 @@ button.dline:active{background:var(--color-line)}
 }
 /* ========== END DELIVERY STRIP AND PRODUCT LINE ========== */
 /* Back and Forward land exactly: for one frame every card is really drawn */
-html.restoring .grid--shop .card{content-visibility:visible}
+html.restoring .grid--shop :is(.card,.run){content-visibility:visible}
 /* Back to a kept shelf (app.js putShelf): the cards that were on screen are drawn in the first frame. Safari works out which
-   content-visibility:auto cards are near the screen only in the frame after a hidden shelf is shown, so it painted one empty frame */
-.grid--shop .card.card--now{content-visibility:visible}
+   content-visibility:auto cards are near the screen only in the frame after a hidden shelf is shown, so it painted one empty frame.
+   A run of cards on screen (Hookahs) takes the same class. */
+.grid--shop :is(.card,.run).card--now{content-visibility:visible}
 /* the chip row is chrome: it holds still through a page change instead of showing old and new chips over each other */
 .chips{view-transition-name:chips}
 ::view-transition-group(chips){animation:none}

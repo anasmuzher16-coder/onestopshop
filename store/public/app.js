@@ -363,7 +363,7 @@ function unhold(cards) {
 function keepShelf(path) {
   const openGroups = find.openGroups(), main = $("#main"), cards = new Map(), cat = path.split("/")[2], was = new URL(leftAddress(), location.origin);
   holder().replaceChildren();   // an older kept shelf still waiting in the holder is let go
-  for (const c of main.querySelectorAll(".grid--shop > .card")) { const p = bySku[c.querySelector("[data-piece]")?.dataset.piece]; if (p && !cards.has(p.sku)) cards.set(p.sku, { el: c, key: cardKey(p) }); }
+  for (const c of main.querySelectorAll(".grid--shop > .card, .grid--runs > .run > .card")) { const p = bySku[c.querySelector("[data-piece]")?.dataset.piece]; if (p && !cards.has(p.sku)) cards.set(p.sku, { el: c, key: cardKey(p) }); }
   const whole = !!main.querySelector(":scope > .shophead");   // a shelf page: the whole of it stays
   // cards still waiting to be drawn (a long shelf left within a few seconds) go on being drawn into the hidden shelf in idle moments
   kept = cards.size || whole ? { path, openGroups, entry: leftEntry(), fonts: fontLoads, search: was.pathname.replace(/\/+$/, "") === path.slice(1) ? was.search : null, sig: shelfSig(cat), width: innerWidth, height: innerHeight, nodes: whole ? [...main.children] : null, cards, queue: whole ? pending : null } : null;
@@ -387,7 +387,9 @@ function putShelf(k) {
   for (const n of [...main.childNodes]) if (!isHeld(n)) n.remove();
   // Safari's engine works out which content-visibility:auto cards are near the screen a frame after a hidden shelf is shown, so it
   // painted one empty frame (WebKit 390 recording, oss-work/back): there the cards that were on screen are drawn from the first frame
-  // (styles.css .card--now; left on, so it never toggles again). Chromium decides in the same frame, and the extra class cost it a frame.
+  // (styles.css .card--now; left on, so it never toggles again; on Hookahs the class goes on the runs on screen). Chromium paints that
+  // empty frame too (screencast, oss-work/hookahs/tools/back-frames.mjs, Heat and Hookahs at bfc1acb), but there the class cost Back a
+  // frame over 34 ms on Hookahs and Charcoal (oss-work/hookahs/perf.md), so it stays Safari's until that is decided.
   if (SAFARI_ENGINE) for (const c of k.now || []) c.classList.add("card--now");
   hold(k.nodes, false);
   const band = main.querySelector(":scope > .shophead"); if (band) band.ossBack = performance.now();   // fx-smoke.js: this band came back as it was left
@@ -656,6 +658,25 @@ function viewHome() {
   </section>`;
 }
 
+// RUNS (roadmap 1.8, fleet/hookahs-grid): the Hookahs shelf (about 290 cards) is cut into runs of whole rows, each its own grid, and the
+// run, not the card, is what the browser skips while it is off screen (styles.css .run, content-visibility:auto). One switch per card
+// cost a second style + layout + paint pass for each card a scroll jump or a Back brought near the screen (oss-work/hookahs/perf.md).
+// A run is RUN_ROWS whole rows at the width's column count (styles.css .grid: 2, 3 from 640 px, 4 from 960, 5 from 1500), so every card
+// sits exactly where one grid put it; crossing one of those widths cuts the runs again (the cards move, nothing is redrawn).
+const RUN_ROWS = 6, COLS = [["(min-width:1500px)", 5], ["(min-width:960px)", 4], ["(min-width:640px)", 3]].map(([q, n]) => [matchMedia(q), n]);
+const runSize = () => RUN_ROWS * (COLS.find(([m]) => m.matches)?.[1] || 2);
+const runOpen = n => `<div class="grid run" style="--r2:${Math.ceil(n / 2)};--r3:${Math.ceil(n / 3)};--r4:${Math.ceil(n / 4)};--r5:${Math.ceil(n / 5)}">`;
+function inRuns(parts) { const n = runSize(); let h = ""; for (let i = 0; i < parts.length; i += n) h += runOpen(Math.min(n, parts.length - i)) + parts.slice(i, i + n).join("") + "</div>"; return h; }
+function recut(g) {   // the runs of one grid cut again for the new width; the cards (and anything waiting in their place) move, nothing is redrawn
+  const n = runSize(), kids = [];
+  for (const c of [...g.children]) { if (c.classList.contains("run")) { kids.push(...c.children); c.remove(); } else kids.push(c); }
+  let group = [];
+  const flush = () => { for (let i = 0; i < group.length; i += n) { const t = document.createElement("template"); t.innerHTML = runOpen(Math.min(n, group.length - i)) + "</div>"; const r = t.content.firstChild; r.append(...group.slice(i, i + n)); g.append(r); } group = []; };
+  for (const c of kids) { if (c.matches(".series")) { flush(); g.append(c); } else group.push(c); }
+  flush();
+}
+for (const [m] of COLS) m.addEventListener?.("change", () => { for (const g of document.querySelectorAll(".grid--runs")) recut(g); });
+
 // Hookahs: the shop's ticked pieces, grouped by kind. A tick means it is in the shop, in stock; nothing is ordered in, so an
 // unticked catalogue page is never shown (owner, 2026-11-26), and there is no "In the shop" / "From the catalogue" split.
 // null where the section has no catalogue families (it then lists its whole shelf). The filters count and keep exactly this
@@ -673,7 +694,7 @@ function shopGrid(cat) {
   const groups = tiers ? null : subs.length ? bySub(list) : [["", list]];
   const range = items => { const pr = items.filter(forSale).map(x => x.price); if (pr.length !== items.length || !pr.length) return ""; const lo = Math.min(...pr), hi = Math.max(...pr), f = pr.some(x => Math.round(x * 100) % 100) ? x => "$" + NF_CENTS.format(x) : whole; return lo === hi ? `, ${f(lo)}` : `, ${f(lo)} to ${f(hi)}`; };
   return `${tiers ? tiers.map(([, , gs]) => `<section class="tier">
-    <div class="grid grid--shop">${gs.map(([name, items]) => (name ? `<h2 class="series">${name} <span class="num">${items.length} ${items.length === 1 ? "hookah" : "hookahs"}</span></h2>` : "") + items.map(card).join("")).join("")}</div></section>`).join("")
+    <div class="grid grid--shop grid--runs">${gs.map(([name, items]) => (name ? `<h2 class="series">${name} <span class="num">${items.length} ${items.length === 1 ? "hookah" : "hookahs"}</span></h2>` : "") + inRuns(items.map(card))).join("")}</div></section>`).join("")
   : `<div class="grid grid--shop">${groups.map(([name, items]) => (name ? `<h2 class="series" data-tone="${SERIES[name] || ""}">${name} <span class="num">${items.length} ${items.length === 1 ? "piece" : "pieces"}${range(items)}</span></h2>` : "") + items.map(card).join("")).join("")}</div>`}`;
 }
 // The band (band.js): the Worker writes the same markup into the HTML, so a cold load paints it before this script runs

@@ -181,7 +181,9 @@ let key = "", later = false;
 // time. The shelf's own first frame carries none of its setup.
 const keptBack = () => { const b = document.querySelector('.shophead[data-cat="hookahs"]'); return !!b && b.ossBack > 0 && performance.now() - b.ossBack < 600; };
 function place() {
-  if (!later && keptBack()) { later = true; requestAnimationFrame(() => setTimeout(() => { place(); later = false; }, 0)); return; }
+  // (Hookahs, fleet/hookahs-grid: placing it costs a canvas resize, 9 ms at 4x CPU, and right after the first frame it ran into the
+  // second, the one that draws the shelf's cards; it waits for an idle moment, 200 ms at most, then fades up as before)
+  if (!later && keptBack()) { later = true; requestAnimationFrame(() => (window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 200 }) : f => setTimeout(f, 0))(() => { place(); later = false; })); return; }
   // arrived by a wave: made once the wave and the page's act are over; a re-draw (a tap) while that wait runs leaves it to the wait
   const tg = target(); if (tg && !ready && !calming) { if (SLOW && window.__wave?.active) calm(late); else init(); }
   if (!tg) { if (layer.isConnected) { layer.remove(); layer.classList.remove("on"); } key = ""; conf = null; return; }
