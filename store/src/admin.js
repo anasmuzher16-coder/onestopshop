@@ -689,7 +689,7 @@ export async function admin(request, env, url) {
     return json({ ok: true, cancelled, skipped });
   }
   if ((m = path.match(/^\/orders\/([A-Z0-9]{3,12})$/)) && method === "GET") {
-    const [o, i, mail, trail] = await db.batch([db.prepare("SELECT * FROM orders WHERE id = ?").bind(m[1]), db.prepare("SELECT i.sku, i.name, i.qty, i.unit_cents, p.img, p.img_dark, p.photo_ver, p.box_id, p.category_id, p.details FROM order_items i LEFT JOIN products p ON p.sku = i.sku WHERE i.order_id = ?").bind(m[1]),
+    const [o, i, mail, trail] = await db.batch([db.prepare("SELECT * FROM orders WHERE id = ?").bind(m[1]), db.prepare("SELECT i.sku, i.name, i.qty, i.unit_cents, i.pickup, p.img, p.img_dark, p.photo_ver, p.box_id, p.category_id, p.details FROM order_items i LEFT JOIN products p ON p.sku = i.sku WHERE i.order_id = ?").bind(m[1]),
       db.prepare(`SELECT id, kind, recipient, subject, status, at, ${await hasRetry(db) ? "tries, next_try_at," : "0 AS tries, NULL AS next_try_at,"} detail LIKE 'gave up%' AS gave_up FROM emails WHERE order_id = ? ORDER BY id`).bind(m[1]),
       db.prepare("SELECT action, actor, before, after, at FROM audit_log WHERE target = ? ORDER BY id").bind(m[1])]);
     if (!o.results.length) return json({ error: "No such order." }, 404);

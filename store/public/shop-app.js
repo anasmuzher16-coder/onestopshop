@@ -120,6 +120,9 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     const look = mode === "look" && !l.held && !l.missing ? `<div class="slip__look"><button class="tap tap--line tap--sm" type="button" data-a="line" data-sku="${esc(l.sku)}" data-found="0">Not here</button><button class="tap tap--bone tap--sm" type="button" data-a="line" data-sku="${esc(l.sku)}" data-found="1">Got it, set aside</button></div>` : "";
     return `<li class="slip__line" ${mode === "pick" ? `data-pick="${esc(l.sku)}" role="checkbox" tabindex="0" aria-checked="${off}"` : ""} ${off ? "data-off" : ""}>${pic(l.img)}<span><span class="slip__iname">${esc(l.name)}</span>${off ? `<span class="slip__note">Not here: comes off</span>` : note}</span><span class="slip__qty num">&times;${l.qty}</span>${look}</li>`;
   }
+  // shisha on a delivery order (roadmap 1.5) stays at the counter: listed under its own label, never in the driver's bag
+  const linesHtml = (o, mode) => { const go = o.lines.filter(l => !l.pickup), stay = o.lines.filter(l => l.pickup);
+    return `<ul class="slip__lines">${go.map(l => lineHtml(o, l, mode)).join("")}</ul>${stay.length ? `<p class="slip__stay" data-stay>Stays at the counter. The customer picks it up and pays there.</p><ul class="slip__lines slip__lines--stay">${stay.map(l => lineHtml(o, l, mode)).join("")}</ul>` : ""}`; };
   const late = o => Date.now() - at(o.created_at) > 24 * 36e5;
   const metaOf = o => `${late(o) ? `<span class="late">Waiting since ${esc(placed(o.created_at))}</span>` : `New, ${esc(placed(o.created_at))}`} &middot; ${o.pay_choice === "etransfer" ? "Paying by e-transfer" : "Cash at the door"}`;
   const whereOf = o => [o.city, o.postal ? o.postal.slice(0, 3) : "", o.km !== null && o.km !== undefined ? o.km + " km" : ""].filter(Boolean).join(" · ");
@@ -129,12 +132,13 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     const head = picking ? ["What’s not there?", "Tap each one that's missing."] : o.any_missing ? ["Something’s missing.", "The shop couldn’t find everything."] : [n > 1 ? `${n} orders to send.` : "One order to send.", o.set_aside ? `${o.set_aside_by || "The shop"} set it aside.` : o.look_asked_at ? `You asked the shop to look at ${time(o.look_asked_at)}.` : "Nobody has looked at the shelf yet."];
     const body = `<header class="app__head"><h1 class="app__h">${esc(head[0])}</h1><p class="app__sub">${esc(head[1])}</p></header>
       <article class="slip" data-enter data-slip="${esc(o.id)}"><p class="slip__meta">${metaOf(o)}</p><h2 class="slip__name">${esc(o.name)}</h2><p class="slip__where">${esc(whereOf(o))}</p>
-        <ul class="slip__lines">${o.lines.map(l => lineHtml(o, l, picking ? "pick" : "show")).join("")}</ul>
-        <p class="slip__total"><span>Total</span><span class="num">${money(o.total_cents)}</span></p>
+        ${linesHtml(o, picking ? "pick" : "show")}
+        <p class="slip__total"><span>${o.counter_cents > 0 ? "Delivery total" : "Total"}</span><span class="num">${money(o.total_cents)}</span></p>
+        ${o.counter_cents > 0 ? `<p class="slip__total slip__total--stay"><span>At the counter, paid at pickup</span><span class="num">${money(o.counter_cents)}</span></p>` : ""}
         <p class="slip__when">Goes out on the next run, ${esc(st.data.window)}.</p>
         ${picking ? "" : `<button class="slip__alt" type="button" data-a="missing">Something's missing</button>`}</article>`;
     if (picking) {
-      const k = picking.size, all = k === o.lines.length;
+      const k = picking.size, all = o.lines.every(l => l.pickup || picking.has(l.sku));   // shisha left at the counter alone is nothing to send
       return { body, dock: { html: `<button class="tap tap--line" type="button" data-a="cancel-ask">Cancel and text them</button><button class="tap tap--yes" type="button" data-a="send-rest" ${!k || all ? "disabled" : ""}>${all ? "Nothing left to send" : k ? "Text them the rest" : "Tap what's missing"}</button>` } };
     }
     if (missingNow.length) return { body, dock: { html: `<button class="tap tap--line" type="button" data-a="cancel-ask">Cancel and text them</button><button class="tap tap--yes" type="button" data-a="send" data-drop="${esc(missingNow.join(","))}">Send the rest</button>` } };
@@ -147,7 +151,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     const n = st.cur.n;
     const body = `<header class="app__head"><h1 class="app__h">${n > 1 ? `Look for ${n} orders.` : "Look for this one."}</h1><p class="app__sub">Find each piece and put it in a bag with ${esc(o.id)} on it.</p></header>
       <article class="slip" data-enter data-slip="${esc(o.id)}"><p class="slip__meta">${metaOf(o)}</p><h2 class="slip__name">${esc(o.first)} &middot; ${esc(o.id)}</h2>
-        <ul class="slip__lines">${o.lines.map(l => lineHtml(o, l, "look")).join("")}</ul></article>`;
+        ${linesHtml(o, "look")}</article>`;
     return { body, dock: null };
   }
   // ---- texts to send from the shop's phone: no text service will take a tobacco shop, so a person sends them ----
@@ -180,6 +184,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     const body = `<header class="app__head"><h1 class="app__h">${d.run.length > 1 ? `${d.run.length} stops today.` : "One stop today."}</h1><p class="app__sub">In postal-code order. ${esc(d.window)}.${d.driver ? ` ${esc(d.driver)} ${d.driver === "You" ? "drive" : "drives"}.` : ""}${d.float_cents ? ` Take ${money(d.float_cents)} in change.` : ""}</p></header>
       <article class="slip" data-enter data-stop="${esc(s.id)}"><p class="slip__meta">Stop 1 of ${d.run.length} &middot; ${s.units} item${s.units === 1 ? "" : "s"}${s.handover_fail ? ` &middot; last time: ${esc(words[s.handover_fail] || "")}` : ""}</p>
         <h2 class="slip__name">${esc(s.name)}</h2><p class="slip__where">${esc([s.street, s.city, s.postal].filter(Boolean).join(", "))}</p>
+        ${s.stays && s.stays.length ? `<p class="slip__stay" data-stay>Leave at the shop: ${esc(s.stays.map(i => `${i.qty} × ${i.name}`).join(", "))}. The customer picks it up.</p>` : ""}
         <p class="slip__total"><span>${esc(say)}</span><span class="num">${cash ? money(s.collect_cents) : ""}</span></p>
         <div class="callrow">${s.phone ? `<a class="tap tap--line tap--sm" href="tel:${esc(String(s.phone).replace(/[^\d+]/g, ""))}">Call</a>` : ""}<a class="tap tap--line tap--sm" href="${esc(maps)}" target="_blank" rel="noopener">Maps</a></div>
         ${st.cantFor === s.id ? `<div class="callrow">${Object.entries(words).map(([k, w]) => `<button class="tap tap--line tap--sm" type="button" data-a="cant" data-id="${esc(s.id)}" data-why="${k}">${esc(w)}</button>`).join("")}<button class="slip__alt" type="button" data-a="cant-close">Back</button></div>` : ""}</article>

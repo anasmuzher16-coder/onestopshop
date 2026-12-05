@@ -184,7 +184,7 @@ export async function appRoute(c) {
     if (["money", "unmoney", "cant", "handover", "ask"].includes(act) && await db.prepare("SELECT 1 AS y FROM audit_log WHERE target = ? AND json_extract(after, '$.op') = ? LIMIT 1").bind(id, op).first("y")) return json({ ok: true, replayed: true });
     const done = () => json({ error: o.confirmed_at ? `${who(o.confirmed_by)} sent this at ${hm(o.confirmed_at)}.` : o.status === "cancelled" ? `${who(o.cancelled_by) || "Someone"} cancelled this order.` : "This order changed. It is up to date now.", already: true }, 409);
     const isRequest = o.status === "pending" && o.pay_status === "pay_at_pickup" && !o.release_op && !o.cancel_op && !o.confirmed_at;
-    const items = (await db.prepare("SELECT i.sku, i.name, i.qty, COALESCE(p.stock, 0) AS stock, EXISTS (SELECT 1 FROM stock_moves sm WHERE sm.ref = i.order_id AND sm.sku = i.sku AND sm.reason = 'sale') AS held FROM order_items i LEFT JOIN products p ON p.sku = i.sku WHERE i.order_id = ? ORDER BY i.sku").bind(id).all()).results;
+    const items = (await db.prepare("SELECT i.sku, i.name, i.qty, i.pickup, COALESCE(p.stock, 0) AS stock, EXISTS (SELECT 1 FROM stock_moves sm WHERE sm.ref = i.order_id AND sm.sku = i.sku AND sm.reason = 'sale') AS held FROM order_items i LEFT JOIN products p ON p.sku = i.sku WHERE i.order_id = ? ORDER BY i.sku").bind(id).all()).results;
     const missing = parse(o.missing);
 
     if (act === "ask") {
@@ -223,13 +223,16 @@ export async function appRoute(c) {
       if (!isRequest) return done();
       // "Send the rest": lines he says are missing come off the order first (never one already set aside), and the total is redone
       const drop = Array.isArray(body.drop) ? [...new Set(body.drop)].filter(s => items.some(i => i.sku === s && !i.held)) : [];
-      if (drop.length && drop.length === items.length) return json({ error: "Nothing would be left to send. Cancel the order instead." }, 409);
+      // pickup lines (shisha held at the counter, roadmap 1.5) never go with the driver, so they alone are nothing to send
+      if (drop.length && items.every(i => i.pickup || drop.includes(i.sku))) return json({ error: "Nothing would be left to send. Cancel the order instead." }, 409);
       if (drop.length) {
         const keep = items.filter(i => !drop.includes(i.sku)), unit = new Map((await db.prepare("SELECT sku, unit_cents FROM order_items WHERE order_id = ?").bind(id).all()).results.map(r => [r.sku, r.unit_cents]));
-        const subtotal = keep.reduce((t, i) => t + unit.get(i.sku) * i.qty, 0), q = parse(o.ship_quote), reward = Math.min(o.reward_cents || 0, subtotal);
+        // the delivered lines carry the order's figures; the pickup lines left keep their own counter figure with tax
+        const subtotal = keep.filter(i => !i.pickup).reduce((t, i) => t + unit.get(i.sku) * i.qty, 0), q = parse(o.ship_quote), reward = Math.min(o.reward_cents || 0, subtotal);
+        const heldSub = keep.filter(i => i.pickup).reduce((t, i) => t + unit.get(i.sku) * i.qty, 0), counterCents = heldSub ? rates.orderTotals(heldSub, 0, "ON").total : 0;
         const shipping = Number.isInteger(q.base_fee_cents) ? Math.min(o.shipping_cents, rates.localDue(q.base_fee_cents, subtotal)) : o.shipping_cents, t = rates.orderTotals(subtotal - reward, shipping, "ON");   // never more than the customer agreed to
         const res = await db.batch([
-          db.prepare(`UPDATE orders SET subtotal_cents = ?2, shipping_cents = ?3, tax_cents = ?4, total_cents = ?5, missing = ?6, updated_at = ${NOW} WHERE id = ?1 AND status = 'pending' AND confirmed_at IS NULL AND cancel_op IS NULL AND total_cents = ?7 AND NOT EXISTS (SELECT 1 FROM stock_moves WHERE ref = ?1 AND reason = 'sale' AND sku IN (SELECT value FROM json_each(?8)))`).bind(id, subtotal, shipping, t.tax, t.total, JSON.stringify(Object.fromEntries(drop.map(s => [s, items.find(i => i.sku === s).qty]))), o.total_cents, JSON.stringify(drop)),
+          db.prepare(`UPDATE orders SET subtotal_cents = ?2, shipping_cents = ?3, tax_cents = ?4, total_cents = ?5, missing = ?6, counter_cents = ?9, updated_at = ${NOW} WHERE id = ?1 AND status = 'pending' AND confirmed_at IS NULL AND cancel_op IS NULL AND total_cents = ?7 AND NOT EXISTS (SELECT 1 FROM stock_moves WHERE ref = ?1 AND reason = 'sale' AND sku IN (SELECT value FROM json_each(?8)))`).bind(id, subtotal, shipping, t.tax, t.total, JSON.stringify(Object.fromEntries(drop.map(s => [s, items.find(i => i.sku === s).qty]))), o.total_cents, JSON.stringify(drop), counterCents),
           db.prepare("DELETE FROM order_items WHERE order_id = ?1 AND sku IN (SELECT value FROM json_each(?2)) AND changes() = 1").bind(id, JSON.stringify(drop)),
           audit("order.drop_lines", id, { total_cents: o.total_cents }, { dropped: drop, total_cents: t.total, op }),
         ]);
@@ -249,7 +252,9 @@ export async function appRoute(c) {
       const day = promised && promised > soonest ? promised : soonest;
       const pay = fresh.pay_choice === "etransfer" && settings.etransfer_email ? `Please send ${money(fresh.total_cents)} by e-transfer to ${settings.etransfer_email} with ${id} in the message.` : `Pay ${money(fresh.total_cents)} cash at the door.`;
       const gone = drop.length ? `${drop.map(s => items.find(i => i.sku === s).name).join(" and ")} ${drop.length > 1 ? "were" : "was"} not on the shelf, so we took ${drop.length > 1 ? "them" : "it"} off. ` : "";
-      const text = `Hi ${first(fresh.name)}, it's One Stop Shop. ${gone}Your order ${id} is ready and comes ${dayWords(day, today)}, ${settings.delivery_window}. ${pay}`;
+      // shisha on the order stays at the counter (roadmap 1.5): the text says so, with what to pay there
+      const heldNames = items.filter(i => i.pickup && !drop.includes(i.sku)).map(i => i.name), counterSay = heldNames.length && fresh.counter_cents > 0 ? ` Your shisha waits at the counter: pay ${money(fresh.counter_cents)} when you pick it up.` : "";
+      const text = `Hi ${first(fresh.name)}, it's One Stop Shop. ${gone}Your order ${id} is ready and comes ${dayWords(day, today)}, ${settings.delivery_window}. ${pay}${counterSay}`;
       const res = await db.batch([
         db.prepare(`UPDATE orders SET confirmed_at = ${NOW}, confirmed_by = ?2, deliver_on = ?3, updated_at = ${NOW} WHERE id = ?1 AND confirmed_at IS NULL AND status = 'ready'`).bind(id, actor, day),
         queueAlert(db, { audience: "customer", recipient: fresh.phone || "", kind: "order_confirmed", order_id: id, body: text, delay_s: UNDO_S, op, actor }),
@@ -428,10 +433,10 @@ async function home(db, session, settings, today, focus, env = {}) {
   const canConfirm = !!(session.owner || session.can_confirm);
   const REQ = `o.status = 'pending' AND o.pay_status = 'pay_at_pickup' AND o.release_op IS NULL AND o.cancel_op IS NULL AND o.ship_service = '${LOCAL}' AND o.confirmed_at IS NULL`;
   const [reqs, money, refunds, run, later, quiet, pickups] = await db.batch([
-    db.prepare(`SELECT o.id, o.name, o.phone, o.address, o.total_cents, o.pay_choice, o.created_at, o.look_asked_at, o.set_aside_at, o.set_aside_by, o.missing, o.ship_quote FROM orders o WHERE ${REQ} ORDER BY o.created_at, o.id LIMIT 30`),
+    db.prepare(`SELECT o.id, o.name, o.phone, o.address, o.total_cents, o.counter_cents, o.pay_choice, o.created_at, o.look_asked_at, o.set_aside_at, o.set_aside_by, o.missing, o.ship_quote FROM orders o WHERE ${REQ} ORDER BY o.created_at, o.id LIMIT 30`),
     db.prepare(`SELECT o.id, o.name, o.total_cents, o.paid_cents, o.deliver_on FROM orders o WHERE o.status = 'ready' AND o.ship_service = '${LOCAL}' AND o.confirmed_at IS NOT NULL AND o.pay_choice = 'etransfer' AND o.paid_cents < o.total_cents ORDER BY o.deliver_on, o.confirmed_at LIMIT 30`),
     db.prepare("SELECT o.id, o.name, o.refund_owed_cents, o.pay_choice FROM orders o WHERE o.refund_owed_cents > 0 AND o.refund_sent_at IS NULL ORDER BY o.cancelled_at LIMIT 20"),
-    db.prepare(`SELECT o.id, o.name, o.phone, o.address, o.total_cents, o.paid_cents, o.pay_choice, o.deliver_on, o.handover_fail, (SELECT SUM(qty) FROM order_items i WHERE i.order_id = o.id) AS units FROM orders o WHERE o.status = 'ready' AND o.ship_service = '${LOCAL}' AND o.confirmed_at IS NOT NULL AND o.deliver_on <= ?1 LIMIT 40`).bind(today),
+    db.prepare(`SELECT o.id, o.name, o.phone, o.address, o.total_cents, o.paid_cents, o.pay_choice, o.deliver_on, o.handover_fail, o.counter_cents, (SELECT SUM(qty) FROM order_items i WHERE i.order_id = o.id AND i.pickup = 0) AS units FROM orders o WHERE o.status = 'ready' AND o.ship_service = '${LOCAL}' AND o.confirmed_at IS NOT NULL AND o.deliver_on <= ?1 LIMIT 40`).bind(today),
     db.prepare(`SELECT deliver_on, COUNT(*) AS n FROM orders WHERE status = 'ready' AND ship_service = '${LOCAL}' AND confirmed_at IS NOT NULL AND deliver_on > ?1 GROUP BY deliver_on ORDER BY deliver_on LIMIT 1`).bind(today),
     db.prepare(`SELECT (SELECT COUNT(*) FROM orders WHERE date(created_at, '-5 hours') = ?1 AND status NOT IN ('cancelled','refunded') AND COALESCE(pay_status,'') NOT IN ('expired','failed')) AS online_n,
       (SELECT COALESCE(SUM(total_cents), 0) FROM orders WHERE date(created_at, '-5 hours') = ?1 AND status NOT IN ('cancelled','refunded') AND COALESCE(pay_status,'') NOT IN ('expired','failed')) AS online_cents,
@@ -439,14 +444,17 @@ async function home(db, session, settings, today, focus, env = {}) {
     db.prepare("SELECT COUNT(*) AS n FROM orders o WHERE o.method = 'pickup' AND o.status = 'pending' AND o.pay_status = 'pay_at_pickup' AND o.release_op IS NULL AND NOT EXISTS (SELECT 1 FROM stock_moves sm WHERE sm.ref = o.id AND sm.reason = 'sale')"),
   ]);
   const ids = reqs.results.map(o => o.id);
-  const items = ids.length ? (await db.prepare(`SELECT i.order_id, i.sku, i.name, i.qty, p.img, p.photo_ver, p.stock, EXISTS (SELECT 1 FROM stock_moves sm WHERE sm.ref = i.order_id AND sm.sku = i.sku AND sm.reason = 'sale') AS held FROM order_items i LEFT JOIN products p ON p.sku = i.sku WHERE i.order_id IN (SELECT value FROM json_each(?1)) ORDER BY i.order_id, i.sku`).bind(JSON.stringify(ids)).all()).results : [];
+  const items = ids.length ? (await db.prepare(`SELECT i.order_id, i.sku, i.name, i.qty, i.pickup, p.img, p.photo_ver, p.stock, EXISTS (SELECT 1 FROM stock_moves sm WHERE sm.ref = i.order_id AND sm.sku = i.sku AND sm.reason = 'sale') AS held FROM order_items i LEFT JOIN products p ON p.sku = i.sku WHERE i.order_id IN (SELECT value FROM json_each(?1)) ORDER BY i.order_id, i.sku`).bind(JSON.stringify(ids)).all()).results : [];
   const area = o => { const a = parse(o.address), q = parse(o.ship_quote); return { street: a.line1 || "", city: a.city || "", postal: a.postal || "", km: Number.isFinite(q.metres) ? Math.round(q.metres / 100) / 10 : null }; };
   const orders = reqs.results.map(o => {
-    const lines = items.filter(i => i.order_id === o.id).map(i => ({ sku: i.sku, name: i.name, qty: i.qty, img: thumb(i), stock: i.stock ?? 0, held: !!i.held, missing: o.missing ? parse(o.missing)[i.sku] > 0 : false, last: (i.stock ?? 0) <= i.qty }));
+    const lines = items.filter(i => i.order_id === o.id).map(i => ({ sku: i.sku, name: i.name, qty: i.qty, pickup: !!i.pickup, img: thumb(i), stock: i.stock ?? 0, held: !!i.held, missing: o.missing ? parse(o.missing)[i.sku] > 0 : false, last: (i.stock ?? 0) <= i.qty }));
     const { address, ship_quote, missing, ...rest } = o;
     return { ...rest, ...area(o), first: first(o.name), set_aside_by: o.set_aside_by ? who(o.set_aside_by) : null, lines, set_aside: lines.length > 0 && lines.every(l => l.held), any_missing: lines.some(l => l.missing) };
   });
-  const stops = run.results.map(o => { const { address, ...rest } = o, a = area(o); return { ...rest, ...a, first: first(o.name), collect_cents: Math.max(0, o.total_cents - o.paid_cents) }; })
+  // the run never carries a pickup line (shisha held at the counter, roadmap 1.5): the card names them so the driver leaves them behind
+  const runIds = run.results.filter(o => o.counter_cents > 0).map(o => o.id);
+  const stay = runIds.length ? (await db.prepare("SELECT order_id, name, qty FROM order_items WHERE pickup = 1 AND order_id IN (SELECT value FROM json_each(?1)) ORDER BY order_id, sku").bind(JSON.stringify(runIds)).all()).results : [];
+  const stops = run.results.map(o => { const { address, ...rest } = o, a = area(o); return { ...rest, ...a, first: first(o.name), collect_cents: Math.max(0, o.total_cents - o.paid_cents), stays: stay.filter(i => i.order_id === o.id).map(i => ({ name: i.name, qty: i.qty })) }; })
     .sort((a, b) => a.postal.localeCompare(b.postal) || a.street.localeCompare(b.street));
   let focusOrder = null;
   if (focus && /^[A-Z0-9]{3,12}$/.test(focus) && !ids.includes(focus)) {

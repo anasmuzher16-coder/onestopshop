@@ -31,6 +31,9 @@ ${rows.length ? `<table role="presentation" width="100%" cellpadding="0" cellspa
 }
 // the item code under the name tells look-alike listings apart (same name, same photo: each colour is its own listing)
 const lines = items => items.map(i => [`${i.qty} &times; ${esc(i.name)}${i.sku ? `<br><span style="font-size:13px;color:#6b6357">${esc(i.sku)}</span>` : ""}`, money(i.unit_cents * i.qty)]);
+// Shisha held at the counter on a delivery order (roadmap 1.5, order_items.pickup): its own lines and the figure paid there, with tax
+const SHISHA_NOTE = "Shisha is pickup only. We'll hold it at the counter; pay when you pick it up.";
+const counterRows = (o, items) => { const held = items.filter(i => i.pickup); return held.length && o.counter_cents > 0 ? [["<b>Picked up at the counter</b>", ""], ...lines(held), ["To pay at the counter, tax included", money(o.counter_cents), true]] : []; };
 // Entities back to characters for the plain-text copy. Tags are stripped first, so decoding can never make one.
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", times: "x", nbsp: " ", middot: "·", minus: "−", rarr: "→", larr: "←" };
 const decode = t => t.replace(/&(#[xX][0-9a-fA-F]{1,6}|#\d{1,7}|[a-zA-Z]{2,8});/g, (m, e) => {
@@ -86,10 +89,10 @@ export function orderPlaced(site, o, items, how = "at_pickup") {
 }
 // A local delivery paid by e-transfer before delivery or cash at the door (2026-12-03): a request the shop confirms by text.
 function deliveryPlaced(site, o, items) {
-  const first = esc(unlink(String(o.name).split(" ")[0])), et = o.pay_choice === "etransfer";
-  const rows = [...lines(items), ["Items", money(o.subtotal_cents)], ...(o.reward_cents ? [["Points reward", "−" + money(o.reward_cents)]] : []), ["Local delivery", o.shipping_cents ? money(o.shipping_cents) : "Free"],
-    [taxRow(o.tax_province), money(o.tax_cents)], [et ? "To pay by e-transfer" : "To pay in cash at the door", money(o.total_cents), true]];
-  const heading = `Order ${esc(o.id)} is in`, intro = `Thank you, ${first}. We check the shelf, then text you to confirm. Nothing is paid yet: ${et ? "you pay by e-transfer before we deliver, and our text has the details" : "you pay cash at the door"}.`;
+  const first = esc(unlink(String(o.name).split(" ")[0])), et = o.pay_choice === "etransfer", held = counterRows(o, items);
+  const rows = [...lines(items.filter(i => !i.pickup)), ["Items", money(o.subtotal_cents)], ...(o.reward_cents ? [["Points reward", "−" + money(o.reward_cents)]] : []), ["Local delivery", o.shipping_cents ? money(o.shipping_cents) : "Free"],
+    [taxRow(o.tax_province), money(o.tax_cents)], [et ? "To pay by e-transfer" : "To pay in cash at the door", money(o.total_cents), true], ...held];
+  const heading = `Order ${esc(o.id)} is in`, intro = `Thank you, ${first}. We check the shelf, then text you to confirm. Nothing is paid yet: ${et ? "you pay by e-transfer before we deliver, and our text has the details" : "you pay cash at the door"}.${held.length ? ` ${esc(SHISHA_NOTE)}` : ""}`;
   const foot = withAgreement(o, "at_pickup", "Questions? Reply to this email or call the counter at 519-255-2222.");
   return { kind: "order_placed", subject: `Your ${site} order ${o.id}`, html: frame(site, heading, intro, rows, foot.html), body: plain(heading, intro, rows, foot.text) };
 }
@@ -109,12 +112,12 @@ export function newOrder(site, o, items, how = "at_pickup") {
   const a = (() => { try { return JSON.parse(o.address || "{}"); } catch { return {}; } })();
   const where = o.method === "ship" && a.line1 ? unlink([a.line1, a.city, a.province, a.postal].filter(Boolean).join(", ")) : "";
   // the figures the customer was shown, line for line, so the counter can answer "what did I pay for delivery" from the note
-  const rows = [...lines(items), ["Items", money(o.subtotal_cents)], ...(o.reward_cents ? [["Points reward", "−" + money(o.reward_cents)]] : []),
+  const rows = [...lines(items.filter(i => !i.pickup)), ["Items", money(o.subtotal_cents)], ...(o.reward_cents ? [["Points reward", "−" + money(o.reward_cents)]] : []),
     [way, o.method === "pickup" || !o.shipping_cents ? "Free" : money(o.shipping_cents)], [`Tax, ${esc(o.tax_province || "")}`, money(o.tax_cents)],
     ...(where ? [["Deliver to", esc(where)]] : []), ...(a.note ? [["Note", esc(unlink(a.note))]] : []), ...(paid ? [] : [["Status", "To confirm"]]), ...(hold ? [["Open until", `${esc(hold.until)}`]] : []),
-    [paid ? "Paid by card" : o.pay_choice === "etransfer" ? "To pay by e-transfer" : o.pay_choice === "cash" ? "To pay in cash at the door" : "To pay at pickup", money(o.total_cents), true]];
+    [paid ? "Paid by card" : o.pay_choice === "etransfer" ? "To pay by e-transfer" : o.pay_choice === "cash" ? "To pay in cash at the door" : "To pay at pickup", money(o.total_cents), true], ...counterRows(o, items)];
   if (!paid && o.pay_choice) {   // a delivery request: the owner app is where it is answered
-    const intro = `${esc(unlink(o.name))}${o.phone ? `, ${esc(o.phone)}` : ""}. Local delivery, paying by ${o.pay_choice === "etransfer" ? "e-transfer before delivery" : "cash at the door"}. Nothing is held yet: open the shop app to look and send it.`;
+    const intro = `${esc(unlink(o.name))}${o.phone ? `, ${esc(o.phone)}` : ""}. Local delivery, paying by ${o.pay_choice === "etransfer" ? "e-transfer before delivery" : "cash at the door"}.${o.counter_cents > 0 && items.some(i => i.pickup) ? " The shisha stays at the counter: the driver never takes it, and the customer pays for it there." : ""} Nothing is held yet: open the shop app to look and send it.`;
     return { kind: "new_order", customer: o.email, subject: `${site}: new delivery order ${o.id}, ${money(o.total_cents)}, ${o.pay_choice === "etransfer" ? "e-transfer" : "cash"}`, html: frame(site, `New order ${esc(o.id)}`, intro, rows, "Sent to the shop for every new order. Reply to reach the customer."), body: plain(`New order ${o.id}`, intro, rows, "") };
   }
   const say = e => `${e(unlink(o.name))}${o.phone ? `, ${e(o.phone)}` : ""}${o.email ? `, ${e(o.email)}` : ""}. ${paid ? "Paid by card. Open it in the back office to get it ready." : "Pays at the counter. To confirm: nothing is held yet. Check the shelf, then mark it ready in the back office: that takes the items off the stock count and emails the customer to come in. If the shelf cannot cover it, call the customer."}${hold ? ` Not marked ready within ${hold.hours >= 48 && hold.hours % 24 === 0 ? `${hold.hours / 24} days` : `${hold.hours} hours`}, the request cancels itself.` : ""}`;
