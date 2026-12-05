@@ -85,7 +85,7 @@ const probe = p => p.evaluate(() => {
     hidden: vis.filter(s => +getComputedStyle(s).opacity < 1).length, stickers: vis.length, loose: document.querySelectorAll(".puff,.fly").length,
     sameLayer: !!window.__l && !!host && host.querySelector(":scope > .fx") === window.__l,
     dash: coil ? coil.style.strokeDasharray : "",
-    gone: o ? [...o.querySelectorAll(".kit0,.kit1,.kit2,.kit3,.ice,.mtag,.hline,.hlid,.hc,.coal,.recoil,.pipe,.rock,.shfresh,.sapples,.smint,.sleafa")].filter(n => getComputedStyle(n).opacity === "0").map(n => n.getAttribute("class")) : [],   // the parts of a drawing that are always on show at rest
+    gone: o ? [...o.querySelectorAll(".kit0,.kit1,.kit2,.kit3,.ice,.mtag,.hline,.hlid,.hc,.coal,.recoil,.pipe,.rock,.shfresh,.sapples,.smint,.sleafa,.tray,.tpot,.tglass,.ttea,.tsurf")].filter(n => getComputedStyle(n).opacity === "0").map(n => n.getAttribute("class")) : [],   // the parts of a drawing that are always on show at rest
     orphans: (window.__cv || []).filter(c => c.width * c.height > 0 && !c.isConnected && !(c.width === 64 && c.height === 64)).length, // 64 x 64 is the kept sprite
   };
 });
@@ -145,7 +145,9 @@ const SECS = ["hookahs", "shisha", "bases", "bowls", "heat", "charcoal", "hoses"
 const CANVAS = new Set([]), LONG = new Set(["hookahs", "hoses"]), SMOKY = new Set(["hookahs"]);
 // a piece with a drawn-on-tile photo (the act plays on it); since the samples came off (2026-11-24) some sections hold items with no photo yet
 const pick = c => shop.prods.find(x => x.cat === c && !x.photo && x.img) || shop.prods.find(x => x.cat === c && !x.photo) || shop.prods.find(x => x.cat === c);
-t("the shop has the ten sections (charcoal its own since 2026-11-24, shisha its own act since 2026-11-26)", SECS.length === 10 || only.length > 0, SECS.join(","));
+// every shelf the shop serves is walked (Option A, 2026-12-03: nine shelves; bases and misc became Parts and Home and hosting). The count is
+// the live shelf list itself, so a shelf can never drop out of the walk unseen
+t("the walk covers every shelf the shop serves (" + shop.cats.length + ")", SECS.length === shop.cats.length || only.length > 0, SECS.join(",") + " vs " + shop.cats.join(","));
 
 // ---------- 2. every section: direct load, in-site arrival, three re-draws, six seconds on, five taps ----------
 for (const c of SECS) {
