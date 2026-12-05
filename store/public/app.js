@@ -391,6 +391,8 @@ function putShelf(k) {
   // empty frame too (screencast, oss-work/hookahs/tools/back-frames.mjs, Heat and Hookahs at bfc1acb), but there the class cost Back a
   // frame over 34 ms on Hookahs and Charcoal (oss-work/hookahs/perf.md), so it stays Safari's until that is decided.
   if (SAFARI_ENGINE) for (const c of k.now || []) c.classList.add("card--now");
+  // a Hookahs run (12 or 60 cards) goes back to being skipped off screen once it has been drawn: left on, every Back would pin more
+  if (SAFARI_ENGINE && k.now?.some(c => c.classList.contains("cardrun"))) requestAnimationFrame(() => requestAnimationFrame(() => { for (const c of k.now) if (c.classList.contains("cardrun")) c.classList.remove("card--now"); }));
   hold(k.nodes, false);
   const band = main.querySelector(":scope > .shophead"); if (band) band.ossBack = performance.now();   // fx-smoke.js: this band came back as it was left
   laterStart(null); keptBack = true;   // any queue left from the piece's page is dropped
