@@ -18,7 +18,8 @@ import { REQUIRED, git, marksDir, readPasses, treeState } from "./ship-marks.mjs
 
 const args = process.argv.slice(2), opt = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
 const CHECK = args.includes("--check"), REPO = resolve(opt("--repo") || fileURLToPath(new URL("../..", import.meta.url)));
-const BRANCH = "shop-quality", NO_FETCH = args.includes("--no-fetch"), NO_UNIT = args.includes("--no-unit");   // the last two for the guard's own test only
+// --no-fetch and --no-unit exist for the guard's own test and only work with --check: a real deploy always fetches and runs the units
+const BRANCH = "shop-quality", NO_FETCH = CHECK && args.includes("--no-fetch"), NO_UNIT = CHECK && args.includes("--no-unit");
 const STORE = join(REPO, "store");
 const fail = [], ok = [];
 const check = (pass, good, bad) => (pass ? ok : fail).push(pass ? good : bad);
@@ -28,8 +29,12 @@ check(branch === BRANCH, `on ${BRANCH}`, `wrong branch: on "${branch || "?"}", l
 const tree = treeState(REPO);
 check(tree.clean, "the tree is clean", `the tree is not clean (${tree.dirty.length} change${tree.dirty.length === 1 ? "" : "s"}): ${tree.dirty.slice(0, 5).join(" | ")}${tree.dirty.length > 5 ? " ..." : ""}`);
 if (!NO_FETCH) { const f = git(REPO, ["fetch", "-q", "origin", BRANCH]); if (!f.ok) fail.push(`could not fetch origin/${BRANCH}: ${f.err.slice(0, 160)}`); }
-const remote = git(REPO, ["rev-parse", `origin/${BRANCH}`]).out;
+// the remote's own answer (ls-remote), never a ref name a local branch called "origin/shop-quality" could shadow
+const remote = NO_FETCH ? git(REPO, ["rev-parse", "--verify", "-q", `refs/remotes/origin/${BRANCH}`]).out : (git(REPO, ["ls-remote", "origin", `refs/heads/${BRANCH}`]).out.split(/\s+/)[0] || "");
 check(!!tree.head && tree.head === remote, `HEAD ${tree.head.slice(0, 7)} is origin/${BRANCH}`, `HEAD ${tree.head.slice(0, 7) || "?"} is not origin/${BRANCH} (${remote.slice(0, 7) || "missing"}): push first, or pull`);
+// ignored files under store/public are invisible to the clean check but wrangler uploads them: none allowed
+const ignored = git(REPO, ["status", "--porcelain", "--ignored", "--untracked-files=all", "--", "store/public"]).out.split(/\r?\n/).filter(l => l.startsWith("!!"));
+check(!ignored.length, "no ignored files in store/public", `ignored files in store/public would be uploaded: ${ignored.slice(0, 5).map(l => l.slice(3)).join(" | ")}`);
 const passes = readPasses(REPO, tree.head), missing = REQUIRED.filter(s => !(passes[s] && passes[s].ok));
 check(!missing.length, `all ${REQUIRED.length} required suites passed on ${tree.head.slice(0, 7)}`, `suites not passed on ${tree.head.slice(0, 7) || "this SHA"}: ${missing.join(", ")} (run: node store/tools/ci-suites.mjs ${missing.join(" ")})`);
 if (!NO_UNIT) for (const t of ["test-alerts", "test-promise"]) {

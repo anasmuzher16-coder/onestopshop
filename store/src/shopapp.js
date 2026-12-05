@@ -130,7 +130,7 @@ export async function newRequestAlerts(env, o, origin) {
     queueAlert(db, { audience: "owner", recipient: s.owner_phone, kind: "new_order", order_id: o.id, at_iso: quiet, body: `New order: ${first(o.name)}, ${area}, ${money(o.total_cents)}, ${pays}. ${link}` }),
     queueAlert(db, { audience: "shop", recipient: "shop device", kind: "look", order_id: o.id, body: `Look for order ${o.id}` }),
   ];
-  // the shop inbox already gets the full new-order email (src/pay.js receipt); the owner's push falls back to email by itself (src/alerts.js)
+  // the shop inbox (shop_email, else OWNER_EMAIL) already gets the full new-order email (src/pay.js receipt); the push falls back to email by itself (src/alerts.js)
   await db.batch(s.alerts_on === "1" ? stmts : [stmts[0], stmts[2]]);
 }
 
@@ -449,7 +449,7 @@ async function home(db, session, settings, today, focus, env = {}) {
   const q = quiet.results[0], next = later.results[0];
   // customer texts due now that no text service sends: each is a "Text them" button (sms: link) for whoever holds the shop phone
   const texts = canConfirm && !smsReady(env) ? (await db.prepare(`SELECT a.id, a.order_id, a.kind, a.body, a.recipient, o.name FROM alerts a LEFT JOIN orders o ON o.id = a.order_id
-    WHERE a.audience = 'customer' AND a.channel = 'sms' AND a.status = 'waiting' AND a.send_after <= ${NOW} AND a.at >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-3 days') AND a.recipient <> '' ORDER BY a.id LIMIT 20`).all()).results
+    WHERE a.audience = 'customer' AND a.channel = 'sms' AND a.status = 'waiting' AND a.send_after <= ${NOW} AND a.at >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-3 days') AND a.recipient <> '' AND (a.kind = 'cancelled' OR COALESCE(o.status, '') <> 'cancelled') ORDER BY a.id LIMIT 20`).all()).results
     .map(a => ({ id: a.id, order_id: a.order_id, kind: a.kind, first: first(a.name), phone: a.recipient, body: a.body, sms: smsHref(a.recipient, a.body) })).filter(t => t.sms) : [];
   return { me: { actor: session.actor, name: who(session.actor), owner: !!session.owner, can_confirm: canConfirm, long: !!session.long },
     today, window: settings.delivery_window, delivery_on: settings.delivery_requests === "1", etransfer_email: settings.etransfer_email,

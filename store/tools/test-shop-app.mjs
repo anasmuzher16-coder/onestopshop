@@ -70,7 +70,7 @@ ok((await A("/app/settings", { cookie: O })).data.outbox.some(a => a.order_id ==
   ok(mine.some(a => a.audience === "shop" && a.status === "sent" && /shop.s screen/.test(a.detail || "")), "the shop-screen row is closed as shown in the app", JSON.stringify(mine.map(a => [a.audience, a.status, a.detail])));
   ok(!mine.some(a => a.channel === "email"), "no duplicate email row: the shop inbox has the order email already");
   ok(set.data.push_live === false && set.data.sms_live === false, "settings say push and SMS are not set up here");
-  ok(/^Next delivery \w+day, \w+ \d{1,2}, 4 to 8 pm, once we text to confirm$/.test(first.data.order.eta || ""), "the order says the one delivery promise, never minutes", first.data.order.eta);
+  ok(/^Comes \w+day, \w+ \d{1,2}, 4 to 8 pm, once we text to confirm$/.test(first.data.order.eta || ""), "the order says the one delivery promise, never minutes", first.data.order.eta);
   ok(/<meta name="oss-run" content="1,2,3,4,5,6\|4 to 8 pm">/.test((await req("/")).t), "the pages carry the delivery days and window for the promise");
   // "Text them": the customer text waits for a person, with an sms: link that fills in the words (asserted, never opened)
   const h = await A("/app/home", { cookie: O }), t = (h.data.texts || []).find(x => x.order_id === id && x.kind === "order_placed");

@@ -1254,7 +1254,7 @@ function payBlock(sc, total) {
 }
 // What the order page knows about the payment, kept with the order on this device only.
 const paidKey = id => "oss:order:" + id;
-function savePaid(o) { try { sessionStorage.setItem(paidKey(o.id), JSON.stringify(o)); } catch {} }
+function savePaid(o) { try { const was = JSON.parse(sessionStorage.getItem(paidKey(o.id)) || "null"); sessionStorage.setItem(paidKey(o.id), JSON.stringify({ placed_at: (was && was.placed_at) || new Date().toISOString(), ...o })); } catch {} }   // placed_at: the agreement's order date, kept across reloads
 function clearCartAfterOrder() { orderKeyDone(); state.priced = null; state.cart = []; saveCart(); state.delivery = null; state.refused = null; state.form = {}; state.note = ""; store.set("note", ""); state.pay = null; try { sessionStorage.removeItem("oss:co-form"); } catch {} }
 // After Stripe sends the shopper back: ask the shop until the signed webhook has landed (usually a second or two).
 async function watchPayment(o) {
@@ -1395,11 +1395,15 @@ function viewStatus(id, k) {
 const AGREEMENT_OVER = 5000;
 function agreementHtml(o) {
   if (!(o.total_cents > AGREEMENT_OVER)) return "";
-  const when = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "long", day: "numeric" });
+  const when = new Date(o.placed_at || Date.now()).toLocaleDateString("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "long", day: "numeric" }), p = o.pay || {};
+  // the same lines as the receipt email (src/email.js agreement): how it reaches them and how they pay
+  const way = o.method === "pickup" ? "Pickup at 760 Wyandotte St E, Windsor, once we tell you it is ready." : o.service === "Local delivery" ? `Local delivery to your address${o.eta ? ". " + o.eta : ", on the day we confirm with you"}.` : `Shipping by ${o.service || "carrier"}.`;
+  const pay = p.method === "card" ? "Paid by card." : p.method === "etransfer" ? "By e-transfer before we deliver. Nothing is paid until we confirm." : p.method === "cash" ? "Cash at the door. Nothing is paid until we confirm." : "At the counter when you pick it up.";
   return `<section class="agree" data-agreement><h2 class="h3">Your agreement with us</h2>
     <p class="fine">Keep this copy. It is your receipt for an order over $50.</p>
     <p class="fine">Seller: ${LEGAL.name ? esc(LEGAL.name) : TBD("legal business name")}, operating as One Stop Shop, ${SHOP_ADDRESS}. Phone 519-255-2222. HST number ${LEGAL.hst ? esc(LEGAL.hst) : TBD("")}.</p>
     <p class="fine">Order ${esc(o.id)}, placed ${when}. The items, prices, delivery and tax are listed above, in Canadian dollars. Total ${money(o.total_cents / 100)}, tax included.</p>
+    <p class="fine">Getting it: ${esc(way)} Paying: ${esc(pay)}</p>
     <p class="fine">Cancelling: if we do not deliver within 30 days of the delivery date we gave you (or of your order, if we gave none), you can cancel for a full refund. We refund within 15 days of your cancelling.</p>
     <p class="fine">Returns: all sales are final, except faulty, wrong, damaged or undelivered items, which we repair, replace or refund. Nothing here takes away your rights under Ontario’s Consumer Protection Act. <a class="link" href="/terms">Terms of sale</a>.</p>
     <button class="btn btn--ghost" type="button" data-print>Print this receipt</button></section>`;

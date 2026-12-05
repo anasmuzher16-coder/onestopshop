@@ -7,7 +7,7 @@
 //  - stock taken for an unpaid order comes back exactly once, when Stripe says the page expired or payment failed;
 //  - every call that creates something at Stripe carries an Idempotency-Key, so a retry can never charge twice.
 import * as rates from "../public/rates-core.js";
-import { orderPlaced, newOrder, lowStock, writeEmail } from "./email.js";
+import { orderPlaced, newOrder, lowStock, writeEmail, strictAddr } from "./email.js";
 import { pruneGuards, READY_HOLD_DAYS } from "./guard.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
@@ -134,10 +134,10 @@ export async function receipt(env, id, how) {
   const items = (await db.prepare("SELECT sku, name, qty, unit_cents FROM order_items WHERE order_id = ? ORDER BY sku").bind(id).all()).results;
   const site = env.SITE_NAME || "One Stop Shop", q = (() => { try { return JSON.parse(o.ship_quote || "{}"); } catch { return {}; } })();
   // an order over $50 carries the agreement (src/email.js agreement): the legal name and HST number come from the owner app settings
-  const legal = Object.fromEntries(((await db.prepare("SELECT key, value FROM settings WHERE key IN ('legal_name', 'hst_number')").all().catch(() => null)) || { results: [] }).results.map(r => [r.key, r.value]));
+  const legal = Object.fromEntries(((await db.prepare("SELECT key, value FROM settings WHERE key IN ('legal_name', 'hst_number', 'shop_email')").all().catch(() => null)) || { results: [] }).results.map(r => [r.key, r.value]));
   await writeEmail(env, id, o.email, orderPlaced(site, { ...o, eta: q.eta ?? null, legal, origin: env.SITE_ORIGIN || "" }, items, how));
-  // the shop hears about it too: held in the outbox (back office) until the mail service and OWNER_EMAIL are set
-  await writeEmail(env, id, env.OWNER_EMAIL || "the shop", newOrder(site, o, items, how));
+  // the shop hears about it too: at the shop email the owner set in the app, else OWNER_EMAIL; held in the outbox until mail is set up
+  await writeEmail(env, id, (strictAddr(legal.shop_email) && legal.shop_email) || env.OWNER_EMAIL || "the shop", newOrder(site, o, items, how));
   // a pickup request takes no stock when it is placed, so its low-stock note waits until the shop marks it ready (src/admin.js)
   if (how === "at_pickup") return;
   await lowNote(env, id, items.map(i => i.sku));

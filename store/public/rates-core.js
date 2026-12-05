@@ -207,10 +207,12 @@ export function nextDelivery({ days = "1,2,3,4,5,6", window = "4 to 8 pm", cut =
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(now).map(x => [x.type, x.value]));
   const today = `${p.year}-${p.month}-${p.day}`, confirm = +p.hour % 24 < hour ? today : ymdAdd(today, 1);
   let run = ymdAdd(confirm, 1); for (let i = 0; i < 7 && !set.has(new Date(run + "T12:00:00Z").getUTCDay()); i++) run = ymdAdd(run, 1);
-  const word = d => d === today ? "today" : d === ymdAdd(today, 1) ? "tomorrow" : WEEKDAYS[new Date(d + "T12:00:00Z").getUTCDay()];
-  const runDate = new Date(run + "T12:00:00Z").toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+  const dated = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+  // a bare weekday only inside the coming six days; a week or more away it carries its date ("Wednesday, December 16"), so it never reads as today
+  const word = d => { const ahead = Math.round((Date.parse(d) - Date.parse(today)) / 864e5); return ahead === 0 ? "today" : ahead === 1 ? "tomorrow" : ahead < 7 ? WEEKDAYS[new Date(d + "T12:00:00Z").getUTCDay()] : dated(d); };
+  const runDate = dated(run);
   const orderBy = `${hourWords(hour)} ${word(ymdAdd(run, -1))}`, runWords = word(run);
-  return { run, runWords, runDate, window: win, orderBy, when: `${runWords} ${win}`, line: `Next delivery: ${runWords} ${win}. Order by ${orderBy}.` };
+  return { run, runWords, runDate, window: win, orderBy, when: `${runWords}, ${win}`, line: `Next delivery: ${runWords}, ${win}. Order by ${orderBy}.` };
 }
 
 export const days = n => n + (n === 1 ? " day" : " days");

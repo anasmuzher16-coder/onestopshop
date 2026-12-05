@@ -156,7 +156,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     const d = st.data, n = d.texts.length;
     const rows = d.texts.map(x => `<li data-text="${x.id}"><span><span class="ledger__who">${esc(x.first)}<span class="ledger__sub num">${esc(x.order_id || "")} &middot; ${esc(kinds[x.kind] || "Text")}</span></span><span class="textbody">${esc(x.body)}</span></span>
       <span class="ledger__acts"><a class="tap tap--yes tap--sm" href="${esc(x.sms)}" data-texted="${x.id}" data-who="${esc(x.first)}">Text ${esc(x.first)}</a><button class="slip__alt" type="button" data-a="told" data-id="${x.id}" data-who="${esc(x.first)}">Already told them</button></span></li>`).join("");
-    const body = `<header class="app__head"><h1 class="app__h">${n > 1 ? `${n} texts to send.` : "Text them."}</h1><p class="app__sub">Each button opens Messages with the words filled in. Press send there.</p></header>
+    const body = `<header class="app__head"><h1 class="app__h">${n > 1 ? `${n} texts to send.` : "Text them."}</h1><p class="app__sub">Each button opens Messages with the words filled in. Press send there. Skip anyone who replied STOP.</p></header>
       <article class="slip" data-enter><p class="slip__meta">From the shop's phone</p><ul class="ledger texts">${rows}</ul></article>`;
     return { body, dock: null };
   }
@@ -365,7 +365,8 @@ export function mountApp({ api, main, onMore, onSignOut }) {
   const onClick = async e => {
     unlockSound();
     if (!document.documentElement.classList.contains("app-on")) return;
-    const sms = e.target.closest("[data-texted]"); if (sms) { texted(sms.dataset.texted, sms.dataset.who); return; }
+    // only a phone opens Messages from the link; on a computer nothing would send, so nothing is ticked and it says where to do it
+    const sms = e.target.closest("[data-texted]"); if (sms) { if (matchMedia("(pointer: coarse)").matches) texted(sms.dataset.texted, sms.dataset.who); else { e.preventDefault(); strip("Texts go from the shop's phone. Open the app there and tap the button.", null, 6); } return; }
     const u = e.target.closest("[data-undo]"); if (u && st.undo) { const f = st.undo; hideStrip(); return f(); }
     if (e.target.closest("[data-retry]") && st.retry) { const f = st.retry; st.retry = null; hideStrip(); return f().catch(() => {}); }
     const pick = e.target.closest("[data-pick]"); if (pick && st.picking) { const s = pick.dataset.pick; st.picking.has(s) ? st.picking.delete(s) : st.picking.add(s); return paint(); }

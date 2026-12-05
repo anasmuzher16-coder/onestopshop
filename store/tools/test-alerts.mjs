@@ -121,4 +121,18 @@ const order = async () => ({
   ok(smsHref("+1 (519) 555-0144", "x") === "sms:+15195550144?&body=x" && smsHref("15195550144", "x") === "sms:+15195550144?&body=x", "formatted and 11-digit numbers come out the same");
   ok(smsHref("", "x") === null && smsHref("call me", "x") === null && smsHref("555-0144", "x") === null, "no link for a missing or short number"); }
 
+// 11. breaker 2026-12-04: old alerts never flood the phone when the keys arrive; the cap holds for claims that never report back;
+// a row with nowhere to go waits an hour instead of filling every run
+{ reset(); answer = () => new Response(JSON.stringify({ status: 1 }), { status: 200 });
+  const old = (await order()).owner; past(old, 13 * 60); await flushAlerts(env(PUSH));
+  ok(pushes().length === 0 && row(old).status === "failed" && /too old to ring the phone/.test(row(old).detail), "an owner alert due 13 hours ago is closed, never pushed", JSON.stringify(row(old)));
+  reset(); const dead = (await order()).owner;
+  sqlite.prepare(`UPDATE alerts SET status = 'failed', detail = 'try ${MAX_TRIES}: sending', send_after = strftime('%Y-%m-%dT%H:%M:%SZ','now','-1 minutes') WHERE id = ?`).run(dead);
+  await flushAlerts(env(PUSH));
+  ok(pushes().length === 0 && row(dead).status === "failed" && /^gave up after 4 tries that never reported back/.test(row(dead).detail), "a claim past the cap gives up without another push", JSON.stringify(row(dead)));
+  reset(); sqlite.prepare("DELETE FROM settings WHERE key = 'shop_email'").run(); const lost = (await order()).owner; past(lost, 16);
+  await flushAlerts(env({ RESEND_API_KEY: "re_test", EMAIL_FROM: "x <o@shop.test>" }));
+  const lr = row(lost); ok(lr.status === "waiting" && lr.detail === "no shop email to send to" && Date.parse(lr.send_after.replace(/Z?$/, "Z")) > Date.now() + 50 * 60e3, "with no shop email the row waits an hour, not every run", JSON.stringify(lr));
+  const r2 = await flushAlerts(env({ RESEND_API_KEY: "re_test", EMAIL_FROM: "x <o@shop.test>" })); ok(r2.due === 0, "the next run does not pick it up again", JSON.stringify(r2)); }
+
 console.log(f ? `FAILED ${f} of ${n}` : `PASS ${n}/${n}`); process.exit(f ? 1 : 0);

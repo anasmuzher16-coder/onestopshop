@@ -221,7 +221,7 @@ export async function placeOrder(request, env, url) {
       shipping = due; service = "Local delivery"; province = "ON";
       // a delivery request (e-transfer or cash) goes out on the next run after we confirm it: the one promise every page says (rates-core.js nextDelivery)
       const run = deliv ? rates.nextDelivery({ days: ways.days, window: ways.window, cut: ways.cut }, shopNow(env, request, url)) : null;
-      eta = run ? `Next delivery ${run.runDate}, ${run.window}, once we text to confirm` : rates.localEta(); quote = { id: "local", eta, metres: d.metres, shop: d.shop, base_fee_cents: d.fee_cents, ...(d.confirm ? { confirm_address: true } : {}) };
+      eta = run ? `Comes ${run.runDate}, ${run.window}, once we text to confirm` : rates.localEta(); quote = { id: "local", eta, metres: d.metres, shop: d.shop, base_fee_cents: d.fee_cents, ...(d.confirm ? { confirm_address: true } : {}) };
       address = { line1, city, province, postal: dest.full };
     } else {
     // No carrier shipping to Quebec until the site is also in French (Charter of the French Language, as amended by Bill 96;
@@ -281,7 +281,9 @@ export async function placeOrder(request, env, url) {
   // A pay-at-the-counter pickup is a request: nothing is taken or held now. The shop takes the stock when it marks it ready.
   if (pay === "at_pickup" || deliv) {
     await receipt(env, id, "at_pickup");
-    if (deliv) { try { await newRequestAlerts(env, { id, name, phone, address: JSON.stringify(address), total_cents: total, pay_choice: pay }, url.origin); await flushAlerts(env); } catch (e) { console.error(JSON.stringify({ at: "checkout", order: id, problem: "alerts not written", message: String(e && e.message || e) })); } }   // says plainly: wait for our "ready" email before coming in (kept, not sent, while mail is off)
+    if (deliv) { try { await newRequestAlerts(env, { id, name, phone, address: JSON.stringify(address), total_cents: total, pay_choice: pay }, url.origin);
+      // the alert goes out after the answer (a slow push service never holds up the customer's Place order)
+      const go = flushAlerts(env).catch(e => console.error(JSON.stringify({ at: "alerts", order: id, message: String(e && e.message || e) }))); if (typeof env.waitUntil === "function") env.waitUntil(go); else await go; } catch (e) { console.error(JSON.stringify({ at: "checkout", order: id, problem: "alerts not written", message: String(e && e.message || e) })); } }   // says plainly: wait for our "ready" email before coming in (kept, not sent, while mail is off)
     return json({ ok: true, pay: { method: pay, status: "pay_at_pickup" }, order: { id, method, name, email, ...(await follow(env, id, phone)), service, province, subtotal_cents: subtotal, reward_cents: loy.reward_cents, points: loy.earn, account: !!customer, shipping_cents: shipping, tax_cents: tax, total_cents: total,
       tax_label: rates.taxLabel(province), days: quote.days ?? null, eta, address: method === "ship" ? address : null, request: true,
       items: lines.map(l => ({ sku: l.product.sku, name: l.product.name, qty: l.qty, unit_cents: cents(l.product.price) })) } }, 201);

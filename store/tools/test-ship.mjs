@@ -41,6 +41,10 @@ try {
   // a commit not pushed
   writeFileSync(join(work, "README"), "shop 2\n"); git(work, "commit", "-q", "-am", "second");
   r = ship(work); ok(r.code === 1 && /NO +HEAD \w{7} is not origin\/shop-quality/.test(r.out), "refuses a HEAD that is not on origin", r.out);
+  // breaker 2026-12-04: a local branch named "origin/shop-quality" must not stand in for the remote
+  git(work, "branch", "origin/shop-quality", "HEAD");
+  r = ship(work); ok(r.code === 1 && /NO +HEAD \w{7} is not origin\/shop-quality/.test(r.out), "a local branch called origin/shop-quality does not fool the pushed check", r.out);
+  git(work, "branch", "-d", "origin/shop-quality");
   git(work, "push", "-q", "origin", "shop-quality");
 
   // pushed and clean, but no suite has passed on this SHA
@@ -73,6 +77,7 @@ r = d1("STORE/Catalog/OUT/" + out); ok(r.code === 1 && /REFUSED/.test(r.out), "r
 r = d1(`store/catalog/live/../out/${out}`); ok(r.code === 1 && /catalog\/out\//.test(r.out), "refuses a path that climbs into catalog/out/", r.out);
 r = d1("package.json"); ok(r.code === 1 && /outside store\//.test(r.out), "refuses a file outside store/", r.out);
 r = d1("store/wrangler.jsonc"); ok(r.code === 1 && /not a \.sql file/.test(r.out), "refuses a file that is not .sql", r.out);
+r = d1("store/migrations/0001_init.sql", "--dry-run"); ok(r.code === 1 && /not in store\/catalog\/live\//.test(r.out), "refuses anything outside catalog/live/, migrations included", r.out);
 r = d1("store/catalog/live/no-such-file.sql"); ok(r.code === 1 && /not a file/.test(r.out), "refuses a missing file", r.out);
 r = d1(); ok(r.code === 1 && /name one \.sql file/.test(r.out), "refuses no file at all", r.out);
 const live = readdirSync(join(REPO, "store", "catalog", "live")).find(x => x.endsWith(".sql"));

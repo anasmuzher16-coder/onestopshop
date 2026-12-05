@@ -2,7 +2,7 @@
 //   npm run d1-remote -- store/catalog/live/<file>.sql            runs it with `wrangler d1 execute onestopshop --remote --file`
 //   npm run d1-remote -- store/catalog/live/<file>.sql --dry-run  checks the file, prints the command, runs nothing
 // Refuses anything under store/seed/ (seed.sql starts by deleting every order and product) and store/catalog/out/ (generated
-// catalogue SQL rewrites photos and labels the owner already approved), anything that is not an existing .sql file, and any
+// catalogue SQL rewrites photos and labels the owner already approved), anything outside store/catalog/live/, anything that is not an existing .sql file, and any
 // path outside the repo. Before a real run it prints the database's current Time Travel bookmark, so the change can be undone
 // (`wrangler d1 time-travel restore onestopshop --bookmark <it>`). Writing to the live database is the owner's call.
 import { spawnSync } from "node:child_process";
@@ -22,6 +22,8 @@ if (!/\.sql$/i.test(real)) refuse(`${file} is not a .sql file.`);
 const low = rel.toLowerCase();
 if (low === "seed" || low.startsWith("seed/")) refuse(`${rel} is under store/seed/: seed files wipe orders and products. They are for local databases only.`);
 if (low.startsWith("catalog/out/")) refuse(`${rel} is under store/catalog/out/: generated catalogue SQL overwrites approved photos and labels. Write a guarded file in store/catalog/live/ instead.`);
+// only hand-written, guarded live files run here (migrations go through `wrangler d1 migrations apply`, which tracks them)
+if (!low.startsWith("catalog/live/")) refuse(`${rel} is not in store/catalog/live/: only guarded live files run against the live database.`);
 
 const npx = process.platform === "win32" ? "npx.cmd" : "npx", sh = process.platform === "win32";
 const cmd = ["wrangler", "d1", "execute", "onestopshop", "--remote", "--file", real];

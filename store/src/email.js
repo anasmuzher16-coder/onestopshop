@@ -52,7 +52,7 @@ export function agreement(o, how) {
   if (!(o.total_cents > AGREEMENT_OVER_CENTS)) return null;
   const legal = o.legal || {}, name = String(legal.legal_name || "").trim(), hst = String(legal.hst_number || "").trim();
   const placed = o.created_at ? new Date(Date.parse(o.created_at.endsWith("Z") ? o.created_at : o.created_at + "Z")).toLocaleDateString("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "long", day: "numeric" }) : "";
-  const way = o.method === "pickup" ? "Pickup at 760 Wyandotte St E, Windsor, once we tell you it is ready." : o.ship_service === "Local delivery" ? `Local delivery to your address${o.eta ? `: ${o.eta}` : ", on the day we confirm with you"}.` : `Shipping by ${o.ship_service || "carrier"}.`;
+  const way = o.method === "pickup" ? "Pickup at 760 Wyandotte St E, Windsor, once we tell you it is ready." : o.ship_service === "Local delivery" ? `Local delivery to your address${o.eta ? `. ${o.eta}` : ", on the day we confirm with you"}.` : `Shipping by ${o.ship_service || "carrier"}.`;
   const pay = how === "paid" ? "Paid by card." : o.pay_choice === "etransfer" ? "By e-transfer before we deliver. Nothing is paid until we confirm." : o.pay_choice === "cash" ? "Cash at the door. Nothing is paid until we confirm." : "At the counter when you pick it up.";
   const terms = String(o.origin || "").replace(/\/$/, "");
   const lines = [
