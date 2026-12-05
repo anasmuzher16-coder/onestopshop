@@ -399,7 +399,7 @@ function putShelf(k) {
   // the window changed size (a wide band's title follows the height too: styles.css max-height:1000px), or a font arrived, while the piece was open: the band object is fitted again before the first frame
   // (fx-sections oss:refit, in this task, so it never shows at its old size and then jumps), the chip row centred, and the rest that
   // follows the window's size told as on any resize
-  if (k.width !== innerWidth || k.height !== innerHeight || k.fonts !== fontLoads) dispatchEvent(new Event("oss:refit"));
+  if (k.width !== innerWidth || (innerWidth >= 960 && k.height !== innerHeight) || k.fonts !== fontLoads) dispatchEvent(new Event("oss:refit"));   // height only where it sizes the title (960 px and up): a phone's address bar changes it on most Backs
   if (k.width !== innerWidth) { centreChip(); dispatchEvent(new Event("resize")); }
 }
 function card(p, i = 9) {
