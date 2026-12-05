@@ -167,7 +167,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
   function counterBlock() {
     const d = st.data, list = d.counter || []; if (!list.length) return "";
     const rows = list.map(x => `<li data-counter="${esc(x.id)}"><span><span class="ledger__who">${esc(x.first)}<span class="ledger__sub num">${esc(x.id)}${x.delivered ? " &middot; the rest is delivered" : ""}</span></span><span class="ledger__sub">${esc(x.items.map(i => `${i.qty} × ${i.name}`).join(", "))}</span></span><span class="ledger__amt num">${money(x.counter_cents)}</span>
-      <span class="ledger__acts"><button class="tap tap--line tap--sm" type="button" data-a="counter" data-id="${esc(x.id)}" data-outcome="paid" data-who="${esc(x.first)}">Picked up and paid</button>${d.me.can_confirm ? `<button class="slip__alt" type="button" data-a="counter" data-id="${esc(x.id)}" data-outcome="back" data-who="${esc(x.first)}">Not coming: back on the shelf</button>` : ""}</span></li>`).join("");
+      <span class="ledger__acts"><button class="tap tap--line tap--sm" type="button" data-a="counter" data-id="${esc(x.id)}" data-outcome="paid" data-who="${esc(x.first)}">Picked up</button>${d.me.can_confirm ? `<button class="slip__alt" type="button" data-a="counter" data-id="${esc(x.id)}" data-outcome="back" data-who="${esc(x.first)}">Not coming: back on the shelf</button>` : ""}</span></li>`).join("");
     return `<section class="slip slip--texts" aria-label="Shisha at the counter" data-counter-list><p class="slip__stay slip__stay--head">Stays at the counter${list.length > 1 ? ` &middot; ${list.length}` : ""}</p><ul class="ledger">${rows}</ul></section>`;
   }
   // ---- the money check: e-transfers that should have landed, and money owed back ----
