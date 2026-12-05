@@ -25,7 +25,7 @@ const W = {
   bowls: { m: "fly", sprite: "bowls", d: [0, -1], e: 300, p: tone(C.cobalt, 265) },
   shisha: { m: "molasses", d: [0, -1], e: 380, p: [C.chartreuse, ok(.32, .07, 58), ok(.14, .02, 50), ok(.86, .1, 80)] },
   hoses: { m: "rope", d: [1, 0], e: 2, p: tone(C.emerald, 155), c: 340, ms: 500 },
-  parts: { m: "thread", d: [1, 0], e: 100, c: 340, p: [C.gilt, ok(.355, .055, 272), C.coal, ok(.93, .09, 90)] },   // the band's kit, as a steel thread screwing across (owner: "in the style of those objects", never loose metal)
+  parts: { m: "thread", d: [1, 0], e: 320, c: 340, p: [C.gilt, ok(.355, .055, 272), C.coal, ok(.93, .09, 90)] },   // the band's kit, as a steel thread screwing across (owner: "in the style of those objects", never loose metal)
   cologne: { m: "mist", d: [-S2, -S2], e: 380, p: [C.amethyst, ok(.62, .1, 312), deep(312), ok(.86, .06, 312)] },
   hosting: { m: "tea", d: [0, 1], e: 90, c: 360, p: [C.teal, ok(.56, .15, 38), ok(.3, .08, 36), ok(.84, .12, 70)] },   // Home and hosting (/shop/home): tea poured, on the shelf's teal
   home: { m: "motes", d: [.38, .925], e: 110, c: 220, ms: 360, p: [C.coal, C.gilt, C.coal2, C.ember] },
@@ -98,12 +98,16 @@ const MAT = {
     float s = f.y, fall = L - 16000. * T * T, sx = dx + 9. * sin(s / 52. - T * 9.) * ss(0., 260., L - s), sw = (15. + 2.5 * sin(s / 31. + T * 12.)) * z, sd = min(sw - abs(sx), s - fall + sw);
     vec3 sc = mix(uB, uE, .22); sc = mix(sc, mix(uB, uE, .6), 1. - E(abs(sx / sw + .45) - .16)); sc = mix(uC, sc, E(sd - 2.4));
     c = sd > hh ? sc : col; float tb = t + 8. * sin(f.x / 66. + T * 4.) - 6.; c = mix(uA, c, E(tb - 70. * z)); c = mix(uC, c, E(abs(tb - 70. * z) - 1.2)); c = mix(uC, c, E(tb - 2.4)); h = max(hh, sd); t = tb; }`,
-  // bases and parts: one steel rod screws across, its threaded end first, drawn as the band draws its kit: flat steel, a lit flank and a
-  // shaded flank, the thread slanted as a real thread is and sliding along the edge as the rod turns. The rod's plain far end is the wake
-  thread: `${SIG} { float z = clamp(uV.x / 620., 1., 1.5), P = 46. * z, D = 30. * z, SW = 4000., T = uTime * 210., u0 = fract((f.x - T) / P), tri0 = 1. - abs(u0 - .5) * 2., hh = h + D * tri0 - D;
-    c = uA; if (hh < SW + 3.) { float u = fract((f.x + max(hh, 0.) * .5 - T) / P); vec3 k = u < .46 ? vec3(${ok(.6, .07, 272)}) : u < .9 ? uB : vec3(${ok(.29, .045, 272)}); c = mix(k, uA, E(hh - SW)); }
-    float tt = t; c = mix(vec3(${ok(.6, .07, 272)}), c, E(abs(tt - 76. * z) - 10. * z)); c = mix(uA, c, E(tt - 64. * z));   // the rod's plain lit end, then the band's gilt just ahead of the wake
-    h = hh; t = tt; }`,
+  // bases and parts: one steel screw drives across, point first. The rod is drawn as the band draws its kit: flat navy steel, a lit
+  // flank and a shaded flank, a coal ink outline, the thread a slanted helix with crests on its silhouette that turns as it travels;
+  // the band's gilt follows behind the rod. Review 2 read the old toothed front as fabric: the rod is now the thing you see
+  thread: `${SIG} { float z = clamp(uV.x / 620., 1., 1.5), P = 34. * z, D = 6. * z, T = uTime * 260., R = min(.27 * CR, 130. * z), TL = R * 1.15, ax = abs(f.x), q = h;
+    float cr = 1. - abs(fract((q - T) / P) - .5) * 2., rad = (R - D + D * cr) * clamp(q / TL, 0., 1.), inR = rad - ax, be = q - TL * 1.7 - 16. * z * sin(f.x / (70. * z) + uTime * 3.);
+    vec3 st = uB; float v = f.x / max(rad, 1.); st = v < -.38 ? vec3(${ok(.6, .07, 272)}) : v > .5 ? vec3(${ok(.29, .045, 272)}) : st;
+    st = mix(uC, st, ss(.16, .2, fract((q + f.x * .55 - T) / P))); st = mix(uC, st, E(inR - 1.6 * z));
+    c = mix(uC, uA, E(be - 1.6 * z)); c = inR > 0. ? st : c;
+    float tt = t; c = mix(uA, c, E(tt - 64. * z)); c = mix(uC, c, E(abs(tt - 64. * z) - 1.2));
+    h = max(inR, be); t = tt; }`,
   // shisha: molasses. A glossy near-black sheet slides down with a scalloped lip, strings that stretch and end in round beads (never
   // teardrops, so it never reads as fire turned over); the whole screen is molasses, slow glossy runs drawn down it; the shelf's
   // chartreuse arrives just ahead of the wake. Every edge is drawn hard
@@ -112,7 +116,7 @@ const MAT = {
     x = (fract(f.x / W) - .5) * W + (H2(vec2(id, sd + 3.)) - .5) * W * .3; rr = rad * mix(1., .5, clamp(y / max(len, 1.), 0., 1.)); return min(max(abs(x) - rr, max(-y, y - len)), length(vec2(x, y - len)) - rad * 1.5); }
   ${SIG} { float z = clamp(uV.x / 620., 1., 1.5), W = 64. * z, sc = 1. - pow(2. * abs(fract(f.x / W) - .5), 2.), grow = .5 + .5 * min(uTime * 2.6, 1.), x, rr;
     float hl = h + 12. * z * sc, dd = drip(f, -h, 3., W, grow, x, rr), hh = -smn(-hl, dd, 9. * z), tt = t + 8. * z * sin(f.x / (41. * z) + uTime * 3.);
-    vec3 gl = mix(uB, uE, .55); c = uB; float run = abs(fract((f.x + 22. * sin(f.y / 140. + uTime)) / (96. * z)) - .5) * 96. * z; c = mix(gl, c, min(1., E(run - 5. * z) + 1. - E(hh - 60. * z)));
+    vec3 gl = mix(uB, uE, .72); c = uB; float run = abs(fract((f.x + 22. * sin(f.y / 140. + uTime)) / (96. * z)) - .5) * 96. * z; c = mix(mix(uB, uE, .3), c, min(1., E(run - 13. * z) + 1. - E(hh - 60. * z))); c = mix(gl, c, min(1., E(run - 4. * z) + 1. - E(hh - 60. * z)));   /* review 2: more gloss: each run is a soft sheen with a bright core */
     c = mix(gl, c, E(abs(hl - 9. * z) - 1.6 * z)); if (hl < 0.) c = mix(gl, uB, E(abs(x / max(rr, 1.) + .42) - .16));
     c = mix(uA, c, E(tt - 64. * z)); c = mix(uC, c, E(abs(tt - 64. * z) - 1.2)); c = mix(uC, c, E(hh - 2.2)); c = mix(uC, c, E(tt - 2.2)); h = hh; t = tt; }`,
   // home: the coal itself arrives behind a burning edge of gilt and ember, with embers rising through it
