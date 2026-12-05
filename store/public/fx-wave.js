@@ -92,9 +92,9 @@ const MAT = {
   // just ahead of the wake. Down, then up. Flat lifts of the tea's own colour, no gradients
   tea: `${SIG} { float T = uTime, z = clamp(uV.x / 620., 1., 1.5), x0 = -uV.x * .17 + 12. * sin(T * 2.3), dx = f.x - x0, late = 300. * z * (1. - ss(0., .2, T));
     float rip = 8. * exp(-abs(dx) / 140.) * sin(abs(dx) / 14. - T * 13.) * ss(0., 60., h + 40.), w = 9. * sin(f.x / 83. + T * 3.1) + 5. * sin(f.x / 31. - T * 5.3 + 1.3), hh = h + w + rip - 24. - late;
-    vec3 hi = mix(uB, uE, .5), col = uB; float sg = fract(f.x / (230. * z) + .2 * sin(T * 1.3)), gl = abs(hh - 13. * z - 3. * sin(f.x / 47. + T * 2.)) - 2.4 * z;
+    vec3 hi = mix(uB, uE, .62), col = uB; float sg = fract(f.x / (230. * z) + .2 * sin(T * 1.3)), gl = abs(hh - 13. * z - 3. * sin(f.x / 47. + T * 2.)) - 2.4 * z;
     col = mix(col, hi, (1. - E(gl)) * ss(.3, .34, sg) * (1. - ss(.88, .92, sg)));
-    float rx = p.x + uV.x * .24 + 26. * z * sin(p.y / (170. * z) + T * 1.6) + 10. * z * sin(p.y / (61. * z) - T * 2.3), rf = min(abs(rx) - 20. * z, abs(rx - 40. * z) - 4. * z); col = mix(col, mix(uB, uE, .12), (1. - E(rf)) * E(hh - 34. * z));
+    float rx = p.x + uV.x * .24 + 26. * z * sin(p.y / (170. * z) + T * 1.6) + 10. * z * sin(p.y / (61. * z) - T * 2.3), rf = min(abs(rx) - 20. * z, abs(rx - 40. * z) - 4. * z); col = mix(col, mix(uB, uE, .2), (1. - E(rf)) * E(hh - 34. * z));
     vec2 g = vec2(f.x + 10. * sin(f.y / 50. + T * 4.), f.y - T * 220.) / (52. * z), id = floor(g); if (hh > 22. * z && hh < 120. * z && H2(id + 5.) > .8) { vec2 u = (fract(g) - .5 - (vec2(H2(id + 1.), H2(id + 2.)) - .5) * .5) * 52. * z; float r = (1.8 + 2.6 * H2(id + 3.)) * z, d = length(u) - r; col = mix(hi, col, E(d)); }
     col = mix(uC, col, E(hh - 2.6));
     float s = f.y, fall = L - 16000. * T * T, sx = dx + 9. * sin(s / 52. - T * 9.) * ss(0., 260., L - s), sw = (15. + 2.5 * sin(s / 31. + T * 12.)) * z, sd = min(sw - abs(sx), s - fall + sw);
@@ -388,8 +388,10 @@ const soon = (f, o) => window.requestIdleCallback ? requestIdleCallback(f, o) : 
 // waits until nobody has touched, scrolled or typed for QUIET ms and no wave is playing, then runs one piece and looks again.
 let lastInput = -1e9; const QUIET = 700;
 for (const e of ["pointerdown", "pointermove", "touchstart", "touchmove", "wheel", "scroll", "keydown"]) addEventListener(e, () => { lastInput = performance.now(); }, { passive: true, capture: true });
-const CAP = 4000;   // the longest anything waits for a quiet moment
-const idle = (f, o) => { const t0 = performance.now(); const look = () => { if ((w || performance.now() - lastInput < QUIET || document.hidden) && performance.now() - t0 < CAP) { setTimeout(look, 180); return; } if (w) { setTimeout(look, 180); return; } soon(f, o); }; look(); };
+const CAP = 4000;   // past this, a shorter lull will do: never mid-gesture, never in the second after a tap (that is when a new page is built)
+let lastTap = -1e9; for (const e of ["pointerdown", "click"]) addEventListener(e, () => { lastTap = performance.now(); }, { passive: true, capture: true });
+const idle = (f, o) => { const t0 = performance.now(); const look = () => { const n = performance.now(), q = n - lastInput;
+  if (w || document.hidden || !(q >= QUIET || (n - t0 >= CAP && q >= 250 && n - lastTap >= 1200))) { setTimeout(look, 180); return; } soon(f, o); }; look(); };
 // WARM. After the page has loaded and gone quiet, every material is compiled, linked and drawn once into a single hidden pixel, so the
 // driver's last-minute work (it often finishes a program only at its first draw) is never paid inside a tap. With the parallel-compile
 // extension all of them compile at once off the main thread and are only asked for when done; without it, one per idle moment.
@@ -430,7 +432,10 @@ function warm() {
 function upAll() { const k = Object.keys(imgs).find(x => !tex[x] && !x.endsWith(":flow")); if (!k || !gl || gl.isContextLost()) return; if (w) { setTimeout(() => idle(upAll), 600); return; } try { atlasTex(k); } catch {} idle(upAll, { timeout: 500 }); }
 const afterLoad = f => document.readyState === "complete" ? setTimeout(f, 500) : addEventListener("load", () => setTimeout(f, 500), { once: true });
 afterLoad(() => idle(warm, { timeout: 1000 }));
-addEventListener("pointerdown", () => warm(), { passive: true, capture: true });   // someone faster than the quiet moment
+// someone faster than the quiet moment: a finger on a link that will play a wave starts the warm-up now (that wave needs the context and
+// its program anyway, and with parallel compiles the tap then waits for them without freezing); any other touch (a product, a scroll)
+// never builds the WebGL context inside it (220 ms at 4x CPU, 2026-12-04 profile) and leaves the warm-up to a quiet moment
+addEventListener("pointerdown", e => { let u = null; try { const a = e.target.closest?.("a[href]"); u = a && new URL(a.href); } catch {} if (u && u.origin === location.origin && waveFor(u.pathname)) warm(); else idle(warm); }, { passive: true, capture: true });
 addEventListener("pointerdown", e => {   // only the book this finger is about to open goes to the GPU, before the finger lifts
   const a = e.target.closest?.("a[href]"); if (!a) return; let u; try { u = new URL(a.href); } catch { return; } if (u.origin !== location.origin) return;
   const key = waveFor(u.pathname), k = key && (W[key].atlas || W[key].sprite); if (!k || !imgs[k]) return; soon(() => { if (!gl || w || gl.isContextLost()) return; try { atlasTex(k); } catch {} });

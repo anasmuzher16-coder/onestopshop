@@ -774,8 +774,18 @@ export function onSight(host, name) {
 // RULE: no act is aimed at a feature of the piece (a cap, a rim, a nozzle, a thread). An act may use only the box the
 // piece fills, the piece's own outline as a mask, and the tile. That is what lets any photo of any shape go in untouched.
 const INK = new Map();
+// The outline is read from a 48 x 60 copy. Drawing the full photo into a read-back canvas decoded and scaled it on the main thread inside
+// the tap (288 ms at 4x CPU even after img.decode(), 2026-12-04 profile), so the small copy is made off the thread first
+// (createImageBitmap with a resize) and only that is drawn; an engine that cannot do that reads the photo as before.
+function inkAhead(img) {
+  const k = img.currentSrc || img.src; if (INK.has(k) || typeof createImageBitmap !== "function") return Promise.resolve();
+  return fetch(k, { priority: "low" }).then(r => r.ok ? r.blob() : Promise.reject()).then(bl => createImageBitmap(bl, { resizeWidth: 48, resizeHeight: 60, resizeQuality: "low" })).then(bm => { INK.set(k, inkOf(bm)); bm.close?.(); }).catch(() => {});   // from the cached file, so the decode is off the thread
+}
 function ink(img) {
   const k = img.currentSrc || img.src; if (INK.has(k)) return INK.get(k);
+  const out = inkOf(img); INK.set(k, out); return out;
+}
+function inkOf(img) {
   let out = null;
   try {
     const W = 48, H = 60, c = document.createElement("canvas"); c.width = W; c.height = H;
@@ -788,7 +798,7 @@ function ink(img) {
     if (r >= 0 && n < W * H * .92) out = { l: l / W, r: (r + 1) / W, t: t / H, b: (b + 1) / H };
     c.width = c.height = 0;
   } catch (e) { /* a photo that cannot be read simply has no act */ }
-  INK.set(k, out); return out;
+  return out;
 }
 // where the picture is drawn inside the stage (object-fit: contain, centred, inside the photo's own padding), in stage px
 function seat(stage, img) {
@@ -1073,7 +1083,7 @@ function piece(layer, go, host, cat) {
   };
   // ink() draws the photo into a small canvas to find its outline. A photo not yet decoded is decoded right there, on the main thread,
   // inside the tap (210 ms at 4x CPU on a heat piece, 2026-12-04 profile): it is decoded off the thread first, then read
-  const ready = late => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => { const el = performance.now() - born; if (!late && el > 30) { T0 = Math.max(140, T0 - el); WIND = T0 - 140; hit = T0; } start(late); });
+  const ready = late => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => inkAhead(img)).then(() => { const el = performance.now() - born; if (!late && el > 30) { T0 = Math.max(140, T0 - el); WIND = T0 - 140; hit = T0; } start(late); });
   if (img.complete && img.naturalWidth) ready(false); else img.addEventListener("load", () => ready(true), { once: true });
 }
 // Home and hosting (/shop/home): its own object and its own act, never the Misc price gun (council 2026-12-03, PLAN.md; owner's yes 2026-12-04)
