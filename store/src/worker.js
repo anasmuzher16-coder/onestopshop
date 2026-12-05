@@ -132,17 +132,17 @@ async function page(request, env, url, ctx) {
   const live = liveHere(env, url); if (env.LIVE === "1" && originProblem(env)) console.error(JSON.stringify({ at: "seo", problem: originProblem(env) }));
   const seo = seoFor({ env, url, cat, meta, site }), canonical = seo.canonical, img = seo.share;
   const shell = await env.ASSETS.fetch(new URL("/index.html", url));
+  const ways = await deliveryWays(env), facts = counterFacts(ways);
   const extra = [`<link rel="canonical" href="${esc(canonical)}">`, `<meta name="oss-pay" content="${cardReady(env) ? "card" : "off"}">`, await deliverMeta(env), `<meta name="oss-mail" content="${mailReady(env) ? "on" : "off"}">`, `<meta name="oss-req-hours" content="${pickupRequestHours(env)}">`, `<meta name="oss-shisha-card" content="${env.STRIPE_TOBACCO_OK === "1" ? "1" : "0"}">`,
     `<meta property="og:type" content="${meta.product ? "product" : "website"}">`, `<meta property="og:site_name" content="${esc(site)}">`, `<meta property="og:locale" content="en_CA">`,
     `<meta property="og:title" content="${esc(meta.title)}">`, `<meta property="og:description" content="${esc(meta.desc)}">`, `<meta property="og:url" content="${esc(canonical)}">`,
     // the share picture: absolute, versioned per photo (a changed photo gets a new address, so previews refresh), sized when known
     `<meta property="og:image" content="${esc(img.url)}">`, ...(img.type ? [`<meta property="og:image:type" content="${img.type}">`] : []),
     ...(img.w ? [`<meta property="og:image:width" content="${img.w}">`, `<meta property="og:image:height" content="${img.h}">`] : []), `<meta property="og:image:alt" content="${esc(img.alt)}">`,
-    `<meta name="twitter:card" content="summary_large_image">`, ...seo.head, SSR_STYLE];
+    `<meta name="twitter:card" content="summary_large_image">`, ...seo.head.map(facts.swap), SSR_STYLE];
   if (url.pathname === "/") { const hero = heroFirst(cat); if (hero) extra.push(heroPreload(hero)); }   // the picture the first screen is waiting for
   const open = openScope(env); if (open) extra.push(previewHead(open), PREVIEW_SCRIPT);   // the preview's open edit (src/preview.js): off, nothing of it is in the page
   // local delivery switched on with card off (roadmap 1.4): the footer says pickup and local delivery, as every page does
-  const ways = await deliveryWays(env), facts = counterFacts(ways);
   const ask = !!d && asksHow(request, env, url, cat), reach = !cardReady(env) && ways.on ? "Pickup and local delivery in Windsor." : reachLine(cat);
   const out = new HTMLRewriter()
     .on("[data-delivery-strip]", { element(e) { if (ask) { e.removeAttribute("hidden"); e.setAttribute("data-mode", ask); } } })
@@ -151,9 +151,8 @@ async function page(request, env, url, ctx) {
     .on("[data-delivery-strip] .dstrip__act", { element(e) { if (ask === "slim") e.setInnerContent(SLIM_ACT); } })
     .on("[data-delivery-strip] .dchoose", { element(e) { if (ask === "choose") e.removeAttribute("hidden"); } })
     .on(".foot__en", { element(e) { e.setInnerContent(reach, { html: true }); } })
-    // the counter's facts (roadmap 1.9): his own hours and number from /setup when he gave them, the printed ones while blank; no
+    // the counter's facts (roadmap 1.9): his own number from /setup when he gave a whole one, the printed one otherwise; no
     // delivery area while every order is a pickup, so nothing promises delivery in that mode
-    .on("[data-foot-hours]", { element(e) { if (facts.hours) e.setInnerContent(facts.hoursHtml, { html: true }); } })
     .on("[data-foot-phone]", { element(e) { if (facts.phone) { e.setInnerContent(facts.phone); e.setAttribute("href", facts.tel); } } })
     .on("[data-foot-delivery]", { element(e) { if (pickupOnly() && !ways.on) e.remove(); } })
     // signing in needs an emailed code: while the mail is off the header offers no "Sign in" (account.js shows "Account" to anyone signed in)
@@ -163,7 +162,8 @@ async function page(request, env, url, ctx) {
     .on('meta[name="robots"]', { element(e) { if (live && meta.index) e.remove(); else e.setAttribute("content", "noindex, nofollow"); } })
     .on("head", { element(e) { e.append(extra.join("\n") + "\n", { html: true }); } })
     .on("body", { element(e) { if (open) e.prepend(PREVIEW_BANNER, { html: true }); } })
-    .on("main#main", { element(e) { if (seo.body) e.setInnerContent(seo.body, { html: true }); } })   // the content in the HTML; the page replaces it when it draws
+    .on("main#main", { element(e) { if (seo.body) e.setInnerContent(facts.swap(seo.body), { html: true }); } })
+    .on("noscript", { text(t) { if (facts.phone && /519-255-2222|15192552222/.test(t.text)) t.replace(facts.swap(t.text), { html: true }); } })   // the content in the HTML; the page replaces it when it draws
     .transform(shell);
   const headers = new Headers(out.headers);
   for (const [k, v] of Object.entries(SECURITY)) headers.set(k, v);
@@ -207,21 +207,22 @@ const heroPreload = p => { const u = s => `img/pc/${p.img}${s}.webp${p.iv ? "?v=
 // oss-run carries the delivery days and window, so every page says the one delivery promise (rates-core.js nextDelivery).
 // A third part names the owner's sign-up answers the checkout follows: "shisha" (shisha may go by local delivery) and "solo" (nobody
 // else sends orders, so one waits while he is away). The terms page's business name and HST number ride along (oss-legal).
-// The counter's hours and number as the owner wrote them at /setup (settings pickup_hours, shop_phone; roadmap 1.9). Blank means the
-// printed ones stand (index.html footer, public/app.js SHOP_PHONE and SHOP_OPEN). A number becomes a tel: link only when its digits
-// are a whole North American number (real area code and exchange, no extension); anything else leaves the printed number standing.
+// The counter's number as the owner wrote it at /setup (settings shop_phone; roadmap 1.9), used only when it is a whole North American
+// number (real area code and exchange, no extension), so it is never dialled wrong; otherwise the printed 519-255-2222 stands. When it
+// is used, every place the page prints the counter's number takes it (the footer here, the written-in content and the no-script note
+// below, the page itself in public/app.js ownNumber), so one page never shows two numbers (breaker, 2026-12-04).
+// His hours (pickup_hours) are not printed yet: they are free words, while the hours table, the "open now" line, search and the
+// structured data all run from one fixed table (public/rates-core.js SHOP_HOURS). Printing his words beside that table would put two
+// sets of hours on one page; a structured hours setting is the follow-up.
 // TODO(owner): the delivery towns. No town list is stated anywhere yet (only "within 25 km by road"), so none is printed.
 function counterFacts(w) {
-  const raw = String(w?.shop_phone || "").trim(), d = raw.replace(/\D/g, ""), ok = /^1?[2-9]\d{2}[2-9]\d{6}$/.test(d);   // a whole North American number only
-  const hours = /\d/.test(String(w?.pickup_hours || "")) ? String(w.pickup_hours).trim() : "", phone = ok ? raw : "", tel = ok ? "tel:+1" + d.slice(-10) : "";
-  // one day group per line, a time never apart from its am or pm (design review 2026-12-04), as the footer's built-in hours print
-  const nb = t => t.replace(/(\d+) (am|pm|noon)\b/gi, "$1&nbsp;$2").replace(/(\d+(?:&nbsp;(?:am|pm))?) to (\d+)/gi, "$1&nbsp;to&nbsp;$2");
-  const groups = hours.split(/[,;]\s*/).map(x => x.trim()).filter(Boolean).reduce((g, x) => { if (g.length && !/\d/.test(g[g.length - 1])) g[g.length - 1] += ", " + x; else g.push(x); return g; }, []);   // a day group without times joins the next
-  const hoursHtml = groups.map(x => nb(esc(x))).join("<br>");
-  return { hours, hoursHtml, phone, tel };
+  const raw = String(w?.shop_phone || "").trim(), d = raw.replace(/\D/g, ""), ok = /^1?[2-9]\d{2}[2-9]\d{6}$/.test(d);
+  const phone = ok ? raw : "", tel = ok ? "tel:+1" + d.slice(-10) : "", ten = d.slice(-10);
+  const swap = str => !ok || typeof str !== "string" ? str : str.replace(/tel:\+15192552222/g, tel).replace(/\+1-519-255-2222/g, `+1-${ten.slice(0, 3)}-${ten.slice(3, 6)}-${ten.slice(6)}`).replace(/(?<!\+1-)519(?:-|&#8209;|\u2011)255(?:-|&#8209;|\u2011)2222/g, esc(phone));   // the structured data's +1- form is done above
+  return { phone, tel, swap };
 }
 const deliverMeta = async env => { const w = await deliveryWays(env), flags = [w.shisha ? "shisha" : "", w.solo ? "solo" : ""].filter(Boolean).join(",");
-  return `<meta name="oss-deliver" content="${w.on ? [w.etransfer ? "etransfer" : "", "cash"].filter(Boolean).join(",") + ";" + (w.cut || 19) + (flags ? ";" + flags : "") : "off"}"><meta name="oss-legal" content="${esc(w.legal_name || "")}|${esc(w.hst_number || "")}">${w.on ? `<meta name="oss-run" content="${esc(w.days || "")}|${esc(w.window || "")}">` : ""}${(f => f.hours || f.phone ? `<meta name="oss-counter" content="${esc(f.hours)}|${esc(f.phone)}">` : "")(counterFacts(w))}`; };
+  return `<meta name="oss-deliver" content="${w.on ? [w.etransfer ? "etransfer" : "", "cash"].filter(Boolean).join(",") + ";" + (w.cut || 19) + (flags ? ";" + flags : "") : "off"}"><meta name="oss-legal" content="${esc(w.legal_name || "")}|${esc(w.hst_number || "")}">${w.on ? `<meta name="oss-run" content="${esc(w.days || "")}|${esc(w.window || "")}">` : ""}${(f => f.phone ? `<meta name="oss-counter" content="|${esc(f.phone)}">` : "")(counterFacts(w))}`; };
 export default {
   // every night: a full copy of the shop's records into the backup bucket
   async scheduled(event, env, ctx) {

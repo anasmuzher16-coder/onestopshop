@@ -194,16 +194,28 @@ const pickupWhere = () => `Pickup at ${SHOP_ADDRESS}. ${SHOP_OPEN}. ${directions
 // them, meta oss-counter "hours|phone", src/worker.js counterFacts; the printed ones while blank), the 25 km delivery area (said
 // only when delivery is open) and the returns line of the terms. TODO(owner): delivery towns by name are not stated anywhere yet.
 // His number is used only when it is a whole North American number (10 digits, or 11 starting with 1, a real area code and exchange):
-// one with an extension or from elsewhere could be dialled wrong, so the printed number stands. Hours with no number in them stand down too.
-const COUNTER = (c => { const [hours = "", phone = ""] = String(c || "").split("|").map(x => x.trim()), d = phone.replace(/\D/g, ""), ok = /^1?[2-9]\d{2}[2-9]\d{6}$/.test(d);
-  return { hours: /\d/.test(hours) ? hours : "Mon to Sat 10 am to 9 pm, Sun 11 am to 7 pm", phone: ok ? phone : "519-255-2222", tel: ok ? "tel:+1" + d.slice(-10) : "tel:+15192552222" }; })(document.querySelector('meta[name="oss-counter"]')?.content);
-// every other place the site prints the counter's number takes his too, so one page never shows two numbers (breaker, 2026-12-04)
-const OWN_NUMBER = COUNTER.phone !== "519-255-2222";
+// one with an extension or from elsewhere could be dialled wrong, so the printed number stands. The hours are the site's one table
+// (rates-core.js SHOP_HOURS, which also drives "open now" and the hours list), in words; his own hours words are not printed until
+// that table can follow them (src/worker.js counterFacts).
+const COUNTER = (c => { const [, phone = ""] = String(c || "").split("|").map(x => x.trim()), d = phone.replace(/\D/g, ""), ok = /^1?[2-9]\d{2}[2-9]\d{6}$/.test(d);
+  return { hours: "Mon to Sat 10 am to 9 pm, Sun 11 am to 7 pm", phone: ok ? phone : "519-255-2222", tel: ok ? "tel:+1" + d.slice(-10) : "tel:+15192552222" }; })(document.querySelector('meta[name="oss-counter"]')?.content);
+// Every place the page prints the counter's number takes his, so one page never shows two numbers (breaker, 2026-12-04): what render
+// draws, and anything written later (live search, a server's error, the delivery strip, the order page's lead), its links, its text and
+// its spoken labels. Off entirely while his number is the printed one.
+const OWN_NUMBER = COUNTER.phone !== "519-255-2222", PRINTED = /519[-\u2011]255[-\u2011]2222/g;
 function ownNumber(root) {
-  if (!OWN_NUMBER || !root) return; for (const a of root.querySelectorAll('a[href="tel:+15192552222"]')) a.setAttribute("href", COUNTER.tel);
-  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) if (/519[-\u2011]255[-\u2011]2222/.test(n.data)) n.data = n.data.replace(/519[-\u2011]255[-\u2011]2222/g, COUNTER.phone);
+  if (!OWN_NUMBER || !root) return;
+  if (root.nodeType === 3) { if (PRINTED.test(root.data)) root.data = root.data.replace(PRINTED, COUNTER.phone); PRINTED.lastIndex = 0; return; }
+  if (root.nodeType !== 1) return;
+  for (const el of [root, ...root.querySelectorAll('a[href="tel:+15192552222"], [aria-label*="255"]')]) {
+    if (el.getAttribute?.("href") === "tel:+15192552222" && COUNTER.tel !== "tel:+15192552222") el.setAttribute("href", COUNTER.tel);   // same digits: nothing to change (and no endless attribute loop)
+    const l = el.getAttribute?.("aria-label"); if (l && PRINTED.test(l)) el.setAttribute("aria-label", l.replace(PRINTED, COUNTER.phone)); PRINTED.lastIndex = 0;
+  }
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) if (PRINTED.test(n.data)) { PRINTED.lastIndex = 0; n.data = n.data.replace(PRINTED, COUNTER.phone); } else PRINTED.lastIndex = 0;
 }
-const RETURNS_LINE = "All sales are final, except faulty, wrong, damaged or undelivered items.", AREA_LINE = "Within 25 km of our counter, by road.";
+if (OWN_NUMBER) new MutationObserver(ms => { for (const m of ms) { if (m.type === "characterData") ownNumber(m.target); else if (m.type === "attributes") ownNumber(m.target); else m.addedNodes.forEach(ownNumber); } })
+  .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["aria-label", "href"] });
+const RETURNS_LINE = "All sales are final, except faulty, wrong, damaged or undelivered items.", AREA_LINE = "Local delivery within 25 km of our counter, by road.";
 // a time never splits from its am or pm, a range never splits at "to", and the hours print one day group per line, as a counter card does
 const nbTime = t => String(t).replace(/(\d+) (am|pm|noon)\b/gi, "$1\u00a0$2").replace(/(\d+(?:\u00a0(?:am|pm))?) to (\d+)/gi, "$1\u00a0to\u00a0$2");
 // a day group without its own times ("Mon, Tue, Wed 10 am to 9 pm") stays on the line of the group that has them
@@ -213,7 +225,7 @@ const SHOP_OPEN = "Open " + hourGroups(COUNTER.hours).map(x => esc(nbTime(x)).re
 const counterFacts = () => `<section class="co__facts" aria-labelledby="co-facts-h"><h2 class="co__facts-h" id="co-facts-h">Who you are ordering from</h2>
   <dl class="visit__facts">
     <div><dt>Visit</dt><dd>${directions(esc(SHOP_ADDRESS).replace(/ (N9A) (3J4)$/, "&nbsp;$1&nbsp;$2"))}</dd></div>
-    <div><dt>Call</dt><dd>${COUNTER.tel ? `<a class="link" href="${COUNTER.tel}">${esc(COUNTER.phone)}</a>` : esc(COUNTER.phone)}</dd></div>
+    <div><dt>Call</dt><dd><a class="link" href="${COUNTER.tel}">${esc(COUNTER.phone)}</a></dd></div>
     <div><dt>Hours</dt><dd>${hoursLines(COUNTER.hours)}</dd></div>
     ${PICKUP_ONLY ? "" : `<div><dt>Delivery</dt><dd>${AREA_LINE}${(r => r ? ` <span data-run-line>${esc(nbTime(r.line))}</span>` : "")(runNow())}</dd></div>`}
     <div><dt>Returns</dt><dd>${RETURNS_LINE} <a class="link" href="/shipping">Shipping and returns</a></dd></div>
@@ -379,8 +391,10 @@ function drain(run) { idle(dl => { if (!pending || pending.run !== run) return; 
 // Back to a spot down a long list: the cards through the remembered one (and a screen after it) are drawn before the scroll lands.
 function drawThrough(sku) {
   if (!pending) return; const L = pending, j = sku ? L.order.findIndex(k => L.q[k].sku === sku) : -1, first = firstScreen();
-  const there = j < 0 && sku && document.querySelector(`#main [data-piece="${sku}"]`);   // a kept card already in place: a screen's worth, not the whole list
-  drawLater(0, j >= 0 ? j + first : there ? L.at + first : L.order.length, false);   // no card to aim at: everything, so the remembered height exists. Not "first":
+  // a kept card already in place: draw what waits above it (so the landing is measured on real cards) and a screen after, not the whole list
+  const there = j < 0 && sku && document.querySelector(`#main [data-piece="${sku}"]`);
+  const above = there ? L.order.reduce((m, k, i) => L.slots[k]?.isConnected && (L.slots[k].compareDocumentPosition(there) & Node.DOCUMENT_POSITION_FOLLOWING) ? i : m, -1) : -1;
+  drawLater(0, j >= 0 ? j + first : there ? Math.max(above, L.at) + first : L.order.length, false);   // no card to aim at: everything, so the remembered height exists. Not "first":
   // the scroll has not landed yet, so these labels wait for their cards to come into view, as on any Back
 }
 
@@ -427,7 +441,8 @@ function cardLine(text, name = "", max = CARD_LINE) {
     // "a tall, tinted base": a comma between two adjectives. An article and its word may end a part only when what follows the comma
     // starts a new thought (a name, "each", "with", a number), not another describing word before the noun
     const after = s.slice(m.index + 1).trim().split(/\s+/), pair = /[,]/.test(s[m.index]) && ARTICLE_ADJ.test(c) && /^[a-z]/.test(after[0] || "") && !/^(?:each|one|two|a|an|the|with|and|or|but|so|sold|its|it|which|plus|in|from|for|all|both|made|cut|\d.*)$/.test(after[0]);
-    if (c.length >= 16 && !pair && !DANGLES.some(re => re !== ARTICLE_ADJ && re.test(c)) && !named(c)) best = c;
+    const object = !/[,;:]/.test(s[m.index]) && /\s(?:a|an|the|its|their|this|his|her)\s+[\w'-]+$/i.test(c);   // "...wraps its stem| in a sleeve": the object needs its "in"
+    if (c.length >= 16 && !pair && !object && !DANGLES.some(re => re !== ARTICLE_ADJ && re.test(c)) && !named(c)) best = c;
   }
   if (best) return nbCard(best);
   const word = s.slice(0, max + 1), whole = word.slice(0, Math.max(0, word.lastIndexOf(" "))) || s.split(" ")[0];   // one word longer than the line is kept whole

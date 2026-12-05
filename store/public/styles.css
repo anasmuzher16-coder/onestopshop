@@ -289,7 +289,7 @@ body:not([data-route]) .foot{visibility:hidden}
 .foot__list{margin:0;display:grid;gap:var(--s-4)}
 .foot__list a{display:inline-block;padding:10px 4px;margin:-6px -4px}
 .foot__list dt{font-size:var(--t-12);color:var(--color-muted)} .foot__list dd{margin:0;color:var(--color-strong);text-wrap:balance}
-.foot__run{display:block;margin-top:2px;color:var(--color-text);text-wrap:wrap}.foot__run:empty{display:none}   /* the delivery row's next run (app.js syncChrome) */
+.foot__run{display:block;margin-top:2px;color:var(--color-text);text-wrap:pretty}.foot__run:empty{display:none}   /* the delivery row's next run (app.js syncChrome) */
 
 /* ================= scale up ================= */
 @media (min-width:640px){
@@ -572,7 +572,7 @@ html:not(.hero-seen) .piece .sticker{animation-timing-function:linear(0,.25 6%,.
 .co__facts .visit__facts dt{font-size:var(--t-12);padding-top:2px}
 .co__facts .visit__facts>div:last-child{border-bottom:1px solid var(--color-line)}
 .co__facts .num,.foot__list [data-foot-phone]{font-variant-numeric:tabular-nums}
-.co__facts [data-run-line]{display:block;margin-top:2px}   /* the next run on its own line, as in the footer */
+.co__facts [data-run-line]{display:block;margin-top:2px;text-wrap:pretty}   /* the next run on its own line, as in the footer */
 .co [data-acct-co]:empty{display:none}   /* the account box, with nothing in it, takes no gap */
 .co .co__lines{margin:0}
 .line__sku{display:block;margin-top:2px;font-size:var(--t-12);color:var(--color-muted)}   /* the item code under a line: tells look-alike listings apart (owner, after colours became their own listings) */
