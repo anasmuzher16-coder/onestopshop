@@ -42,6 +42,7 @@ export const plain = (heading, intro, rows, foot) => decode([heading, "", intro,
 
 // how: "paid" (written only after Stripe's signed webhook) or "at_pickup" (nothing paid yet: pay at the counter).
 export function orderPlaced(site, o, items, how = "at_pickup") {
+  if (how !== "paid" && o.pay_choice) return deliveryPlaced(site, o, items);
   const paid = how === "paid";
   const rows = [...lines(items), ["Items", money(o.subtotal_cents)], ...(o.reward_cents ? [["Points reward", "−" + money(o.reward_cents)]] : []), [o.method === "pickup" ? "Pickup at the counter" : o.ship_service === "Local delivery" ? "Local delivery" : `Shipping, ${esc(o.ship_service || "")}`, o.method === "pickup" || (o.ship_service === "Local delivery" && !o.shipping_cents) ? "Free" : money(o.shipping_cents)],
     [`Tax, ${esc(o.tax_province || "")}`, money(o.tax_cents)], [paid ? "Paid by card" : "To pay at pickup", money(o.total_cents), true]];
@@ -54,6 +55,15 @@ export function orderPlaced(site, o, items, how = "at_pickup") {
   const intro = paid ? `Thank you, ${first}. Your payment went through. ${next}` : `Thank you, ${first}. You pay at the counter when you pick it up.${asked}`;
   const foot = "Questions? Reply to this email or call the counter at 519-255-2222.";
   return { kind: "order_placed", subject: paid ? `Receipt for your ${site} order ${o.id}` : `Your ${site} order ${o.id}`, html: frame(site, heading, intro, rows, foot), body: plain(heading, intro, rows, foot) };
+}
+// A local delivery paid by e-transfer before delivery or cash at the door (2026-12-03): a request the shop confirms by text.
+function deliveryPlaced(site, o, items) {
+  const first = esc(unlink(String(o.name).split(" ")[0])), et = o.pay_choice === "etransfer";
+  const rows = [...lines(items), ["Items", money(o.subtotal_cents)], ...(o.reward_cents ? [["Points reward", "−" + money(o.reward_cents)]] : []), ["Local delivery", o.shipping_cents ? money(o.shipping_cents) : "Free"],
+    [`Tax, ${esc(o.tax_province || "")}`, money(o.tax_cents)], [et ? "To pay by e-transfer" : "To pay in cash at the door", money(o.total_cents), true]];
+  const heading = `Order ${esc(o.id)} is in`, intro = `Thank you, ${first}. We check the shelf, then text you to confirm. Nothing is paid yet: ${et ? "you pay by e-transfer before we deliver, and our text has the details" : "you pay cash at the door"}.`;
+  const foot = "Questions? Reply to this email or call the counter at 519-255-2222.";
+  return { kind: "order_placed", subject: `Your ${site} order ${o.id}`, html: frame(site, heading, intro, rows, foot), body: plain(heading, intro, rows, foot) };
 }
 export function orderShipped(site, o, items) {
   const heading = `Order ${esc(o.id)} is on its way`, intro = o.ship_service === "Local delivery" ? "It is out for delivery from our Windsor shop. The driver will call if they need you." : `It left the shop by ${esc(o.ship_service || "Canada Post")}.${o.tracking ? ` Tracking number: <b>${esc(o.tracking)}</b>.` : " The tracking number follows as soon as the carrier scans it."}`;
@@ -74,7 +84,11 @@ export function newOrder(site, o, items, how = "at_pickup") {
   const rows = [...lines(items), ["Items", money(o.subtotal_cents)], ...(o.reward_cents ? [["Points reward", "−" + money(o.reward_cents)]] : []),
     [way, o.method === "pickup" || !o.shipping_cents ? "Free" : money(o.shipping_cents)], [`Tax, ${esc(o.tax_province || "")}`, money(o.tax_cents)],
     ...(where ? [["Deliver to", esc(where)]] : []), ...(a.note ? [["Note", esc(unlink(a.note))]] : []), ...(paid ? [] : [["Status", "To confirm"]]), ...(hold ? [["Open until", `${esc(hold.until)}`]] : []),
-    [paid ? "Paid by card" : "To pay at pickup", money(o.total_cents), true]];
+    [paid ? "Paid by card" : o.pay_choice === "etransfer" ? "To pay by e-transfer" : o.pay_choice === "cash" ? "To pay in cash at the door" : "To pay at pickup", money(o.total_cents), true]];
+  if (!paid && o.pay_choice) {   // a delivery request: the owner app is where it is answered
+    const intro = `${esc(unlink(o.name))}${o.phone ? `, ${esc(o.phone)}` : ""}. Local delivery, paying by ${o.pay_choice === "etransfer" ? "e-transfer before delivery" : "cash at the door"}. Nothing is held yet: open the shop app to look and send it.`;
+    return { kind: "new_order", customer: o.email, subject: `${site}: new delivery order ${o.id}, ${money(o.total_cents)}, ${o.pay_choice === "etransfer" ? "e-transfer" : "cash"}`, html: frame(site, `New order ${esc(o.id)}`, intro, rows, "Sent to the shop for every new order. Reply to reach the customer."), body: plain(`New order ${o.id}`, intro, rows, "") };
+  }
   const say = e => `${e(unlink(o.name))}${o.phone ? `, ${e(o.phone)}` : ""}${o.email ? `, ${e(o.email)}` : ""}. ${paid ? "Paid by card. Open it in the back office to get it ready." : "Pays at the counter. To confirm: nothing is held yet. Check the shelf, then mark it ready in the back office: that takes the items off the stock count and emails the customer to come in. If the shelf cannot cover it, call the customer."}${hold ? ` Not marked ready within ${hold.hours >= 48 && hold.hours % 24 === 0 ? `${hold.hours / 24} days` : `${hold.hours} hours`}, the request cancels itself.` : ""}`;
   const heading = `New order ${esc(o.id)}`, intro = say(esc);
   return { kind: "new_order", customer: o.email, subject: `${site}: new order ${o.id}, ${money(o.total_cents)}, ${o.method === "pickup" ? "pickup" : o.ship_service === "Local delivery" ? "local delivery" : "ship"}${paid ? "" : ", pay at pickup, to confirm"}`, html: frame(site, heading, intro, rows, "Sent to the shop for every new order. Reply to reach the customer."), body: plain(`New order ${o.id}`, say(String), rows, "") };   // the plain text carries the name as typed (O'Brien, not O&#39;Brien)

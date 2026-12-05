@@ -146,6 +146,8 @@ export const SEED_FILES = [
   "catalog/live/batch5c-2026-12-04.sql",          // run twice: proves it is safe twice
   "catalog/live/gallery-2026-12-04.sql",          // gallery wave 1: the shop's extra angles as img_more on live items (Gemini edit B, reviewed); img_more only, guarded on sku+img+empty img_more
   "catalog/live/gallery-2026-12-04.sql",          // run twice: proves it is safe twice
+  "catalog/live/nophoto-2026-12-04.sql",          // live gate: 6 baseline items with no photo held off live (photo_ok 0); guarded on img still empty
+  "catalog/live/nophoto-2026-12-04.sql",          // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 

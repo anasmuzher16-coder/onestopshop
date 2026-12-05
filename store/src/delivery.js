@@ -2,6 +2,7 @@
 // The price comes only from deliveryFee() in rates-core.js. If the address cannot be confirmed, or the map service
 // is down, delivery is simply not offered: shipping and pickup keep working.
 import { LOCAL_LIMIT_M, deliveryFee, localArea, parsePostal } from "../public/rates-core.js";
+import { deliveryWays } from "./shopapp.js";
 import { cardReady } from "./pay.js";
 import { keyedHash, sourceOf } from "./guard.js";
 
@@ -145,7 +146,8 @@ export async function deliveryRoute(request, env, url) {
   if (!(request.headers.get("Content-Type") || "").startsWith("application/json")) return send({ error: "Send JSON." }, 415);
   const origin = request.headers.get("Origin"); if (origin && origin !== url.origin) return send({ error: "Wrong origin." }, 403);
   // Card payment off: every order is a pickup and delivery cannot be ordered, so no paid map lookup is made (breaker, 2026-11-27).
-  if (!cardReady(env)) return send({ status: "down", pickup_only: true, message: "Pickup only for now: local delivery opens once we take card payment online." });
+  // (2026-12-03) or delivery requests paid by e-transfer or cash are switched on in the owner app (src/shopapp.js deliveryWays)
+  if (!cardReady(env) && !(await deliveryWays(env)).on) return send({ status: "down", pickup_only: true, message: "Pickup only for now: local delivery opens once we take card payment online." });
   const b = await request.json().catch(() => null);
   const clean = (v, max) => typeof v === "string" && v.trim() && v.trim().length <= max ? v.trim() : null;
   // Card on: each visitor (IPv6 by its /56, a keyed hash) gets DELIVERY_LOOKUPS real map lookups an hour across every Worker, counted
