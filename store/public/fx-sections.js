@@ -1098,9 +1098,9 @@ FX.home = function (layer, go, host, re) {
   idle(layer, () => play(surf, [{ transform: "scale(1,1)", easing: SINE }, { transform: "scale(.94,1.6)", offset: .35, easing: SINE }, { transform: "scale(1.02,.9)", offset: .7, easing: SINE }, { transform: "scale(1,1)" }], 900, 0, "none"));
   if (!go) return;
   const tip = 12, from = re ? .72 : .25, FULL = re ? T0 + 420 : T0 + 760, BACK = FULL + 80, POUR = Math.round(WIND + .3 * (BACK + 360 - WIND)) - 30;   // the stream leaves the spout once the pot has tipped
-  play(pot, [{ transform: "translateY(0px) rotate(0deg)", easing: ENTER }, { transform: "translateY(-2px) rotate(2deg)", offset: .12, easing: STATE },
-    { transform: `translateY(-5px) rotate(${tip}deg)`, offset: .3, easing: STATE }, { transform: `translateY(-5px) rotate(${tip}deg)`, offset: .74, easing: STATE },   // lifted as it tips, so no corner sinks into the tray
-    { transform: "translateY(.6px) rotate(-.8deg)", offset: .9, easing: ENTER }, { transform: "translateY(0px) rotate(0deg)" }], BACK + 360 - WIND, WIND, "none");
+  play(pot, [{ transform: "translateY(0px) rotate(0deg)", easing: ENTER }, { transform: "translateY(0px) rotate(2deg)", offset: .12, easing: STATE },
+    { transform: `translateY(0px) rotate(${tip}deg)`, offset: .3, easing: STATE }, { transform: `translateY(0px) rotate(${tip}deg)`, offset: .74, easing: STATE },   // tipped about its front foot (styles.css .tpot): the foot stays on the tray, the back lifts
+    { transform: "translateY(0px) rotate(-.6deg)", offset: .9, easing: ENTER }, { transform: "translateY(0px) rotate(0deg)" }], BACK + 360 - WIND, WIND, "none");
   play(stream, [{ opacity: 1, strokeDashoffset: 1, easing: "cubic-bezier(.45,0,.9,.55)" }, { opacity: 1, strokeDashoffset: 0, offset: .22 }, { opacity: 1, strokeDashoffset: 0, offset: .76, easing: "cubic-bezier(.5,0,.9,.6)" }, { opacity: 1, strokeDashoffset: -1 }], FULL - POUR + 180, POUR, "none");
   const fill = FULL - POUR - 100, dy = (1 - from) * 15.7;
   play(tea, [{ transform: `scale(1,${from})`, easing: STATE }, { transform: "scale(1,1)" }], fill, POUR + 150);

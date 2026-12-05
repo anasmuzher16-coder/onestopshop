@@ -95,10 +95,10 @@ const MAT = {
     vec3 hi = mix(uB, uE, .62), col = uB; float gl = abs(hh - 12. * z - 2.5 * sin(f.x / 47. + T * 2.)) - 3.2 * z;
     col = mix(col, mix(uB, vec3(1.), .34), 1. - E(gl));   // one continuous shine riding under the surface
     float rx = p.x + uV.x * .24 + 26. * z * sin(p.y / (170. * z) + T * 1.6) + 10. * z * sin(p.y / (61. * z) - T * 2.3), rf = min(abs(rx) - 20. * z, abs(rx - 40. * z) - 4. * z); col = mix(col, mix(uB, uE, .09), (1. - E(rf)) * E(hh - 34. * z));
-    vec2 g = vec2(f.x + 10. * sin(f.y / 50. + T * 4.), f.y - T * 220.) / (52. * z), id = floor(g); if (hh > 22. * z && hh < 120. * z && H2(id + 5.) > .8) { vec2 u = (fract(g) - .5 - (vec2(H2(id + 1.), H2(id + 2.)) - .5) * .5) * 52. * z; float r = (1.8 + 2.6 * H2(id + 3.)) * z, d = length(u) - r; col = mix(hi, col, E(d)); }
+    vec2 g = vec2(f.x + 10. * sin(f.y / 50. + T * 4.), f.y - T * 220.) / (52. * z), id = floor(g); if (hh > 22. * z && H2(id + 5.) > (hh < 120. * z ? .8 : .9)) { vec2 u = (fract(g) - .5 - (vec2(H2(id + 1.), H2(id + 2.)) - .5) * .5) * 52. * z; float r = (1.8 + 2.6 * H2(id + 3.)) * z, d = length(u) - r; col = mix(hi, col, E(d)); }
     col = mix(uC, col, E(hh - 2.6));
     float s = f.y, fall = L - 16000. * T * T, sx = dx + 9. * sin(s / 52. - T * 9.) * ss(0., 260., L - s), sw = (15. + 2.5 * sin(s / 31. + T * 12.)) * z, sd = min(sw - abs(sx), s - fall + sw);
-    vec3 sc = mix(uB, hi, 1. - E(abs(sx / sw + .45) - .16)); sc = mix(uC, sc, E(sd - 2.4));
+    vec3 sc = mix(uB, hi, 1. - E(abs(sx + .45 * sw) - .16 * sw)); sc = mix(uC, sc, E(sd - 2.4));
     c = sd > hh ? sc : col; float tb = t + 8. * sin(f.x / 66. + T * 4.) - 6.; c = mix(uA, c, E(tb - 70. * z)); c = mix(uC, c, E(abs(tb - 70. * z) - 1.2)); c = mix(uC, c, E(tb - 2.4)); h = max(hh, sd); t = tb; }`,
   // home: the coal itself arrives behind a burning edge of gilt and ember, with embers rising through it
   motes: `${SIG} { float e = h - 26. + 130. * (fbm(vec2(f.x / 3400., h / 4600.)) - .5); c = mix(uB, mix(uE, uA, E(e - 18.)), E(e - 7.)); vec2 g = vec2(p.x + 12. * sin(p.y / 90. + uTime * 3.), p.y - uTime * 190.) / 44., id = floor(g); if (e > 20. && H2(id) > .55) { vec2 j = (vec2(H2(id + 1.), H2(id + 2.)) - .5) * .5, u = (fract(g) - .5 - j) * 44.; float z = H2(id + 3.), d = 1.3 + 3.4 * z * z - length(u * vec2(1., .42)); c = mix(c, mix(uE, uB, H2(id + 4.)), E(d)); } h = e; }`,
