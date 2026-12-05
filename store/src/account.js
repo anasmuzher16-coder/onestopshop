@@ -2,6 +2,7 @@
 // favourites, back-in-stock alerts, the opt-in charcoal reminder, and the points view. Guest checkout never needs
 // any of it. Design, rules and sources: store/docs/ACCOUNTS-LOYALTY.md.
 import { writeEmail, frame, plain, esc } from "./email.js";
+import { pickupCol, counterCol, splitReady } from "./split.js";
 import { loyaltyView } from "./loyalty.js";
 import { CHARCOAL, TICKED } from "./catalog.js";
 import { keyedHash, sourceOf } from "./guard.js";
@@ -86,11 +87,11 @@ async function meData(db, c) {
     reminder: { days: c.remind_days ?? null, since: c.remind_days ? c.remind_consent_at : null, words: REMIND_WORDS } };
 }
 async function ordersOf(db, c) {
-  const os = (await db.prepare("SELECT id, status, method, ship_service, subtotal_cents, reward_cents, total_cents, created_at FROM orders WHERE customer_id = ? AND status != 'pending' ORDER BY created_at DESC LIMIT 50").bind(c.id).all()).results;
+  const os = (await db.prepare(`SELECT id, status, method, ship_service, subtotal_cents, reward_cents, total_cents, ${await counterCol(db)}, ${(await splitReady(db)) ? "counter_outcome" : "NULL AS counter_outcome"}, created_at FROM orders WHERE customer_id = ? AND status != 'pending' ORDER BY created_at DESC LIMIT 50`).bind(c.id).all()).results;
   if (!os.length) return [];
   const ids = os.map(o => o.id), q = ids.map(() => "?").join(",");
   const [items, pts] = await db.batch([
-    db.prepare(`SELECT i.order_id, i.sku, i.name, i.qty, i.unit_cents, p.category_id FROM order_items i LEFT JOIN products p ON p.sku = i.sku WHERE i.order_id IN (${q}) ORDER BY i.order_id, i.sku`).bind(...ids),
+    db.prepare(`SELECT i.order_id, i.sku, i.name, i.qty, i.unit_cents, ${await pickupCol(db, "i.")}, p.category_id FROM order_items i LEFT JOIN products p ON p.sku = i.sku WHERE i.order_id IN (${q}) ORDER BY i.order_id, i.sku`).bind(...ids),
     db.prepare(`SELECT order_id, kind, points FROM loyalty_ledger WHERE customer_id = ? AND order_id IN (${q})`).bind(c.id, ...ids),
   ]);
   return os.map(o => ({ ...o, items: items.results.filter(i => i.order_id === o.id).map(({ order_id, ...i }) => i),

@@ -823,7 +823,7 @@ async function priceLocal() {
   }
 }
 // What we can honestly say about delivery right now. The strip and the product line both read this, so they never disagree.
-function deliveryNow(subCents = cartCents()) {
+function deliveryNow(subCents = deliverCents()) {   // shisha held at the counter never counts toward free delivery (roadmap 1.5)
   const d = state.dest, from = "Local delivery from $10 near Windsor", either = shipsNow() ? "It ships across Canada except Quebec, or pickup is free" : "Pickup is free";   // nothing that ships is on sale: never promise shipping (breaker, 2026-11-27)
   if (!d) return { key: "none", msg: from, sub: "", act: "Check your postal code" };
   const far = { key: "far", msg: `${d.full} is past our delivery area`, sub: either, act: "Change" };
@@ -847,7 +847,7 @@ function deliveryLine(p, opts) {
   if (PICKUP_ONLY) return `<p class="dline dline--fixed"><span class="dline__msg">Pickup at the Windsor counter</span><span class="dline__sub">Free pickup, usually ready the same or the next day. Paid in the shop.</span></p>`;
   // another item, with shisha already in the cart: the whole order is a pickup, so say that before anyone counts on shipping
   if (counterPayIn(cartLines()).length && !LOCAL_ONLY) return `<p class="dline dline--fixed"><span class="dline__msg">Your order is a pickup while it has shisha</span><span class="dline__sub">Shisha is pickup only and paid in the shop, so the whole order is picked up in Windsor</span></p>`;
-  let s = deliveryNow(cartCents() + (state.cart.some(l => l.sku === p.sku) ? 0 : toCents(p.price)));
+  let s = deliveryNow(deliverWith(p));
   if (localOnly(p) && (s.key === "far" || s.key === "ship" || s.key === "down")) s = { msg: "This one goes by local delivery or pickup", sub: "Canada Post does not carry it. Pickup is free", act: "Change" };
   else if (toQuebec()) s = { msg: "We do not ship to Quebec yet", sub: "The site is in English only for now. Pickup in Windsor is free", act: "Change" };
   else if (!LOCAL_ONLY && state.dest && !opts.length && (s.key === "far" || s.key === "ship" || s.key === "down")) s = { msg: `We cannot price shipping to ${state.dest.full} here`, sub: "Call 519-255-2222, or pickup is free", act: "Change" };
@@ -884,7 +884,7 @@ function syncDelivery() {
 }
 function localRow(p) {
   const q = localQ(); if (!state.dest?.complete || !localArea(state.dest) || !q || q.status === "far" || q.status === "down") return "";
-  const sub = cartCents() + (state.cart.some(l => l.sku === p.sku) ? 0 : toCents(p.price)), r = runNow(), when = r ? r.when : localEta().replace(/^Arrives /, "");
+  const sub = deliverWith(p), r = runNow(), when = r ? r.when : localEta().replace(/^Arrives /, "");
   return `<tr><td>Local delivery</td><td>${when[0].toUpperCase() + when.slice(1)}</td><td class="r num">${q.status === "ok" ? feeText(localDue(q.fee_cents, sub) / 100) : q.status === "checking" ? "Checking" : "At checkout"}</td></tr>`;
 }
 function shipChoice(lines) {
@@ -900,7 +900,7 @@ function shipChoice(lines) {
   const wantsLocal = state.ship === "local" || (!state.ship && !counter && state.reach !== "nationwide");   // someone who chose nationwide is never defaulted onto local delivery; a cart with charcoal chooses for itself
   // a cart holding shisha (paid at the counter until the card company approves it) is a pickup, whatever was chosen before
   // with local delivery open, a cart mixing shisha with anything else is not forced to pickup: the shisha alone stays at the counter
-  const mix = splitOk(lines), pickup = state.ship === "pickup" || (counterPayIn(lines).length > 0 && !mix), local = !pickup && canLocal && wantsLocal, waiting = checking && wantsLocal;
+  const mix = splitOk(lines), pickup = state.ship === "pickup" || ((counterPayIn(lines).length > 0 || lines.some(l => heldTob(l.product))) && !mix), local = !pickup && canLocal && wantsLocal, waiting = checking && wantsLocal;
   return { parcels, opts, canLocal, checking, localFee, status: near && q ? q.status : null, pickup, local, counter, mixed, mix, split: mix && local, chosen: pickup || local || waiting || state.ship === "local" ? null : opts.find(o => o.id === state.ship) || opts[0] || null };
 }
 // On a phone the dock asks for the postal code, so the page does not ask a second time. Crossing the width puts the right one back.
@@ -910,10 +910,10 @@ WIDE.addEventListener("change", () => { if (route() === "#/cart") render(); });
 const dropOpt = lines => { const c = lines.filter(l => localOnly(l.product)), n = c.reduce((a, l) => a + l.qty, 0), worth = c.reduce((a, l) => a + l.product.price * l.qty, 0);
   return `<label class="opt"><input type="radio" name="ship" value="drop" data-drop-counter><span class="opt__name">Leave the charcoal out, ship the rest<small>Takes out ${n} charcoal ${n === 1 ? "box" : "boxes"} (${money(worth)}). You can put ${n === 1 ? "it" : "them"} back.</small></span><span class="num">Shipping next</span></label>`; };
 // one cart line; a shisha line in a split cart says "Pickup only" (its group carries the full sentence)
-const cartLine = (p, qty, atCounter) => `
+const cartLine = (p, qty, atCounter, apart) => `
       <li class="line" data-tone="${toneOf(p)}">
         <a class="line__tile tile ${fullTile(pictured(p)) ? "tile--photo" : ""}" href="/p/${p.sku}" aria-label="${esc(p.name)}">${colourShot(p, { small: true, use: "thumb" })}</a>
-        <div class="line__body"><a class="line__name" href="/p/${p.sku}">${esc(p.name)}</a><p class="line__meta num">${p.sku}${PICKUP_ONLY ? "" : ` &middot; ${counterPay(p) ? `<b class="line__pick">${splitOk(cartLines()) ? "Pickup only" : "Pickup only, paid in the shop"}</b>` : localOnly(p) ? `<b class="line__pick">${atCounter ? "Pickup with this order" : "Pickup or local delivery only"}</b>` : `${p.kg} kg`}`}${stockShort(p, qty) ? ` &middot; only ${stockFor(p)} in stock` : qty >= LINE_MAX && PICKUP_ONLY ? ` &middot; ${LINE_MAX} is the most for one online order` : ""}</p>
+        <div class="line__body"><a class="line__name" href="/p/${p.sku}">${esc(p.name)}</a><p class="line__meta num">${p.sku}${PICKUP_ONLY ? "" : ` &middot; ${counterPay(p) ? `<b class="line__pick">${apart ? "Pickup only" : "Pickup only, paid in the shop"}</b>` : localOnly(p) ? `<b class="line__pick">${atCounter ? "Pickup with this order" : "Pickup or local delivery only"}</b>` : `${p.kg} kg`}`}${stockShort(p, qty) ? ` &middot; only ${stockFor(p)} in stock` : qty >= LINE_MAX && PICKUP_ONLY ? ` &middot; ${LINE_MAX} is the most for one online order` : ""}</p>
           <div class="qty"><button type="button" aria-label="One less ${esc(p.name)}" data-qty="${p.sku}" data-n="${qty - 1}">&minus;</button><span class="num" aria-live="polite">${qty}</span><button type="button" aria-label="One more ${esc(p.name)}" data-qty="${p.sku}" data-n="${qty + 1}" ${qty >= stockFor(p) ? "disabled" : ""}>+</button></div></div>
         <p class="line__price num">${money(p.price * qty)}</p>
       </li>`;
@@ -921,7 +921,7 @@ function viewCart() {
   const lines = cartLines(), news = state.cartNews.length ? `<div class="cartnews" role="status" data-cart-news>${state.cartNews.map(m => `<p>${esc(m)}</p>`).join("")}${state.dropped?.length ? `<button class="link cartnews__undo" type="button" data-undo-drop>Put the charcoal back</button>` : ""}</div>` : ""; state.newsSeen = state.cartNews.length > 0;
   if (!lines.length) return `${band("cart", "gilt", "Your cart", "Nothing in it yet.")}<section class="empty">${news}<p class="lead">${(() => { const on = CATEGORIES.filter(c => liveCat(c.id).length).slice(0, 3).map(c => `<a class="link" href="/shop/${c.id}">${esc(c.name.toLowerCase())}</a>`); return on.length ? `Start with the ${on.length > 1 ? on.slice(0, -1).join(", ") + " or the " + on.at(-1) : on[0]}.` : `See <a class="link" href="/shop">everything on the shelf</a>.`; })()}</p></section>`;
   const was = shipChoice(lines); if (state.ship === "local" && !was.canLocal && !was.checking) { state.ship = null; store.set("ship", null); }   // the cart is where a new way of sending it is shown and chosen
-  const { parcels, opts, canLocal, checking, localFee, status, pickup, local, chosen, counter, mixed, mix } = shipChoice(lines), apart = mix && !pickup, sent = apart ? sentLines(lines) : lines, held = apart ? heldLines(lines) : [], sub = sent.reduce((a, l) => a + l.product.price * l.qty, 0);
+  const { parcels, opts, canLocal, checking, localFee, status, pickup, local, chosen, counter, mixed, mix } = shipChoice(lines), apart = mix && !pickup && (local || checking || canLocal), sent = apart ? sentLines(lines) : lines, held = apart ? heldLines(lines) : [], sub = sent.reduce((a, l) => a + l.product.price * l.qty, 0);
   const shishaIn = counterPayIn(lines).length > 0, atCounter = (shishaIn && !mix) || PICKUP_ONLY, overUnits = (PICKUP_ONLY || LOCAL_ONLY) && cartCount() > PICKUP_UNITS, ready = !overUnits && (pickup || local || !!chosen), inShop = pickup && (!CARD_ON || atCounter), otherWay = carried(lines) ? "You can still ship it or pick it up free." : "You can still pick it up free.";
   const localNote = !state.dest ? "" : !state.dest.complete && localArea(state.dest) ? `<p class="note">Add your full postal code to see your delivery price. <button class="link" type="button" data-open-postal>Add it</button></p>`
     : checking ? `<p class="note" role="status">Checking delivery to ${esc(state.dest.full)}.</p>`
@@ -929,16 +929,16 @@ function viewCart() {
     : status === "down" ? `<p class="note">We cannot check delivery right now. ${otherWay}</p>` : "";
   const tooHeavy = state.dest && !opts.length && !canLocal && carried(lines) && !toQuebec();
   return `
-  ${band("cart", "gilt", "Your cart", `<span class="num">${lines.reduce((a, l) => a + l.qty, 0)}</span> ${lines.reduce((a, l) => a + l.qty, 0) === 1 ? "piece" : "pieces"}, packed at the counter`)}
+  ${band("cart", "gilt", "Your cart", held.length ? `<span class="num">${sent.reduce((a, l) => a + l.qty, 0)}</span> for delivery, <span class="num">${held.reduce((a, l) => a + l.qty, 0)}</span> at the counter` : `<span class="num">${lines.reduce((a, l) => a + l.qty, 0)}</span> ${lines.reduce((a, l) => a + l.qty, 0) === 1 ? "piece" : "pieces"}, packed at the counter`)}
   <section class="cart">
     ${news}
-    <ul class="lines">${sent.map(({ product: p, qty }) => cartLine(p, qty, atCounter)).join("")}</ul>
-    ${held.length ? `<section class="held" data-held aria-labelledby="held-h"><h2 class="held__h" id="held-h">Picked up at the counter</h2><p class="held__note">${SHISHA_NOTE}</p><ul class="lines">${held.map(({ product: p, qty }) => cartLine(p, qty, atCounter)).join("")}</ul></section>` : ""}
+    ${held.length ? `<h2 class="held__h held__h--go">For delivery</h2>` : ""}<ul class="lines">${sent.map(({ product: p, qty }) => cartLine(p, qty, atCounter, apart)).join("")}</ul>
+    ${held.length ? `<section class="held" data-held aria-labelledby="held-h"><h2 class="held__h" id="held-h">Picked up at the counter</h2><p class="held__note">${SHISHA_NOTE}</p><ul class="lines">${held.map(({ product: p, qty }) => cartLine(p, qty, atCounter, apart)).join("")}</ul></section>` : ""}
     <section class="cartship" data-pickup-choice tabindex="-1">
       <h2 class="h3">${counter || atCounter ? "How you get it" : "How we pack it"}</h2>
       ${counter || atCounter ? "" : `<ol class="boxes">${(apart ? pack(sent) : parcels).map(p => `<li><span class="num">${p.l} \u00d7 ${p.w} \u00d7 ${p.h} cm, ${p.kg} kg</span> ${esc(p.label.toLowerCase())}, ${p.items.length} ${p.items.length === 1 ? "item" : "items"}</li>`).join("")}</ol>`}
       ${!state.dest && WIDE.matches && !atCounter ? `<button class="btn btn--wide" type="button" data-open-postal>Check delivery to my postal code</button>` : ""}
-      ${shishaIn && !mix ? `<p class="note">Shisha is pickup only and paid in the shop, so this order is a pickup.</p>` : atCounter ? `<p class="note">Online orders are picked up and paid at our Windsor counter for now.</p>` : localNote}
+      ${shishaIn && mix && pickup ? `<p class="note">Picked up together at our Windsor counter. Shisha is paid in the shop.</p>` : shishaIn && !mix ? `<p class="note">Shisha is pickup only and paid in the shop, so this order is a pickup.</p>` : atCounter ? `<p class="note">Online orders are picked up and paid at our Windsor counter for now.</p>` : localNote}
       ${overUnits ? `<p class="note" id="checkout-units">A pickup request takes up to ${PICKUP_UNITS} items, ${LINE_MAX} of any one item. Take some out, or call the counter at <a class="link tel" href="tel:+15192552222">519-255-2222</a> for more.</p>` : ""}
       ${counter && !atCounter ? `<p class="note">${canLocal ? "Choose local delivery or free pickup for the whole order" : "Choose free pickup for the whole order"}${mixed ? ", or leave the charcoal out to ship the rest" : ""}. Charcoal goes by pickup or local delivery only, never by Canada Post.${state.dest?.complete && !canLocal && !checking && !localArea(state.dest) ? ` Local delivery does not reach ${esc(state.dest.full)}.` : ""}</p>` : ""}
       ${toQuebec() && carried(lines) && !atCounter ? `<p class="note">${QC_NOTE}</p>` : ""}
@@ -1342,16 +1342,16 @@ function coTotals(lines, sc) {
         ${rewardRow(t.reward)}<div><dt>${pickup ? "Pickup" : local ? "Delivery" : "Shipping"}</dt><dd class="num">${pickup ? "Free" : local ? (t.fee === null ? "Enter your address" : feeText(t.shipping / 100)) : money(t.shipping / 100)}</dd></div>
         <div><dt>${taxLabel(t.prov)}</dt><dd class="num">${money(t.tax / 100)}</dd></div>
         <div class="totals__door"><dt>${local && t.fee === null ? "Total before delivery" : pickup && payWay(sc) === "at_pickup" ? "To pay at pickup" : sc.split ? "To pay for delivery" : "Total"}</dt><dd class="num">${money(t.total / 100)}</dd></div>
-        ${sc.split ? `<div class="totals__held"><dt>Shisha, paid at the counter, tax included</dt><dd class="num">${money(counterTotal(lines) / 100)}</dd></div>` : ""}
-      </dl>`;
+      </dl>${sc.split ? counterPile(heldLines(lines).map(coLine).join(""), counterTotal(lines)) : ""}`;
 }
 // what is asked for, one line per item, the way the confirmation lists it ("2 × name", the item code under it, the line's price)
 // a split order (roadmap 1.5) lists what is delivered, then the shisha picked up at the counter under its own heading
 const coLine = ({ product: p, qty }) => `<li><span><b class="num">${qty}</b> &times; ${esc(p.name)}<small class="line__sku num">${esc(p.sku)}</small></span><span class="num">${money(p.price * qty)}</span></li>`;
-const coLines = (lines, sc) => sc && sc.split ? `<ul class="co__lines done__lines">${sentLines(lines).map(coLine).join("")}<li class="co__held"><span><b>Picked up at the counter</b><small>${SHISHA_NOTE}</small></span></li>${heldLines(lines).map(coLine).join("")}</ul>`
-  : `<ul class="co__lines done__lines">${lines.map(coLine).join("")}</ul>`;
+const coLines = (lines, sc) => `<ul class="co__lines done__lines">${(sc && sc.split ? sentLines(lines) : lines).map(coLine).join("")}</ul>`;
+// the counter pile sits after the delivery total, with its own figure, so no sum ever reads across the two piles (design review r1)
+const counterPile = (rows, cents) => `<div class="pile" data-held><h3 class="pile__h">Picked up at the counter</h3><ul class="done__lines">${rows}</ul><dl class="totals"><div class="totals__held"><dt>Shisha at the counter, tax included</dt><dd class="num">${money(cents / 100)}</dd></div></dl></div>`;
 // the checkout's lines and totals change together (another tab's cart, a new price from the shop, points spent elsewhere)
-function swapTotals(f, lines, sc) { const t = f.querySelector(".totals"), l = f.querySelector(".co__lines"); if (t) t.outerHTML = coTotals(lines, sc); if (l) l.outerHTML = coLines(lines, sc); }
+function swapTotals(f, lines, sc) { f.querySelector(".co__sum [data-held]")?.remove(); const t = f.querySelector(".totals"), l = f.querySelector(".co__lines"); if (t) t.outerHTML = coTotals(lines, sc); if (l) l.outerHTML = coLines(lines, sc); }
 // One key per order attempt. A retry after a lost answer sends the same key, so the shop can never make the order twice.
 function orderKey(sig) {
   let k = state.orderKey; if (!k) try { k = JSON.parse(sessionStorage.getItem("oss:order-key")); } catch {}
@@ -1373,10 +1373,12 @@ const counterPayIn = lines => lines.filter(l => counterPay(l.product));
 // anything else can still have the rest delivered. The shisha lines stay at the counter and are paid there; the delivered lines alone
 // carry the minimum, the delivery fee, the tax and the total. checkout.js marks the same lines pickup and prices the rest the same way.
 const SHISHA_NOTE = "Shisha is pickup only. We'll hold it at the counter; pay when you pick it up.";
-const splitOk = lines => LOCAL_ONLY && counterPayIn(lines).length > 0 && lines.some(l => !counterPay(l.product));
-const heldLines = lines => splitOk(lines) ? counterPayIn(lines) : [];
-const sentLines = lines => splitOk(lines) ? lines.filter(l => !counterPay(l.product)) : lines;   // what the driver takes, when it goes by delivery
+const heldTob = p => LOCAL_ONLY && !SHISHA_DELIVERS && !!p && (p.cat === "shisha" || !!p.details?.tobacco);   // checkout.js: deliv && tobacco && !ways.shisha
+const splitOk = lines => lines.some(l => heldTob(l.product)) && lines.some(l => !heldTob(l.product));
+const heldLines = lines => splitOk(lines) ? lines.filter(l => heldTob(l.product)) : [];
+const sentLines = lines => lines.filter(l => !heldTob(l.product));   // what the driver could take: never shisha held at the counter
 const deliverCents = () => cartCents(sentLines(cartLines()));
+const deliverWith = p => { const l = cartLines(); if (p && !state.cart.some(x => x.sku === p.sku)) l.push({ product: p, qty: 1 }); return cartCents(sentLines(l)); };   // the cart with this piece in it
 const counterTotal = lines => { const c = cartCents(heldLines(lines)); return c ? orderTotals(c, 0, "ON").total : 0; };   // the counter's figure, tax included
 const payWay = sc => !sc.pickup ? (LOCAL_ONLY && sc.local ? (DELIVER.ways.includes(state.pay) ? state.pay : DELIVER.ways[0]) : "card") : !CARD_ON || counterPayIn(cartLines()).length ? "at_pickup" : state.pay === "at_pickup" ? "at_pickup" : "card";
 const payLabel = (sc, total) => sc.local && deliveryFeeNow() === null ? "Check delivery price" : payWay(sc) === "card" ? `Pay ${money(total / 100)}` : sc.local ? "Send order request" : "Send pickup request";   // paid at the counter: nothing is charged, so no total on the button
@@ -1449,7 +1451,7 @@ function viewCheckout() {
           : `<p class="co__p">We need the full postal code for the label. <button class="link" type="button" data-open-postal>Enter it</button></p>`}
         ${local ? `<p class="co__p" data-run-line>Local delivery from our Windsor shop. ${localWhen()} <a class="link" href="/cart">Change</a></p><p class="co__p">${freeNote(cartCents(sentLines(lines)))}</p><div class="co__p" role="status" data-deliv-msg>${quoted ? `Good news, we deliver to ${esc(state.dest.full)}.` : ""}</div><p class="fine">Address check by <a class="link" href="https://www.geoapify.com/" rel="noopener">Geoapify</a>. Map data from OpenStreetMap contributors.</p>`
           : `<p class="co__p">${chosen.carrier} ${chosen.service}, ${days(chosen.days)}. <a class="link" href="/cart">Change</a></p>`}</fieldset>`}
-      ${sc.split ? `<p class="co__p co__coal" data-held-note><b class="line__pick">Pickup only</b> ${counterPayIn(lines).map(l => esc(l.product.name)).join(", ")}. ${SHISHA_NOTE}</p>` : ""}
+      ${sc.split ? `<p class="co__p co__coal" data-held-note><b class="line__pick">Pickup only</b> ${heldLines(lines).map(l => esc(l.product.name)).join(", ")}. ${SHISHA_NOTE}</p>` : ""}
       ${sc.counter && !PICKUP_ONLY ? `<p class="co__p co__coal"><b class="line__pick">Pickup or local delivery only</b> ${lines.filter(l => localOnly(l.product)).map(l => esc(l.product.name)).join(", ")}</p>` : ""}
       ${payBlock(sc, shownTotals(lines, sc).total)}
       </div>
@@ -1491,8 +1493,8 @@ function payWords(o) {
 }
 // The confirmation and status pages list a split order (roadmap 1.5) as the delivered lines, then the shisha held at the counter.
 const doneLine = (i, price) => `<li><span><b class="num">${i.qty}</b> &times; ${esc(i.name)}${i.sku ? `<small class="line__sku num">${esc(i.sku)}</small>` : ""}</span>${price ? `<span class="num">${money(i.unit_cents * i.qty / 100)}</span>` : ""}</li>`;
-const doneLines = (items, price) => { const held = items.filter(i => i.pickup), sent = items.filter(i => !i.pickup);
-  return `<ul class="done__lines">${sent.map(i => doneLine(i, price)).join("")}${held.length ? `<li class="co__held" data-held><span><b>Picked up at the counter</b><small>${SHISHA_NOTE}</small></span></li>${held.map(i => doneLine(i, price)).join("")}` : ""}</ul>`; };
+const doneLines = (items, price) => `<ul class="done__lines">${items.filter(i => !i.pickup).map(i => doneLine(i, price)).join("")}</ul>`;
+const donePile = (items, price, cents) => { const held = items.filter(i => i.pickup); return held.length && cents > 0 ? counterPile(held.map(i => doneLine(i, price)).join(""), cents) : ""; };
 // ---------- the customer's own order status page: /order/<id>?k=<key> (2026-11-27) ----------
 // The link is shown on the confirmation page. The key is checked by the shop (src/checkout.js orderStatus), which answers only the
 // first name, what was asked for and where it stands. The page draws a holding line, then fills in once the answer is back.
@@ -1518,7 +1520,8 @@ function statusHtml(id, s) {
     <h1 class="h2 h2--xl">${head}</h1>
     <p class="lead" role="status" aria-live="polite">${lead}</p>
     ${doneLines(s.items, false)}
-    ${Number.isInteger(s.total_cents) ? `<dl class="totals"><div class="totals__door"><dt>${s.pay_choice && !s.paid && !["delivered", "cancelled"].includes(s.status) ? "To pay" : s.pay_at_counter && !["collected", "cancelled"].includes(s.status) ? "To pay at pickup" : "Total"}</dt><dd class="num">${money(s.total_cents / 100)}</dd></div>${s.counter_cents > 0 && s.status !== "cancelled" ? `<div class="totals__held"><dt>Shisha, paid at the counter, tax included</dt><dd class="num">${money(s.counter_cents / 100)}</dd></div>` : ""}</dl>` : ""}
+    ${Number.isInteger(s.total_cents) ? `<dl class="totals"><div class="totals__door"><dt>${s.pay_choice && !s.paid && !["delivered", "cancelled"].includes(s.status) ? "To pay" : s.pay_at_counter && !["collected", "cancelled"].includes(s.status) ? "To pay at pickup" : "Total"}</dt><dd class="num">${money(s.total_cents / 100)}</dd></div></dl>` : ""}
+    ${s.status !== "cancelled" ? donePile(s.items, false, s.counter_cents) : ""}
     ${s.method === "pickup" && !["cancelled", "collected"].includes(s.status) ? `<p class="fine">${s.status === "ready" ? `${SHOP_OPEN}.` : pickupWhere()}</p>` : ""}
     <p class="fine">Questions? Call the counter at <a class="link" href="tel:+15192552222">519-255-2222</a> with your order number.</p>
     <a class="btn btn--wide" href="/shop">Keep looking</a>
@@ -1583,8 +1586,8 @@ function viewOrder(id) {
       <div><dt>${o.method === "pickup" ? "Pickup" : o.service === "Local delivery" ? "Delivery" : "Shipping"}</dt><dd class="num">${o.method === "pickup" || (o.service === "Local delivery" && !o.shipping_cents) ? "Free" : c(o.shipping_cents)}</dd></div>
       <div><dt>${esc(o.tax_label)}</dt><dd class="num">${c(o.tax_cents)}</dd></div>
       <div class="totals__door"><dt data-pay-door>${door}</dt><dd class="num">${c(o.total_cents)}</dd></div>
-      ${o.counter && o.counter.total_cents > 0 ? `<div class="totals__held"><dt>Shisha, paid at the counter, tax included</dt><dd class="num">${c(o.counter.total_cents)}</dd></div>` : ""}
     </dl>
+    ${o.counter ? donePile(o.items, true, o.counter.total_cents) : ""}
     ${agreementHtml(o)}
     ${o.address && !(o.total_cents > AGREEMENT_OVER) ? `<p class="fine">Going to ${esc(o.address.line1)}, ${esc(o.address.city)}, ${esc(o.address.province)} ${esc(o.address.postal)}.</p>` : ""}
     <a class="btn btn--wide" href="/shop">Keep looking</a>
@@ -1884,6 +1887,10 @@ function go() {
   else if (from) { if (pending && pending.q.some(x => x.sku === from[1])) drawThrough(from[1]); const back = $(`#main [data-piece="${from[1]}"]`), n = back && ($(".tile", back) || back); if (n) { n.style.viewTransitionName = "piece"; const st = $(".sticker", back); if (st) st.style.viewTransitionName = "tag"; const box = n.getBoundingClientRect(); if (spot === undefined || box.bottom < 60 || box.top > innerHeight - 60) n.scrollIntoView({ block: "center" }); } }
   const sq = $("#q"); if (sq) sq.focus({ preventScroll: true }); else $("#main").focus({ preventScroll: true });
 }
+const PLAIN_PIECE = true;   // Back to a shelf and a tap from a shelf to a piece are plain changes (roadmap 1.8)
+// a plain page change: no motion at all. A fade of #main re-rastered the whole page as one layer (a 50 to 67 ms frame on the tap at 4x
+// CPU), and a veil of the ground colour hid the shelf's air and pour backdrops and brought them back on every move: both were worse
+// than none, so the page simply changes, as a wave hands over to a plain change (oss-work/split/perf.md).
 // 15 the dock's Back is the real Back; from a shared link there is nothing behind it, so it goes to the section
 document.addEventListener("click", e => {
   const b = e.target.closest?.("[data-back]"); if (!b || !canGoBack() || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -1904,6 +1911,11 @@ window.addEventListener("routechange", () => {
   }
   // a wave is already covering the change. A transition the browser cuts short (a resize or a second tap mid-change) rejects its
   // promises; the page itself has already changed, so that is not an error (CI review, 2026-11-26: it surfaced as uncaught)
+  // Back from a piece to its shelf, and the tap from a shelf to a piece, are plain changes (roadmap 1.8): the shared-photo transition
+  // held the whole rebuild inside one captured frame (Back 100 to 133 ms, the tap 134 to 150 ms at 4x CPU, oss-work/split/perf.md).
+  // The owner's rule: remove an effect rather than ship a mediocre one. The names go too, so no label is left waiting for a flight.
+  const shelfMove = navInfo().cause === "pop" ? /^#\/p\//.test(last) && /^#\/shop(\/|$)/.test(route()) : /^#\/shop(\/|$)/.test(last) && /^#\/p\//.test(route());
+  if (PLAIN_PIECE && !navInfo().instant && shelfMove) { go(); for (const n of $$('#main [style*="view-transition-name"]')) n.style.viewTransitionName = ""; return; }
   if (!navInfo().instant && document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const vt = document.startViewTransition(go); vt.ready.catch(() => {}); vt.finished.catch(() => {}); vt.updateCallbackDone?.catch(() => {}); } else go();
 });
 find.init({ PRODUCTS, esc, card, render, navigate, grid: shopGrid, defer, listed: listedFor });

@@ -94,7 +94,8 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     const view = c.kind === "send" ? sendView(c.order) : c.kind === "look" ? lookView(c.order) : c.kind === "money" ? moneyView() : c.kind === "run" ? runView() : clearView();
     const card = c.kind + ":" + (c.order ? c.order.id : c.kind === "run" ? d.run[0].id : "");
     const tx = textsBlock();   // texts to send sit under the heading, above whatever card is next, never in its way
-    main.innerHTML = shell(tx ? (view.body.includes("</header>") ? view.body.replace("</header>", () => "</header>" + tx) : tx + view.body) : view.body, view.dock);
+    // shisha waiting at the counter (roadmap 1.5) is the shop's list, not the driver's: it sits under the card, never above the run
+    main.innerHTML = shell((tx ? (view.body.includes("</header>") ? view.body.replace("</header>", () => "</header>" + tx) : tx + view.body) : view.body) + counterBlock(), view.dock);
     if (card === st.lastCard) main.querySelectorAll("[data-enter]").forEach(e => e.removeAttribute("data-enter"));
     st.lastCard = card; fitBar(); watchBar(); paintClock();
   }
@@ -122,7 +123,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
   }
   // shisha on a delivery order (roadmap 1.5) stays at the counter: listed under its own label, never in the driver's bag
   const linesHtml = (o, mode) => { const go = o.lines.filter(l => !l.pickup), stay = o.lines.filter(l => l.pickup);
-    return `<ul class="slip__lines">${go.map(l => lineHtml(o, l, mode)).join("")}</ul>${stay.length ? `<p class="slip__stay" data-stay>Stays at the counter. The customer picks it up and pays there.</p><ul class="slip__lines slip__lines--stay">${stay.map(l => lineHtml(o, l, mode)).join("")}</ul>` : ""}`; };
+    return `<ul class="slip__lines">${go.map(l => lineHtml(o, l, mode)).join("")}</ul>${stay.length ? `<p class="slip__stay" data-stay>Stays at the counter</p><ul class="slip__lines slip__lines--stay">${stay.map(l => lineHtml(o, l, mode)).join("")}</ul>` : ""}`; };
   const late = o => Date.now() - at(o.created_at) > 24 * 36e5;
   const metaOf = o => `${late(o) ? `<span class="late">Waiting since ${esc(placed(o.created_at))}</span>` : `New, ${esc(placed(o.created_at))}`} &middot; ${o.pay_choice === "etransfer" ? "Paying by e-transfer" : "Cash at the door"}`;
   const whereOf = o => [o.city, o.postal ? o.postal.slice(0, 3) : "", o.km !== null && o.km !== undefined ? o.km + " km" : ""].filter(Boolean).join(" · ");
@@ -134,7 +135,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
       <article class="slip" data-enter data-slip="${esc(o.id)}"><p class="slip__meta">${metaOf(o)}</p><h2 class="slip__name">${esc(o.name)}</h2><p class="slip__where">${esc(whereOf(o))}</p>
         ${linesHtml(o, picking ? "pick" : "show")}
         <p class="slip__total"><span>${o.counter_cents > 0 ? "Delivery total" : "Total"}</span><span class="num">${money(o.total_cents)}</span></p>
-        ${o.counter_cents > 0 ? `<p class="slip__total slip__total--stay"><span>At the counter, paid at pickup</span><span class="num">${money(o.counter_cents)}</span></p>` : ""}
+        ${o.counter_cents > 0 ? `<p class="slip__total slip__total--stay"><span>Shisha at the counter, paid at pickup</span><span class="num">${money(o.counter_cents)}</span></p>` : ""}
         <p class="slip__when">Goes out on the next run, ${esc(st.data.window)}.</p>
         ${picking ? "" : `<button class="slip__alt" type="button" data-a="missing">Something's missing</button>`}</article>`;
     if (picking) {
@@ -161,6 +162,13 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     const rows = d.texts.map(x => `<li data-text="${x.id}"><span><span class="ledger__who">${esc(x.first)}<span class="ledger__sub num">${esc(x.order_id || "")} &middot; ${esc(kinds[x.kind] || "Text")}</span></span><span class="textbody">${esc(x.body)}</span></span>
       <span class="ledger__acts"><a class="tap tap--yes tap--sm" href="${esc(x.sms)}" data-texted="${x.id}" data-who="${esc(x.first)}">Text ${esc(x.first)}</a><button class="tap tap--line tap--sm" type="button" data-a="told" data-id="${x.id}" data-who="${esc(x.first)}">Already told them</button></span></li>`).join("");
     return `<section class="slip slip--texts" aria-label="Texts to send" data-texts><p class="slip__meta">${n > 1 ? `${n} texts to send` : "A text to send"} from the shop's phone</p><p class="app__sub">Each button opens Messages with the words filled in. Press send there. Skip anyone who replied STOP.</p><ul class="ledger texts">${rows}</ul></section>`;
+  }
+  // ---- shisha held at the counter for orders already sent (roadmap 1.5): picked up and paid, or back on the shelf ----
+  function counterBlock() {
+    const d = st.data, list = d.counter || []; if (!list.length) return "";
+    const rows = list.map(x => `<li data-counter="${esc(x.id)}"><span><span class="ledger__who">${esc(x.first)}<span class="ledger__sub num">${esc(x.id)}${x.delivered ? " &middot; the rest is delivered" : ""}</span></span><span class="ledger__sub">${esc(x.items.map(i => `${i.qty} × ${i.name}`).join(", "))}</span></span><span class="ledger__amt num">${money(x.counter_cents)}</span>
+      <span class="ledger__acts"><button class="tap tap--yes tap--sm" type="button" data-a="counter" data-id="${esc(x.id)}" data-outcome="paid" data-who="${esc(x.first)}">Picked up and paid</button>${d.me.can_confirm ? `<button class="slip__alt" type="button" data-a="counter" data-id="${esc(x.id)}" data-outcome="back" data-who="${esc(x.first)}">Not coming: back on the shelf</button>` : ""}</span></li>`).join("");
+    return `<section class="slip slip--texts" aria-label="Shisha at the counter" data-counter-list><p class="slip__meta">${list.length > 1 ? `${list.length} shisha pickups` : "A shisha pickup"} waiting at the counter</p><ul class="ledger">${rows}</ul></section>`;
   }
   // ---- the money check: e-transfers that should have landed, and money owed back ----
   function moneyView() {
@@ -348,6 +356,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     }
     if (a === "less") { st.lessFor = el.dataset.id; paint(); main.querySelector(`[data-less="${CSS.escape(el.dataset.id)}"] input`)?.focus(); return; }
     if (a === "told") { el.disabled = true; return texted(el.dataset.id, el.dataset.who); }
+    if (a === "counter") { el.disabled = true; try { const r = await call(`/orders/${el.dataset.id}/counter`, { outcome: el.dataset.outcome, op: key() }); strip(el.dataset.outcome === "paid" ? `${el.dataset.who} picked it up. ${money(r.cents)} at the counter.` : `${el.dataset.who}'s shisha is back on the shelf.`, null, 5); } catch {} return load(true); }
     if (a === "refund-sent") { el.disabled = true; try { await call(`/orders/${el.dataset.id}/refund-sent`, { op: key() }); strip("Ticked as sent back.", null, 4); } catch {} return load(true); }
     if (a === "handover") {
       const id = el.dataset.id, got = +el.dataset.got, op = key(); el.disabled = true;

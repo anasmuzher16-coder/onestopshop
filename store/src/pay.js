@@ -7,6 +7,7 @@
 //  - stock taken for an unpaid order comes back exactly once, when Stripe says the page expired or payment failed;
 //  - every call that creates something at Stripe carries an Idempotency-Key, so a retry can never charge twice.
 import * as rates from "../public/rates-core.js";
+import { pickupCol } from "./split.js";
 import { orderPlaced, newOrder, lowStock, writeEmail, strictAddr } from "./email.js";
 import { pruneGuards, READY_HOLD_DAYS } from "./guard.js";
 
@@ -131,7 +132,7 @@ async function markPaid(env, o, { intent, amount, session }) {
 }
 export async function receipt(env, id, how) {
   const db = env.DB, o = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(id).first(); if (!o) return;
-  const items = (await db.prepare("SELECT sku, name, qty, unit_cents, pickup FROM order_items WHERE order_id = ? ORDER BY sku").bind(id).all()).results;
+  const items = (await db.prepare(`SELECT sku, name, qty, unit_cents, ${await pickupCol(db)} FROM order_items WHERE order_id = ? ORDER BY sku`).bind(id).all()).results;
   const site = env.SITE_NAME || "One Stop Shop", q = (() => { try { return JSON.parse(o.ship_quote || "{}"); } catch { return {}; } })();
   // an order over $50 carries the agreement (src/email.js agreement): the legal name and HST number come from the owner app settings
   const legal = Object.fromEntries(((await db.prepare("SELECT key, value FROM settings WHERE key IN ('legal_name', 'hst_number', 'shop_email')").all().catch(() => null)) || { results: [] }).results.map(r => [r.key, r.value]));

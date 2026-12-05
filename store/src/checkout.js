@@ -17,6 +17,7 @@ import { nameOk, phoneOk, callable, ORDER_CAPS, PICKUP_CAPS, SHOP_BRAKE_PER_MIN,
 import { mailReady } from "./email.js";
 import { deliveryWays, newRequestAlerts, local as shopLocal, dayWords, shopNow } from "./shopapp.js";
 import { flushAlerts } from "./alerts.js";
+import { splitReady, pickupCol } from "./split.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 const text = (v, max) => typeof v === "string" && v.trim().length > 0 && v.trim().length <= max ? v.trim() : null;
@@ -83,7 +84,7 @@ async function replay(env, origin, row) {
   if (row.pay_method === "card" && row.pay_status === "awaiting" && !row.pay_session) {
     try { pay = { ...pay, ...(await openCheckout(env, origin, row)) }; } catch (e) { console.error(JSON.stringify({ at: "checkout", order: row.id, message: String(e && e.message || e) })); return stillOpen(); }
   }
-  const items = (await db.prepare("SELECT sku, name, qty, unit_cents, pickup FROM order_items WHERE order_id = ? ORDER BY sku").bind(row.id).all()).results.map(({ pickup, ...i }) => pickup ? { ...i, pickup: true } : i), q = parsed(row.ship_quote), a = parsed(row.address);
+  const items = (await db.prepare(`SELECT sku, name, qty, unit_cents, ${await pickupCol(db)} FROM order_items WHERE order_id = ? ORDER BY sku`).bind(row.id).all()).results.map(({ pickup, ...i }) => pickup ? { ...i, pickup: true } : i), q = parsed(row.ship_quote), a = parsed(row.address);
   return json({ ok: true, replayed: true, pay, order: { id: row.id, method: row.method, name: row.name, email: row.email, ...(await follow(env, row.id, row.phone)), ...(row.pay_status === "pay_at_pickup" ? { request: true } : {}), service: row.ship_service, province: row.tax_province, subtotal_cents: row.subtotal_cents, reward_cents: row.reward_cents || 0, shipping_cents: row.shipping_cents, tax_cents: row.tax_cents, total_cents: row.total_cents,
     tax_label: rates.taxLabel(row.tax_province), days: q.days ?? null, eta: q.eta ?? null, address: row.method === "ship" ? { line1: a.line1, city: a.city, province: a.province, postal: a.postal } : null, ...counterOf(row, items), items } });
 }
@@ -108,14 +109,14 @@ export async function orderStatus(request, env, url) {
   if (!/^W[A-Z0-9]{6}$/.test(id) || !/^[a-f0-9]{32}$/.test(k) || !sameText(await statusToken(env, id), k)) return nope();
   const db = env.DB, o = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(id).first();
   if (!o) return nope();
-  const items = (await db.prepare("SELECT sku, name, qty, pickup FROM order_items WHERE order_id = ? ORDER BY sku").bind(id).all()).results.map(({ pickup, ...i }) => pickup ? { ...i, pickup: true } : i);   // the item code tells look-alike listings apart; pickup: held at the counter (roadmap 1.5)
+  const items = (await db.prepare(`SELECT sku, name, qty, ${await pickupCol(db)} FROM order_items WHERE order_id = ? ORDER BY sku`).bind(id).all()).results.map(({ pickup, ...i }) => pickup ? { ...i, pickup: true } : i);   // the item code tells look-alike listings apart; pickup: held at the counter (roadmap 1.5)
   const closed = ["cancelled", "refunded"].includes(o.status) || ["expired", "failed"].includes(o.pay_status);
   const status0 = closed ? "cancelled" : o.status === "pending" ? (o.pay_status === "pay_at_pickup" ? "requested" : "payment") : o.status === "paid" || o.status === "packed" ? "preparing" : o.status;   // ready, shipped, collected
   // a local delivery paid by e-transfer or cash (migration 0015): sent by the shop = confirmed, handed over = delivered
   const choice = o.pay_choice || null, status = choice ? (status0 === "ready" ? "confirmed" : status0 === "collected" ? "delivered" : status0) : status0;
   const readyAt = o.status === "ready" ? Date.parse(String(o.ready_at || o.updated_at).replace(/Z?$/, "Z")) : NaN;
   return json({ ok: true, order: { id: o.id, first: String(o.name || "").split(" ")[0], status, method: o.method, local: o.ship_service === "Local delivery", pay_at_counter: o.pay_method === "at_pickup", notify: mailReady(env) ? "email" : "call",
-    ...(Number.isInteger(o.total_cents) ? { total_cents: o.total_cents } : {}), ...(o.counter_cents > 0 ? { counter_cents: o.counter_cents } : {}), ...(Number.isFinite(readyAt) && !choice ? { held_until: new Date(readyAt + READY_HOLD_DAYS * 864e5).toISOString() } : {}),
+    ...(Number.isInteger(o.total_cents) ? { total_cents: o.total_cents } : {}), ...(o.counter_cents > 0 && o.counter_outcome !== "back" ? { counter_cents: o.counter_cents } : {}), ...(Number.isFinite(readyAt) && !choice ? { held_until: new Date(readyAt + READY_HOLD_DAYS * 864e5).toISOString() } : {}),
     ...(choice ? { pay_choice: choice, paid: o.paid_cents >= o.total_cents, ...(o.deliver_on && status === "confirmed" ? { deliver_words: dayWords(o.deliver_on, shopLocal(new Date()).date) } : {}) } : {}), items } });
 }
 
@@ -199,11 +200,14 @@ export async function placeOrder(request, env, url) {
     // Charcoal (and anything stored as pickup_only) goes by pickup or our own local delivery, never by Canada Post or any
     // carrier (owner, 2026-11-24). Every service other than "local" is a carrier service, so all of them are refused.
     if (method === "ship" && body.service !== "local" && (p.ship === "pickup_only" || isCharcoal(p))) return json({ error: `${p.name} is pickup only or local delivery near Windsor: it cannot be shipped by Canada Post.`, sku, local_only: true }, 409);
-    // shisha never goes by Canada Post or any carrier, whatever the card company says (Canada Post's tobacco rules; roadmap stage 3)
+    // shisha is never paid by card for delivery (it goes with our own driver for e-transfer or cash only, once the owner says yes),
+    // and never goes by Canada Post or any carrier, whatever the card company says (Canada Post's tobacco rules; roadmap stage 3)
+    if (method === "ship" && pay === "card" && tobacco(p)) return json({ error: `${p.name} is picked up and paid at the counter: it cannot be paid by card for delivery. Choose pickup, or take it out to have the rest delivered.`, sku, field: "pay", counter_only: true }, 409);
     if (method === "ship" && body.service !== "local" && tobacco(p)) return json({ error: `${p.name} is pickup only or local delivery near Windsor: it cannot be shipped by Canada Post.`, sku, local_only: true }, 409);
     if (pay === "card" && tobacco(p) && env.STRIPE_TOBACCO_OK !== "1") return json({ error: `${p.name} is paid at the counter when you pick it up.`, sku, field: "pay", counter_only: true }, 409);
     // shisha by our own local delivery only once the owner said yes at sign-up (settings shisha_delivery, src/setup.js). Until then a
     // delivery order still takes it, as a pickup line (roadmap 1.5): held at the counter and paid there, never in the driver's bag.
+    if (deliv && tobacco(p) && !ways.shisha && !(await splitReady(db))) return json({ error: `${p.name} is paid and picked up at the counter. Take it out to have the rest delivered.`, sku, field: "pay", counter_only: true }, 409);   // a database without migration 0016 keeps the old rule
     lines.push({ product: p, qty, pickup: deliv && tobacco(p) && !ways.shisha });
   }
   // the delivered lines carry the order's figures (minimum, delivery fee, points, tax, total: what the door or the e-transfer collects);

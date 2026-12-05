@@ -110,9 +110,9 @@ function orderRow(o) {
   const can = o.items.filter(i => bySku[i.sku] && bySku[i.sku].stock !== 0).length, n = o.items.reduce((a, i) => a + i.qty, 0);
   return `<li class="ord">
     <p class="ord__when num">${esc(day(o.created_at))}</p>
-    <div class="ord__what"><ul class="ord__items">${o.items.map(i => `<li><b class="num">${i.qty} &times;</b> ${esc(i.name)}</li>`).join("")}</ul>
+    <div class="ord__what"><ul class="ord__items">${o.items.map(i => `<li><b class="num">${i.qty} &times;</b> ${esc(i.name)}${i.pickup ? ", at the counter" : ""}</li>`).join("")}</ul>
       <p class="ord__meta"><span class="ord__status${DONE.has(o.status) ? " is-done" : ""}">${WORD[o.status] || esc(o.status)}</span> <span class="num">${esc(o.id)}</span> <span class="num">${n} ${n === 1 ? "item" : "items"}</span>${o.points && o.points.earn && L() ? ` <span class="num">${o.points.earn} pts</span>` : ""}</p></div>
-    <p class="ord__total num">${money(o.total_cents)}</p>
+    <p class="ord__total num">${money(o.total_cents + (o.status !== "cancelled" && o.counter_outcome !== "back" ? o.counter_cents || 0 : 0))}</p>
     ${can ? `<button class="btn btn--ghost ord__again" type="button" data-again="${esc(o.id)}">Buy again</button>` : `<span class="ord__again ord__none">Sold out</span>`}
   </li>`;
 }
