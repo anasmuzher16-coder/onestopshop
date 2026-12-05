@@ -1398,7 +1398,7 @@ function agreementHtml(o) {
   const when = new Date(o.placed_at || Date.now()).toLocaleDateString("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "long", day: "numeric" }), p = o.pay || {};
   // the same lines as the receipt email (src/email.js agreement): how it reaches them and how they pay
   const way = o.method === "pickup" ? "Pickup at 760 Wyandotte St E, Windsor, once we tell you it is ready." : o.service === "Local delivery" ? `Local delivery to your address${o.eta ? ". " + o.eta : ", on the day we confirm with you"}.` : `Shipping by ${o.service || "carrier"}.`;
-  const pay = p.method === "card" ? "Paid by card." : p.method === "etransfer" ? "By e-transfer before we deliver. Nothing is paid until we confirm." : p.method === "cash" ? "Cash at the door. Nothing is paid until we confirm." : "At the counter when you pick it up.";
+  const pay = p.method === "card" ? (p.status === "paid" ? "Paid by card." : "By card. Not paid until the card payment goes through.") : p.method === "etransfer" ? "By e-transfer before we deliver. Nothing is paid until we confirm." : p.method === "cash" ? "Cash at the door. Nothing is paid until we confirm." : "At the counter when you pick it up.";
   return `<section class="agree" data-agreement><h2 class="h3">Your agreement with us</h2>
     <p class="fine">Keep this copy. It is your receipt for an order over $50.</p>
     <p class="fine">Seller: ${LEGAL.name ? esc(LEGAL.name) : TBD("legal business name")}, operating as One Stop Shop, ${SHOP_ADDRESS}. Phone 519-255-2222. HST number ${LEGAL.hst ? esc(LEGAL.hst) : TBD("")}.</p>

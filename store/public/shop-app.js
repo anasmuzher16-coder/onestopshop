@@ -365,8 +365,9 @@ export function mountApp({ api, main, onMore, onSignOut }) {
   const onClick = async e => {
     unlockSound();
     if (!document.documentElement.classList.contains("app-on")) return;
-    // only a phone opens Messages from the link; on a computer nothing would send, so nothing is ticked and it says where to do it
-    const sms = e.target.closest("[data-texted]"); if (sms) { if (matchMedia("(pointer: coarse)").matches) texted(sms.dataset.texted, sms.dataset.who); else { e.preventDefault(); strip("Texts go from the shop's phone. Open the app there and tap the button.", null, 6); } return; }
+    // the link always opens Messages where the device can. A phone ticks the text at once (with Undo); a computer or tablet with a
+    // mouse may not send at all, so there it is left on the list and "Already told them" ticks it once it has really gone
+    const sms = e.target.closest("[data-texted]"); if (sms) { if (matchMedia("(pointer: coarse)").matches) texted(sms.dataset.texted, sms.dataset.who); else strip("Sent it? Tap Already told them once it has gone.", null, 8); return; }
     const u = e.target.closest("[data-undo]"); if (u && st.undo) { const f = st.undo; hideStrip(); return f(); }
     if (e.target.closest("[data-retry]") && st.retry) { const f = st.retry; st.retry = null; hideStrip(); return f().catch(() => {}); }
     const pick = e.target.closest("[data-pick]"); if (pick && st.picking) { const s = pick.dataset.pick; st.picking.has(s) ? st.picking.delete(s) : st.picking.add(s); return paint(); }

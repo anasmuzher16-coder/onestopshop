@@ -25,7 +25,7 @@ export const pushReady = env => !!(env.PUSHOVER_TOKEN && env.PUSHOVER_USER);
 export const UNDO_S = 10;
 export const MAX_TRIES = 4;
 const RETRY_MIN = [1, 5, 15], FALLBACK_MIN = 15, LEASE_MIN = 5;
-export const STALE_H = 12;   // owner alerts older than this are closed, never pushed: no flood of old emergencies when the keys arrive
+export const STALE_H = 24;   // owner alerts older than this are closed, never pushed: no flood of old emergencies when the keys arrive
 // Canada's anti-spam law (CASL): every text to a customer says how to stop them. Order texts are transactional, but the line is cheap.
 export const OPT_OUT = "Reply STOP to opt out.";
 export const optOut = body => { const b = String(body || "").trim(); return /reply stop/i.test(b) ? b.slice(0, 640) : `${b.slice(0, 640 - OPT_OUT.length - 1)} ${OPT_OUT}`; };
@@ -103,8 +103,9 @@ export async function flushAlerts(env) {
     }
     // an owner row with no push or text service here goes by email (canDo let it through only once it has waited long enough)
     const way = a.audience === "owner" ? (pushReady(env) ? "push" : smsReady(env) && phoneOk(a.recipient) ? "sms" : "email") : "sms";
-    // an alert due more than STALE_H hours ago (quiet hours counted from 9 am) never rings the phone: the order is already on the app's cards
-    if (a.audience === "owner" && Date.now() - Date.parse(String(a.send_after).replace(/Z?$/, "Z")) > STALE_H * 3600e3) { await claim("failed", `too old to ring the phone (over ${STALE_H} hours); the order is in the app`); continue; }
+    // an alert written more than STALE_H hours ago never rings the phone: the order is already on the app's cards. Measured from
+    // when it was written (retries and parking move send_after); STALE_H is longer than any quiet-hours wait (cut-off to 9 am)
+    if (a.audience === "owner" && Date.now() - Date.parse(String(a.at).replace(/Z?$/, "Z")) > STALE_H * 3600e3) { await claim("failed", `too old to ring the phone (over ${STALE_H} hours); the order is in the app`); continue; }
     if (way === "email") {
       if (!(await claim("sent", "sending by email", `, sent_at = ${NOW}`))) continue;
       const said = await emailFallback(env, db, a, "no phone alert service is set up yet");
@@ -115,8 +116,11 @@ export async function flushAlerts(env) {
     if (!phoneOk(a.recipient) && way === "sms") { await claim("failed", "no phone number to send to"); continue; }
     const n = (+((String(a.detail || "").match(/^try (\d+):/) || [])[1]) || 0) + 1;
     // a claim whose Worker stopped counts as a try, so the cap holds even when sends never report back
-    if (n > MAX_TRIES) { const fell = a.audience === "owner" ? "; " + await emailFallback(env, db, a, "the phone alert never reported back") : "";
-      if (await claim("failed", `gave up after ${MAX_TRIES} tries that never reported back${fell}`.slice(0, 400), `, sent_at = ${NOW}`)) console.error(JSON.stringify({ at: "alerts", problem: "gave up", alert: a.id, tries: MAX_TRIES, fallback: fell })); continue; }
+    if (n > MAX_TRIES) {   // claimed first, so two runs never both send the fallback email
+      if (!(await claim("failed", `gave up after ${MAX_TRIES} tries that never reported back`, `, sent_at = ${NOW}`))) continue;
+      const fell = a.audience === "owner" ? "; " + await emailFallback(env, db, a, "the phone alert never reported back") : "";
+      if (fell) await db.prepare("UPDATE alerts SET detail = detail || ?2 WHERE id = ?1").bind(a.id, fell.slice(0, 300)).run();
+      console.error(JSON.stringify({ at: "alerts", problem: "gave up", alert: a.id, tries: MAX_TRIES, fallback: fell })); continue; }
     if (!(await claim("failed", `try ${n}: sending`, `, send_after = strftime('%Y-%m-%dT%H:%M:%SZ','now','+${LEASE_MIN} minutes')`))) continue;
     tried++;
     let r; try { r = way === "push" ? await sendPush(env, a) : await sendSms(env, a.recipient, a.body); } catch (e) { r = { ok: false, why: String(e && e.message || e).slice(0, 200) }; }

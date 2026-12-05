@@ -124,8 +124,14 @@ const order = async () => ({
 // 11. breaker 2026-12-04: old alerts never flood the phone when the keys arrive; the cap holds for claims that never report back;
 // a row with nowhere to go waits an hour instead of filling every run
 { reset(); answer = () => new Response(JSON.stringify({ status: 1 }), { status: 200 });
-  const old = (await order()).owner; past(old, 13 * 60); await flushAlerts(env(PUSH));
-  ok(pushes().length === 0 && row(old).status === "failed" && /too old to ring the phone/.test(row(old).detail), "an owner alert due 13 hours ago is closed, never pushed", JSON.stringify(row(old)));
+  const old = (await order()).owner; sqlite.prepare("UPDATE alerts SET at = strftime('%Y-%m-%dT%H:%M:%SZ','now','-25 hours') WHERE id = ?").run(old); await flushAlerts(env(PUSH));
+  ok(pushes().length === 0 && row(old).status === "failed" && /too old to ring the phone/.test(row(old).detail), "an owner alert written 25 hours ago is closed, never pushed (even though it is due now)", JSON.stringify(row(old)));
+  reset(); const quiet = (await order()).owner; sqlite.prepare("UPDATE alerts SET at = strftime('%Y-%m-%dT%H:%M:%SZ','now','-14 hours') WHERE id = ?").run(quiet); await flushAlerts(env(PUSH));
+  ok(pushes().length === 1 && row(quiet).status === "sent", "a 7 pm order held for quiet hours (14 hours) still rings at 9 am", JSON.stringify(row(quiet)));
+  reset(); const twice = (await order()).owner; sqlite.prepare("INSERT INTO settings (key, value) VALUES ('shop_email', 'shop@shop.test') ON CONFLICT(key) DO UPDATE SET value = excluded.value").run();
+  sqlite.prepare(`UPDATE alerts SET status = 'failed', detail = 'try ${MAX_TRIES}: sending', send_after = strftime('%Y-%m-%dT%H:%M:%SZ','now','-1 minutes') WHERE id = ?`).run(twice);
+  await Promise.all([flushAlerts(env({ ...PUSH, ...MAIL })), flushAlerts(env({ ...PUSH, ...MAIL }))]);
+  ok(sqlite.prepare("SELECT COUNT(*) AS n FROM emails").get().n === 1 && /emailed the shop/.test(row(twice).detail), "two runs at a dead claim past the cap write one fallback email", JSON.stringify([row(twice), sqlite.prepare("SELECT COUNT(*) AS n FROM emails").get()]));
   reset(); const dead = (await order()).owner;
   sqlite.prepare(`UPDATE alerts SET status = 'failed', detail = 'try ${MAX_TRIES}: sending', send_after = strftime('%Y-%m-%dT%H:%M:%SZ','now','-1 minutes') WHERE id = ?`).run(dead);
   await flushAlerts(env(PUSH));

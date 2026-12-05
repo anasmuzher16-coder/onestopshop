@@ -17,7 +17,8 @@ import { fileURLToPath } from "node:url";
 import { REQUIRED, git, marksDir, readPasses, treeState } from "./ship-marks.mjs";
 
 const args = process.argv.slice(2), opt = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
-const CHECK = args.includes("--check"), REPO = resolve(opt("--repo") || fileURLToPath(new URL("../..", import.meta.url)));
+// --repo (another tree) is for the guard's own test and only works with --check: a real deploy is always this script's own tree
+const CHECK = args.includes("--check"), REPO = resolve((CHECK && opt("--repo")) || fileURLToPath(new URL("../..", import.meta.url)));
 // --no-fetch and --no-unit exist for the guard's own test and only work with --check: a real deploy always fetches and runs the units
 const BRANCH = "shop-quality", NO_FETCH = CHECK && args.includes("--no-fetch"), NO_UNIT = CHECK && args.includes("--no-unit");
 const STORE = join(REPO, "store");
