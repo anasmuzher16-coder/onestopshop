@@ -146,7 +146,7 @@ for (const [engine, tag, device] of [["chromium", "chromium-390", { viewport: { 
     // send every split order; the text says what is paid at the counter
     let text = "";
     for (const id of whole) await J(`/api/admin/app/orders/${id}/send`, { op: "whole-" + id + "-" + Date.now() }, owner);
-    for (const id of placed) { const r = await J(`/api/admin/app/orders/${id}/send`, { op: "split-" + id + "-" + Date.now() }, owner); if (id === o1.id) text = r.data.text || r.text; }
+    for (const id of placed) { const r = await J(`/api/admin/app/orders/${id}/send`, { op: "split-" + id + "-" + Date.now() }, owner); t(`send ${id} goes through`, r.status === 200, r.text.slice(0, 200)); if (id === o1.id) text = r.data.text || r.text; }
     t("the send text tells the customer the shisha waits at the counter, with what to pay there", text.includes(`Your shisha waits at the counter: pay ${money(COUNTER)} when you pick it up.`), text);
     const today = (await J("/api/admin/app/home", null, owner)).data.today;
     sql(`UPDATE orders SET deliver_on = '${today}' WHERE id IN (${placed.map(x => `'${x}'`).join(",")})`);
@@ -162,9 +162,16 @@ for (const [engine, tag, device] of [["chromium", "chromium-390", { viewport: { 
       await p.goto(B + "/admin", { waitUntil: "networkidle" }); await p.waitForSelector("[data-counter-list]", { timeout: 15000 }).catch(() => {});
       t("the waiting list shows on the app with its Picked up button", /waiting at the counter/i.test(await p.locator("[data-counter-list]").innerText().catch(() => "")) && await p.locator(`[data-counter="${o1.id}"] [data-outcome="paid"]`).count() === 1);
       if (shots) await p.screenshot({ path: `${shots}/webkit-390-shopapp-counter.png`, fullPage: true });
-      const paid = await J(`/api/admin/app/orders/${o1.id}/counter`, { outcome: "paid", op: "cp-" + Date.now() }, owner);
+      const before = sql(`SELECT stock FROM products WHERE sku = '${SH.sku}'`)[0].stock, op1 = "cp-" + Date.now();
+      const paid = await J(`/api/admin/app/orders/${o1.id}/counter`, { outcome: "paid", op: op1 }, owner);
       t("picked up and paid at the counter is recorded once", paid.status === 200 && paid.data.cents === COUNTER && (await J(`/api/admin/app/orders/${o1.id}/counter`, { outcome: "paid", op: "cp2-" + Date.now() }, owner)).status === 409, paid.text);
+      t("a lost answer tapped again with the same op is a replay, not an error", (await J(`/api/admin/app/orders/${o1.id}/counter`, { outcome: "paid", op: op1 }, owner)).data.replayed === true);
+      t("picked up and paid leaves the stock count alone", sql(`SELECT stock FROM products WHERE sku = '${SH.sku}'`)[0].stock === before);
+      t("once the counter part is ticked, the send cannot be undone", (await J(`/api/admin/app/orders/${o1.id}/unsend`, { op: "u-" + Date.now() }, owner)).status === 409);
+      const cx = await J(`/api/admin/orders/${o1.id}/cancel`, { reason: "other", note: "Test cancel after counter", op: "cx-" + Date.now() }, owner);
+      t("cancelling the delivered rest after the counter sale never puts the shisha back", cx.status === 200 && sql(`SELECT stock FROM products WHERE sku = '${SH.sku}'`)[0].stock === before, `${cx.status} ${cx.text.slice(0, 160)}`);
       const other = placed.find(x => x !== o1.id), s0 = sql(`SELECT stock FROM products WHERE sku = '${SH.sku}'`)[0].stock;
+      t("a second split order to put back", !!other);
       if (other) { const back = await J(`/api/admin/app/orders/${other}/counter`, { outcome: "back", op: "cb-" + Date.now() }, owner), s1 = sql(`SELECT stock FROM products WHERE sku = '${SH.sku}'`)[0].stock;
         t("a shisha never collected goes back on the shelf, once", back.status === 200 && s1 === s0 + 1, `${back.text} ${s0} -> ${s1}`); }
       const h3 = await J("/api/admin/app/home", null, owner);

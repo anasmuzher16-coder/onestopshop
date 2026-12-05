@@ -295,7 +295,7 @@ export async function appRoute(c) {
       if (o.counter_done_at) return json({ error: "The shisha at the counter is already ticked off, so this send stays." }, 409);   // roadmap 1.5
       const res = await db.batch([
         db.prepare(`UPDATE alerts SET status = 'undone', detail = ?3 WHERE order_id = ?1 AND op = ?2 AND kind = 'order_confirmed' AND status = 'waiting'`).bind(id, op, "undone by " + actor),
-        db.prepare(`UPDATE orders SET status = 'pending', confirmed_at = NULL, confirmed_by = NULL, deliver_on = NULL, ready_at = NULL, set_aside_at = COALESCE(set_aside_at, ${NOW}), set_aside_by = COALESCE(set_aside_by, confirmed_by), updated_at = ${NOW} WHERE id = ?1 AND status = 'ready' AND confirmed_at IS NOT NULL AND paid_cents = 0 AND changes() = 1`).bind(id),
+        db.prepare(`UPDATE orders SET status = 'pending', confirmed_at = NULL, confirmed_by = NULL, deliver_on = NULL, ready_at = NULL, set_aside_at = COALESCE(set_aside_at, ${NOW}), set_aside_by = COALESCE(set_aside_by, confirmed_by), updated_at = ${NOW} WHERE id = ?1 AND status = 'ready' AND confirmed_at IS NOT NULL AND paid_cents = 0 AND changes() = 1${(await splitReady(db)) ? " AND counter_done_at IS NULL" : ""}`).bind(id),
         auditIf("order.unsend", id, null, { op }),
       ]);
       if (!res[1].meta.changes) { if (res[0].meta.changes) await db.prepare("UPDATE alerts SET status = 'waiting', detail = NULL WHERE order_id = ?1 AND op = ?2 AND kind = 'order_confirmed' AND status = 'undone'").bind(id, op).run();
@@ -366,7 +366,7 @@ export async function appRoute(c) {
 
   // ---- floor sales: "Sold one" ----
   if (path === "/tiles" && method === "GET") {
-    const top = (await db.prepare(`SELECT p.sku, p.name, p.img, p.img_dark, p.photo_ver, p.stock, p.category_id, p.details, COALESCE(SUM(-m.delta), 0) AS sold FROM products p LEFT JOIN stock_moves m ON m.sku = p.sku AND m.reason = 'sale' AND m.at >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-60 days')
+    const top = (await db.prepare(`SELECT p.sku, p.name, p.img, p.img_dark, p.photo_ver, p.stock, p.category_id, p.details, COALESCE(SUM(-m.delta), 0) AS sold FROM products p LEFT JOIN stock_moves m ON m.sku = p.sku AND m.reason = 'sale' AND m.ref NOT LIKE 'counter %' AND m.at >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-60 days')
       WHERE p.active = 1 AND p.price_cents > 0 AND p.stock > 0 GROUP BY p.sku ORDER BY sold DESC, p.sort, p.sku LIMIT 6`).all()).results;
     return json({ tiles: top.map(tile) });
   }
