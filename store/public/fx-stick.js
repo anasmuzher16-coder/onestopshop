@@ -6,48 +6,63 @@
 const main = document.getElementById("main"), RM = matchMedia("(prefers-reduced-motion: reduce)");
 let painted = false; requestAnimationFrame(() => requestAnimationFrame(() => { painted = true; }));
 document.addEventListener("touchstart", () => {}, { passive: true }); // iOS Safari only applies :active with a touch listener
-const go = (t, d) => { t.style.setProperty("--stick-d", d + "ms"); t.dataset.stick = "go"; };
-const show = t => { delete t.dataset.stick; };
+// a label that has stuck on stays stuck: Back to a held shelf (app.js KEEP THE SHELF ALIVE) brings the same tiles back, and their labels
+// are already on, so they are left as they are (nothing on a page you return to arrives a second time)
+const stuckOn = new WeakSet();
+// once its stick-on has played the tile drops the "go" state, so nothing can start it again (the same final look: the animation only fills backwards)
+const done = e => { const t = e.currentTarget; if (t.dataset.stick === "go") delete t.dataset.stick; };
+const go = (t, d) => { stuckOn.add(t); t.style.setProperty("--stick-d", d + "ms"); t.dataset.stick = "go"; t.addEventListener("animationend", done, { once: true }); };
+const show = t => { stuckOn.add(t); delete t.dataset.stick; };
 // a tile's first report says whether it was on screen when it arrived: those stick on in sequence, or simply show on a first paint and
 // on Misc (whose entrance stamps them); the rest wait below the fold and stick on as they scroll in. Nothing is ever left hidden on screen.
 const first = new WeakMap();
+// the tiles being watched; a held shelf's keep their watch while its piece is open, so Back has nothing to set up again
+const observed = new Set(), obs = t => { observed.add(t); io.observe(t); }, unobs = t => { observed.delete(t); io.unobserve(t); };
 const io = window.IntersectionObserver && new IntersectionObserver(es => {
   let k = 0, j = 0;
   for (const e of es) {
     const t = e.target, f = first.get(t);
     if (f) {
       first.delete(t);
-      if (e.isIntersecting) { io.unobserve(t); if (f.animate) go(t, 140 + Math.min(j++, 6) * 55); else show(t); }
+      if (e.isIntersecting) { unobs(t); if (f.animate) go(t, 140 + Math.min(j++, 6) * 55); else show(t); }
       else if (e.boundingClientRect.top >= (e.rootBounds ? e.rootBounds.bottom : innerHeight) || e.boundingClientRect.bottom <= 0) t.dataset.stick = "wait";
-      else { io.unobserve(t); show(t); }   // reported off screen but sitting inside it (a card not drawn yet): shown, never blanked
+      else { unobs(t); show(t); }   // reported off screen but sitting inside it (a card not drawn yet): shown, never blanked
       continue;
     }
-    if (e.isIntersecting) { io.unobserve(t); go(t, Math.min(k++, 4) * 55); }
+    if (e.isIntersecting) { unobs(t); go(t, Math.min(k++, 4) * 55); }
   }
 }, { threshold: 0.35 });
 // held back from the first frame when it will stick on, so it never shows then jumps
-const watch = (t, animate) => { first.set(t, { animate }); if (animate) t.dataset.stick = "wait"; io.observe(t); };
+const watch = (t, animate) => { first.set(t, { animate }); if (animate) t.dataset.stick = "wait"; obs(t); };
 const isMisc = () => !!main.querySelector('.shophead[data-cat="misc"]');   // on misc the section entrance stamps the first screen
 let stuck = "";
 function scan() {
-  if (!io) return; io.disconnect();
-  const tiles = [...main.querySelectorAll(".card .tile")].filter(t => t.querySelector(".sticker"));
+  if (!io) return;
+  const tiles = [...main.querySelectorAll(":scope > :not([data-held]) .card .tile")].filter(t => t.querySelector(".sticker")), live = new Set(tiles);
+  for (const t of [...observed]) if (!live.has(t) && !t.closest("[data-held]")) { unobs(t); first.delete(t); }   // gone with its page (a held shelf's tiles keep their watch)
   const again = stuck === location.pathname; stuck = location.pathname;
   if (RM.matches) { tiles.forEach(show); return; }
   // the same page re-drawn (add to cart, a quantity change): labels stay where they are, and any still waiting keep waiting
-  if (again) { for (const t of tiles) if (t.dataset.stick === "wait") io.observe(t); return; }
+  if (again) { for (const t of tiles) if (t.dataset.stick === "wait" && !observed.has(t)) obs(t); return; }
   const animate = painted && !isMisc();
   for (const t of tiles) {
+    if (observed.has(t)) continue;   // a held shelf's tile, back again and still waiting to scroll in
+    if (stuckOn.has(t)) { if (t.dataset.stick === "go") delete t.dataset.stick; continue; }   // its label is on: it stays on, and its stick-on never plays again
     if (t.querySelector(".sticker").style.viewTransitionName) { show(t); continue; }   // the label travelling in the view transition is never hidden
     watch(t, animate);
   }
 }
-new MutationObserver(scan).observe(main, { childList: true });
+// a change that only took nodes away (Back to a kept shelf takes the piece's page out) brings no new label: the watch list is tidied, no scan
+new MutationObserver(ms => {
+  if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1))) { scan(); return; }
+  for (const t of [...observed]) if (!t.isConnected) { unobs(t); first.delete(t); }
+  stuck = location.pathname;
+}).observe(main, { childList: true });
 // cards drawn after the first screen (app.js draws long sections in idle moments) wait for their label like every other card;
 // the first screen's cards arrive one task after the swap and stick on in sequence exactly as scan() does
 addEventListener("oss:cards", e => {
   if (!io || RM.matches) return; const animate = painted && !isMisc();
-  for (const c of e.detail.cards) { const t = c.querySelector(".tile"); if (t && t.querySelector(".sticker") && !t.dataset.stick) { if (e.detail.first) watch(t, animate); else { t.dataset.stick = "wait"; io.observe(t); } } }
+  for (const c of e.detail.cards) { const t = c.querySelector(".tile"); if (t && t.querySelector(".sticker") && !t.dataset.stick) { if (e.detail.first) watch(t, animate); else { t.dataset.stick = "wait"; obs(t); } } }
 });
 scan();
 addEventListener("beforeprint", () => main.querySelectorAll("[data-stick=wait]").forEach(t => t.dataset.stick = "go"));

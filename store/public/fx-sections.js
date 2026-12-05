@@ -1126,7 +1126,12 @@ let live = null, playedKey = "", lastPath = location.pathname, again = false;
 function place() {
   if (document.hidden) { document.addEventListener("visibilitychange", place, { once: true }); return; } // opened in the background: the act waits to be seen
   const head = document.querySelector(".shophead[data-cat], .shophead[data-fx]"), stage = document.querySelector("[data-stage]");
-  const host = head || stage; if (!host || host.querySelector(":scope > .fx")) return;
+  const host = head || stage; if (!host) return;
+  // the page already carries its layer: Back to a shelf kept whole (app.js KEEP THE SHELF ALIVE) brings its band back with the object at
+  // rest. That layer becomes the page's live one, as if it had just played here, so a re-draw of this page (a filter) carries it over
+  // and never plays the act a second time
+  const have = host.querySelector(":scope > .fx");
+  if (have) { const k = (head ? "head|" : "piece|") + location.pathname; if (!live || live.layer !== have) { live = { key: k, layer: have }; playedKey = k; } return; }
   const cat = head ? head.dataset.cat || head.dataset.fx : stage.closest("[data-cat]").dataset.cat, run = head ? FX[cat] : PIECES.has(cat) && piece;
   if (!run) return;
   // a band's layer sits behind its type; a product's sits over the photo and under the price label

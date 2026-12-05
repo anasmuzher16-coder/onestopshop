@@ -316,25 +316,74 @@ let runs = 0;
 // as before, so the effects that attach to it start as on any visit. A kept card is taken back only if what it shows is still true
 // (cardKey: sale state, price, stock); anything else, and any card that was not kept, is drawn the usual way. Only the last shelf
 // left for a piece is kept, and only Back or Forward to that same address takes it.
-let kept = null, reuse = null, keptBack = false;   // kept: { path, cards: Map sku -> { el, key } }; reuse: the map one render may take cards from
+let kept = null, reuse = null, keptBack = false;   // kept: { path, search, sig, nodes?, cards: Map sku -> { el, key } }; reuse: the map one render may take cards from
 const cardKey = p => `${p.state}|${p.price}|${p.stock}`;
-function keepShelf(path) {
-  const cards = new Map();
-  for (const c of $$("#main .grid--shop > .card")) { const p = bySku[c.querySelector("[data-piece]")?.dataset.piece]; if (p && !cards.has(p.sku)) cards.set(p.sku, { el: c, key: cardKey(p) }); }
-  kept = cards.size ? { path, cards } : null;
-  // held in the page, unrendered, rather than dropped with #main: a card taken out of the document forgets the size it last had
-  // (contain-intrinsic-size auto), and the cards above the one you land on would come back at a guessed height (measured 24 to 131 px
-  // of drift in Chromium and WebKit with the cards detached, 0 to 1 px held: oss-work/trust/tools/back-land.mjs, 2026-12-04)
-  // The holder carries grid--shop so the cards keep their sizing rule (contain-intrinsic-size auto, styles.css .grid--shop .card) and
-  // with it the remembered size; it is outside #main and not a .grid, so nothing that looks for cards on the page finds these.
-  // Each card's transition names are cleared: the card you tapped carried "piece", and a second "piece" on Back stops the transition.
-  if (kept) { let h = document.querySelector("[data-kept]"); if (!h) { h = document.createElement("div"); h.dataset.kept = ""; h.className = "grid--shop"; h.hidden = true; h.inert = true; document.body.append(h); }
-    for (const k of cards.values()) for (const n of k.el.querySelectorAll(".tile, .sticker")) n.style.viewTransitionName = "";
-    h.replaceChildren(...[...cards.values()].map(k => k.el)); }
+// what a shelf shows, as one string: a held page is put back only if every card on it would be drawn the same today
+const shelfSig = cat => (cat ? SHELF.filter(p => p.cat === cat) : SHELF).map(p => p.sku + "|" + cardKey(p)).join(",");
+// KEEP THE SHELF ALIVE (roadmap 1.8, polish AUDIT.md item 18). Back still rebuilt everything around the kept cards (band, chips, filters),
+// ran the band act again and laid the page out twice: one 83-134 ms frame at 4x CPU (oss-work/split/perf.md). Now a shelf whose cards
+// are all drawn is not taken down when a piece is opened from it: its nodes stay where they are in #main, hidden in place (styles.css
+// #main > [data-held]: content-visibility hidden, no height, no paint), and the piece's page is put in front of them. Back to that same
+// address (same filters) takes the piece's page out and shows the shelf again: nothing is parsed, built or moved, the browser keeps the
+// shelf's style and layout while it is hidden, and the band shows at rest with no second entrance (the act belongs to arriving, and
+// Back is not an arrival). Measured at 4x CPU (oss-work/back/tools/bench-hold.mjs): shown again in place 4 ms + 17 ms to the next frame,
+// moved out and back 12-18 ms + 48-86 ms. Hidden content is out of the tab order, find in page and the accessibility tree.
+// While hidden, the band answers to no query for "the band": its class and section are set aside (data-held-class, data-held-cat) and
+// so is its effect layer's, so the effects and checks that look for ".shophead[data-cat]" or ".fx" find only the piece's page.
+// If anything on the shelf changed while away (a price, stock, a card added or gone), or the visit goes anywhere else, the held nodes
+// move to a holder out of reach (a shadow root in the document, so the cards keep the size they last had: contain-intrinsic-size auto;
+// detached cards came back 24 to 131 px off, oss-work/trust/tools/back-land.mjs) and Back draws the page fresh around the cards that
+// are still true, as before. Each card's transition names are cleared: a second "piece" on Back stops a transition.
+let kept_h = null;
+function holder() {
+  if (!kept_h) { const h = document.createElement("div"); h.dataset.kept = ""; h.hidden = true; h.inert = true; const r = h.attachShadow({ mode: "open" }), st = document.createElement("style");
+    st.textContent = ".grid--shop .card{content-visibility:auto;contain-intrinsic-size:auto var(--card-h,300px)}"; r.append(st, document.createElement("div")); document.body.append(h); kept_h = r.lastChild; }
+  return kept_h;
 }
+const isHeld = n => n.nodeType === 1 && n.hasAttribute("data-held");
+function hold(nodes, on) {   // hide the shelf's nodes in place (on) or show them again; the band and its layer stop (or start) answering as "the band"
+  for (const n of nodes) {
+    if (on) { n.setAttribute("data-held", ""); n.inert = true; } else { n.removeAttribute("data-held"); n.inert = false; }   // inert: Safari lets focus into content-visibility:hidden
+    for (const e of n.matches(".shophead") || n.dataset.heldClass != null ? [n, n.querySelector(on ? ":scope > .fx" : ":scope > [data-held-class]")] : []) {
+      if (!e) continue;
+      if (on) { e.dataset.heldClass = e.getAttribute("class") || ""; e.removeAttribute("class"); for (const k of ["cat", "fx"]) if (e.dataset[k] != null) { e.dataset["held" + k[0].toUpperCase() + k.slice(1)] = e.dataset[k]; delete e.dataset[k]; } }
+      else if (e.dataset.heldClass != null) { e.setAttribute("class", e.dataset.heldClass); delete e.dataset.heldClass; for (const k of ["Cat", "Fx"]) if (e.dataset["held" + k] != null) { e.dataset[k.toLowerCase()] = e.dataset["held" + k]; delete e.dataset["held" + k]; } }
+    }
+  }
+}
+// the held nodes are let go from #main (anywhere but Back to their shelf): into the holder, or dropped
+function unhold(keep) {
+  const main = $("#main"), nodes = [...main.children].filter(isHeld); if (!nodes.length) return;
+  hold(nodes, false);
+  if (keep) holder().replaceChildren(...nodes); else nodes.forEach(n => n.remove());
+}
+function keepShelf(path) {
+  const main = $("#main"), cards = new Map(), cat = path.split("/")[2];
+  for (const c of main.querySelectorAll(".grid--shop > .card")) { const p = bySku[c.querySelector("[data-piece]")?.dataset.piece]; if (p && !cards.has(p.sku)) cards.set(p.sku, { el: c, key: cardKey(p) }); }
+  const whole = !!main.querySelector(":scope > .shophead");   // a shelf page: the whole of it stays
+  // cards still waiting to be drawn (a long shelf left within a few seconds) go on being drawn into the hidden shelf in idle moments
+  kept = cards.size || whole ? { path, search: location.search, sig: shelfSig(cat), nodes: whole ? [...main.children] : null, cards, queue: whole ? pending : null } : null;
+  if (!kept) return;
+  unname();
+  if (whole) { for (const n of [...main.childNodes]) if (n.nodeType !== 1) n.remove(); hold(kept.nodes, true); if (kept.queue) drawHeld(kept); }
+  else holder().replaceChildren(...[...cards.values()].map(k => k.el));
+}
+function drawHeld(k) { idle(dl => { if (kept !== k || !k.queue || k.queue.at >= k.queue.order.length) return; drawLater(dl ? Math.max(4, Math.min(8, dl.timeRemaining())) : 6, -1, false, k.queue); drawHeld(k); }); }
 function putKept(main, from) {   // the fresh page's placeholders take the kept nodes; called straight after #main is filled
   if (!from) return; for (const s of main.querySelectorAll("[data-keep]")) { const k = from.get(s.dataset.keep); if (k) s.replaceWith(k.el); else s.remove(); }
-  document.querySelector("[data-kept]")?.replaceChildren();   // whatever this page did not take back is let go
+  holder().replaceChildren();   // whatever this page did not take back is let go
+}
+// Back to a held shelf: the piece's page out, the shelf shown again, then what render() does around a page (title, chrome, account bits)
+function putShelf(k) {
+  const [a, b] = route().replace(/^#\/?/, "").split("/").filter(Boolean), main = $("#main");
+  document.title = pageTitle(a, b, true);
+  for (const n of [...main.childNodes]) if (!isHeld(n)) n.remove();
+  hold(k.nodes, false);
+  const band = main.querySelector(":scope > .shophead"); if (band) band.ossBack = performance.now();   // fx-smoke.js: this band came back as it was left
+  laterStart(null); keptBack = true;   // any queue left from the piece's page is dropped
+  const L = k.queue; if (L && L.at < L.order.length) { L.run = ++runs; pending = L; main.setAttribute("aria-busy", "true"); drain(L.run); }   // the shelf's own cards still waiting: drawn on as before (putScroll draws through the remembered card first)
+  document.body.dataset.route = a;
+  syncChrome(); priceLocal(); find.afterRender(); afterRender(a, b);   // the chip row is as it was left: no centring
 }
 function card(p, i = 9) {
   const k = reuse && reuse.get(p.sku);
@@ -364,8 +413,8 @@ function laterStart(q) {   // called once #main holds the new page; any earlier 
   });
 }
 // Draws waiting parts in order for up to `budget` ms, or through position `upto` whatever it costs (the first screen; Back to a spot).
-function drawLater(budget = 8, upto = -1, first = false) {
-  const L = pending; if (!L) return;
+function drawLater(budget = 8, upto = -1, first = false, L = pending) {   // L: the page's queue, or a held shelf's (KEEP THE SHELF ALIVE)
+  if (!L) return;
   const t0 = performance.now(), made = [];
   while (L.at < L.order.length) {
     // a few parts per parse; the count grows while there is time left, so the cost per card is measured, not guessed
@@ -386,7 +435,7 @@ function drawLater(budget = 8, upto = -1, first = false) {
   }
   const cards = made.filter(m => m.classList.contains("card"));
   if (cards.length) dispatchEvent(new CustomEvent("oss:cards", { detail: { cards, first } }));   // fx-stick sticks their labels like the rest
-  if (L.at >= L.order.length) { pending = null; $("#main").removeAttribute("aria-busy"); }
+  if (L.at >= L.order.length && L === pending) { pending = null; $("#main").removeAttribute("aria-busy"); }
 }
 function drain(run) { idle(dl => { if (!pending || pending.run !== run) return; drawLater(dl ? Math.max(4, Math.min(8, dl.timeRemaining())) : 6); if (pending) drain(run); }); }
 // Back to a spot down a long list: the cards through the remembered one (and a screen after it) are drawn before the scroll lands.
@@ -1792,7 +1841,8 @@ function pageTitle(a, b, real) {
 // the section you are in sits centred in the chip row. Reading its place lays the page out, so at a wave's swap it is read in the
 // frame after (route.js afterSwap), still under the wave's cover, once that layout is done anyway
 // the row starts on the page gutter like the Filter row under it; it only scrolls when the chosen chip would be cut off (design review, 2026-11-26)
-const centreChip = afterSwap(() => { const chip = $(".chips [aria-current]"); if (!chip) return; const row = chip.parentNode, pad = parseFloat(getComputedStyle(row).paddingRight) || 0;
+const centreChip = afterSwap(() => { const chip = $(".chips:not([data-held]) [aria-current]");   // never a held shelf's row: reading it would lay the hidden shelf out
+  if (!chip) return; const row = chip.parentNode, pad = parseFloat(getComputedStyle(row).paddingRight) || 0;
   row.scrollLeft = chip.offsetLeft + chip.offsetWidth <= row.clientWidth - pad ? 0 : chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2; });
 // The first draw of a cold load: the Worker has already painted the section band (band.js). When the page's band is the same
 // node for node, the server's stays in place and only what is around it is swapped, so the band never blinks, moves or redraws.
@@ -1807,6 +1857,8 @@ function putMain(html) {
       old.before(...kids.slice(0, at)); old.after(...kids.slice(at + 1)); return;
     }
   }
+  const held = main.querySelector(":scope > [data-held]");   // a shelf kept for Back (KEEP THE SHELF ALIVE): the page goes in front of it
+  if (held) { for (const n of [...main.childNodes]) if (!isHeld(n)) n.remove(); held.insertAdjacentHTML("beforebegin", html); return; }
   main.innerHTML = html;
 }
 function render({ chunk = false } = {}) {
@@ -1834,11 +1886,14 @@ function render({ chunk = false } = {}) {
   if (real) afterRender(a, b);   // the account pieces: Save on a product, prefill and points at checkout
 }
 let last = route();
+// the elements carrying a transition name now: named one at a time and cleared by list, never by searching the page for them (a search
+// of every node's style was 4-5 ms of the Back task at 4x CPU, oss-work/back)
+let named = [];
+const nameIt = (el, nm) => { if (el) { el.style.viewTransitionName = nm; named.push(el); } };
+const unname = () => { for (const x of named) x.style.viewTransitionName = ""; named = []; };
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-piece]"); if (!a) return;
-  $$(".tile").forEach(n => n.style.viewTransitionName = "");
-  const n = $(".tile", a) || a; n.style.viewTransitionName = "piece";
-  $$(".sticker").forEach(x => x.style.viewTransitionName = ""); const st = $(".sticker", a); if (st) st.style.viewTransitionName = "tag";
+  unname(); nameIt($(".tile", a) || a, "piece"); nameIt($(".sticker", a), "tag");
 }, true);
 // Another tab changed the cart: take its version, so neither tab can overwrite the other.
 function cartFromStorage() {
@@ -1857,7 +1912,9 @@ addEventListener("oss:account", refreshCo); addEventListener("oss:totals", refre
 addEventListener("storage", e => { if (e.key === null || e.key === "oss:cart") cartFromStorage(); });
 addEventListener("pageshow", e => { if (e.persisted) cartFromStorage(); });
 // Long lists skip drawing what is off screen, so their height is a guess until they are drawn: draw it all for one frame to land exactly.
-setSpotAnchor(() => { for (const a of $$("#main [data-piece]")) { const r = a.getBoundingClientRect(); if (r.bottom > 80) return { sku: a.dataset.piece, top: Math.round(r.top) }; } return null; });
+setSpotAnchor(() => { if (document.body.dataset.route === "p") return null;   // a piece's page is not a long list: its scroll alone is enough
+  for (const a of $$("#main > :not([data-held]) [data-piece]")) {   // never a held shelf's card: measuring it would lay the hidden shelf out
+  const r = a.getBoundingClientRect(); if (r.bottom > 80) return { sku: a.dataset.piece, top: Math.round(r.top) }; } return null; });
 function putScroll(spot) {
   const y = typeof spot === "number" ? spot : spot.y || 0, root = document.documentElement, land = () => { scrollTo(0, y); const a = spot.sku && document.querySelector(`#main [data-piece="${spot.sku}"]`); if (a) scrollBy(0, a.getBoundingClientRect().top - spot.top); };
   // the shelf's own cards came back (BACK TO THE SHELF), photos and the sizes they last had included (they were held in the page,
@@ -1877,16 +1934,18 @@ function putScroll(spot) {
 function go() {
   if (state.newsSeen && !/^#\/cart/.test(route())) { state.cartNews = []; state.newsSeen = false; state.dropped = null; }
   const from = last.match(/^#\/p\/(.+)$/), spot = navInfo().cause === "pop" ? spotHere() : undefined;
-  if (/^#\/shop(\/|$)/.test(last) && /^#\/p\//.test(route())) keepShelf(last);   // leaving a shelf for a piece: its cards are kept for Back
-  if (navInfo().cause === "pop" && kept && kept.path === route()) { reuse = kept.cards; kept = null; }   // Back (or Forward) to that shelf takes them
+  const prev = last; let whole = null;   // Back (or Forward) to that shelf takes it: the whole page when nothing on it changed, else its cards
+  if (navInfo().cause === "pop" && kept && kept.path === route()) { if (kept.nodes && kept.search === location.search && kept.nodes.every(n => n.parentNode === $("#main") && isHeld(n)) && kept.sig === shelfSig(route().split("/")[2])) whole = kept; else reuse = kept.cards; kept = null; }
+  if (!whole) unhold(!!(reuse || kept));   // going anywhere else: the held shelf leaves #main, into the holder while its cards may still be taken
   last = route();
-  render({ chunk: true }); if (spot === undefined) scrollTo(0, 0); else putScroll(spot);
-  const stage = $("[data-stage]");
-  if (stage) { stage.style.viewTransitionName = "piece"; const st = $(".sticker", stage); if (st) st.style.viewTransitionName = "tag"; }
-  else if (from) { if (pending && pending.q.some(x => x.sku === from[1])) drawThrough(from[1]); const back = $(`#main [data-piece="${from[1]}"]`), n = back && ($(".tile", back) || back); if (n) { n.style.viewTransitionName = "piece"; const st = $(".sticker", back); if (st) st.style.viewTransitionName = "tag"; const box = n.getBoundingClientRect(); if (spot === undefined || box.bottom < 60 || box.top > innerHeight - 60) n.scrollIntoView({ block: "center" }); } }
+  if (/^#\/shop(\/|$)/.test(prev) && /^#\/p\//.test(route())) keepShelf(prev);   // leaving a shelf for a piece: it stays, hidden, for Back
+  if (whole) putShelf(whole); else render({ chunk: true }); if (spot === undefined) scrollTo(0, 0); else putScroll(spot);
+  const stage = !plainGo && $("[data-stage]");   // a plain change has no transition to name things for (and naming them restyles the page)
+  if (stage) { nameIt(stage, "piece"); nameIt($(".sticker", stage), "tag"); }
+  else if (from) { if (pending && pending.q.some(x => x.sku === from[1])) drawThrough(from[1]); const back = $(`#main [data-piece="${from[1]}"]`), n = back && ($(".tile", back) || back); if (n) { if (!plainGo) { nameIt(n, "piece"); nameIt($(".sticker", back), "tag"); } const box = n.getBoundingClientRect(); if (spot === undefined || box.bottom < 60 || box.top > innerHeight - 60) n.scrollIntoView({ block: "center" }); } }
   const sq = $("#q"); if (sq) sq.focus({ preventScroll: true }); else $("#main").focus({ preventScroll: true });
 }
-const PLAIN_PIECE = true;   // Back to a shelf and a tap from a shelf to a piece are plain changes (roadmap 1.8)
+const PLAIN_PIECE = true; let plainGo = false;   // Back to a shelf and a tap from a shelf to a piece are plain changes (roadmap 1.8)
 // a plain page change: no motion at all. A fade of #main re-rastered the whole page as one layer (a 50 to 67 ms frame on the tap at 4x
 // CPU), and a veil of the ground colour hid the shelf's air and pour backdrops and brought them back on every move: both were worse
 // than none, so the page simply changes, as a wave hands over to a plain change (oss-work/split/perf.md).
@@ -1914,7 +1973,7 @@ window.addEventListener("routechange", () => {
   // held the whole rebuild inside one captured frame (Back 100 to 133 ms, the tap 134 to 150 ms at 4x CPU, oss-work/split/perf.md).
   // The owner's rule: remove an effect rather than ship a mediocre one. The names go too, so no label is left waiting for a flight.
   const shelfMove = navInfo().cause === "pop" ? /^#\/p\//.test(last) && /^#\/shop(\/|$)/.test(route()) : /^#\/shop(\/|$)/.test(last) && /^#\/p\//.test(route());
-  if (PLAIN_PIECE && !navInfo().instant && shelfMove) { go(); for (const n of $$('#main [style*="view-transition-name"]')) n.style.viewTransitionName = ""; return; }
+  if (PLAIN_PIECE && !navInfo().instant && shelfMove) { plainGo = true; try { go(); } finally { plainGo = false; } unname(); return; }
   if (!navInfo().instant && document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const vt = document.startViewTransition(go); vt.ready.catch(() => {}); vt.finished.catch(() => {}); vt.updateCallbackDone?.catch(() => {}); } else go();
 });
 find.init({ PRODUCTS, esc, card, render, navigate, grid: shopGrid, defer, listed: listedFor });
