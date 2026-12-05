@@ -14,6 +14,20 @@ const placed = iso => { const d = at(iso), now = new Date(), diff = (new Date(da
 const pic = (src, alt = "") => src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" width="44" height="52">` : `<span class="ph" aria-hidden="true"></span>`;
 const words = { no_id: "No ID", no_answer: "No answer", pay_other: "Wants to pay another way" };
 
+// The new-order chime (roadmap 1.3): two soft notes when an order appears that this screen has not seen, so a counter tablet or
+// a laptop left on /admin is heard. Browsers only allow sound after a tap on the page, so the first tap anywhere unlocks it.
+let audio = null;
+const unlockSound = () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume(); } catch { audio = null; } };
+function chime() {
+  try { navigator.vibrate?.([120, 80, 120]); } catch {}
+  if (!audio || audio.state !== "running") return false;
+  const t0 = audio.currentTime;
+  [[880, 0], [1318.5, 0.16]].forEach(([f, at]) => { const o = audio.createOscillator(), g = audio.createGain(); o.type = "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t0 + at); g.gain.exponentialRampToValueAtTime(0.25, t0 + at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + 0.45);
+    o.connect(g).connect(audio.destination); o.start(t0 + at); o.stop(t0 + at + 0.5); });
+  return true;
+}
+
 export function mountApp({ api, main, onMore, onSignOut }) {
   const st = { data: null, picking: null, lessFor: null, cantFor: null, stripT: null, poll: null, sold: null, offline: false, focus: new URLSearchParams(location.search).get("o") };
   document.documentElement.classList.add("app-on");
@@ -44,9 +58,15 @@ export function mountApp({ api, main, onMore, onSignOut }) {
   }
   async function load(quiet) {
     if (!quiet) paintClock("Checking");
-    try { st.data = await api("/app/home" + (st.focus ? "?focus=" + encodeURIComponent(st.focus) : "")); st.offline = false; }
+    try { st.data = await api("/app/home" + (st.focus ? "?focus=" + encodeURIComponent(st.focus) : "")); st.offline = false; heard(st.data); }
     catch (e) { if (e.message === "signed out") return; if (e.status === 503 && e.data && e.data.needs_migration) { st.data = { needs_migration: true }; } else { st.offline = !e.status; if (!st.data) { main.innerHTML = `<div class="app"><p class="app__sub">That didn't load. <button class="slip__alt" type="button" data-a="reload">Try again</button></p></div>`; return; } } }
     paint();
+  }
+  // a new order since the last look: chime, and say it in the tab title until the screen is looked at
+  function heard(d) {
+    const ids = (d.orders || []).map(o => o.id), fresh = st.seen ? ids.filter(id => !st.seen.has(id)) : [];
+    st.seen = new Set([...(st.seen || []), ...ids]);
+    if (fresh.length) { chime(); if (document.visibilityState !== "visible") st.unseen = (st.unseen || 0) + fresh.length; document.documentElement.dataset.chimed = String(+(document.documentElement.dataset.chimed || 0) + 1); }
   }
   const clockText = () => new Date().toLocaleString("en-CA", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: TZ }).replace(/\./g, "").replace(",", "");
   function paintClock(say) { const c = main.querySelector("[data-clock]"); if (!c) return; c.toggleAttribute("data-off", st.offline); c.textContent = st.offline ? "Offline" : say ? say + "..." : clockText(); }
@@ -59,6 +79,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
       const order = list.slice().sort((a, b) => (b.id === st.focus) - (a.id === st.focus))[0];
       if (order) return { kind: d.me.can_confirm ? "send" : "look", order, n: list.length };
     }
+    if ((d.texts || []).length) return { kind: "texts" };
     if (d.money.length) return { kind: "money" };
     if (d.run.length) return { kind: "run" };
     if (d.refunds.length) return { kind: "money" };
@@ -69,8 +90,9 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     if (d.needs_migration) { main.innerHTML = shell(`<header class="app__head"><h1 class="app__h">Almost ready.</h1><p class="app__sub">The app needs one database update before it can show orders. The old back office still works under More.</p></header>`, ""); return; }
     const c = current(); st.cur = c;
     const n = d.orders.length + (d.money.length ? 1 : 0) + (d.refunds.length ? 1 : 0) + (d.run.length ? 1 : 0);
-    document.title = (n ? `(${n}) ` : "") + "One Stop Shop";
-    const view = c.kind === "send" ? sendView(c.order) : c.kind === "look" ? lookView(c.order) : c.kind === "money" ? moneyView() : c.kind === "run" ? runView() : clearView();
+    const t = (d.texts || []).length;
+    document.title = (n + t ? `(${n + t}) ` : "") + (st.unseen ? (st.unseen === 1 ? "New order · " : `${st.unseen} new orders · `) : "") + "One Stop Shop";
+    const view = c.kind === "send" ? sendView(c.order) : c.kind === "look" ? lookView(c.order) : c.kind === "texts" ? textsView() : c.kind === "money" ? moneyView() : c.kind === "run" ? runView() : clearView();
     const card = c.kind + ":" + (c.order ? c.order.id : c.kind === "run" ? d.run[0].id : "");
     main.innerHTML = shell(view.body, view.dock);
     if (card === st.lastCard) main.querySelectorAll("[data-enter]").forEach(e => e.removeAttribute("data-enter"));
@@ -126,6 +148,16 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     const body = `<header class="app__head"><h1 class="app__h">${n > 1 ? `Look for ${n} orders.` : "Look for this one."}</h1><p class="app__sub">Find each piece and put it in a bag with ${esc(o.id)} on it.</p></header>
       <article class="slip" data-enter data-slip="${esc(o.id)}"><p class="slip__meta">${metaOf(o)}</p><h2 class="slip__name">${esc(o.first)} &middot; ${esc(o.id)}</h2>
         <ul class="slip__lines">${o.lines.map(l => lineHtml(o, l, "look")).join("")}</ul></article>`;
+    return { body, dock: null };
+  }
+  // ---- texts to send from the shop's phone: no text service will take a tobacco shop, so a person sends them ----
+  const kinds = { order_placed: "Order in", order_confirmed: "Confirmed", delivered: "Handed over", missed: "Missed them", cancelled: "Cancelled" };
+  function textsView() {
+    const d = st.data, n = d.texts.length;
+    const rows = d.texts.map(x => `<li data-text="${x.id}"><span><span class="ledger__who">${esc(x.first)}<span class="ledger__sub num">${esc(x.order_id || "")} &middot; ${esc(kinds[x.kind] || "Text")}</span></span><span class="textbody">${esc(x.body)}</span></span>
+      <span class="ledger__acts"><a class="tap tap--yes tap--sm" href="${esc(x.sms)}" data-texted="${x.id}" data-who="${esc(x.first)}">Text ${esc(x.first)}</a><button class="slip__alt" type="button" data-a="told" data-id="${x.id}" data-who="${esc(x.first)}">Already told them</button></span></li>`).join("");
+    const body = `<header class="app__head"><h1 class="app__h">${n > 1 ? `${n} texts to send.` : "Text them."}</h1><p class="app__sub">Each button opens Messages with the words filled in. Press send there.</p></header>
+      <article class="slip" data-enter><p class="slip__meta">From the shop's phone</p><ul class="ledger texts">${rows}</ul></article>`;
     return { body, dock: null };
   }
   // ---- the money check: e-transfers that should have landed, and money owed back ----
@@ -234,19 +266,26 @@ export function mountApp({ api, main, onMore, onSignOut }) {
           <label class="field"><span>Pickup hours</span><input class="input" name="pickup_hours" value="${esc(s.pickup_hours)}"></label>
           <label class="field"><span>Shop phone</span><input class="input num" name="shop_phone" type="tel" value="${esc(s.shop_phone)}"></label></fieldset>
         <fieldset><legend>Texts</legend>
-          <label class="switch"><span>Text me about new orders</span><input type="checkbox" name="alerts_on" ${s.alerts_on === "1" ? "checked" : ""}></label>
+          <label class="switch"><span>Alert my phone about new orders</span><input type="checkbox" name="alerts_on" ${s.alerts_on === "1" ? "checked" : ""}></label>
           <label class="field"><span>Your phone</span><input class="input num" name="owner_phone" type="tel" value="${esc(s.owner_phone)}" placeholder="519-555-0144"></label>
           <label class="field"><span>Shop email for every order</span><input class="input" name="shop_email" type="email" value="${esc(s.shop_email)}"></label>
           <label class="field"><span>Orders after this hour hear back next morning</span><input class="input num" name="text_cutoff_hour" inputmode="numeric" value="${esc(s.text_cutoff_hour)}"></label>
-          <p class="hint">No texts go out yet: the text service is not set up. Each one is kept below so you can see what would have gone.</p></fieldset>
+          <p class="hint">${r.push_live ? "New orders ring your phone through the Pushover app until you open them." : "Phone alerts start once the Pushover app is set up. Until then, keep this screen open: it chimes for every new order."}${r.mail_live ? " If an alert can't reach your phone, the shop email gets it." : ""} Texts to customers go from the shop's phone: the app gives you a button for each.</p></fieldset>
         <p class="err" role="alert" data-set-err></p>
         <button class="tap tap--yes" type="submit">Save</button>
       </form>
       <section class="set"><fieldset><legend>People</legend><ul class="ledger people">${r.staff.map(p => `<li><span class="ledger__who">${esc(p.name)}<span class="ledger__sub">${p.role === "owner" ? "Owner" : p.can_confirm ? "Can send orders" : "Shop"}</span></span>
           <span class="ledger__acts">${p.role === "owner" ? "" : `<button class="tap tap--line tap--sm" type="button" data-a="can" data-id="${p.id}" data-on="${p.can_confirm ? 0 : 1}">${p.can_confirm ? "Stop sending" : "Can send orders"}</button>`}</span></li>`).join("") || `<li class="app__sub">Add people under More, Office.</li>`}</ul>
         <p class="hint">${r.long_sessions} phone${r.long_sessions === 1 ? "" : "s"} kept signed in.</p><button class="tap tap--line" type="button" data-a="revoke">Sign out every kept phone</button></fieldset>
-        <fieldset><legend>Outbox</legend><ul class="ledger outbox">${r.outbox.map(a => `<li><span>${esc(a.body)}<small>${esc(a.audience)} &middot; ${esc(a.status === "dry_run" ? "not sent (dry run)" : a.status)} &middot; ${esc(placed(a.at))}</small></span></li>`).join("") || `<li class="app__sub">Nothing yet.</li>`}</ul></fieldset></section>
+        <fieldset><legend>Outbox</legend><ul class="ledger outbox">${r.outbox.map(a => `<li><span>${esc(a.body)}<small>${esc(a.audience)} &middot; ${esc(outboxSays(a))} &middot; ${esc(placed(a.at))}</small></span></li>`).join("") || `<li class="app__sub">Nothing yet.</li>`}</ul></fieldset></section>
       <div class="more"><button class="slip__alt" type="button" data-a="home">Back to the app</button></div></div>`;
+  }
+  function outboxSays(a) {
+    if (a.status === "dry_run") return "not sent (dry run)";
+    if (a.status === "waiting") return a.audience === "customer" ? "to text from the shop's phone" : /^try \d+:/.test(a.detail || "") ? "trying again soon" : "waiting for the alert app";
+    if (a.status === "sent") return /^texted by hand/.test(a.detail || "") ? a.detail : /email/.test(a.detail || "") ? "sent by email" : "sent";
+    if (a.status === "failed") return /: sending$/.test(a.detail || "") ? "sending" : "failed" + (a.detail ? ": " + a.detail : "");
+    return a.status;
   }
   async function saveSettings(f) {
     const v = n => f.elements[n].value.trim(), min = Math.round(parseFloat(v("min_order").replace(/[$,\s]/g, "")) * 100);
@@ -305,6 +344,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
       return load(true);
     }
     if (a === "less") { st.lessFor = el.dataset.id; paint(); main.querySelector(`[data-less="${CSS.escape(el.dataset.id)}"] input`)?.focus(); return; }
+    if (a === "told") { el.disabled = true; return texted(el.dataset.id, el.dataset.who); }
     if (a === "refund-sent") { el.disabled = true; try { await call(`/orders/${el.dataset.id}/refund-sent`, { op: key() }); strip("Ticked as sent back.", null, 4); } catch {} return load(true); }
     if (a === "handover") {
       const id = el.dataset.id, got = +el.dataset.got, op = key(); el.disabled = true;
@@ -317,8 +357,15 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     if (a === "can") { el.disabled = true; try { await api(`/app/staff/${el.dataset.id}`, { method: "PUT", body: { can_confirm: el.dataset.on === "1" } }); } catch (e) { if (e.message !== "signed out") strip(e.message, null, 5, true); } return settingsView(); }
     if (a === "revoke") { el.disabled = true; try { const r = await api("/app/sessions/revoke-all", { method: "POST", body: { op: key() } }); strip(`Signed out ${r.ended} phone${r.ended === 1 ? "" : "s"}.`, null, 5); } catch (e) { if (e.message !== "signed out") strip(e.message, null, 5, true); } return; }
   }
+  // "Text them": the link itself opens Messages (never stopped here); the tap also ticks the text as sent, with Undo
+  async function texted(id, name) {
+    try { await call(`/alerts/${id}/texted`, { op: key() }); strip(`Ticked: ${name} texted.`, async () => { try { await call(`/alerts/${id}/untexted`, { op: key() }); strip("Back on the list.", null, 3); } catch {} load(true); }, 10); } catch {}
+    load(true);
+  }
   const onClick = async e => {
+    unlockSound();
     if (!document.documentElement.classList.contains("app-on")) return;
+    const sms = e.target.closest("[data-texted]"); if (sms) { texted(sms.dataset.texted, sms.dataset.who); return; }
     const u = e.target.closest("[data-undo]"); if (u && st.undo) { const f = st.undo; hideStrip(); return f(); }
     if (e.target.closest("[data-retry]") && st.retry) { const f = st.retry; st.retry = null; hideStrip(); return f().catch(() => {}); }
     const pick = e.target.closest("[data-pick]"); if (pick && st.picking) { const s = pick.dataset.pick; st.picking.has(s) ? st.picking.delete(s) : st.picking.add(s); return paint(); }
@@ -335,7 +382,10 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     try { const r = await call(`/orders/${id}/money`, { op, amount_cents: cents }); st.lessFor = null; strip(`${money(r.amount_cents)} in. ${money(r.short_cents)} still to collect: the run says so.`, async () => { await call(`/orders/${id}/unmoney`, { op: key(), amount_cents: r.amount_cents }); load(true); }, 10); } catch {}
     load(true);
   };
-  const tick = () => { if (document.visibilityState === "visible" && !document.querySelector("[data-asheet][open]") && !st.picking && !st.lessFor && !main.querySelector("[data-settings]")) load(true); else paintClock(); };
+  // a hidden tab still looks every 30 s (browsers may slow it to once a minute), so the title count and the chime keep up
+  const tick = () => { if (!document.querySelector("[data-asheet][open]") && !st.picking && !st.lessFor && !main.querySelector("[data-settings]")) load(true); else paintClock(); };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && st.unseen) { st.unseen = 0; if (st.data && !st.data.needs_migration) paint(); } });
+  document.addEventListener("keydown", unlockSound, { once: true });
   function start() { document.documentElement.classList.add("app-on"); clearInterval(st.poll); st.poll = setInterval(tick, 30000); load(); }
   function stop() { clearInterval(st.poll); hideStrip(); document.documentElement.classList.remove("app-on"); }
   document.addEventListener("click", onClick); document.addEventListener("keydown", onKey); document.addEventListener("input", onInput); document.addEventListener("submit", onSubmit, true);

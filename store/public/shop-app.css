@@ -49,6 +49,10 @@ main:has(.app){padding:0;max-width:none}
 .ledger__less{display:flex;gap:var(--s-2);grid-column:1/-1}
 .ledger__less .input{flex:1}
 .ledger li[data-done] .ledger__who,.ledger li[data-done] .ledger__amt{color:var(--color-muted)}
+/* texts to send from the shop phone: the words as the customer will read them, quiet under the name */
+.texts li{grid-template-columns:1fr}
+.textbody{display:block;margin-top:var(--s-2);font-size:var(--t-14);color:var(--color-muted);overflow-wrap:anywhere}
+.ledger__acts a.tap{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 
 /* buttons: 56 px, thumb-sized */
 .tap{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 var(--s-4);border-radius:var(--radius);font-weight:600;font-size:var(--t-18);line-height:1.15;text-align:center;text-wrap:balance}

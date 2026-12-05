@@ -1,6 +1,6 @@
 import { PRODUCTS, CATEGORIES, BOXES } from "/api/catalog-module";
 import { route, navigate, navInfo, spotHere, canGoBack, setQuery, setSpotAnchor, afterSwap } from "./route.js";
-import { parsePostal, pack, quote, money, days, MAX_QTY, fuelOn, orderTotals, taxRate, taxLabel, localArea, localDue, localEta, FREE_LOCAL_CENTS, SHOP_HOURS } from "./rates.js";
+import { parsePostal, pack, quote, money, days, MAX_QTY, fuelOn, orderTotals, taxRate, taxLabel, localArea, localDue, localEta, nextDelivery, FREE_LOCAL_CENTS, SHOP_HOURS } from "./rates.js";
 import { accountView, afterRender, rewardCents, rewardRow, rewardFlag, rewardGone } from "./account.js";
 import { visitSource } from "./source.js";   // where the visit came from, sent with the order (back office report)
 import { shelfOf, ticked, hookahsListed, heroPicks, cutOut, byTurns, distinct } from "./picks.js";
@@ -33,6 +33,18 @@ const SHISHA_DELIVERS = LOCAL_ONLY && DELIVER.shisha;   // card off, local deliv
 // the business name and HST number the owner gave at sign-up (meta oss-legal "name|hst"); blank shows a TBD mark, never nothing
 const LEGAL = (c => { const [name = "", hst = ""] = String(c || "").split("|"); return { name: name.trim(), hst: hst.trim() }; })(document.querySelector('meta[name="oss-legal"]')?.content);
 const PICKUP_ONLY = !CARD_ON && !LOCAL_ONLY;
+// The delivery days and window the owner set (meta oss-run "1,2,3,4,5,6|4 to 8 pm"). While orders are confirmed by hand, every page
+// says the same promise, worked out at draw time in Windsor time (rates-core.js nextDelivery): "Next delivery: tomorrow 4 to 8 pm.
+// Order by 7 pm today." Null outside that mode, where the old same-day estimate (localEta) still speaks for card orders.
+const RUN = (c => { const [days = "", window = ""] = String(c || "").split("|"); return { days, window }; })(document.querySelector('meta[name="oss-run"]')?.content);
+const runNow = () => LOCAL_ONLY ? nextDelivery({ days: RUN.days || undefined, window: RUN.window || undefined, cut: DELIVER.cut }) : null;
+const localWhen = () => { const r = runNow(); return r ? r.line : localEta() + "."; };
+// "Monday to Saturday", "Monday, Wednesday and Friday": the delivery days in words, for the Shipping page and the terms
+const runDays = () => { const W = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], d = [...new Set(String(RUN.days || "1,2,3,4,5,6").split(",").filter(x => /^[0-6]$/.test(x)).map(Number))].sort();
+  if (d.length === 7) return "every day"; if (d.length > 2 && d.every((x, i) => !i || x === d[i - 1] + 1)) return `${W[d[0]]} to ${W[d.at(-1)]}`;
+  return d.length > 1 ? d.slice(0, -1).map(x => W[x]).join(", ") + " and " + W[d.at(-1)] : W[d[0]] || ""; };
+const cutWords = () => (h => h === 12 ? "noon" : h < 12 ? `${h} am` : `${h - 12} pm`)(DELIVER.cut);
+const payHow = () => DELIVER.ways.includes("etransfer") ? "by e-transfer before we deliver, or in cash at the door" : "in cash at the door";
 // The shop's mail connected or not: the Worker writes it into every page (meta oss-mail, from the same switch the server uses,
 // src/email.js mailReady). While it is off no email reaches a customer, so every line says the shop calls or texts instead, and a
 // pickup request needs a phone (checked by the server too). REQ_SPAN: how long an unconfirmed request waits (PICKUP_REQUEST_HOURS).
@@ -174,7 +186,7 @@ const pickupDay = () => { const { day, t } = nowInWindsor(); return t >= HOURS[d
 // checks the shelf first, so "today" is never promised. A paid pickup (card on) still says today or tomorrow.
 const READY_WHEN = "usually the same or the next day";
 const pickupReady = (request = PICKUP_ONLY) => request ? "Usually ready the same or the next day" : pickupDay() === "Today" ? "Ready the same day" : "Ready tomorrow";
-const REQ_LAPSE = () => `A request we have not confirmed is cancelled after ${REQ_SPAN}.`;
+const REQ_LAPSE = () => `A request we have not confirmed within ${REQ_SPAN} closes by itself.`;
 // the counter's address and hours, one line for the confirmation and the order's own page (the footer's hours)
 const SHOP_OPEN = "Open Mon to Sat 10&nbsp;to&nbsp;9, Sun 11&nbsp;to&nbsp;7", pickupWhere = () => `Pickup at ${SHOP_ADDRESS}. ${SHOP_OPEN}. ${directions()}`;
 const cartLines = () => state.cart.map(l => ({ product: bySku[l.sku], qty: l.qty }));
@@ -721,6 +733,8 @@ function deliveryLine(p, opts) {
   if (localOnly(p) && (s.key === "far" || s.key === "ship" || s.key === "down")) s = { msg: "This one goes by local delivery or pickup", sub: "Canada Post does not carry it. Pickup is free", act: "Change" };
   else if (toQuebec()) s = { msg: "We do not ship to Quebec yet", sub: "The site is in English only for now. Pickup in Windsor is free", act: "Change" };
   else if (state.dest && !opts.length && (s.key === "far" || s.key === "ship" || s.key === "down")) s = { msg: `We cannot price shipping to ${state.dest.full} here`, sub: "Call 519-255-2222, or pickup is free", act: "Change" };
+  // while orders are confirmed by hand, the one delivery promise sits under the price, the same words as the cart, checkout and Shipping page
+  if (LOCAL_ONLY && !s.sub && s.key !== "far" && runNow()) s = { ...s, sub: runNow().line.replace(/\.$/, "") };
   return `<button class="dline" type="button" data-open-postal><span class="dline__msg">${esc(s.msg)}</span>${s.sub ? `<span class="dline__sub">${esc(s.sub)}</span>` : ""}<span class="dline__act">${esc(s.act)}</span></button>`;
 }
 function syncDelivery() {
@@ -752,7 +766,7 @@ function syncDelivery() {
 }
 function localRow(p) {
   const q = localQ(); if (!state.dest?.complete || !localArea(state.dest) || !q || q.status === "far" || q.status === "down") return "";
-  const sub = cartCents() + (state.cart.some(l => l.sku === p.sku) ? 0 : toCents(p.price)), when = localEta().replace(/^Arrives /, "");
+  const sub = cartCents() + (state.cart.some(l => l.sku === p.sku) ? 0 : toCents(p.price)), r = runNow(), when = r ? r.when : localEta().replace(/^Arrives /, "");
   return `<tr><td>Local delivery</td><td>${when[0].toUpperCase() + when.slice(1)}</td><td class="r num">${q.status === "ok" ? feeText(localDue(q.fee_cents, sub) / 100) : q.status === "checking" ? "Checking" : "At checkout"}</td></tr>`;
 }
 function shipChoice(lines) {
@@ -808,7 +822,7 @@ function viewCart() {
       ${toQuebec() && carried(lines) && !atCounter ? `<p class="note">${QC_NOTE}</p>` : ""}
       ${tooHeavy && !atCounter ? `<p class="note">One of these boxes is over the 30 kg carrier limit. Call the counter at 519-255-2222 and we will quote it by hand.</p>` : ""}
       ${!atCounter && (opts.length || canLocal) ? `<fieldset class="opts"><legend>Getting it to ${esc(state.dest.full)} <button class="link" type="button" data-open-postal>Change</button></legend>
-        ${canLocal ? `<label class="opt"><input type="radio" name="ship" value="local" ${local ? "checked" : ""}><span class="opt__name">Local delivery<small>${localFee !== null ? localEta() : "We price it from your street address at checkout"}</small></span><span class="num">${localFee !== null ? feeText(localFee) : "At checkout"}</span></label>` : ""}
+        ${canLocal ? `<label class="opt"><input type="radio" name="ship" value="local" ${local ? "checked" : ""}><span class="opt__name">Local delivery<small>${localFee !== null ? localWhen() : `We price it from your street address at checkout.${runNow() ? " " + runNow().line : ""}`}</small></span><span class="num">${localFee !== null ? feeText(localFee) : "At checkout"}</span></label>` : ""}
         <label class="opt"><input type="radio" name="ship" value="pickup" ${pickup ? "checked" : ""}><span class="opt__name">Pick up at the Windsor counter<small>${SHOP_STREET}, Windsor. ${pickupReady()}</small></span><span class="num">Free</span></label>
         ${opts.map(o => `<label class="opt"><input type="radio" name="ship" value="${o.id}" ${chosen && o.id === chosen.id ? "checked" : ""}><span class="opt__name">${o.carrier} ${o.service}<small>${days(o.days)}</small></span><span class="num">${money(o.total)}</span></label>`).join("")}
         ${mixed ? dropOpt(lines) : ""}
@@ -836,7 +850,7 @@ function viewCart() {
 
 function viewShipping() {
   const pickup = `<h2 class="h3">Pick up</h2>
-    <p>Order online and pick up for free at ${SHOP_ADDRESS}. ${PICKUP_ONLY ? `Your order is a request: we check the shelf and ${TELL} when it is ready, usually the same or the next day. Please wait for ${TOLD} before you come in, because nothing is set aside until then. You pay at the counter, and we hold it for 14 days from ${MAIL_ON ? "the email" : "our call"}. A request we have not confirmed is cancelled after ${REQ_SPAN}.` : `We ${TELL} when it is ready and hold it for 14 days.`} ${directions()} or call <a class="link" href="tel:+15192552222">519-255-2222</a>.</p>`;
+    <p>Order online and pick up for free at ${SHOP_ADDRESS}. ${PICKUP_ONLY ? `Your order is a request: we check the shelf and ${TELL} when it is ready, usually the same or the next day. Please wait for ${TOLD} before you come in, because nothing is set aside until then. You pay at the counter, and we hold it for 14 days from ${MAIL_ON ? "the email" : "our call"}. A request we have not confirmed within ${REQ_SPAN} closes by itself.` : `We ${TELL} when it is ready and hold it for 14 days.`} ${directions()} or call <a class="link" href="tel:+15192552222">519-255-2222</a>.</p>`;
   const returns = `<h2 class="h3">Returns</h2>
     <p>All sales are final, except faulty, wrong, damaged or undelivered items. If something ${PICKUP_ONLY ? "is faulty" : "arrives broken"} or is not what you ordered, call 519-255-2222 or bring it into the store and talk to the store manager: we repair, replace or refund it. <a class="link" href="/terms">Terms of sale</a>.</p>`;
   // While card payment is off, every order is a pickup (breaker and design review, 2026-11-27): pickup and returns come first, and
@@ -848,17 +862,31 @@ function viewShipping() {
     ${pickup}
     ${returns}
     <h2 class="h3">When card payment opens</h2>
-    <p>Local delivery will come from our Windsor counter, priced by road distance: $10 up to 10 km and $15 up to 25 km, per order, plus tax, and free on orders with $200 or more in items before tax. Delivery times will be estimates, and local delivery will be paid online when you order.</p>
-    <p>Shipping will go to every province and territory except Quebec, for now: the site is in English only, and we will ship there once it is also in French. Its price will be worked out from the packed weight and box size of your order and the carrier\u2019s rate to your postal code, and shown before you pay. Hookahs will ship taken apart, with the glass base double boxed.</p>
+    <p>Local delivery will come from our Windsor counter, priced by road distance: $10 up to 10 km and $15 up to 25 km, per order, plus tax, and free on orders with $200 or more in items before tax. Delivery times will be estimates, and local delivery will be paid by card when you order.</p>
+    <p>Shipping will go across Canada except Quebec, for now: the site is in English only, and we will ship there once it is also in French. Its price will be worked out from the packed weight and box size of your order and the carrier\u2019s rate to your postal code, and shown before you pay. Hookahs will ship taken apart, with the glass base double boxed.</p>
     <p>Charcoal will never be shipped by Canada Post or any carrier: it stays pickup or local delivery only. Other items ship once their packed weight is known.</p>
   </section>`;
+  // Local delivery paid by e-transfer or cash, every order confirmed by hand (roadmap 1.4): one promise, no carrier, nothing paid on the site
+  if (LOCAL_ONLY) { const r = runNow();
+    return `
+  ${band("shipping", "cobalt", "Shipping", "Pickup and local delivery in Windsor, for now.")}
+  <section class="reading">
+    <p class="lead" data-run-line><b>${r ? esc(r.line) : "Local delivery is paused for now."}</b> Nothing is paid when you order: we check the shelf, then text you to confirm.</p>
+    <h2 class="h3">Local delivery</h2>
+    <p>We deliver ${esc(runDays())}, ${esc(RUN.window || "4 to 8 pm")}, from our Windsor counter to addresses within 25 km by road. It costs $10 up to 10 km and $15 up to 25 km, per order, plus tax, and it is free on orders with $200 or more in items before tax. Checkout shows your exact price from your street address.</p>
+    <p>Orders in by ${cutWords()} are confirmed the same day and go out on the next delivery day. Later orders are confirmed the next morning. You pay ${payHow()}. Our text has the details.</p>
+    <h2 class="h3">What we deliver</h2>
+    <p>${SHISHA_DELIVERS ? "Everything on the site can come by local delivery." : "Everything on the site can come by local delivery, except shisha: it is picked up and paid in the shop."} We do not ship by carrier yet.</p>
+    ${pickup}
+    ${returns}
+  </section>`; }
   return `
   ${band("shipping", "cobalt", "Shipping", !shipsNow() ? "Pickup and local delivery in Windsor, for now." :"From Windsor across Canada, except Quebec for now.")}
   <section class="reading">
-    <p class="lead">We pack every order at the counter in Windsor and ship to every province and territory except Quebec, for now: the site is in English only, and we will ship there once it is also in French. Pickup in Windsor is open to everyone.</p>
+    <p class="lead">We pack every order at the counter in Windsor and ship across Canada except Quebec, for now: the site is in English only, and we will ship there once it is also in French. Pickup in Windsor is open to everyone.</p>
     <h2 class="h3">Local delivery</h2>
     <p>We deliver from our Windsor counter, priced by road distance: $10 up to 10 km and $15 up to 25 km, per order, plus tax. Orders with $200 or more in items before tax deliver free. Anything in the shop can come by local delivery. Enter your postal code and we show your exact price, or tell you if you are past our delivery area.</p>
-    <p>While the shop is open, it arrives in about 25 minutes to 1 hour. After closing, it arrives the next morning. These are estimates, not set times. Local delivery is paid online when you order.</p>
+    <p>While the shop is open, it arrives in about 25 minutes to 1 hour. After closing, it arrives the next morning. These are estimates, not set times. Local delivery is paid by card when you order.</p>
     <h2 class="h3">What it costs</h2>
     <p>Shipping is worked out from the packed weight and box size of your order and the carrier\u2019s rate to your postal code. You see the cost on the product page and in the cart before you pay.</p>
     <p><button class="btn btn--ghost" type="button" data-open-postal>${state.dest ? "Estimating to " + esc(state.dest.full) + ". Change" : "Enter my postal code"}</button></p>
@@ -1274,7 +1302,7 @@ function viewCheckout() {
         ${field("city", "City or town", 'autocomplete="address-level2" maxlength="60" required')}
         ${state.dest.complete ? `<p class="co__p">Postal code <b class="num">${esc(state.dest.full)}</b>, ${esc(state.dest.prov)}. <button class="link" type="button" data-open-postal>Change</button></p>`
           : `<p class="co__p">We need the full postal code for the label. <button class="link" type="button" data-open-postal>Enter it</button></p>`}
-        ${local ? `<p class="co__p">Local delivery from our Windsor shop. ${localEta()}. <a class="link" href="/cart">Change</a></p><p class="co__p">${freeNote(cartCents(lines))}</p><div class="co__p" role="status" data-deliv-msg>${quoted ? `Good news, we deliver to ${esc(state.dest.full)}.` : ""}</div><p class="fine">Address check by <a class="link" href="https://www.geoapify.com/" rel="noopener">Geoapify</a>. Map data from OpenStreetMap contributors.</p>`
+        ${local ? `<p class="co__p" data-run-line>Local delivery from our Windsor shop. ${localWhen()} <a class="link" href="/cart">Change</a></p><p class="co__p">${freeNote(cartCents(lines))}</p><div class="co__p" role="status" data-deliv-msg>${quoted ? `Good news, we deliver to ${esc(state.dest.full)}.` : ""}</div><p class="fine">Address check by <a class="link" href="https://www.geoapify.com/" rel="noopener">Geoapify</a>. Map data from OpenStreetMap contributors.</p>`
           : `<p class="co__p">${chosen.carrier} ${chosen.service}, ${days(chosen.days)}. <a class="link" href="/cart">Change</a></p>`}</fieldset>`}
       ${sc.counter && !PICKUP_ONLY ? `<p class="co__p co__coal"><b class="line__pick">Pickup or local delivery only</b> ${lines.filter(l => localOnly(l.product)).map(l => esc(l.product.name)).join(", ")}</p>` : ""}
       ${payBlock(sc, shownTotals(lines, sc).total)}
@@ -1361,6 +1389,22 @@ function viewStatus(id, k) {
   })();
   return `<section class="cart done" data-status-page><p class="done__tag"><span>Order</span> <b class="num">${esc(id)}</b></p><h1 class="h2 h2--xl">Looking up your order.</h1><p class="lead" role="status" aria-live="polite">One moment.</p></section>`;
 }
+// An order over $50 is an internet agreement (Ontario Consumer Protection Act, 2002; not legal advice): the confirmation shows the
+// customer their copy, with a button to print it, and the receipt email carries the same words (src/email.js agreement).
+// A blank legal name or HST number says TBD, as the terms page does; the owner app asks the owner to fill them in.
+const AGREEMENT_OVER = 5000;
+function agreementHtml(o) {
+  if (!(o.total_cents > AGREEMENT_OVER)) return "";
+  const when = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "long", day: "numeric" });
+  return `<section class="agree" data-agreement><h2 class="h3">Your agreement with us</h2>
+    <p class="fine">Keep this copy. It is your receipt for an order over $50.</p>
+    <p class="fine">Seller: ${LEGAL.name ? esc(LEGAL.name) : TBD("legal business name")}, operating as One Stop Shop, ${SHOP_ADDRESS}. Phone 519-255-2222. HST number ${LEGAL.hst ? esc(LEGAL.hst) : TBD("")}.</p>
+    <p class="fine">Order ${esc(o.id)}, placed ${when}. The items, prices, delivery and tax are listed above, in Canadian dollars. Total ${money(o.total_cents / 100)}, tax included.</p>
+    <p class="fine">Cancelling: if we do not deliver within 30 days of the delivery date we gave you (or of your order, if we gave none), you can cancel for a full refund. We refund within 15 days of your cancelling.</p>
+    <p class="fine">Returns: all sales are final, except faulty, wrong, damaged or undelivered items, which we repair, replace or refund. Nothing here takes away your rights under Ontario’s Consumer Protection Act. <a class="link" href="/terms">Terms of sale</a>.</p>
+    <button class="btn btn--ghost" type="button" data-print>Print this receipt</button></section>`;
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-print]")) window.print(); });
 function viewOrder(id) {
   const k = new URLSearchParams(location.search).get("k");
   if (k && /^[a-f0-9]{32}$/.test(k)) return viewStatus(id, k);
@@ -1388,6 +1432,7 @@ function viewOrder(id) {
       <div><dt>${esc(o.tax_label)}</dt><dd class="num">${c(o.tax_cents)}</dd></div>
       <div class="totals__door"><dt data-pay-door>${door}</dt><dd class="num">${c(o.total_cents)}</dd></div>
     </dl>
+    ${agreementHtml(o)}
     ${o.address ? `<p class="fine">Going to ${esc(o.address.line1)}, ${esc(o.address.city)}, ${esc(o.address.province)} ${esc(o.address.postal)}.</p>` : ""}
     <a class="btn btn--wide" href="/shop">Keep looking</a>
   </section>`;
@@ -1562,14 +1607,17 @@ const viewPrivacy = () => doc("Privacy", "What we collect, why, who else handles
 ], "");
 const viewTerms = () => doc("Terms of sale", "The plain rules for buying from us online.", [
   ["Who you are buying from", [`One Stop Shop, 760 Wyandotte St E, Windsor, ON N9A 3J4. Call 519-255-2222. Legal business name ${LEGAL.name ? esc(LEGAL.name) : TBD("")}. HST number ${LEGAL.hst ? esc(LEGAL.hst) : TBD("")}.`]],
-  ["Prices and tax", [`Prices are in Canadian dollars. ${PICKUP_ONLY ? "Tax is added at checkout. For now every order is picked up at our Windsor counter, so Ontario's 13% HST applies. Before you send a pickup request, checkout shows each item's price, the tax and the total, and you can go back and change anything. You pay at the counter when you pick it up." : "Tax is added at checkout, based on the province the order ships to. Before you pay, checkout shows each item's price, delivery or shipping, tax and the total, and you can go back and change anything."} ${MAIL_ON ? "We email you a copy of your order." : "The confirmation page shows your order number and what you asked for."}`]],
+  ["Prices and tax", [`Prices are in Canadian dollars. ${LOCAL_ONLY ? "Tax is added at checkout. For now every order is picked up or delivered in Windsor, so Ontario's 13% HST applies. Before you send your order, checkout shows each item's price, delivery, the tax and the total, and you can go back and change anything. Nothing is paid on the site: you pay " + payHow() + ", or at the counter for pickup." : PICKUP_ONLY ? "Tax is added at checkout. For now every order is picked up at our Windsor counter, so Ontario's 13% HST applies. Before you send a pickup request, checkout shows each item's price, the tax and the total, and you can go back and change anything. You pay at the counter when you pick it up." : "Tax is added at checkout, based on the province the order ships to. Before you pay, checkout shows each item's price, delivery or shipping, tax and the total, and you can go back and change anything."} ${MAIL_ON ? "We email you a copy of your order." : "The confirmation page shows your order number and what you asked for."}`]],
   ...(PICKUP_ONLY ? [["For now", ["Online orders are picked up at 760 Wyandotte St E and paid at the counter. Local delivery and shipping open once we take card payment online; the rules for them are below."]]] : []),
-  [PICKUP_ONLY ? "Shipping, once card payment opens" : "Shipping", ["We ship within Canada, except to Quebec for now: the site is in English only, and we will ship there once it is also in French. Anyone can pick up in Windsor. The price at checkout is the price you pay for shipping. Delivery times are the carrier's estimates. Cologne ships by ground only."]],
-  [PICKUP_ONLY ? "Local delivery, once card payment opens" : "Local delivery", ["We deliver within 25 km by road of our Windsor shop: $10 up to 10 km and $15 from there to 25 km, per order, plus tax. Orders with $200 or more in items before tax deliver free. Arrival times are estimates. Local delivery is paid online when you order."]],
-  ["Pickup", [`Pickup at 760 Wyandotte St E, Windsor, ON N9A 3J4 is free. An order you pay for at the counter is a request: we check the shelf and ${TELL} when it is ready, and nothing is set aside before ${TOLD}, so please wait for it before you come in. From then we hold it for 14 days. A request we have not confirmed is cancelled after ${REQ_SPAN}.`]],
+  ...(LOCAL_ONLY ? [["Local delivery", [`We deliver ${esc(runDays())}, ${esc(RUN.window || "4 to 8 pm")}, within 25 km by road of our Windsor shop: $10 up to 10 km and $15 from there to 25 km, per order, plus tax. Orders with $200 or more in items before tax deliver free. ${esc(localWhen())} Your order is a request until we text you to confirm it, with the day it comes. Orders in by ${cutWords()} are confirmed the same day; later ones the next morning. You pay ${payHow()}.`]],
+    ["Shipping", ["We do not ship by carrier yet. When we do, this page will say so before you order."]]] : []),
+  ...(LOCAL_ONLY ? [] : [[PICKUP_ONLY ? "Shipping, once card payment opens" : "Shipping", ["We ship within Canada, except to Quebec for now: the site is in English only, and we will ship there once it is also in French. Anyone can pick up in Windsor. The price at checkout is the price you pay for shipping. Delivery times are the carrier's estimates. Cologne ships by ground only."]],
+  [PICKUP_ONLY ? "Local delivery, once card payment opens" : "Local delivery", ["We deliver within 25 km by road of our Windsor shop: $10 up to 10 km and $15 from there to 25 km, per order, plus tax. Orders with $200 or more in items before tax deliver free. Arrival times are estimates. Local delivery is paid by card when you order."]]]),
+  ["Pickup", [`Pickup at 760 Wyandotte St E, Windsor, ON N9A 3J4 is free. An order you pay for at the counter is a request: we check the shelf and ${TELL} when it is ready, and nothing is set aside before ${TOLD}, so please wait for it before you come in. From then we hold it for 14 days. A request we have not confirmed within ${REQ_SPAN} closes by itself.`]],
   ["Charcoal", [`Charcoal is sold for pickup${PICKUP_ONLY ? "" : " or local delivery"} only. It is not shipped by Canada Post or any other carrier.`]],
   ["Returns", ["All sales are final, except faulty, wrong, damaged or undelivered items. We do not take back an item because you changed your mind."]],
   ["Faulty, wrong or damaged", ["If an item is faulty, is not what you ordered, or arrives broken, call 519-255-2222 or bring it to 760 Wyandotte St E and talk to the store manager. We will repair it, replace it or refund it. Nothing here takes away your rights under Ontario's Consumer Protection Act."]],
+  ["Your copy", [`For an order over $50, the order page after checkout shows your copy of this agreement, ready to print${MAIL_ON ? ", and your receipt email carries it too" : ""}. Ask at the counter for a printed copy any time.`]],
   ["If it does not arrive", ["If we do not deliver within 30 days of the delivery date we gave you (or of your order, if we gave none), you can cancel for a full refund. We refund within 15 days of your cancelling, to the way you paid."]],
 ]);
 const viewMissing = () => `${band("missing", "ruby", "Nothing at this address.")}<section class="empty"><p class="lead">The link may be old. <a class="link" href="/shop">See what is on the counter</a>.</p></section>`;

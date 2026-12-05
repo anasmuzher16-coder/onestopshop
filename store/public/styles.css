@@ -1174,3 +1174,7 @@ a[href^="tel:"]{white-space:nowrap}
    selection highlight. Alt text and every tap, swipe and zoom are untouched; app.js PHOTO_GUARD stops the right-click menu
    and drag on the same pictures. A deterrent only: nothing stops a screenshot. */
 img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+/* the order confirmation prints as a receipt with its agreement (roadmap 1.6): the site around it stays off the paper */
+.agree{margin:var(--s-6) 0;padding-top:var(--s-4);border-top:1px solid var(--color-line)}
+.agree .fine{margin:0 0 var(--s-2)}
+@media print{header.top,footer.foot,.dstrip,.keeplink,[data-print],.done .btn--wide{display:none !important}.agree{break-inside:avoid}}

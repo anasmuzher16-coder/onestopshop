@@ -15,7 +15,7 @@ import { orderLoyalty, orderLoyaltyStatements } from "./loyalty.js";
 import { cleanSource } from "./source.js";
 import { nameOk, phoneOk, callable, ORDER_CAPS, PICKUP_CAPS, SHOP_BRAKE_PER_MIN, orderLimits, orderWho, orderAttempt, pickupRequestHours, statusToken, READY_HOLD_DAYS } from "./guard.js";
 import { mailReady } from "./email.js";
-import { deliveryWays, newRequestAlerts, local as shopLocal, dayWords } from "./shopapp.js";
+import { deliveryWays, newRequestAlerts, local as shopLocal, dayWords, shopNow } from "./shopapp.js";
 import { flushAlerts } from "./alerts.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
@@ -218,7 +218,10 @@ export async function placeOrder(request, env, url) {
       if (d.status !== "ok") return json({ error: d.status === "far" ? `${dest.full} is past our 25 km delivery area. ${other}` : d.status === "down" ? `Delivery cannot be checked right now. ${other}` : "We could not confirm that address. Check the street number and postal code.", field: "line1", delivery: d.status }, 409);
       const due = rates.localDue(d.fee_cents, subtotal);   // $200.00 of items before tax delivers free
       if (body.delivery_fee_cents !== due) return json({ error: `Delivery to this address is ${due ? "$" + due / 100 : "free"}. Check the new total, then place your order.`, delivery: "ok", fee_cents: due, base_fee_cents: d.fee_cents }, 409);
-      shipping = due; service = "Local delivery"; province = "ON"; eta = rates.localEta(); quote = { id: "local", eta, metres: d.metres, shop: d.shop, base_fee_cents: d.fee_cents, ...(d.confirm ? { confirm_address: true } : {}) };
+      shipping = due; service = "Local delivery"; province = "ON";
+      // a delivery request (e-transfer or cash) goes out on the next run after we confirm it: the one promise every page says (rates-core.js nextDelivery)
+      const run = deliv ? rates.nextDelivery({ days: ways.days, window: ways.window, cut: ways.cut }, shopNow(env, request, url)) : null;
+      eta = run ? `Next delivery ${run.runDate}, ${run.window}, once we text to confirm` : rates.localEta(); quote = { id: "local", eta, metres: d.metres, shop: d.shop, base_fee_cents: d.fee_cents, ...(d.confirm ? { confirm_address: true } : {}) };
       address = { line1, city, province, postal: dest.full };
     } else {
     // No carrier shipping to Quebec until the site is also in French (Charter of the French Language, as amended by Bill 96;

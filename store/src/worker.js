@@ -197,14 +197,21 @@ const heroPreload = p => { const u = s => `img/pc/${p.img}${s}.webp${p.iv ? "?v=
 
 // Local delivery paid by e-transfer or cash (src/shopapp.js deliveryWays): which ways are open, and the hour after which an order
 // hears back next morning, for the checkout's words (public/app.js DELIVER).
+// oss-run carries the delivery days and window, so every page says the one delivery promise (rates-core.js nextDelivery).
 // A third part names the owner's sign-up answers the checkout follows: "shisha" (shisha may go by local delivery) and "solo" (nobody
 // else sends orders, so one waits while he is away). The terms page's business name and HST number ride along (oss-legal).
 const deliverMeta = async env => { const w = await deliveryWays(env), flags = [w.shisha ? "shisha" : "", w.solo ? "solo" : ""].filter(Boolean).join(",");
-  return `<meta name="oss-deliver" content="${w.on ? [w.etransfer ? "etransfer" : "", "cash"].filter(Boolean).join(",") + ";" + (w.cut || 19) + (flags ? ";" + flags : "") : "off"}"><meta name="oss-legal" content="${esc(w.legal_name || "")}|${esc(w.hst_number || "")}">`; };
+  return `<meta name="oss-deliver" content="${w.on ? [w.etransfer ? "etransfer" : "", "cash"].filter(Boolean).join(",") + ";" + (w.cut || 19) + (flags ? ";" + flags : "") : "off"}"><meta name="oss-legal" content="${esc(w.legal_name || "")}|${esc(w.hst_number || "")}">${w.on ? `<meta name="oss-run" content="${esc(w.days || "")}|${esc(w.window || "")}">` : ""}`; };
 export default {
   // every night: a full copy of the shop's records into the backup bucket
   async scheduled(event, env, ctx) {
     env = withCtx(env, ctx);
+    // The crons live on the live Worker (wrangler.jsonc env live; roadmap 1.3): it has the alert keys and the shop's own address.
+    // The preview keeps the same crons only as a stand-in until live runs them: each live run stamps settings 'cron_live_at', and
+    // the preview skips any run while that stamp is under 30 minutes old. So nothing runs twice, and a preview deployed before
+    // live never leaves the shop without its backups, sweeps and alerts.
+    if (env.LIVE === "1") await env.DB.prepare("INSERT INTO settings (key, value, updated_by, updated_at) VALUES ('cron_live_at', strftime('%Y-%m-%dT%H:%M:%SZ','now'), 'cron', strftime('%Y-%m-%dT%H:%M:%SZ','now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at").run().catch(e => console.error(JSON.stringify({ at: "cron", problem: "could not stamp cron_live_at", message: String(e && e.message || e) })));
+    else if (await env.DB.prepare("SELECT 1 AS y FROM settings WHERE key = 'cron_live_at' AND value >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-30 minutes')").first("y").catch(() => null)) { console.log(JSON.stringify({ at: "cron", skipped: "the live Worker runs the crons", cron: event.cron })); return; }
     if (event.cron === "*/10 * * * *") {   // every 10 minutes: unpaid orders checked with Stripe (stock it put back shows in the shop at once), and order emails the mail service refused sent again
       ctx.waitUntil(sweep(env).then(r => { console.log(JSON.stringify({ at: "pay-sweep", ...r })); if (r.paid || r.released) dropCatalog(ctx); }));
       ctx.waitUntil(flushAlerts(env).catch(e => console.error(JSON.stringify({ at: "alerts", message: String(e && e.message || e) }))));   // the owner app's outbox (dry run until Twilio)

@@ -40,30 +40,58 @@ const decode = t => t.replace(/&(#[xX][0-9a-fA-F]{1,6}|#\d{1,7}|[a-zA-Z]{2,8});/
 });
 export const plain = (heading, intro, rows, foot) => decode([heading, "", intro, "", ...rows.map(r => `${r[0]}  ${r[1]}`), "", foot].join("\n").replace(/<br>/g, ", ").replace(/<[^>]+>/g, ""));   // a line's item code: "2 x name, OSS-100024  $90.00"
 
+// "Tax, ON (HST 13%)": the province and the rate, so a receipt shows the tax it charged (roadmap 1.6)
+const RATE = { ON: "HST 13%", NB: "HST 15%", NL: "HST 15%", PE: "HST 15%", NS: "HST 14%" };
+const taxRow = prov => `Tax, ${esc(prov || "")}${prov ? ` (${RATE[prov] || "GST 5%"})` : ""}`;
+// An internet agreement over $50 (Ontario Consumer Protection Act, 2002, ss. 38-40; not legal advice): the customer gets a copy
+// with who they bought from, what, the total with tax, how it reaches them, how they pay, and their cancel and refund rights.
+// The receipt email carries it, and the order page prints it (public/app.js agreementHtml). A blank name or HST number says TBD,
+// as the terms page does, and the owner app asks the owner to fill them in (src/shopapp.js flags "legal").
+export const AGREEMENT_OVER_CENTS = 5000;
+export function agreement(o, how) {
+  if (!(o.total_cents > AGREEMENT_OVER_CENTS)) return null;
+  const legal = o.legal || {}, name = String(legal.legal_name || "").trim(), hst = String(legal.hst_number || "").trim();
+  const placed = o.created_at ? new Date(Date.parse(o.created_at.endsWith("Z") ? o.created_at : o.created_at + "Z")).toLocaleDateString("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "long", day: "numeric" }) : "";
+  const way = o.method === "pickup" ? "Pickup at 760 Wyandotte St E, Windsor, once we tell you it is ready." : o.ship_service === "Local delivery" ? `Local delivery to your address${o.eta ? `: ${o.eta}` : ", on the day we confirm with you"}.` : `Shipping by ${o.ship_service || "carrier"}.`;
+  const pay = how === "paid" ? "Paid by card." : o.pay_choice === "etransfer" ? "By e-transfer before we deliver. Nothing is paid until we confirm." : o.pay_choice === "cash" ? "Cash at the door. Nothing is paid until we confirm." : "At the counter when you pick it up.";
+  const terms = String(o.origin || "").replace(/\/$/, "");
+  const lines = [
+    `Seller: ${name || "legal business name TBD"}, operating as One Stop Shop, 760 Wyandotte St E, Windsor, ON N9A 3J4. Phone 519-255-2222. HST number ${hst || "TBD"}.`,
+    `Order ${o.id}${placed ? `, placed ${placed}` : ""}. The items, their prices, delivery and tax are listed above, in Canadian dollars. Total ${money(o.total_cents)}, tax included.`,
+    `Getting it: ${way} Paying: ${pay}`,
+    "Cancelling: if we do not deliver within 30 days of the delivery date we gave you (or of your order, if we gave none), you can cancel for a full refund. We refund within 15 days of your cancelling.",
+    "Returns: all sales are final, except faulty, wrong, damaged or undelivered items, which we repair, replace or refund. Nothing here takes away your rights under Ontario's Consumer Protection Act.",
+    `Full terms of sale: ${terms ? terms + "/terms" : "the Terms of sale page on our site"}.`,
+  ];
+  return { lines, html: `<p style="margin:0 0 8px;font-size:15px;color:#1b1713"><b>Your agreement with us</b><br>Keep this copy. It is your receipt for an order over $50.</p>${lines.map(l => `<p style="margin:0 0 8px">${esc(l)}</p>`).join("")}`,
+    text: ["Your agreement with us. Keep this copy. It is your receipt for an order over $50.", ...lines].join("\n") };
+}
+const withAgreement = (o, how, foot) => { const a = agreement(o, how); return a ? { html: `${a.html}<p style="margin:12px 0 0">${foot}</p>`, text: `${a.text}\n\n${foot}` } : { html: foot, text: foot }; };
+
 // how: "paid" (written only after Stripe's signed webhook) or "at_pickup" (nothing paid yet: pay at the counter).
 export function orderPlaced(site, o, items, how = "at_pickup") {
   if (how !== "paid" && o.pay_choice) return deliveryPlaced(site, o, items);
   const paid = how === "paid";
   const rows = [...lines(items), ["Items", money(o.subtotal_cents)], ...(o.reward_cents ? [["Points reward", "−" + money(o.reward_cents)]] : []), [o.method === "pickup" ? "Pickup at the counter" : o.ship_service === "Local delivery" ? "Local delivery" : `Shipping, ${esc(o.ship_service || "")}`, o.method === "pickup" || (o.ship_service === "Local delivery" && !o.shipping_cents) ? "Free" : money(o.shipping_cents)],
-    [`Tax, ${esc(o.tax_province || "")}`, money(o.tax_cents)], [paid ? "Paid by card" : "To pay at pickup", money(o.total_cents), true]];
+    [taxRow(o.tax_province), money(o.tax_cents)], [paid ? "Paid by card" : "To pay at pickup", money(o.total_cents), true]];
   const heading = paid ? `Order ${esc(o.id)} is paid` : `Order request ${esc(o.id)} is in`, first = esc(unlink(String(o.name).split(" ")[0]));
   const next = o.method === "pickup" ? "We email you when it is ready to pick up." : o.ship_service === "Local delivery" ? "Our driver calls before coming." : "We email the tracking number when it ships.";
   // A pay-at-the-counter pickup is a request (2026-11-27): nothing is set aside until the shop has checked the shelf, so the
   // receipt never promises a hold. It says to wait for the "ready" email before coming in.
   const req = paid ? null : holdOf(o);
-  const asked = ` This is an order request. We check the shelf and email you as soon as it is ready. Please wait for that email before you come in: nothing is set aside for you until then.${req ? ` A request we have not confirmed is cancelled after ${req.hours >= 48 && req.hours % 24 === 0 ? `${req.hours / 24} days` : `${req.hours} hours`} (${esc(req.until)}).` : ""}`;
+  const asked = ` This is an order request. We check the shelf and email you as soon as it is ready. Please wait for that email before you come in: nothing is set aside for you until then.${req ? ` A request we have not confirmed within ${req.hours >= 48 && req.hours % 24 === 0 ? `${req.hours / 24} days` : `${req.hours} hours`} closes by itself (${esc(req.until)}).` : ""}`;
   const intro = paid ? `Thank you, ${first}. Your payment went through. ${next}` : `Thank you, ${first}. You pay at the counter when you pick it up.${asked}`;
-  const foot = "Questions? Reply to this email or call the counter at 519-255-2222.";
-  return { kind: "order_placed", subject: paid ? `Receipt for your ${site} order ${o.id}` : `Your ${site} order ${o.id}`, html: frame(site, heading, intro, rows, foot), body: plain(heading, intro, rows, foot) };
+  const foot = withAgreement(o, how, "Questions? Reply to this email or call the counter at 519-255-2222.");
+  return { kind: "order_placed", subject: paid ? `Receipt for your ${site} order ${o.id}` : `Your ${site} order ${o.id}`, html: frame(site, heading, intro, rows, foot.html), body: plain(heading, intro, rows, foot.text) };
 }
 // A local delivery paid by e-transfer before delivery or cash at the door (2026-12-03): a request the shop confirms by text.
 function deliveryPlaced(site, o, items) {
   const first = esc(unlink(String(o.name).split(" ")[0])), et = o.pay_choice === "etransfer";
   const rows = [...lines(items), ["Items", money(o.subtotal_cents)], ...(o.reward_cents ? [["Points reward", "−" + money(o.reward_cents)]] : []), ["Local delivery", o.shipping_cents ? money(o.shipping_cents) : "Free"],
-    [`Tax, ${esc(o.tax_province || "")}`, money(o.tax_cents)], [et ? "To pay by e-transfer" : "To pay in cash at the door", money(o.total_cents), true]];
+    [taxRow(o.tax_province), money(o.tax_cents)], [et ? "To pay by e-transfer" : "To pay in cash at the door", money(o.total_cents), true]];
   const heading = `Order ${esc(o.id)} is in`, intro = `Thank you, ${first}. We check the shelf, then text you to confirm. Nothing is paid yet: ${et ? "you pay by e-transfer before we deliver, and our text has the details" : "you pay cash at the door"}.`;
-  const foot = "Questions? Reply to this email or call the counter at 519-255-2222.";
-  return { kind: "order_placed", subject: `Your ${site} order ${o.id}`, html: frame(site, heading, intro, rows, foot), body: plain(heading, intro, rows, foot) };
+  const foot = withAgreement(o, "at_pickup", "Questions? Reply to this email or call the counter at 519-255-2222.");
+  return { kind: "order_placed", subject: `Your ${site} order ${o.id}`, html: frame(site, heading, intro, rows, foot.html), body: plain(heading, intro, rows, foot.text) };
 }
 export function orderShipped(site, o, items) {
   const heading = `Order ${esc(o.id)} is on its way`, intro = o.ship_service === "Local delivery" ? "It is out for delivery from our Windsor shop. The driver will call if they need you." : `It left the shop by ${esc(o.ship_service || "Canada Post")}.${o.tracking ? ` Tracking number: <b>${esc(o.tracking)}</b>.` : " The tracking number follows as soon as the carrier scans it."}`;

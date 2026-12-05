@@ -193,6 +193,25 @@ export function localEta(now = new Date()) {
   const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(parts.weekday.slice(0, 3)), t = (+parts.hour % 24) + +parts.minute / 60, [open, close] = SHOP_HOURS[day];
   return t >= open && t < close ? "Arrives in about 25 minutes to 1 hour" : t < open ? "Arrives this morning" : "Arrives tomorrow morning";
 }
+// The one local-delivery promise while orders are confirmed by hand (roadmap 1.4), said the same on every page: an order is
+// confirmed the day it comes in (before the text cut-off; after it, the next morning) and goes out on the next delivery day
+// after that, the rule of src/shopapp.js nextRun. The last order for that run is the cut-off on the day before it. From the
+// owner's settings: delivery_days ("1,2,3,4,5,6", 0 = Sunday), delivery_window ("4 to 8 pm"), text_cutoff_hour (19).
+// Words only, never an exact time. Null when no delivery day is set.
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const ymdAdd = (ymd, n) => { const [y, m, d] = ymd.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+export const hourWords = h => h === 0 || h === 24 ? "midnight" : h === 12 ? "noon" : h < 12 ? `${h} am` : `${h - 12} pm`;
+export function nextDelivery({ days = "1,2,3,4,5,6", window = "4 to 8 pm", cut = 19 } = {}, now = new Date()) {
+  const set = new Set(String(days ?? "").split(",").filter(x => /^[0-6]$/.test(x.trim())).map(Number)); if (!set.size) return null;
+  const hour = Number.isInteger(+cut) && +cut >= 1 && +cut <= 23 ? +cut : 19, win = String(window || "4 to 8 pm").trim();
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(now).map(x => [x.type, x.value]));
+  const today = `${p.year}-${p.month}-${p.day}`, confirm = +p.hour % 24 < hour ? today : ymdAdd(today, 1);
+  let run = ymdAdd(confirm, 1); for (let i = 0; i < 7 && !set.has(new Date(run + "T12:00:00Z").getUTCDay()); i++) run = ymdAdd(run, 1);
+  const word = d => d === today ? "today" : d === ymdAdd(today, 1) ? "tomorrow" : WEEKDAYS[new Date(d + "T12:00:00Z").getUTCDay()];
+  const runDate = new Date(run + "T12:00:00Z").toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+  const orderBy = `${hourWords(hour)} ${word(ymdAdd(run, -1))}`, runWords = word(run);
+  return { run, runWords, runDate, window: win, orderBy, when: `${runWords} ${win}`, line: `Next delivery: ${runWords} ${win}. Order by ${orderBy}.` };
+}
 
 export const days = n => n + (n === 1 ? " day" : " days");
 export const money = n => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });

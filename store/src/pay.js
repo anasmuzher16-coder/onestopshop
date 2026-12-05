@@ -133,7 +133,9 @@ export async function receipt(env, id, how) {
   const db = env.DB, o = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(id).first(); if (!o) return;
   const items = (await db.prepare("SELECT sku, name, qty, unit_cents FROM order_items WHERE order_id = ? ORDER BY sku").bind(id).all()).results;
   const site = env.SITE_NAME || "One Stop Shop", q = (() => { try { return JSON.parse(o.ship_quote || "{}"); } catch { return {}; } })();
-  await writeEmail(env, id, o.email, orderPlaced(site, { ...o, eta: q.eta ?? null }, items, how));
+  // an order over $50 carries the agreement (src/email.js agreement): the legal name and HST number come from the owner app settings
+  const legal = Object.fromEntries(((await db.prepare("SELECT key, value FROM settings WHERE key IN ('legal_name', 'hst_number')").all().catch(() => null)) || { results: [] }).results.map(r => [r.key, r.value]));
+  await writeEmail(env, id, o.email, orderPlaced(site, { ...o, eta: q.eta ?? null, legal, origin: env.SITE_ORIGIN || "" }, items, how));
   // the shop hears about it too: held in the outbox (back office) until the mail service and OWNER_EMAIL are set
   await writeEmail(env, id, env.OWNER_EMAIL || "the shop", newOrder(site, o, items, how));
   // a pickup request takes no stock when it is placed, so its low-stock note waits until the shop marks it ready (src/admin.js)

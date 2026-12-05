@@ -19,7 +19,7 @@
   ],
   // Nightly backup at 3 am Windsor time (4 am in summer): one file a day in the BACKUPS bucket, the last 30 kept.
   "r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "onestopshop-backups" }],
-  "triggers": { "crons": ["0 8 * * *", "*/10 * * * *"] },   // the second: unpaid orders checked with Stripe (src/pay.js sweep)
+  "triggers": { "crons": ["0 8 * * *", "*/10 * * * *"] },   // the second: unpaid orders checked with Stripe (src/pay.js sweep), alerts sent and retried. A stand-in for live's (env live below)
   // Card payment turns on once STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET (secrets) are set: store/docs/PAYMENTS.md.
   // Order emails send once RESEND_API_KEY (a secret) and EMAIL_FROM are set. Until then they are written and held.
   // Launch: set LIVE to "1" and SITE_ORIGIN to the shop's own address (https://the-domain, no slash). Pages, sitemap and robots.txt
@@ -28,7 +28,9 @@
   // Production (2026-12-03): `npx wrangler deploy --env live` deploys the same code as onestopshop-live, bound to the SAME
   // database, so a price saved on the preview is on theonestopshop.ca on the next page view. It shows priced items only
   // (CATALOG_SCOPE, src/catalog.js scopeCatalog), is never deployed with the open edit --var (LIVE=1 ignores that switch anyway),
-  // and is indexable only on its own address (src/seo.js liveHere). Crons stay on the preview Worker so nothing runs twice.
+  // and is indexable only on its own address (src/seo.js liveHere). The crons run here on live (roadmap 1.3: the alert keys and the
+  // shop's address are live's); the preview's copy above stands in only while live has not run one for 30 minutes (src/worker.js
+  // scheduled, settings 'cron_live_at'), so nothing runs twice. Deploy only through `npm run ship` (tools/ship.mjs).
   "env": {
     "live": {
       "name": "onestopshop-live",
@@ -41,7 +43,7 @@
       "d1_databases": [
         { "binding": "DB", "database_name": "onestopshop", "database_id": "b7386cbb-2597-4060-838f-230e6b7c54e6", "migrations_dir": "migrations" }
       ],
-      "triggers": { "crons": [] },
+      "triggers": { "crons": ["0 8 * * *", "*/10 * * * *"] },
       "r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "onestopshop-backups" }],
       "vars": { "LIVE": "1", "SITE_NAME": "One Stop Shop", "CATALOG_SCOPE": "priced", "SITE_ORIGIN": "https://theonestopshop.ca", "SITE_URL": "https://theonestopshop.ca" }
     }

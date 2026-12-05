@@ -11,7 +11,8 @@
 //   run      on its day: handed over (cash collected at the door), or "Can't hand over" (kept for the next run)
 // No delivery order ever cancels itself (src/pay.js), and a cancel with money in always records what is owed back (src/admin.js).
 import * as rates from "../public/rates-core.js";
-import { queueAlert, UNDO_S, smsReady } from "./alerts.js";
+import { queueAlert, UNDO_S, smsReady, pushReady, optOut } from "./alerts.js";
+import { mailReady } from "./email.js";
 import { strictAddr } from "./email.js";
 import { IMG_VERSIONS } from "./catalog.js";
 
@@ -21,6 +22,10 @@ const parse = s => { try { const v = JSON.parse(s || "{}"); return v && typeof v
 const cleanOp = v => typeof v === "string" && /^[A-Za-z0-9-]{16,64}$/.test(v) ? v : null;
 const money = c => "$" + (c / 100).toFixed(2);
 const first = name => String(name || "").trim().split(/\s+/)[0] || "there";
+// An sms: link that opens the phone's Messages app to the customer with the words filled in. "?&body=" is the form both iPhone and
+// Android read. A 10-digit North American number gets +1. Null for anything that is not a phone number.
+export const smsHref = (phone, body) => { let d = String(phone || "").replace(/[^\d+]/g, ""); if (/^\d{10}$/.test(d)) d = "+1" + d; else if (/^1\d{10}$/.test(d)) d = "+" + d;
+  return /^\+\d{10,15}$/.test(d) ? `sms:${d}?&body=${encodeURIComponent(String(body || ""))}` : null; };
 export const who = a => a === "owner" ? "The owner" : String(a || "").replace(/ #\d+$/, "").replace(/^preview \(open\) \S+ \((.*)\)$/, "$1");
 
 // ---- is migration 0015 in? (the preview runs against the shared database, which may be behind this code) ----
@@ -77,7 +82,7 @@ export async function deliveryWays(env, fresh = false) {
   try {
     if (await appReady(env.DB)) { const s = await appSettings(env.DB); v.legal_name = s.legal_name; v.hst_number = s.hst_number;
       // "solo": he said only he sends orders (orders_backup "none"), so an order waits while he is away (the checkout says so)
-      if (s.delivery_requests === "1") v = { ...v, on: true, etransfer: !!s.etransfer_email, cash: true, min_cents: +s.min_order_cents || 0, window: s.delivery_window, etransfer_email: s.etransfer_email, cut: +s.text_cutoff_hour || 19,
+      if (s.delivery_requests === "1") v = { ...v, on: true, etransfer: !!s.etransfer_email, cash: true, min_cents: +s.min_order_cents || 0, window: s.delivery_window, days: s.delivery_days, etransfer_email: s.etransfer_email, cut: +s.text_cutoff_hour || 19,
         shisha: s.shisha_delivery === "1", solo: s.orders_backup === "none" }; }
   } catch {}
   onCache = { at: Date.now(), v };
@@ -123,10 +128,10 @@ export async function newRequestAlerts(env, o, origin) {
   const stmts = [
     queueAlert(db, { audience: "customer", recipient: o.phone || "", kind: "order_placed", order_id: o.id, body: `One Stop Shop: order ${o.id} is in. We check the shelf, then text you to confirm. Nothing is paid yet.` }),
     queueAlert(db, { audience: "owner", recipient: s.owner_phone, kind: "new_order", order_id: o.id, at_iso: quiet, body: `New order: ${first(o.name)}, ${area}, ${money(o.total_cents)}, ${pays}. ${link}` }),
-    queueAlert(db, { channel: "email", audience: "owner", recipient: s.shop_email || env.OWNER_EMAIL || "", kind: "new_order", order_id: o.id, body: `New delivery order ${o.id} from ${first(o.name)}, ${area}, ${money(o.total_cents)}, paying by ${pays}. Open it: ${link}` }),
     queueAlert(db, { audience: "shop", recipient: "shop device", kind: "look", order_id: o.id, body: `Look for order ${o.id}` }),
   ];
-  await db.batch(s.alerts_on === "1" ? stmts : [stmts[0], stmts[3]]);
+  // the shop inbox already gets the full new-order email (src/pay.js receipt); the owner's push falls back to email by itself (src/alerts.js)
+  await db.batch(s.alerts_on === "1" ? stmts : [stmts[0], stmts[2]]);
 }
 
 // ---- the routes ----
@@ -141,7 +146,20 @@ export async function appRoute(c) {
   const ONLY = "Only the owner sends orders and ticks money in. Ask them, or set it aside for them.";
   let m;
 
-  if (path === "/home" && method === "GET") return json(await home(db, session, settings, today, url.searchParams.get("focus")));
+  if (path === "/home" && method === "GET") return json(await home(db, session, settings, today, url.searchParams.get("focus"), env));
+
+  // "Text them": a customer text no service sends goes from the shop's own phone (roadmap 1.3). Tapping the button opens Messages
+  // with the words filled in and ticks the text as sent by that person; Undo within 10 minutes puts it back on the card.
+  if ((m = path.match(/^\/alerts\/(\d{1,12})\/(texted|untexted)$/)) && method === "POST") {
+    if (!canConfirm) return json({ error: "Only the owner, or someone who can send orders, texts customers." }, 403);
+    const id = +m[1];
+    if (m[2] === "texted") {
+      const r = await db.prepare(`UPDATE alerts SET status = 'sent', detail = ?2, sent_at = ${NOW} WHERE id = ?1 AND audience = 'customer' AND channel = 'sms' AND status = 'waiting' AND send_after <= ${NOW}`).bind(id, "texted by hand by " + who(actor)).run();
+      return r.meta.changes ? json({ ok: true }) : json({ error: "That text is already done.", already: true }, 409);
+    }
+    const r = await db.prepare(`UPDATE alerts SET status = 'waiting', detail = NULL, sent_at = NULL WHERE id = ?1 AND audience = 'customer' AND status = 'sent' AND detail LIKE 'texted by hand by %' AND sent_at >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-10 minutes')`).bind(id).run();
+    return r.meta.changes ? json({ ok: true }) : json({ error: "Too late to undo here." }, 409);
+  }
 
   // one order, for a link from a text that is no longer on the cards (already sent, or cancelled): who did it and when
   if ((m = path.match(/^\/orders\/([A-Z0-9]{3,12})$/)) && method === "GET") {
@@ -278,7 +296,7 @@ export async function appRoute(c) {
         db.prepare(`UPDATE orders SET status = 'collected', delivered_at = ${NOW}, delivered_by = ?2, id_checked_by = ?2, id_checked_at = ${NOW}, paid_cents = total_cents, pay_status = 'paid', paid_by = ?3, payment_ref = COALESCE(payment_ref, ?3), paid_at = COALESCE(paid_at, ${NOW}), handover_fail = NULL, updated_at = ${NOW} WHERE id = ?1 AND status = 'ready' AND paid_cents = ?4`).bind(id, actor, by, o.paid_cents),
         auditIf("order.delivered", id, { paid_cents: o.paid_cents, pay_status: o.pay_status, paid_by: o.paid_by, paid_at: o.paid_at, payment_ref: o.payment_ref }, { got_cents: got, id_checked: true, op }),
         db.prepare("INSERT INTO alerts (channel, audience, recipient, kind, order_id, body, send_after, op, actor) SELECT 'sms', 'customer', ?2, 'delivered', ?1, ?3, strftime('%Y-%m-%dT%H:%M:%SZ','now','+" + UNDO_S + " seconds'), ?4, ?5 WHERE EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status = 'collected' AND delivered_by = ?5)")
-          .bind(id, o.phone || "", `Thanks ${first(o.name)}. Order ${id} from One Stop Shop is handed over${got ? `, ${money(got)} cash received` : ""}. Questions? Call 519-255-2222.`, op, actor),
+          .bind(id, o.phone || "", optOut(`Thanks ${first(o.name)}. Order ${id} from One Stop Shop is handed over${got ? `, ${money(got)} cash received` : ""}. Questions? Call 519-255-2222.`), op, actor),
       ]);
       if (!res[0].meta.changes) return done();
       return json({ ok: true, got_cents: got });
@@ -354,7 +372,7 @@ export async function appRoute(c) {
     const staff = (await db.prepare("SELECT id, name, role, can_confirm FROM staff WHERE active = 1 ORDER BY lower(name)").all()).results;
     const phones = await db.prepare(`SELECT COUNT(*) AS n FROM sessions WHERE long = 1 AND expires_at > ${NOW}`).first("n");
     const outbox = (await db.prepare("SELECT id, channel, audience, kind, order_id, body, status, detail, at FROM alerts ORDER BY id DESC LIMIT 15").all()).results;
-    return json({ settings, staff, long_sessions: phones, outbox, sms_live: smsReady(env) });
+    return json({ settings, staff, long_sessions: phones, outbox, sms_live: smsReady(env), push_live: pushReady(env), mail_live: mailReady(env) });
   }
   if (path === "/settings" && method === "PUT") {
     if (!session.owner) return json({ error: "Only the owner can change settings." }, 403);
@@ -399,7 +417,7 @@ export function driverOn(settings, date, session) {
   const n = o[String(new Date(date + "T12:00:00Z").getUTCDay())]; if (!n) return null;
   return n === "me" ? (session && session.owner ? "You" : "The owner") : n;
 }
-async function home(db, session, settings, today, focus) {
+async function home(db, session, settings, today, focus, env = {}) {
   const canConfirm = !!(session.owner || session.can_confirm);
   const REQ = `o.status = 'pending' AND o.pay_status = 'pay_at_pickup' AND o.release_op IS NULL AND o.cancel_op IS NULL AND o.ship_service = '${LOCAL}' AND o.confirmed_at IS NULL`;
   const [reqs, money, refunds, run, later, quiet, pickups] = await db.batch([
@@ -429,6 +447,10 @@ async function home(db, session, settings, today, focus) {
     if (f) focusOrder = { id: f.id, first: first(f.name), status: f.status, confirmed_by: f.confirmed_by ? who(f.confirmed_by) : null, confirmed_at: f.confirmed_at, delivered_by: f.delivered_by ? who(f.delivered_by) : null, delivered_at: f.delivered_at, cancelled_by: f.cancelled_by ? who(f.cancelled_by) : null, deliver_on: f.deliver_on };
   }
   const q = quiet.results[0], next = later.results[0];
+  // customer texts due now that no text service sends: each is a "Text them" button (sms: link) for whoever holds the shop phone
+  const texts = canConfirm && !smsReady(env) ? (await db.prepare(`SELECT a.id, a.order_id, a.kind, a.body, a.recipient, o.name FROM alerts a LEFT JOIN orders o ON o.id = a.order_id
+    WHERE a.audience = 'customer' AND a.channel = 'sms' AND a.status = 'waiting' AND a.send_after <= ${NOW} AND a.at >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-3 days') AND a.recipient <> '' ORDER BY a.id LIMIT 20`).all()).results
+    .map(a => ({ id: a.id, order_id: a.order_id, kind: a.kind, first: first(a.name), phone: a.recipient, body: a.body, sms: smsHref(a.recipient, a.body) })).filter(t => t.sms) : [];
   return { me: { actor: session.actor, name: who(session.actor), owner: !!session.owner, can_confirm: canConfirm, long: !!session.long },
     today, window: settings.delivery_window, delivery_on: settings.delivery_requests === "1", etransfer_email: settings.etransfer_email,
     driver: driverOn(settings, today, session), float_cents: settings.cash_float_cents === "" ? null : +settings.cash_float_cents,
@@ -436,5 +458,5 @@ async function home(db, session, settings, today, focus) {
     orders, money: canConfirm ? money.results.map(o => ({ ...o, first: first(o.name), owed_cents: o.total_cents - o.paid_cents })) : [],
     refunds: canConfirm ? refunds.results.map(o => ({ ...o, first: first(o.name) })) : [], run: stops,
     quiet: { online_n: q.online_n, online_cents: q.online_cents, shop_sold: q.shop_sold, next_day: next ? next.deliver_on : null, next_n: next ? next.n : 0, next_words: next ? dayWords(next.deliver_on, today) : null },
-    pickups: pickups.results[0].n, focus: focusOrder };
+    pickups: pickups.results[0].n, focus: focusOrder, texts };
 }

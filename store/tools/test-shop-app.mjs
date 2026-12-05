@@ -63,6 +63,27 @@ const id = first.data.order.id;
 const stockOf = async sku => (await A("/products", { cookie: O })).data.products.find(p => p.sku === sku).stock;
 const s0 = await stockOf("OSS-8004");
 ok((await A("/app/settings", { cookie: O })).data.outbox.some(a => a.order_id === id && a.audience === "owner" && /New order: Ahmed/.test(a.body) && a.status !== "sent"), "the new-order text to the owner is in the outbox, not sent");
+// roadmap 1.3: without alert keys nothing is filed as a dry run; rows wait for a Worker that has the keys, or for the shop phone
+{ await new Promise(r => setTimeout(r, 800)); const set = await A("/app/settings", { cookie: O }), mine = set.data.outbox.filter(a => a.order_id === id);
+  ok(!set.data.outbox.some(a => a.status === "dry_run"), "no outbox row is ever a dry run", JSON.stringify(set.data.outbox.map(a => [a.kind, a.status])));
+  ok(mine.some(a => a.audience === "owner" && a.kind === "new_order" && a.status === "waiting"), "the owner alert waits for the push keys (no Pushover here)", JSON.stringify(mine.map(a => [a.audience, a.kind, a.status, a.detail])));
+  ok(mine.some(a => a.audience === "shop" && a.status === "sent" && /shop.s screen/.test(a.detail || "")), "the shop-screen row is closed as shown in the app", JSON.stringify(mine.map(a => [a.audience, a.status, a.detail])));
+  ok(!mine.some(a => a.channel === "email"), "no duplicate email row: the shop inbox has the order email already");
+  ok(set.data.push_live === false && set.data.sms_live === false, "settings say push and SMS are not set up here");
+  ok(/^Next delivery \w+day, \w+ \d{1,2}, 4 to 8 pm, once we text to confirm$/.test(first.data.order.eta || ""), "the order says the one delivery promise, never minutes", first.data.order.eta);
+  ok(/<meta name="oss-run" content="1,2,3,4,5,6\|4 to 8 pm">/.test((await req("/")).t), "the pages carry the delivery days and window for the promise");
+  // "Text them": the customer text waits for a person, with an sms: link that fills in the words (asserted, never opened)
+  const h = await A("/app/home", { cookie: O }), t = (h.data.texts || []).find(x => x.order_id === id && x.kind === "order_placed");
+  ok(t && t.sms === "sms:+15195550144?&body=" + encodeURIComponent(t.body), "the owner sees a Text them link to the customer with the words filled in", JSON.stringify(h.data.texts));
+  ok(t && t.body.endsWith("Reply STOP to opt out.") && /order \w+ is in/.test(t.body), "the customer text carries the CASL opt-out line", t && t.body);
+  ok(((await A("/app/home", { cookie: S })).data.texts || []).length === 0, "the shop device without send rights sees no texts to send");
+  ok((await A(`/app/alerts/${t.id}/texted`, { method: "POST", cookie: S, body: { op: op() } })).status === 403, "staff without send rights cannot tick a text");
+  const tx = await A(`/app/alerts/${t.id}/texted`, { method: "POST", cookie: O, body: { op: op() } }); ok(tx.status === 200, "the owner ticks it as texted", tx.t.slice(0, 120));
+  ok((await A(`/app/alerts/${t.id}/texted`, { method: "POST", cookie: O, body: { op: op() } })).status === 409, "a second tick says already done");
+  ok(!((await A("/app/home", { cookie: O })).data.texts || []).some(x => x.id === t.id), "a texted one leaves the list");
+  ok((await A("/app/settings", { cookie: O })).data.outbox.some(a => a.id === t.id && a.status === "sent" && /^texted by hand by /.test(a.detail || "")), "the outbox says who texted it by hand");
+  const ut = await A(`/app/alerts/${t.id}/untexted`, { method: "POST", cookie: O, body: { op: op() } }); ok(ut.status === 200 && ((await A("/app/home", { cookie: O })).data.texts || []).some(x => x.id === t.id), "Undo puts it back on the list", ut.t.slice(0, 120));
+  await A(`/app/alerts/${t.id}/texted`, { method: "POST", cookie: O, body: { op: op() } }); }
 
 // the shop looks; staff cannot send, cancel or mark paid
 { const h = await A("/app/home", { cookie: S }); const o = h.data.orders.find(x => x.id === id);
@@ -91,7 +112,12 @@ let sendOp = op();
   ok(un.status === 200, "Undo inside 10 s takes the send back", un.t.slice(0, 120));
   ok((await A("/app/home", { cookie: O })).data.orders.some(x => x.id === id && x.set_aside), "the order is back on the card, still set aside");
   sendOp = op(); const s2 = await A(`/app/orders/${id}/send`, { method: "POST", cookie: O, body: { op: sendOp } }); ok(s2.status === 200, "sent again");
-  ok(await stockOf("OSS-8004") === s0 - 1, "undo and resend still moved stock once"); }
+  ok(await stockOf("OSS-8004") === s0 - 1, "undo and resend still moved stock once");
+  // after the 10 s Undo, the confirm text is a Text them card for the shop phone (no SMS service takes a tobacco shop)
+  ok(!((await A("/app/home", { cookie: O })).data.texts || []).some(x => x.order_id === id && x.kind === "order_confirmed"), "inside the Undo window the confirm text is not on the list yet");
+  await new Promise(r => setTimeout(r, 11000));
+  const ct = ((await A("/app/home", { cookie: O })).data.texts || []).find(x => x.order_id === id && x.kind === "order_confirmed");
+  ok(ct && ct.sms.startsWith("sms:+15195550144?&body=") && decodeURIComponent(ct.sms.split("&body=")[1]) === ct.body && /pay@shop\.test/.test(ct.body) && ct.body.endsWith("Reply STOP to opt out."), "after Undo runs out the confirm text is ready to send from the shop phone, opt-out included", JSON.stringify(ct)); }
 const order = async oid => (await A(`/orders/${oid}`, { cookie: O })).data.order;
 const day = (await order(id)).deliver_on;
 // money: staff cannot tick it; a short e-transfer, then the rest
