@@ -142,7 +142,8 @@ async function page(request, env, url, ctx) {
   if (url.pathname === "/") { const hero = heroFirst(cat); if (hero) extra.push(heroPreload(hero)); }   // the picture the first screen is waiting for
   const open = openScope(env); if (open) extra.push(previewHead(open), PREVIEW_SCRIPT);   // the preview's open edit (src/preview.js): off, nothing of it is in the page
   // local delivery switched on with card off (roadmap 1.4): the footer says pickup and local delivery, as every page does
-  const ask = !!d && asksHow(request, env, url, cat), reach = !cardReady(env) && (await deliveryWays(env)).on ? "Pickup and local delivery in Windsor." : reachLine(cat);
+  const ways = await deliveryWays(env), facts = counterFacts(ways);
+  const ask = !!d && asksHow(request, env, url, cat), reach = !cardReady(env) && ways.on ? "Pickup and local delivery in Windsor." : reachLine(cat);
   const out = new HTMLRewriter()
     .on("[data-delivery-strip]", { element(e) { if (ask) { e.removeAttribute("hidden"); e.setAttribute("data-mode", ask); } } })
     .on("[data-delivery-strip] .dstrip__btn", { element(e) { if (ask === "choose") e.setAttribute("hidden", ""); } })
@@ -150,6 +151,11 @@ async function page(request, env, url, ctx) {
     .on("[data-delivery-strip] .dstrip__act", { element(e) { if (ask === "slim") e.setInnerContent(SLIM_ACT); } })
     .on("[data-delivery-strip] .dchoose", { element(e) { if (ask === "choose") e.removeAttribute("hidden"); } })
     .on(".foot__en", { element(e) { e.setInnerContent(reach, { html: true }); } })
+    // the counter's facts (roadmap 1.9): his own hours and number from /setup when he gave them, the printed ones while blank; no
+    // delivery area while every order is a pickup, so nothing promises delivery in that mode
+    .on("[data-foot-hours]", { element(e) { if (facts.hours) e.setInnerContent(facts.hoursHtml, { html: true }); } })
+    .on("[data-foot-phone]", { element(e) { if (facts.phone) { e.setInnerContent(facts.phone); if (facts.tel) e.setAttribute("href", facts.tel); else e.removeAttribute("href"); } } })
+    .on("[data-foot-delivery]", { element(e) { if (pickupOnly() && !ways.on) e.remove(); } })
     // signing in needs an emailed code: while the mail is off the header offers no "Sign in" (account.js shows "Account" to anyone signed in)
     .on("[data-account-link]", { element(e) { if (!mailReady(env)) e.setAttribute("hidden", ""); } })
     .on("title", { element(e) { e.setInnerContent(meta.title); } })
@@ -201,8 +207,20 @@ const heroPreload = p => { const u = s => `img/pc/${p.img}${s}.webp${p.iv ? "?v=
 // oss-run carries the delivery days and window, so every page says the one delivery promise (rates-core.js nextDelivery).
 // A third part names the owner's sign-up answers the checkout follows: "shisha" (shisha may go by local delivery) and "solo" (nobody
 // else sends orders, so one waits while he is away). The terms page's business name and HST number ride along (oss-legal).
+// The counter's hours and number as the owner wrote them at /setup (settings pickup_hours, shop_phone; roadmap 1.9). Blank means the
+// printed ones stand (index.html footer, public/app.js SHOP_PHONE and SHOP_OPEN). A number becomes a tel: link only when its digits
+// are a North American number or start with +; anything else is printed without a link rather than dialled wrong.
+// TODO(owner): the delivery towns. No town list is stated anywhere yet (only "within 25 km by road"), so none is printed.
+function counterFacts(w) {
+  const hours = String(w?.pickup_hours || "").trim(), phone = String(w?.shop_phone || "").trim(), d = phone.replace(/\D/g, "");
+  const tel = !phone ? "" : d.length === 10 ? "tel:+1" + d : d.length === 11 && d[0] === "1" ? "tel:+" + d : phone.startsWith("+") && d.length >= 10 ? "tel:+" + d : "";
+  // one day group per line, a time never apart from its am or pm (design review 2026-12-04), as the footer's built-in hours print
+  const nb = t => t.replace(/(\d+) (am|pm|noon)\b/gi, "$1&nbsp;$2").replace(/(\d+(?:&nbsp;(?:am|pm))?) to (\d+)/gi, "$1&nbsp;to&nbsp;$2");
+  const hoursHtml = hours.split(/[,;]\s*/).filter(Boolean).map(x => nb(esc(x.trim()))).join("<br>");
+  return { hours, hoursHtml, phone, tel };
+}
 const deliverMeta = async env => { const w = await deliveryWays(env), flags = [w.shisha ? "shisha" : "", w.solo ? "solo" : ""].filter(Boolean).join(",");
-  return `<meta name="oss-deliver" content="${w.on ? [w.etransfer ? "etransfer" : "", "cash"].filter(Boolean).join(",") + ";" + (w.cut || 19) + (flags ? ";" + flags : "") : "off"}"><meta name="oss-legal" content="${esc(w.legal_name || "")}|${esc(w.hst_number || "")}">${w.on ? `<meta name="oss-run" content="${esc(w.days || "")}|${esc(w.window || "")}">` : ""}`; };
+  return `<meta name="oss-deliver" content="${w.on ? [w.etransfer ? "etransfer" : "", "cash"].filter(Boolean).join(",") + ";" + (w.cut || 19) + (flags ? ";" + flags : "") : "off"}"><meta name="oss-legal" content="${esc(w.legal_name || "")}|${esc(w.hst_number || "")}">${w.on ? `<meta name="oss-run" content="${esc(w.days || "")}|${esc(w.window || "")}">` : ""}${(f => f.hours || f.phone ? `<meta name="oss-counter" content="${esc(f.hours)}|${esc(f.phone)}">` : "")(counterFacts(w))}`; };
 export default {
   // every night: a full copy of the shop's records into the backup bucket
   async scheduled(event, env, ctx) {

@@ -189,6 +189,25 @@ const pickupReady = (request = PICKUP_ONLY) => request ? "Usually ready the same
 const REQ_LAPSE = () => `A request we have not confirmed within ${REQ_SPAN} closes by itself.`;
 // the counter's address and hours, one line for the confirmation and the order's own page (the footer's hours)
 const SHOP_OPEN = "Open Mon to Sat 10&nbsp;to&nbsp;9, Sun 11&nbsp;to&nbsp;7", pickupWhere = () => `Pickup at ${SHOP_ADDRESS}. ${SHOP_OPEN}. ${directions()}`;
+// THE COUNTER IN REACH (roadmap 1.9): the facts a stranger checks before trusting a new shop, in the footer and beside the checkout's
+// send button. Only facts the site already states: the address, the hours and number (the owner's own words from /setup when he gave
+// them, meta oss-counter "hours|phone", src/worker.js counterFacts; the printed ones while blank), the 25 km delivery area (said
+// only when delivery is open) and the returns line of the terms. TODO(owner): delivery towns by name are not stated anywhere yet.
+const COUNTER = (c => { const [hours = "", phone = ""] = String(c || "").split("|").map(x => x.trim()), d = phone.replace(/\D/g, "");
+  const tel = !phone ? "tel:+15192552222" : d.length === 10 ? "tel:+1" + d : d.length === 11 && d[0] === "1" ? "tel:+" + d : phone.startsWith("+") && d.length >= 10 ? "tel:+" + d : "";
+  return { hours: hours || "Mon to Sat 10 to 9, Sun 11 to 7", phone: phone || "519-255-2222", tel }; })(document.querySelector('meta[name="oss-counter"]')?.content);
+const RETURNS_LINE = "All sales are final, except faulty, wrong, damaged or undelivered items.", AREA_LINE = "Within 25 km of our counter, by road.";
+// a time never splits from its am or pm, a range never splits at "to", and the hours print one day group per line, as a counter card does
+const nbTime = t => String(t).replace(/(\d+) (am|pm|noon)\b/gi, "$1\u00a0$2").replace(/(\d+(?:\u00a0(?:am|pm))?) to (\d+)/gi, "$1\u00a0to\u00a0$2");
+const hoursLines = h => String(h).split(/[,;]\s*/).filter(Boolean).map(x => esc(nbTime(x.trim()))).join("<br>");
+const counterFacts = () => `<section class="co__facts" aria-labelledby="co-facts-h"><h2 class="co__facts-h" id="co-facts-h">Who you are ordering from</h2>
+  <dl class="visit__facts">
+    <div><dt>Visit</dt><dd>${directions(esc(SHOP_ADDRESS).replace(/ (N9A) (3J4)$/, "&nbsp;$1&nbsp;$2"))}</dd></div>
+    <div><dt>Call</dt><dd>${COUNTER.tel ? `<a class="link" href="${COUNTER.tel}">${esc(COUNTER.phone)}</a>` : esc(COUNTER.phone)}</dd></div>
+    <div><dt>Hours</dt><dd>${hoursLines(COUNTER.hours)}</dd></div>
+    ${PICKUP_ONLY ? "" : `<div><dt>Delivery</dt><dd>${AREA_LINE}${(r => r ? ` <span data-run-line>${esc(nbTime(r.line))}</span>` : "")(runNow())}</dd></div>`}
+    <div><dt>Returns</dt><dd>${RETURNS_LINE} <a class="link" href="/shipping">Shipping and returns</a></dd></div>
+  </dl></section>`;
 const cartLines = () => state.cart.map(l => ({ product: bySku[l.sku], qty: l.qty }));
 const cartCount = () => state.cart.reduce((a, l) => a + l.qty, 0);
 const toCents = n => Math.round(n * 100);
@@ -267,7 +286,30 @@ const firstScreen = () => { const w = innerWidth, cols = w >= 1500 ? 5 : w >= 96
 let queue = null;     // only while render() draws a section: { q parts waiting: { html(), sku? } }
 let pending = null;   // after the draw, until every waiting part is in: { q, order, slots, at, step, run, first }
 let runs = 0;
+// ---------- BACK TO THE SHELF (roadmap 1.9; polish AUDIT.md item 18) ----------
+// Back from a piece used to build its shelf again from nothing: every card parsed anew, drawn in chunks, its photo decoded again and
+// the whole grid measured (about 250 ms at 4x CPU). Now the cards of the shelf you left are kept, detached, and Back puts the same
+// nodes back where the fresh page has them: no parse, no decode, no chunked draw. The rest of the page (band, chips, filters) is built
+// as before, so the effects that attach to it start as on any visit. A kept card is taken back only if what it shows is still true
+// (cardKey: sale state, price, stock); anything else, and any card that was not kept, is drawn the usual way. Only the last shelf
+// left for a piece is kept, and only Back or Forward to that same address takes it.
+let kept = null, reuse = null, keptBack = false;   // kept: { path, cards: Map sku -> { el, key } }; reuse: the map one render may take cards from
+const cardKey = p => `${p.state}|${p.price}|${p.stock}`;
+function keepShelf(path) {
+  const cards = new Map();
+  for (const c of $$("#main .grid--shop > .card")) { const p = bySku[c.querySelector("[data-piece]")?.dataset.piece]; if (p && !cards.has(p.sku)) cards.set(p.sku, { el: c, key: cardKey(p) }); }
+  kept = cards.size ? { path, cards } : null;
+  // held in the page, unrendered, rather than dropped with #main: a card taken out of the document forgets the size it last had
+  // (contain-intrinsic-size auto), and the cards above the one you land on would come back at a guessed height (back-land.mjs)
+  if (kept) { let h = document.querySelector("[data-kept]"); if (!h) { h = document.createElement("div"); h.dataset.kept = ""; h.hidden = true; h.inert = true; document.body.append(h); } h.replaceChildren(...[...cards.values()].map(k => k.el)); }
+}
+function putKept(main, from) {   // the fresh page's placeholders take the kept nodes; called straight after #main is filled
+  if (!from) return; for (const s of main.querySelectorAll("[data-keep]")) { const k = from.get(s.dataset.keep); if (k) s.replaceWith(k.el); else s.remove(); }
+  document.querySelector("[data-kept]")?.replaceChildren();   // whatever this page did not take back is let go
+}
 function card(p, i = 9) {
+  const k = reuse && reuse.get(p.sku);
+  if (k && k.key === cardKey(p) && !k.used) { k.used = true; return `<div data-keep="${p.sku}"></div>`; }   // once each: a piece listed twice gets a fresh second card
   if (queue) return `<div class="later" data-later="${queue.q.push({ html: () => cardHTML(p, i), sku: p.sku }) - 1}" aria-hidden="true"></div>`;
   return cardHTML(p, i);
 }
@@ -341,14 +383,48 @@ function cardHTML(p, i = 9) {
   </article>`;
 }
 
+// The card's line is chosen in words, never clipped by the browser (roadmap 1.9): a CSS line clamp ends wherever the box runs out,
+// often inside a word ("...prepoked. Each on"). The first sentence when it fits, after any opening that only says the name again
+// ("Zanobia's Double Apple is the classic..."). Otherwise whole words and an ellipsis, so a shortened line always shows it was
+// shortened (design review 2026-12-04: lines cut at a comma read as finished sentences that were not). The cut steps back over a
+// last comma clause start, an article with its adjective ("a tall"), a bare verb ("made", "paired") or a number without its unit.
+// About two lines on a 390 phone's card; the whole description stays on the product page.
+const CARD_LINE = 48, LOOSE = /\s+(?:a|an|the|and|or|but|with|of|for|to|in|on|at|by|from|its|your|our|is|are|has|have|that|which|this|than|as|made|sold|cut|paired|pairs|topped|pictured|offered|available|come|comes|gives|wraps|rises|sits|measure|measures|about|over|under|into|each|per|like|running|standing|sculpted|runs|up|x|\d[\d.,/]*)$/i;
+const ARTICLE_ADJ = /\s+(?:a|an|the)\s+[\w'-]+$/i;
+const cardWords = w => String(w).toLowerCase().replace(/'s\b/g, "").match(/[a-z0-9]+/g) || [];
+const QUIET = new Set(["the", "a", "an", "this", "these"]);
+function cardLine(text, name = "", max = CARD_LINE) {
+  const t = String(text || "").replace(/\s+/g, " ").trim(); if (!t) return "";
+  let s = (/^.+?[.!?](?=\s|$)/.exec(t) || [t])[0].replace(/[.!]$/, "");
+  const said = new Set(cardWords(name)), named = w => { const ws = cardWords(w).filter(x => !QUIET.has(x)); return ws.length > 0 && ws.every(x => said.has(x)); };
+  const lead = /^([^,;:]+?)(?:[,;:]\s+|\s+(?:is|are)\s+)(.+)$/.exec(s);   // "Starbuzz heavy duty foil, 50 round..." / "Zanobia Peach is a..."
+  if (lead && named(lead[1]) && lead[2].length >= 12) s = lead[2][0].toUpperCase() + lead[2].slice(1);
+  if (s.length <= max) return nbCard(s);
+  const word = s.slice(0, max + 1), whole = word.slice(0, Math.max(0, word.lastIndexOf(" "))) || s.split(" ")[0];   // one word longer than the line is kept whole
+  const comma = whole.lastIndexOf(",");
+  let cut = whole;
+  if (comma >= 24) {   // a whole first part ("Starlight tablets come 100 to the box") reads better than half of the next...
+    cut = whole.slice(0, comma);
+    // ...unless the comma only splits two adjectives ("rises from a tall, knurled column"): then back over the article and its words
+    if (ARTICLE_ADJ.test(cut)) for (let i = 0; i < 6; i++) { const before = cut; cut = cut.replace(ARTICLE_ADJ, "").replace(LOOSE, ""); if (cut === before) break; }
+    if (cut.length < 20) cut = whole.slice(0, comma);
+  } else {   // mid-phrase: step back over what cannot end a line, and never split a name ("from Coco" of "Coco Cafe")
+    const next = s.slice(whole.length).trim().split(" ")[0] || "";
+    if (/^[A-Z]/.test(next)) while (/\s[A-Z][\w'-]*$/.test(cut)) cut = cut.replace(/\s[A-Z][\w'-]*$/, "");
+    for (let i = 0; i < 6; i++) { const before = cut; cut = cut.replace(/[,;:\s]+$/, "").replace(ARTICLE_ADJ, "").replace(LOOSE, ""); if (cut === before) break; }
+    if (cut.length < 20) cut = whole.replace(/\s+(?:a|an|the|and|or|with|of|for|to|in|on|at|by|from)$/i, "");   // too little left: plain whole words
+  }
+  return nbCard(cut.replace(/[,;:\s]+$/, "")) + "\u2026";
+}
+const nbCard = l => l.replace(/\b(a|an|the|A|An|The) (?=\S)/g, "$1\u00a0");   // an article never ends a line on its own
 // What a card says under the name: the item's own line, or for a hookah family its colours and whether it has a base.
 function cardMeta(p) {
   const desc = p.details?.description;   // one line on the card, the whole of it on the product page
   // nothing to say (the Ace accessories have no catalogue description): the card is its name alone, never an empty line or a
   // line written for it (design review, 2026-11-27)
-  if (!p.family) { const line = desc || p.note || (p.facts && p.facts.size) || ""; return line ? `<p class="card__meta ${desc ? "card__meta--one" : ""}">${escN(line)}</p>` : ""; }
-  const fam = familyOf(p), bits = stemSet(p) ? "Stem set, no base" : "";   // the chips carry the colour count
-  return `${desc ? `<p class="card__meta card__meta--one">${escN(desc)}</p>` : ""}${fam.length > 1 ? swatchGroup(fam, p, { label: `Colours of ${p.name}`, card: p.sku }) : ""}${bits ? `<p class="card__meta card__meta--fam">${bits}</p>` : ""}`;
+  if (!p.family) { const line = cardLine(desc || p.note || (p.facts && p.facts.size) || "", p.name); return line ? `<p class="card__meta">${escN(line)}</p>` : ""; }
+  const fam = familyOf(p), bits = stemSet(p) ? "Stem set, no base" : "", line = cardLine(desc, p.name);   // the chips carry the colour count
+  return `${line ? `<p class="card__meta">${escN(line)}</p>` : ""}${fam.length > 1 ? swatchGroup(fam, p, { label: `Colours of ${p.name}`, card: p.sku }) : ""}${bits ? `<p class="card__meta card__meta--fam">${bits}</p>` : ""}`;
 }
 
 // ---------- views ----------
@@ -922,6 +998,7 @@ addEventListener("click", e => { const m = document.querySelector(".top__more[op
 addEventListener("keydown", e => { if (e.key === "Escape") { const m = document.querySelector(".top__more[open]"); if (m) { m.open = false; m.querySelector("summary").focus(); } } });
 function syncChrome() {
   $$("[data-cart-count]").forEach(e => e.textContent = cartCount());
+  { const run = $("[data-foot-run]"), r = runNow(), t = r ? nbTime(r.line) : ""; if (run && run.textContent !== t) run.textContent = t; }   // the footer's delivery row carries the one promise (roadmap 1.4), in Windsor time now
   const h = route() || "#/";
   const [ra, rb] = h.replace(/^#\/?/, "").split("/"), asked = bySku[new URLSearchParams(location.search).get("colour")], base = ra === "p" ? bySku[rb] : null;
   const prod = base && base.family && asked && asked.family === base.family ? asked : base;   // the dock buys the colour shown
@@ -1322,6 +1399,7 @@ function viewCheckout() {
       <p class="field__err" role="alert" data-co-err hidden></p>
       <button class="btn btn--wide" type="submit" ${(!pickup && !state.dest.complete) || (!pickup && !CARD_ON && !(LOCAL_ONLY && local)) || (!pickup && counterPayIn(lines).length) ? "disabled" : ""}>${payLabel(sc, shownTotals(lines, sc).total)}</button>
       ${CARD_ON ? `<p class="fine" data-pay-fine ${payWay(sc) === "card" ? "" : "hidden"}>Payment is taken by Stripe. We never see your card number.</p>` : ""}
+      ${counterFacts()}
       </div>
     </form>
   </section>`;
@@ -1675,8 +1753,8 @@ function render({ chunk = false } = {}) {
   // after the swap (wave-perf 2x, 2026-11-26: Home's build, style and layout took 55-70 ms inside the swap)
   // (wide: the tiles, a part, are drawn before the cards and still under the wave's cover, so nothing pops in on screen)
   if (chunk && real && !a && navInfo().cause === "wave") queue = { q: [], first: 1, wide: true };   // only under a wave: a crossfade to Home draws it whole
-  let html, q; try { html = !real ? viewMissing() : a === "shop" ? viewShop(b) : a === "p" ? viewProduct(b) : a === "cart" ? viewCart() : a === "shipping" ? viewShipping() : a === "set" ? viewSet() : a === "search" ? viewSearch() : a === "privacy" ? viewPrivacy() : a === "terms" ? viewTerms() : a === "checkout" ? viewCheckout() : a === "order" ? viewOrder(b) : a === "account" ? accountView(band) : !a ? viewHome() : viewMissing(); } finally { q = queue; queue = null; }
-  putMain(html); laterStart(q);
+  let html, q, kr; try { html = !real ? viewMissing() : a === "shop" ? viewShop(b) : a === "p" ? viewProduct(b) : a === "cart" ? viewCart() : a === "shipping" ? viewShipping() : a === "set" ? viewSet() : a === "search" ? viewSearch() : a === "privacy" ? viewPrivacy() : a === "terms" ? viewTerms() : a === "checkout" ? viewCheckout() : a === "order" ? viewOrder(b) : a === "account" ? accountView(band) : !a ? viewHome() : viewMissing(); } finally { q = queue; queue = null; kr = reuse; reuse = null; }
+  putMain(html); putKept($("#main"), kr); keptBack = !!kr && !(q && q.q.some(x => x.sku)); laterStart(q);   // every card came back as it was
   document.body.dataset.route = a || "home";
   syncChrome();
   centreChip();
@@ -1714,6 +1792,10 @@ addEventListener("pageshow", e => { if (e.persisted) cartFromStorage(); });
 setSpotAnchor(() => { for (const a of $$("#main [data-piece]")) { const r = a.getBoundingClientRect(); if (r.bottom > 80) return { sku: a.dataset.piece, top: Math.round(r.top) }; } return null; });
 function putScroll(spot) {
   const y = typeof spot === "number" ? spot : spot.y || 0, root = document.documentElement, land = () => { scrollTo(0, y); const a = spot.sku && document.querySelector(`#main [data-piece="${spot.sku}"]`); if (a) scrollBy(0, a.getBoundingClientRect().top - spot.top); };
+  // the shelf's own cards came back (BACK TO THE SHELF), photos and the sizes they last had included (they were held in the page,
+  // keepShelf), so the page is not laid out whole again: the restoring pass below, every card of the shelf measured at once, was most
+  // of Back's 250 ms. The scroll lands on the remembered card, and once more next frame (back-land.mjs: 0 to 1 px, as before).
+  if (keptBack) { keptBack = false; drawThrough(spot.sku); land(); requestAnimationFrame(land); return; }
   drawThrough(spot.sku); root.classList.add("restoring"); land();
   // cards off screen fall back to a guessed height once drawing stops (WebKit keeps no remembered size): the guess is set to a real card's
   // height first, so leaving the restoring state cannot move the page
@@ -1725,11 +1807,14 @@ function putScroll(spot) {
 }
 function go() {
   if (state.newsSeen && !/^#\/cart/.test(route())) { state.cartNews = []; state.newsSeen = false; state.dropped = null; }
-  const from = last.match(/^#\/p\/(.+)$/), spot = navInfo().cause === "pop" ? spotHere() : undefined; last = route();
+  const from = last.match(/^#\/p\/(.+)$/), spot = navInfo().cause === "pop" ? spotHere() : undefined;
+  if (/^#\/shop(\/|$)/.test(last) && /^#\/p\//.test(route())) keepShelf(last);   // leaving a shelf for a piece: its cards are kept for Back
+  if (navInfo().cause === "pop" && kept && kept.path === route()) { reuse = kept.cards; kept = null; }   // Back (or Forward) to that shelf takes them
+  last = route();
   render({ chunk: true }); if (spot === undefined) scrollTo(0, 0); else putScroll(spot);
   const stage = $("[data-stage]");
   if (stage) { stage.style.viewTransitionName = "piece"; const st = $(".sticker", stage); if (st) st.style.viewTransitionName = "tag"; }
-  else if (from) { if (pending && pending.q.some(x => x.sku === from[1])) drawThrough(from[1]); const back = $(`[data-piece="${from[1]}"]`), n = back && ($(".tile", back) || back); if (n) { n.style.viewTransitionName = "piece"; const st = $(".sticker", back); if (st) st.style.viewTransitionName = "tag"; const box = n.getBoundingClientRect(); if (spot === undefined || box.bottom < 60 || box.top > innerHeight - 60) n.scrollIntoView({ block: "center" }); } }
+  else if (from) { if (pending && pending.q.some(x => x.sku === from[1])) drawThrough(from[1]); const back = $(`#main [data-piece="${from[1]}"]`), n = back && ($(".tile", back) || back); if (n) { n.style.viewTransitionName = "piece"; const st = $(".sticker", back); if (st) st.style.viewTransitionName = "tag"; const box = n.getBoundingClientRect(); if (spot === undefined || box.bottom < 60 || box.top > innerHeight - 60) n.scrollIntoView({ block: "center" }); } }
   const sq = $("#q"); if (sq) sq.focus({ preventScroll: true }); else $("#main").focus({ preventScroll: true });
 }
 // 15 the dock's Back is the real Back; from a shared link there is nothing behind it, so it goes to the section
