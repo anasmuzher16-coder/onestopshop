@@ -18,8 +18,9 @@ function saveSpot() {
 // find.js), so the address shown is followed through those too: Back to a kept shelf must know which filters that shelf was showing
 let shown = location.pathname + location.search, left = shown;
 { const rs = history.replaceState.bind(history); history.replaceState = (s, t, u) => { rs(s, t, u); shown = location.pathname + location.search; }; }
-export const leftAddress = () => left;
-const pushEntry = path => { saveSpot(); entry = newKey(); depth++; left = location.pathname + location.search; history.pushState({ k: entry, d: depth }, "", path); shown = location.pathname + location.search; };
+let leftKey = null;   // the history entry the latest move left
+export const leftAddress = () => left, leftEntry = () => leftKey;
+const pushEntry = path => { saveSpot(); leftKey = entry; entry = newKey(); depth++; left = location.pathname + location.search; history.pushState({ k: entry, d: depth }, "", path); shown = location.pathname + location.search; };
 export const spotHere = () => spots[entry];
 export const canGoBack = () => depth > 0;   // a step inside this shop to go back to
 export const setQuery = q => history.replaceState(history.state, "", location.pathname + (q ? "?q=" + encodeURIComponent(q) : ""));
@@ -69,7 +70,7 @@ export function commitNav(path, cause = "wave") {
   if (path === location.pathname + location.search) return;
   pushEntry(path); mark(cause, cause === "wave"); fire();
 }
-addEventListener("popstate", () => { left = shown; shown = location.pathname + location.search; saveSpot(); entry = history.state?.k || newKey(); depth = history.state?.d ?? 0; gate?.pop(); mark("pop", gate?.live()); fire(); });
+addEventListener("popstate", () => { left = shown; shown = location.pathname + location.search; saveSpot(); leftKey = entry; entry = history.state?.k || newKey(); depth = history.state?.d ?? 0; gate?.pop(); mark("pop", gate?.live()); fire(); });
 // Old shared links used "#/p/OSS-1001". Fragments never reach the server, so they are upgraded here.
 if (location.hash.startsWith("#/")) history.replaceState(history.state, "", location.hash.slice(1));
 document.addEventListener("click", e => {

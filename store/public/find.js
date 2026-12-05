@@ -104,7 +104,9 @@ function shut() {
   setTimeout(() => { sheet.classList.remove("is-leaving"); if (sheet.open) sheet.close(); }, 160);
 }
 let sheet = null, draft = null;
-const open = new Set();   // long groups ("All 39 brands") the shopper has opened stay open while they pick
+const open = new Set();
+// the groups opened on a shelf, read when it is kept for Back and put back with it (app.js KEEP THE SHELF ALIVE): the kept rail shows them open
+export function openGroups(set) { if (!set) return new Set(open); open.clear(); for (const k of set) open.add(k); }   // long groups ("All 39 brands") the shopper has opened stay open while they pick
 function sheetEl() {
   if (sheet) return sheet;
   sheet = document.createElement("dialog"); sheet.className = "fsheet"; sheet.setAttribute("aria-labelledby", "fsheet-h");

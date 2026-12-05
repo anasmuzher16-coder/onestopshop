@@ -157,7 +157,8 @@ body:not([data-route]) .foot{visibility:hidden}
 /* ---------- shelves + grid ---------- */
 .shelf{padding:var(--s-12) var(--gutter) 0}
 .pdp + .shelf{padding-bottom:var(--s-16)}
-.shelf:last-child,#main>.shelf:has(+[data-shelf-held]){padding-bottom:var(--s-16)}   /* the second: a piece's page in front of a kept shelf (app.js) */   /* the last row of cards never runs into the footer (design review, 2026-11-27: 10 px on a product page) */
+.shelf:last-child{padding-bottom:var(--s-16)}   /* the last row of cards never runs into the footer (design review, 2026-11-27: 10 px on a product page) */
+#main>.shelf:has(+[data-shelf-held]){padding-bottom:var(--s-16)}   /* a piece's page in front of a kept shelf (app.js); its own rule: an old browser without :has drops only this */
 /* "Goes with this" with fewer pieces than a row holds: on a desktop the heading takes the row's first column and the cards sit
    beside it on the same column grid, so one or two cards never float alone in a row of four */
 @media (min-width:960px){

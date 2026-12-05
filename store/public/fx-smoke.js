@@ -232,7 +232,7 @@ new MutationObserver(afterSwap(place)).observe(document.getElementById("main"), 
 // Function declarations (and calming/chain declared with ready), as place() above can call them before this line has run.
 function acting() {
   if (document.querySelector(".fx .fx-spritz")) return true;
-  return !!document.getAnimations && document.getAnimations().some(a => a.playState === "running" && a.effect?.target?.closest?.(".fx,.fx-obj") && isFinite(a.effect.getComputedTiming().endTime));
+  return !!document.getAnimations && document.getAnimations().some(a => a.playState === "running" && a.effect?.target?.closest?.(".fx") && isFinite(a.effect.getComputedTiming().endTime));
 }
 function calm(fn, from = performance.now(), id = ++chain, quiet = 0) {
   if (ready || id !== chain) return; calming = true;

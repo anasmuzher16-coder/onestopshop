@@ -1148,6 +1148,7 @@ new MutationObserver(afterSwap(place)).observe(document.getElementById("main"), 
 addEventListener("routechange", () => { if (location.pathname !== lastPath) { lastPath = location.pathname; arrivals++; playedKey = ""; live = null; } }); // arriving again plays it again
 // the object is measured against the title, so it is measured again when the title can change size
 const refit = () => { const o = document.querySelector(".shophead > .fx > .fx-obj"); if (o) fit(o.parentNode, o); };
+addEventListener("oss:refit", refit);   // Back to a kept shelf after the width or the fonts changed (app.js putShelf): fitted before its first frame
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(refit, 120); });
 if (document.fonts && document.fonts.ready) { document.fonts.ready.then(refit); if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", refit); }
 // a tap on the band plays its act again: the short version, the header's own act only (prices already on screen stay put)
