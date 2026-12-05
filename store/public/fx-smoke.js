@@ -224,7 +224,7 @@ new MutationObserver(afterSwap(place)).observe(document.getElementById("main"), 
 // calm(): the compile never runs inside a wave, and (acts) never inside a section's opening act either: Safari's engine runs those
 // SVG animations on the main thread, so the 1.2-1.6 s compile froze the Heat act mid-motion (breaker, 2026-11-28; measured in WebKit
 // 390 on /shop/heat: a 1.8-2.7 s frame gap after the air showed, while the act's animations were still running, 4 of 4 loads).
-// It waits while the act moves: running finite animations under .fx/.fx-obj (a 7-14 s idle beat has not been made yet; infinite ones
+// It waits while the act moves: running finite animations under .fx (a 7-14 s idle beat has not been made yet; infinite ones
 // are skipped) or a particle canvas (.fx-spritz, removed when spent), and only takes two quiet polls in a row as calm, so a short gap
 // before a timer-started beat is not mistaken for the end. At most 4 s, counted from when the tab is seen and no wave is playing.
 // It polls (200 ms) rather than awaiting the animations, so a wave that starts mid-wait restarts the count (breaker: a parked wait

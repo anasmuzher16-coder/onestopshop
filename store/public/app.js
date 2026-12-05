@@ -366,7 +366,7 @@ function keepShelf(path) {
   for (const c of main.querySelectorAll(".grid--shop > .card")) { const p = bySku[c.querySelector("[data-piece]")?.dataset.piece]; if (p && !cards.has(p.sku)) cards.set(p.sku, { el: c, key: cardKey(p) }); }
   const whole = !!main.querySelector(":scope > .shophead");   // a shelf page: the whole of it stays
   // cards still waiting to be drawn (a long shelf left within a few seconds) go on being drawn into the hidden shelf in idle moments
-  kept = cards.size || whole ? { path, openGroups, entry: leftEntry(), fonts: fontLoads, search: was.pathname.replace(/\/+$/, "") === path.slice(1) ? was.search : null, sig: shelfSig(cat), width: innerWidth, nodes: whole ? [...main.children] : null, cards, queue: whole ? pending : null } : null;
+  kept = cards.size || whole ? { path, openGroups, entry: leftEntry(), fonts: fontLoads, search: was.pathname.replace(/\/+$/, "") === path.slice(1) ? was.search : null, sig: shelfSig(cat), width: innerWidth, height: innerHeight, nodes: whole ? [...main.children] : null, cards, queue: whole ? pending : null } : null;
   if (!kept) return;
   // the cards on screen now, read while the shelf is still laid out (no extra layout): Back draws these in its first frame
   if (whole && SAFARI_ENGINE) { const g = main.querySelector(".grid--shop"), all = g ? [...g.children] : [], top = 0, bottom = innerHeight; kept.now = [];
@@ -396,10 +396,10 @@ function putShelf(k) {
   const L = k.queue; if (L && L.at < L.order.length) { L.run = ++runs; pending = L; main.setAttribute("aria-busy", "true"); drain(L.run); }   // the shelf's own cards still waiting: drawn on as before (putScroll draws through the remembered card first)
   document.body.dataset.route = a;
   syncChrome(); priceLocal(); find.afterRender(); afterRender(a, b);   // the chip row is as it was left: no centring
-  // the window changed width, or a font arrived, while the piece was open: the band object is fitted again before the first frame
+  // the window changed size (a wide band's title follows the height too: styles.css max-height:1000px), or a font arrived, while the piece was open: the band object is fitted again before the first frame
   // (fx-sections oss:refit, in this task, so it never shows at its old size and then jumps), the chip row centred, and the rest that
   // follows the window's size told as on any resize
-  if (k.width !== innerWidth || k.fonts !== fontLoads) dispatchEvent(new Event("oss:refit"));
+  if (k.width !== innerWidth || k.height !== innerHeight || k.fonts !== fontLoads) dispatchEvent(new Event("oss:refit"));
   if (k.width !== innerWidth) { centreChip(); dispatchEvent(new Event("resize")); }
 }
 function card(p, i = 9) {
