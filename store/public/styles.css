@@ -157,7 +157,7 @@ body:not([data-route]) .foot{visibility:hidden}
 /* ---------- shelves + grid ---------- */
 .shelf{padding:var(--s-12) var(--gutter) 0}
 .pdp + .shelf{padding-bottom:var(--s-16)}
-.shelf:last-child{padding-bottom:var(--s-16)}   /* the last row of cards never runs into the footer (design review, 2026-11-27: 10 px on a product page) */
+.shelf:last-child,#main>.shelf:has(+[data-shelf-held]){padding-bottom:var(--s-16)}   /* the second: a piece's page in front of a kept shelf (app.js) */   /* the last row of cards never runs into the footer (design review, 2026-11-27: 10 px on a product page) */
 /* "Goes with this" with fewer pieces than a row holds: on a desktop the heading takes the row's first column and the cards sit
    beside it on the same column grid, so one or two cards never float alone in a row of four */
 @media (min-width:960px){
@@ -177,7 +177,7 @@ body:not([data-route]) .foot{visibility:hidden}
 /* a shelf kept for Back while one of its pieces is open (app.js KEEP THE SHELF ALIVE): hidden in place, so the browser keeps its style and
    layout and Back shows it again without rebuilding it. No height and no paint of its own; its content is out of the tab order, find in
    page and the accessibility tree (content-visibility:hidden). Only block-axis spacing is zeroed, so the cards' widths never change. */
-#main>[data-held]{content-visibility:hidden;contain-intrinsic-size:0 0;height:0!important;min-height:0!important;margin-block:0!important;padding-block:0!important;border-block-width:0!important;opacity:0;pointer-events:none}
+#main>[data-shelf-held]{content-visibility:hidden;contain-intrinsic-size:0 0;overflow:hidden!important;height:0!important;min-height:0!important;margin-block:0!important;padding-block:0!important;border-block-width:0!important;opacity:0;pointer-events:none}
 .later::before{content:"";display:block;aspect-ratio:4/5}.later::after{content:"";display:block;height:104px}   /* a card still being drawn (app.js, the first screen first): a tile and a card's text lines, so the page barely moves as it fills */
 .card__a{display:block;text-decoration:none}
 .card__name{font:500 var(--t-14)/1.3 var(--font-ui);color:var(--color-strong);margin:var(--s-2) 0 2px}

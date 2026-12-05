@@ -38,8 +38,8 @@ const isMisc = () => !!main.querySelector('.shophead[data-cat="misc"]');   // on
 let stuck = "";
 function scan() {
   if (!io) return;
-  const tiles = [...main.querySelectorAll(":scope > :not([data-held]) .card .tile")].filter(t => t.querySelector(".sticker")), live = new Set(tiles);
-  for (const t of [...observed]) if (!live.has(t) && !t.closest("[data-held]")) { unobs(t); first.delete(t); }   // gone with its page (a held shelf's tiles keep their watch)
+  const tiles = [...main.querySelectorAll(":scope > :not([data-shelf-held]) .card .tile")].filter(t => t.querySelector(".sticker")), live = new Set(tiles);
+  for (const t of [...observed]) if (!live.has(t) && !t.closest("[data-shelf-held]")) { unobs(t); first.delete(t); }   // gone with its page (a held shelf's tiles keep their watch)
   const again = stuck === location.pathname; stuck = location.pathname;
   if (RM.matches) { tiles.forEach(show); return; }
   // the same page re-drawn (add to cart, a quantity change): labels stay where they are, and any still waiting keep waiting

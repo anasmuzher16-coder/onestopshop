@@ -176,8 +176,9 @@ function target() {
 // of the same page (add to cart, a quantity change) changes nothing a shopper can see: no fade, no restart.
 let key = "", later = false;
 // Back to a shelf kept whole (app.js KEEP THE SHELF ALIVE, which stamps the band's ossBack): the band is at rest, so its smoke is too. The
-// bank is placed in the frame after the shelf is shown (it fades in from nothing over two frames either way, so it never pops) and
-// stands already settled, never rolling in a second time; the shelf's own first frame carries none of its setup.
+// one smoke canvas served the piece's page meanwhile, so the bank is placed again in the frame after the shelf is shown and fades up
+// on its own layer (600 ms opacity, without the 300 ms wait an arrival has: it never pops), already settled, never rolling in a second
+// time. The shelf's own first frame carries none of its setup.
 const keptBack = () => { const b = document.querySelector('.shophead[data-cat="hookahs"]'); return !!b && b.ossBack > 0 && performance.now() - b.ossBack < 600; };
 function place() {
   if (!later && keptBack()) { later = true; requestAnimationFrame(() => setTimeout(() => { place(); later = false; }, 0)); return; }
@@ -191,7 +192,9 @@ function place() {
   if (tg.before) tg.el.insertBefore(layer, tg.before); else tg.el.prepend(layer);
   if (gl) apply();
   if (fresh) { placedAt = performance.now(); unseen = document.hidden; } // a new page: the bank rolls in, the column climbs
-  if (fresh && tg.kind === "bank" && tg.el.ossBack > 0 && performance.now() - tg.el.ossBack < 1000) { placedAt = performance.now() - conf.wait - 9000; unseen = false; }   // Back to a kept shelf: already settled
+  const back = fresh && tg.kind === "bank" && tg.el.ossBack > 0 && performance.now() - tg.el.ossBack < 1000;
+  if (back) { placedAt = performance.now() - conf.wait - 9000; unseen = false; }   // Back to a kept shelf: already settled
+  layer.style.transitionDelay = back ? "0ms" : "";
   seen = false; io.disconnect(); io.observe(layer); if (ro) { ro.disconnect(); ro.observe(tg.el); }
   if (fresh) requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add("on"))); else layer.classList.add("on"); // two frames, so the fade always has a starting value
   kick();

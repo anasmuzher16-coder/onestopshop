@@ -30,7 +30,8 @@ function firstOpen(k) {
 }
 function shown(k, burst) { kind = k; if (!burst || !CATS.has(k)) return; played.add(k); try { sessionStorage.setItem(KEY + k, "1"); } catch {} }
 const send = m => { if (worker) worker.postMessage(m); else if (local) { if (m.type === "size") local.size(m.w, m.h, m.d); else if (m.type === "want") local.want(m.kind, m.burst, m.origin); else if (m.type === "origin") local.origin(m.origin); } };
-const objAt = () => { const o = document.querySelector(".fx-obj")?.getBoundingClientRect(); return o && o.width ? [o.left + o.width / 2, o.top + o.height * .4] : null; };
+const objAt = () => { const o = document.querySelector(".fx > .fx-obj")?.getBoundingClientRect();   // ".fx >": a held shelf's band layer has its class set aside (app.js)
+  return o && o.width ? [o.left + o.width / 2, o.top + o.height * .4] : null; };
 // the worker cannot see the page's transition: it is told when one starts, when its body covers the screen, and when it ends
 function watch() { wraf = 0; if (!worker) return; wraf = requestAnimationFrame(watch); const a = window.__wave?.active, k = a ? (a.phase === "cover" && a.p > .92 ? "full" : "on") : ""; if (k !== wkey) { wkey = k; worker.postMessage({ type: "wave", wave: a ? { phase: a.phase, p: k === "full" ? 1 : 0 } : null }); } }
 // measured from the canvas itself (CSS 100lvh), so it is never stretched; the drawing side ignores an address-bar-sized change
