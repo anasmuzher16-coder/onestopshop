@@ -24,8 +24,10 @@ const WIN = process.platform === "win32", STORE = fileURLToPath(new URL("..", im
 const WRANGLER = process.env.WRANGLER_JS || join(execFileSync(WIN ? "npm.cmd" : "npm", ["root", "-g"], { encoding: "utf8", shell: WIN }).trim(), "wrangler", "bin", "wrangler.js");
 const sql = cmd => { const out = execFileSync(process.execPath, [WRANGLER, "d1", "execute", "onestopshop", "--local", "--persist-to", PERSIST, "--json", "--command", cmd], { cwd: STORE, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }); return JSON.parse(out.slice(out.indexOf("["))).flatMap(r => r.results || []); };
 const NOTE = "Shisha is pickup only. We'll hold it at the counter; pay when you pick it up.";
-const J = (path, body, cookie, headers = {}, method) => fetch(B + path, { method: method || (body ? "POST" : "GET"), headers: { ...(body ? { "Content-Type": "application/json", "X-OSS-Admin": "1" } : {}), ...(cookie ? { Cookie: cookie } : {}), ...headers }, body: body ? JSON.stringify(body) : undefined })
-  .then(async r => { const text = await r.text(); let data = {}; try { data = JSON.parse(text); } catch {} return { status: r.status, data, text }; });
+// each request on a fresh connection: the wrangler d1 calls between requests take seconds, and a kept-alive socket the store has
+// closed meanwhile comes back as ECONNRESET (seen once on 2026-12-05); a network error is tried once more, never a refusal
+const J = (path, body, cookie, headers = {}, method) => { const go = () => fetch(B + path, { method: method || (body ? "POST" : "GET"), headers: { Connection: "close", ...(body ? { "Content-Type": "application/json", "X-OSS-Admin": "1" } : {}), ...(cookie ? { Cookie: cookie } : {}), ...headers }, body: body ? JSON.stringify(body) : undefined });
+  return go().catch(() => go()).then(async r => { const text = await r.text(); let data = {}; try { data = JSON.parse(text); } catch {} return { status: r.status, data, text }; }); };
 
 // a shisha on sale in this throwaway database only (the seeded shop may have none), priced so the cart is $200 or more with it and
 // under $200 without it: the delivery fee then proves which lines it was worked out on
@@ -167,7 +169,7 @@ for (const [engine, tag, device] of [["chromium", "chromium-390", { viewport: { 
       t("picked up and paid at the counter is recorded once", paid.status === 200 && paid.data.cents === COUNTER && (await J(`/api/admin/app/orders/${o1.id}/counter`, { outcome: "paid", op: "cp2-" + Date.now() }, owner)).status === 409, paid.text);
       t("a lost answer tapped again with the same op is a replay, not an error", (await J(`/api/admin/app/orders/${o1.id}/counter`, { outcome: "paid", op: op1 }, owner)).data.replayed === true);
       t("picked up and paid leaves the stock count alone", sql(`SELECT stock FROM products WHERE sku = '${SH.sku}'`)[0].stock === before);
-      t("once the counter part is ticked, the send cannot be undone", (await J(`/api/admin/app/orders/${o1.id}/unsend`, { op: "u-" + Date.now() }, owner)).status === 409);
+      t("once the counter part is ticked, the send cannot be undone", (await J(`/api/admin/app/orders/${o1.id}/unsend`, { op: "unsend-" + Date.now() }, owner)).status === 409);
       const cx = await J(`/api/admin/orders/${o1.id}/cancel`, { reason: "other", note: "Test cancel after counter", op: "cx-" + Date.now() }, owner);
       t("cancelling the delivered rest after the counter sale never puts the shisha back", cx.status === 200 && sql(`SELECT stock FROM products WHERE sku = '${SH.sku}'`)[0].stock === before, `${cx.status} ${cx.text.slice(0, 160)}`);
       const other = placed.find(x => x !== o1.id), s0 = sql(`SELECT stock FROM products WHERE sku = '${SH.sku}'`)[0].stock;
