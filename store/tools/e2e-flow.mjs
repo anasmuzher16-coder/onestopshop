@@ -111,7 +111,7 @@ try {
   // a pickup request whose note carries HTML (breaker, 2026-11-27: WSW333R): Today, the list and the order sheet show it as text
   const XSS = '<img src=x onerror="window.__xss=1"><b data-xss>bold</b>';
   const xr = await (await fetch(B + "/api/orders", { method: "POST", headers: { "Content-Type": "application/json", "CF-Connecting-IP": "10.77.0.1" }, body: JSON.stringify({ name: "Nina Notes", email: "nina-notes@example.com", phone: "519-555-0177", method: "pickup", pay: "at_pickup", note: XSS, lines: [{ sku: "OSS-8004", qty: 1 }] }) })).json(), xid = xr.order?.id;
-  await p.goto(B + "/admin", { waitUntil: "networkidle" }); await p.fill("#passcode", KEY); await p.locator('button[type="submit"]').tap(); await p.waitForSelector(".hero__fig");
+  await p.goto(B + "/admin", { waitUntil: "networkidle" }); await p.fill("#passcode", KEY); await p.locator('button[type="submit"]').tap(); await p.waitForSelector("[data-app]"); await p.click(".more summary"); await p.click("[data-to=\"home\"]"); await p.waitForSelector(".hero__fig");
   t("Today lists the new request", !!xid && await p.locator(`[data-confirmlist] [data-order="${xid}"]`).count() === 1, JSON.stringify(xr).slice(0, 200));
   await p.locator('[data-tab="orders"]').tap(); await p.waitForSelector(".order");
   t("both new orders are waiting in the back office", await p.locator(`[data-order="${id1}"]`).count() === 1 && await p.locator(`[data-order="${id2}"]`).count() === 1);
@@ -153,7 +153,7 @@ try {
   const mod = await p.evaluate(async () => (await import("/api/catalog-module?" + Date.now())).PRODUCTS.find(x => x.sku === "OSS-8003").price);
   t("a price changed in the back office shows in the store", mod === 27.5 && /27/.test(await p.locator(".pdp__tile .sticker__v").innerText()), String(mod));
   // new product from the phone
-  await p.goto(B + "/admin", { waitUntil: "networkidle" }); await p.waitForSelector(".hero__fig"); await p.locator('[data-tab="stock"]').tap(); await p.locator("[data-new]").tap(); await p.waitForSelector("dialog[open] form");
+  await p.goto(B + "/admin", { waitUntil: "networkidle" }); await p.waitForSelector("[data-app]"); await p.click(".more summary"); await p.click("[data-to=\"home\"]"); await p.waitForSelector(".hero__fig"); await p.locator('[data-tab="stock"]').tap(); await p.locator("[data-new]").tap(); await p.waitForSelector("dialog[open] form");
   await p.fill('dialog[open] input[name="name"]', "Brass mouth tip"); await p.selectOption('dialog[open] select[name="category_id"]', "misc"); await p.fill('dialog[open] input[name="price"]', "12"); await p.fill('dialog[open] input[name="weight_g"]', "60"); await p.selectOption('dialog[open] select[name="box_id"]', "XS"); await p.fill('dialog[open] input[name="stock"]', "6");
   await p.locator('dialog[open] button[type="submit"]').tap(); await p.waitForFunction(() => !document.querySelector("dialog[open]"), null, { timeout: 8000 });
   await p.goto(B + "/shop/misc", { waitUntil: "networkidle" });

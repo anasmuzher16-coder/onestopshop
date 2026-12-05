@@ -27,7 +27,7 @@ const W = {
   hoses: { m: "rope", d: [1, 0], e: 2, p: tone(C.emerald, 155), c: 340, ms: 500 },
   parts: { m: "thread", d: [1, 0], e: 320, c: 340, p: [C.gilt, ok(.355, .055, 272), C.coal, ok(.93, .09, 90)] },   // the band's kit, as a steel thread screwing across (owner: "in the style of those objects", never loose metal)
   cologne: { m: "mist", d: [-S2, -S2], e: 380, p: [C.amethyst, ok(.62, .1, 312), deep(312), ok(.86, .06, 312)] },
-  hosting: { m: "tea", d: [0, 1], e: 90, c: 360, p: [C.teal, ok(.56, .15, 38), ok(.3, .08, 36), ok(.84, .12, 70)] },   // Home and hosting (/shop/home): tea poured, on the shelf's teal
+  hosting: { m: "tea", d: [0, 1], e: 90, c: 360, p: [C.teal, ok(.52, .13, 47), ok(.27, .07, 40), ok(.86, .11, 74)] },   // Home and hosting (/shop/home): tea poured, on the shelf's teal
   home: { m: "motes", d: [.38, .925], e: 110, c: 220, ms: 360, p: [C.coal, C.gilt, C.coal2, C.ember] },
   all: { m: "fly", sprite: "all", d: [0, 1], e: 300, p: tone(C.bonelt, 80) },
   gifts: { m: "fly", sprite: "gifts", d: [S2, S2], e: 300, p: tone(C.cobalt, 265) },
@@ -86,17 +86,19 @@ const MAT = {
   rope: `${SIG} { float P = clamp(uV.x / 6.2, 56., 96.), W = P * .5, TAU = 6.28318, r = length(p), th = mod(atan(p.y, p.x) + uTime * 1.2, TAU), ring = floor(r / P - th / TAU + .5), phi = max(th + TAU * ring, 0.), vr = r - P * phi / TAU, arc = P / (2. * TAU) * phi * phi, Rm = length(uV) * .5 + P, pm = TAU * (Rm / P + 1.2), Am = P / (2. * TAU) * pm * pm, span = Am + W + 40., Ah = -W - 20. + span * (1. - clamp(uH, 0., 1.)), At = -W - 20. + span * clamp(uT, 0., 1.), cap = W - sqrt(max(W * W - vr * vr, 0.)), a = arc - Ah, v = clamp(vr / W, -1., 1.), ed = (1. - abs(v)) * W;
     vec3 b = uA; b = mix(b, mix(b, uC, .4), ss(.26, .31, v)); b = mix(b, mix(b, uC, .24), ss(.68, .73, fract((arc + v * W * .9) / 15.))); b = mix(b, mix(b, uE, .68), 1. - ss(.12, .18, abs(v + .44)));
     if (a < 58.) { b = mix(vec3(${C.gilt}), vec3(.98, .94, .78), 1. - ss(.13, .2, abs(v + .42))); b = mix(b, mix(vec3(${C.gilt}), uC, .45), ss(.3, .36, v)); } b = mix(uC, b, E(abs(a - 58.) - 1.4)); c = mix(uC, b, ss(1.6, 2.8, ed)); float hh = a - cap, tb = arc - At - cap; c = mix(uC, c, E(hh - 2.6)); c = mix(uC, c, E(tb - 2.6)); h = hh; t = tb; }`,
-  // home and hosting: tea is poured. The stream curls down from the top edge first; where it lands the level rises up the screen, the
-  // whole screen fills with tea in flat layers (the colour a tea glass holds) with a few bubbles drawn rising, and the shelf's teal
-  // comes last, just ahead of the wake. One coal ink line on the surface. Down, then up
+  // home and hosting: tea is poured. The stream curls down from the top edge first; where it lands the level rises up the screen and the
+  // whole screen is ONE glossy body of tea (design review 2: never stacked layers): a coal ink line on the surface, a broken gloss line
+  // riding just under it, two slanted reflections of the room seen in the body, a few bubbles near the top. The shelf's teal comes last,
+  // just ahead of the wake. Down, then up. Flat lifts of the tea's own colour, no gradients
   tea: `${SIG} { float T = uTime, z = clamp(uV.x / 620., 1., 1.5), x0 = -uV.x * .17 + 12. * sin(T * 2.3), dx = f.x - x0, late = 300. * z * (1. - ss(0., .2, T));
     float rip = 8. * exp(-abs(dx) / 140.) * sin(abs(dx) / 14. - T * 13.) * ss(0., 60., h + 40.), w = 9. * sin(f.x / 83. + T * 3.1) + 5. * sin(f.x / 31. - T * 5.3 + 1.3), hh = h + w + rip - 24. - late;
-    float b1 = 90. * z + 12. * sin(f.x / 57. - T * 2.), b2 = 230. * z + 16. * sin(f.x / 91. + T * 1.7), b3 = 420. * z + 18. * sin(f.x / 73. - T * 1.3);
-    vec3 col = mix(uB, uE, .22); col = mix(col, uB, E(hh - b1)); col = mix(col, mix(uB, uC, .3), E(hh - b2)); col = mix(col, mix(uB, uC, .5), E(hh - b3));
-    vec2 g = vec2(f.x + 10. * sin(f.y / 50. + T * 4.), f.y - T * 260.) / (52. * z), id = floor(g); if (hh > 16. && hh < b2 && H2(id + 5.) > .72) { vec2 u = (fract(g) - .5 - (vec2(H2(id + 1.), H2(id + 2.)) - .5) * .5) * 52. * z; float r = (2.2 + 3.4 * H2(id + 3.)) * z, d = length(u) - r; col = mix(mix(uB, uE, .7), col, E(d)); }
+    vec3 hi = mix(uB, uE, .62), col = uB; float gl = abs(hh - 12. * z - 2.5 * sin(f.x / 47. + T * 2.)) - 3.2 * z;
+    col = mix(col, mix(uB, vec3(1.), .34), 1. - E(gl));   // one continuous shine riding under the surface
+    float rx = p.x + uV.x * .24 + 26. * z * sin(p.y / (170. * z) + T * 1.6) + 10. * z * sin(p.y / (61. * z) - T * 2.3), rf = min(abs(rx) - 20. * z, abs(rx - 40. * z) - 4. * z); col = mix(col, mix(uB, uE, .09), (1. - E(rf)) * E(hh - 34. * z));
+    vec2 g = vec2(f.x + 10. * sin(f.y / 50. + T * 4.), f.y - T * 220.) / (52. * z), id = floor(g); if (hh > 22. * z && H2(id + 5.) > (hh < 120. * z ? .8 : .9)) { vec2 u = (fract(g) - .5 - (vec2(H2(id + 1.), H2(id + 2.)) - .5) * .5) * 52. * z; float r = (1.8 + 2.6 * H2(id + 3.)) * z, d = length(u) - r; col = mix(hi, col, E(d)); }
     col = mix(uC, col, E(hh - 2.6));
     float s = f.y, fall = L - 16000. * T * T, sx = dx + 9. * sin(s / 52. - T * 9.) * ss(0., 260., L - s), sw = (15. + 2.5 * sin(s / 31. + T * 12.)) * z, sd = min(sw - abs(sx), s - fall + sw);
-    vec3 sc = mix(uB, uE, .22); sc = mix(sc, mix(uB, uE, .6), 1. - E(abs(sx / sw + .45) - .16)); sc = mix(uC, sc, E(sd - 2.4));
+    vec3 sc = mix(uB, hi, 1. - E(abs(sx + .45 * sw) - .16 * sw)); sc = mix(uC, sc, E(sd - 2.4));
     c = sd > hh ? sc : col; float tb = t + 8. * sin(f.x / 66. + T * 4.) - 6.; c = mix(uA, c, E(tb - 70. * z)); c = mix(uC, c, E(abs(tb - 70. * z) - 1.2)); c = mix(uC, c, E(tb - 2.4)); h = max(hh, sd); t = tb; }`,
   // bases and parts: one steel screw drives across, point first. The rod is drawn as the band draws its kit: flat navy steel, a lit
   // flank and a shaded flank, a coal ink outline, the thread a slanted helix with crests on its silhouette that turns as it travels;
@@ -152,7 +154,7 @@ const VERT = `#version 300 es
 out vec2 v; void main() { vec2 p = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); v = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
 
 let cv = null, gl = null, par = null, vao = null, noise = null, progs = {}, broken = false, tier = 0, atlas = null, tex = {}, imgs = {}, w = null, raf = 0, freeTimer = 0, undo = null, lastD = null, proxy = null;
-try { tier = Math.min(2, +sessionStorage.getItem("oss:wave-tier") || 0); } catch {}
+try { tier = Math.min(1, +sessionStorage.getItem("oss:wave-tier") || 0); } catch {}   // the 640 px tier was upscaled 4x on a 3x phone: stepped edges. 900 is the coarsest
 const saveData = () => !!navigator.connection?.saveData;
 
 function glInit() {
@@ -238,14 +240,15 @@ function fit() {   // sized once: the shaders work in CSS pixels, so a later rot
 // THE RENDER SCALE. The effect can draw into the top-left part of its buffer and the canvas is stretched back over the screen with a
 // CSS transform: fewer pixels for the shader, no resize (WebKit stops presenting a resized WebGL canvas), and it can change between two frames.
 let res = 1, shown = "";
-try { res = Math.max(.5, Math.min(1, +sessionStorage.getItem("oss:wave-res") || 1)); } catch {}
+const FLOOR = .75;   // the owner saw blocky, stepped flames on his iPhone at half scale (2026-12-04): a softer edge reads smooth, a pixel staircase never does
+try { res = Math.max(FLOOR, Math.min(1, +sessionStorage.getItem("oss:wave-res") || 1)); } catch {}
 let vp = [0, 0];
 function view() {
   const vw = Math.max(2, Math.round(cv.width * res)), vh = Math.max(2, Math.round(cv.height * res)); vp = [vw, vh];
   gl.viewport(0, cv.height - vh, vw, vh);
   const tf = res === 1 ? "" : `scale(${cv.width / vw},${cv.height / vh})`; if (tf !== shown) { shown = tf; cv.style.transform = tf; }
 }
-function lower(to) { to = Math.max(.5, to); if (to >= res) return; res = to; try { sessionStorage.setItem("oss:wave-res", res); } catch {} }
+function lower(to) { to = Math.max(FLOOR, to); if (to >= res) return; res = to; try { sessionStorage.setItem("oss:wave-res", res); } catch {} }
 
 // which section a path belongs to
 const CATS = new Set(["hookahs", "shisha", "bases", "bowls", "heat", "charcoal", "hoses", "parts", "cologne"]);
@@ -329,7 +332,7 @@ function tick(now) {
   const dt = now - w.last; w.last = now;
   if (w.frames++ > 0 && !w.skip) { w.sum += dt; w.n++;   // frame times for the governor, leaving out the swap and the frame that first paints the new page
     // three frames in a row under 25 fps: fewer pixels from the next frame on, for the rest of the visit. A steady 30 fps (Low Power Mode) is left alone
-    w.slow = dt > 40 ? w.slow + 1 : 0; if (w.slow >= 3 && res > .5) { w.slow = 0; lower(res - .25); } }
+    w.slow = dt > 40 ? w.slow + 1 : 0; if (w.slow >= 3 && res > FLOOR) { w.slow = 0; lower(res - .25); } }
   w.skip = Math.max(0, w.skip - 1);
   try {
     const done = paint(now);
@@ -344,7 +347,7 @@ function hide() {
 // the sheets stay on the GPU while the shop is on screen (re-uploading one inside a tap is a stutter); a tab left in the background gives them back
 function freeTex() { if (w || !gl || gl.isContextLost() || !document.hidden) return; for (const k in tex) { gl.deleteTexture(tex[k]); delete tex[k]; } }
 document.addEventListener("visibilitychange", () => { clearTimeout(freeTimer); if (document.hidden) freeTimer = setTimeout(freeTex, FREE_MS); else if (warmed) idle(upAll); });
-function finish() { const pending = w?.path; if (w?.n >= 2 && w.sum / w.n > 40 && tier < TIERS.length - 1) { tier++; try { sessionStorage.setItem("oss:wave-tier", tier); } catch {} } /* a slow device keeps its transitions and gets a lighter resolution from the next page load */ clearTimers(); w = null; hide(); undo = null; if (pending) commitNav(pending, proxy ? "wave" : "push"); dropKeyboard(); }
+function finish() { const pending = w?.path; if (w?.n >= 2 && w.sum / w.n > 40 && tier < 1) { tier++; try { sessionStorage.setItem("oss:wave-tier", tier); } catch {} } /* a slow device keeps its transitions and gets a lighter resolution from the next page load */ clearTimers(); w = null; hide(); undo = null; if (pending) commitNav(pending, proxy ? "wave" : "push"); dropKeyboard(); }
 function abort() { const pending = w?.path; clearTimers(); w = null; hide(); undo = null; if (pending) commitNav(pending, proxy ? "wave" : "push"); dropKeyboard(); }
 function lostGL() { gl = null; par = null; if (cv) cv.remove(); cv = null; progs = {}; tex = {}; noise = null; vao = null; warmed = false; if (w) abort(); }
 
@@ -399,12 +402,22 @@ setNavGate({
   live: () => !!w,
 });
 // the work is done before the first tap: shaders on the first touch, flipbooks when the browser is idle
-const idle = (f, o) => window.requestIdleCallback ? requestIdleCallback(f, o) : setTimeout(f, 60);
+const soon = (f, o) => window.requestIdleCallback ? requestIdleCallback(f, o) : setTimeout(f, 60);
+// QUIET MOMENTS (the owner's iPhone recording, 2026-12-04: "the whole thing feels incredibly choppy"). Safari has no idle callback, so
+// "idle" was a 60 ms timer: every shader compile (WebKit has no parallel-compile extension, so each one blocks the page), every warm draw
+// and every sheet upload ran on a timer chain in the first seconds of a visit, right under the first scrolls and taps. Warm-up work now
+// waits until nobody has touched, scrolled or typed for QUIET ms and no wave is playing, then runs one piece and looks again.
+let lastInput = -1e9; const QUIET = 700;
+for (const e of ["pointerdown", "pointermove", "touchstart", "touchmove", "wheel", "scroll", "keydown"]) addEventListener(e, () => { lastInput = performance.now(); }, { passive: true, capture: true });
+const CAP = 4000;   // past this, a shorter lull will do: never mid-gesture, never in the second after a tap (that is when a new page is built)
+let lastTap = -1e9; for (const e of ["pointerdown", "click"]) addEventListener(e, () => { lastTap = performance.now(); }, { passive: true, capture: true });
+const idle = (f, o) => { const t0 = performance.now(); const look = () => { const n = performance.now(), q = n - lastInput;
+  if (w || document.hidden || !(q >= QUIET || (n - t0 >= CAP && q >= 250 && n - lastTap >= 1200))) { setTimeout(look, 180); return; } soon(d => { if (w || performance.now() - lastInput < 150) { look(); return; } f(d); }, o); }; look(); };   // looked at again when it runs: a tap in between sends it back to waiting
 // WARM. After the page has loaded and gone quiet, every material is compiled, linked and drawn once into a single hidden pixel, so the
 // driver's last-minute work (it often finishes a program only at its first draw) is never paid inside a tap. With the parallel-compile
 // extension all of them compile at once off the main thread and are only asked for when done; without it, one per idle moment.
 // The first warm draw of the heaviest material is also timed: a device that cannot fill the screen in time starts at a lower render scale.
-let warmed = false, warming = false;
+let warmed = false, warming = false, warmQ = false;
 const KEYS = () => [...new Set(Object.values(W).map(x => x.m))];
 function hush(k) { if (!gl || gl.isContextLost()) return; fit(); const [x, y] = vp; gl.viewport(0, cv.height - 1, 1, 1); const P = prog(k); gl.useProgram(P.p);   // one pixel, every uniform it reads set
   if (P.u.uN) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, noise); gl.uniform1i(P.u.uN, 0); } if (P.u.uS) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.uniform1i(P.u.uS, 1); gl.uniform1f(P.u.uHas, 0); }
@@ -419,7 +432,7 @@ function gauge() {   // a quarter-size full draw of the smoke, waited for: what 
     for (let i = 0; i < 2; i++) { let t = performance.now(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); trip = Math.min(trip, performance.now() - t);   // the round trip alone, taken off the draw's time
       t = performance.now(); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); best = Math.min(best, performance.now() - t); }
   } finally { res = keep; }
-  const full = Math.max(0, best - trip) * 4; if (full > 30) lower(.5); else if (full > 18) lower(.75); view(); window.__wave.gauge = Math.round(full * 10) / 10;   // a 60 fps frame is 16.7 ms: only a device that clearly cannot fill the screen in time draws fewer pixels
+  const full = Math.max(0, best - trip) * 4; if (full > 18) lower(FLOOR); view(); window.__wave.gauge = Math.round(full * 10) / 10;   // a 60 fps frame is 16.7 ms: only a device that clearly cannot fill the screen in time draws fewer pixels
 }
 function warm() {
   if (warmed || warming || RM.matches || saveData() || broken || document.hidden) return; warming = true;
@@ -440,10 +453,13 @@ function warm() {
 function upAll() { const k = Object.keys(imgs).find(x => !tex[x] && !x.endsWith(":flow")); if (!k || !gl || gl.isContextLost()) return; if (w) { setTimeout(() => idle(upAll), 600); return; } try { atlasTex(k); } catch {} idle(upAll, { timeout: 500 }); }
 const afterLoad = f => document.readyState === "complete" ? setTimeout(f, 500) : addEventListener("load", () => setTimeout(f, 500), { once: true });
 afterLoad(() => idle(warm, { timeout: 1000 }));
-addEventListener("pointerdown", () => warm(), { passive: true, capture: true });   // someone faster than the quiet moment
+// someone faster than the quiet moment: a finger on a link that will play a wave starts the warm-up now (that wave needs the context and
+// its program anyway, and with parallel compiles the tap then waits for them without freezing); any other touch (a product, a scroll)
+// never builds the WebGL context inside it (220 ms at 4x CPU, 2026-12-04 profile) and leaves the warm-up to a quiet moment
+addEventListener("pointerdown", e => { let u = null; try { const a = e.target.closest?.("a[href]"); u = a && new URL(a.href); } catch {} if (u && u.origin === location.origin && waveFor(u.pathname)) warm(); else if (!warmed && !warmQ) { warmQ = true; idle(() => { warmQ = false; warm(); }); } }, { passive: true, capture: true });
 addEventListener("pointerdown", e => {   // only the book this finger is about to open goes to the GPU, before the finger lifts
   const a = e.target.closest?.("a[href]"); if (!a) return; let u; try { u = new URL(a.href); } catch { return; } if (u.origin !== location.origin) return;
-  const key = waveFor(u.pathname), k = key && (W[key].atlas || W[key].sprite); if (!k || !imgs[k]) return; idle(() => { if (!gl || w || gl.isContextLost()) return; try { atlasTex(k); } catch {} });
+  const key = waveFor(u.pathname), k = key && (W[key].atlas || W[key].sprite); if (!k || !imgs[k]) return; soon(() => { if (!gl || w || gl.isContextLost()) return; try { atlasTex(k); } catch {} });
 }, { passive: true, capture: true });
-idle(loadAtlas);
+soon(loadAtlas, { timeout: 1500 });   // fetch and off-thread decode only: the uploads that cost the page still wait for idle()
 window.__wave = { palette: () => w ? w.o.p : null, get active() { return w ? { key: w.key, phase: w.phase, p: w.p, pending: w.path } : null; }, get canvas() { return cv; }, get tier() { return tier; }, get res() { return res; }, sectionOf, waveFor };

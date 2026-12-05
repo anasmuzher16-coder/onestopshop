@@ -1,4 +1,5 @@
 // Back office screens: sign in, Today (shop numbers), Stock (the inventory), Orders. Plain modules, no framework.
+import { mountApp } from "./shop-app.js";   // the owner app: the first screen after sign-in (2026-12-03); everything here sits behind its "More"
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = (cents, whole = false) => (cents < 0 ? "−$" : "$") + (Math.abs(cents) / 100).toLocaleString("en-CA", { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 });
@@ -13,7 +14,7 @@ async function api(path, opts = {}) {
   if (!r.ok) throw Object.assign(new Error(data.error || "That did not work. Try again."), { data, status: r.status });
   return data;
 }
-const state = { in: false, tab: "home", products: [], categories: [], boxes: [], orders: [], finMore: null, openCut: false, found: null, oq: "", selecting: false, osel: new Set(), todayShown: 25, q: "", cat: "all", oflt: "todo", me: { actor: "", owner: false }, smode: "adjust", recvRef: "", counted: new Set(), month: null, ownerGate: (() => { try { return localStorage.getItem("oss:gate") !== "staff"; } catch { return true; } })() };   // this device remembers how it last signed in; a new device starts with the owner passcode
+const state = { in: false, tab: "app", products: [], categories: [], boxes: [], orders: [], finMore: null, openCut: false, found: null, oq: "", selecting: false, osel: new Set(), todayShown: 25, q: "", cat: "all", oflt: "todo", me: { actor: "", owner: false }, smode: "adjust", recvRef: "", counted: new Set(), month: null, ownerGate: (() => { try { return localStorage.getItem("oss:gate") !== "staff"; } catch { return true; } })() };   // this device remembers how it last signed in; a new device starts with the owner passcode
 const opKey = () => crypto.randomUUID();   // one key per tap: a repeat of the same tap counts once
 const who = a => a === "owner" ? "Owner" : a === "store" ? "Website" : a === "seed" ? "Setup" : String(a || "").replace(/ #\d+$/, "");
 const catOf = id => state.categories.find(c => c.id === id) || { name: id, tone: "bone" };
@@ -24,6 +25,7 @@ const when = iso => { const d = new Date(iso), now = new Date(), days = Math.flo
 
 // ---------- sign in ----------
 function gate() {
+  document.documentElement.classList.remove("app-on"); if (state.app) state.app.stop();
   $("[data-tabs]").hidden = true; $("[data-end]").hidden = true;
   $("[data-office]").hidden = true;
   const owner = state.ownerGate;
@@ -32,6 +34,7 @@ function gate() {
     ${owner ? `<label class="field"><span>Owner passcode</span><input class="input" id="passcode" name="passcode" type="password" autocomplete="current-password" required></label>`
       : `<label class="field"><span>Your name</span><input class="input" id="staffname" name="staffname" autocomplete="username" autocapitalize="words" spellcheck="false" maxlength="30" required></label>
     <label class="field"><span>PIN, 6 digits</span><input class="input input--pin num" id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" required></label>`}
+    <label class="keep"><input type="checkbox" name="keep"> Keep me signed in on this phone <span class="fineprint">(the owner only, 30 days)</span></label>
     <p class="err" role="alert" data-err></p>
     <button class="btn" type="submit">Sign in</button>
     <button class="gate__swap" type="button" data-gate-swap>${owner ? "Sign in with your name and PIN" : "Owner? Use the passcode"}</button></form>`;
@@ -40,7 +43,7 @@ function gate() {
 document.addEventListener("submit", async e => {
   const f = e.target.closest("[data-login]"); if (!f) return; e.preventDefault();
   const btn = $('button[type="submit"]', f); btn.disabled = true;
-  try { await api("/login", { method: "POST", body: state.ownerGate ? { passcode: f.passcode.value } : { name: f.staffname.value, pin: f.pin.value } }); state.in = true; try { localStorage.setItem("oss:gate", state.ownerGate ? "owner" : "staff"); } catch {} await boot(); }
+  try { await api("/login", { method: "POST", body: { ...(state.ownerGate ? { passcode: f.passcode.value } : { name: f.staffname.value, pin: f.pin.value }), keep: !!(f.keep && f.keep.checked) } }); state.in = true; try { localStorage.setItem("oss:gate", state.ownerGate ? "owner" : "staff"); } catch {} await boot(); }
   catch (err) { $("[data-err]", f).textContent = err.message; btn.disabled = false; if (f.pin) { f.pin.value = ""; f.pin.focus(); } }
 });
 
@@ -497,6 +500,9 @@ function chrome() {
   $$("[data-tab]").forEach(b => { b.toggleAttribute("aria-current", false); if (b.dataset.tab === state.tab) b.setAttribute("aria-current", "page"); if (b.dataset.tab === "orders") b.innerHTML = "Orders" + (todo ? `<i class="num">${todo}</i>` : ""); });
 }
 async function render() {
+  if (state.tab === "app") { $("[data-tabs]").hidden = true; if (state.app) state.app.start(); else state.app = mountApp({ api, main, onMore: tab => { state.tab = tab; $("[data-tabs]").hidden = false; render(); scrollTo(0, 0); }, onSignOut: () => $("[data-logout]").click() }); return; }
+  if (state.app) state.app.stop();
+  $("[data-tabs]").hidden = false;
   chrome();
   if (state.tab === "stock") main.innerHTML = viewStock();
   else if (state.tab === "orders") main.innerHTML = viewOrders();
@@ -549,7 +555,7 @@ document.addEventListener("click", async e => {
   if ((el = t.closest("[data-resendmail]"))) { el.disabled = true; const oid = $("[data-ordersheet]", sheet)?.dataset.ordersheet; try { await api(`/emails/${el.dataset.resendmail}/resend`, { method: "POST", body: {} }); toast("Sent."); } catch (er) { toast(er.message); } if (oid) return orderSheet(oid).catch(er => toast(er.message)); return; }
   if ((el = t.closest("[data-mail]"))) return mailView(el.dataset.mail).catch(er => toast(er.message));
   if (t.closest("[data-close]")) return sheet.close();
-  if (t.closest("[data-logout]")) { await api("/logout", { method: "POST", body: {} }).catch(() => {}); state.in = false; state.tab = "home"; state.smode = "adjust"; state.counted = new Set(); state.month = null; sheet.open && sheet.close(); return gate(); }   // the next person starts fresh
+  if (t.closest("[data-logout]")) { await api("/logout", { method: "POST", body: {} }).catch(() => {}); state.in = false; state.tab = "app"; state.smode = "adjust"; state.counted = new Set(); state.month = null; sheet.open && sheet.close(); return gate(); }   // the next person starts fresh
   if ((el = t.closest("[data-intakedel]"))) {   // two taps: the first asks, the second removes (owner only, src/admin.js)
     if (el.dataset.armed !== "1") { el.dataset.armed = "1"; el.textContent = "Tap again to remove it"; return; }
     el.disabled = true;

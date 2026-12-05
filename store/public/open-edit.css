@@ -63,3 +63,5 @@
 .oe__unit label:has(input:checked){background:var(--bone)}
 .oe__unit label:has(input:checked) span{color:var(--ink);font-weight:600}
 .oe__unit label:has(input:focus-visible){outline:2px solid var(--color-focus);outline-offset:-2px}
+
+.oe__gone{display:grid;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--coal-2)}

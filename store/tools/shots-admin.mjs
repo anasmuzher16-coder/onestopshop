@@ -11,7 +11,7 @@ try {
     const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message)); p.on("console", m => m.type() === "error" && !/401/.test(m.text()) && errs.push(m.text()));
     await p.goto(B + "/admin", { waitUntil: "networkidle" });
     if (tag === "390") await p.screenshot({ path: `${out}/admin-gate-${tag}.png` });
-    await p.fill("#passcode", KEY); await p.click('button[type="submit"]'); await p.waitForSelector(".hero__fig"); await p.waitForTimeout(900);
+    await p.fill("#passcode", KEY); await p.click('button[type="submit"]'); await p.waitForSelector("[data-app]"); await p.click(".more summary"); await p.click("[data-to=\"home\"]"); await p.waitForSelector(".hero__fig"); await p.waitForTimeout(900);
     await p.screenshot({ path: `${out}/admin-today-${tag}.png`, fullPage: true });
     await p.click('[data-tab="stock"]'); await p.waitForSelector(".row"); await p.waitForTimeout(500);
     await p.screenshot({ path: `${out}/admin-stock-${tag}.png` });

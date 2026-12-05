@@ -21,7 +21,7 @@ const STORE = fileURLToPath(new URL("../", import.meta.url)), WORK = join(proces
 const GOLD = join(WORK, "gold"), STATE = join(WORK, "state"), OUT = process.env.CI_OUT || join(STORE, ".ci", "out"), WIN = process.platform === "win32";
 const GH = process.env.GITHUB_ACTIONS === "true";   // on GitHub's machines (the laptop runs every suite as before)
 // suites that take the store's base URL with a trailing slash, and those that take an output folder argument (as suites.ps1)
-const SLASH = new Set(["e2e", "phone-audit", "whitebox", "fx-robust"]), NOARG = new Set(["smoke-http", "phone-audit", "test-ace", "test-account", "test-payments", "test-pay-card", "test-emails", "test-golive", "whitebox", "fx-robust", "ci-warm", "e2e-gallery", "test-live-scope"]);
+const SLASH = new Set(["e2e", "phone-audit", "whitebox", "fx-robust"]), NOARG = new Set(["smoke-http", "phone-audit", "test-ace", "test-account", "test-payments", "test-pay-card", "test-emails", "test-golive", "whitebox", "fx-robust", "ci-warm", "e2e-gallery", "test-live-scope", "test-shop-app", "test-setup"]);
 // On GitHub, e2e-flow runs without its screenshot folder (the folder only feeds its screenshots; every check runs either way).
 // A full-page screenshot resizes the page while the checkout's page-change animation (a view transition, app.js
 // document.startViewTransition) is still running on these slow machines; Chrome aborts the transition ("Transition was aborted
@@ -37,6 +37,8 @@ const OPEN = flags => flags.includes("openall") ? "all" : flags.includes("openit
 // "+priced": the store shows priced items only (CATALOG_SCOPE, production's catalogue). "+live": production's settings in full
 // (wrangler.jsonc env live: LIVE=1, priced, its own address), as theonestopshop.ca runs. The suite gets EXPECT_SCOPE=priced.
 const SCOPE_VARS = flags => flags.includes("live") ? ["LIVE:1", "CATALOG_SCOPE:priced", "SITE_ORIGIN:https://theonestopshop.ca", "SITE_URL:https://theonestopshop.ca"] : flags.includes("priced") ? ["CATALOG_SCOPE:priced"] : [];
+// the owner's one-time sign-up (src/setup.js) needs PIN_PEPPER, as the preview will have it; "+nopepper" runs without, to prove it refuses
+const SETUP = new Set(["test-setup", "e2e-setup"]);
 const SCOPED = flags => flags.includes("live") || flags.includes("priced");
 const list = process.argv.slice(2); if (!list.length) { console.error("name the suites to run"); process.exit(2); }
 const npx = (args, opt = {}) => spawnSync(WIN ? "npx.cmd" : "npx", args, { cwd: STORE, encoding: "utf8", shell: WIN, ...opt });
@@ -85,7 +87,7 @@ async function runOnce(t) {
   rmSync(STATE, { recursive: true, force: true }); cpSync(GOLD, STATE, { recursive: true });
   if (await listening(PORT)) console.log(`   !! port ${PORT} is taken before ${t} starts: ${workerds()}`);
   // SAMPLES_TEST_ONLY: the fixtures may switch demo samples on in this throwaway local database (src/admin.js samplesForTests)
-  const vars = ["ADMIN_KEY:int-local-only", "GEOAPIFY_KEY:test", "GEOAPIFY_BASE:http://127.0.0.1:4499", "SAMPLES_TEST_ONLY:1", ...(CARD ? CARD_VARS : []), ...(MAIL.has(name) ? MAIL_VARS : []), ...(flags.includes("tobacco") ? ["STRIPE_TOBACCO_OK:1"] : []), ...(OPEN(flags) ? ["PREVIEW_OPEN_EDIT:" + OPEN(flags)] : []), ...SCOPE_VARS(flags)];
+  const vars = ["ADMIN_KEY:int-local-only", "GEOAPIFY_KEY:test", "GEOAPIFY_BASE:http://127.0.0.1:4499", "SAMPLES_TEST_ONLY:1", ...(CARD ? CARD_VARS : []), ...(MAIL.has(name) ? MAIL_VARS : []), ...(flags.includes("tobacco") ? ["STRIPE_TOBACCO_OK:1"] : []), ...(OPEN(flags) ? ["PREVIEW_OPEN_EDIT:" + OPEN(flags)] : []), ...SCOPE_VARS(flags), ...(SETUP.has(name) && !flags.includes("nopepper") ? ["PIN_PEPPER:local-test-pepper"] : [])];
   // the stand-ins keep their state in memory, so each suite gets fresh ones (webhooks go to this suite's store)
   const fake = (file, env) => spawn(process.execPath, [join(STORE, "tools", file)], { stdio: "ignore", detached: !WIN, env: { ...process.env, ...env } });
   const fs = CARD ? fake("fake-stripe.mjs", { PORT: "4498", STORE: `http://127.0.0.1:${PORT}` }) : null, fr = MAIL.has(name) ? fake("fake-resend.mjs", {}) : null;
@@ -101,7 +103,7 @@ async function runOnce(t) {
   if (args && up && !died) {
     if (!NOARG.has(name)) { mkdirSync(join(OUT, t), { recursive: true }); args.push(join(OUT, t)); }
     // async, so the store's exit is seen the moment it happens rather than after the suite
-    const run = spawn(process.execPath, args, { cwd: join(STORE, ".."), env: { ...process.env, EXPECT_TOBACCO: flags.includes("tobacco") ? "1" : "0", EXPECT_OPEN: OPEN(flags) || "", EXPECT_SCOPE: SCOPED(flags) ? "priced" : "", EMAIL_RETRY_UNIT_MS: "10", BASE: `http://127.0.0.1:${PORT}${SLASH.has(name) ? "/" : ""}`, PERSIST: STATE, ADMIN_KEY: "int-local-only", STRIPE: "http://127.0.0.1:4498", RESEND: "http://127.0.0.1:4497" } });
+    const run = spawn(process.execPath, args, { cwd: join(STORE, ".."), env: { ...process.env, EXPECT_TOBACCO: flags.includes("tobacco") ? "1" : "0", EXPECT_OPEN: OPEN(flags) || "", EXPECT_SCOPE: SCOPED(flags) ? "priced" : "", EXPECT_LIVE: flags.includes("live") ? "1" : "", EXPECT_PEPPER: flags.includes("nopepper") ? "0" : "1", EMAIL_RETRY_UNIT_MS: "10", BASE: `http://127.0.0.1:${PORT}${SLASH.has(name) ? "/" : ""}`, PERSIST: STATE, ADMIN_KEY: "int-local-only", STRIPE: "http://127.0.0.1:4498", RESEND: "http://127.0.0.1:4497" } });
     const chunks = []; run.stdout.on("data", c => chunks.push(c)); run.stderr.on("data", c => chunks.push(c));
     const limit = setTimeout(() => { timedOut = true; chunks.push(Buffer.from(NL + "[ci] the suite ran past 40 minutes and was stopped" + NL)); run.kill("SIGKILL"); }, 40 * 60 * 1000);
     let c; [c, sig] = await new Promise(res => run.once("close", (c, s) => res([c, s]))); clearTimeout(limit);

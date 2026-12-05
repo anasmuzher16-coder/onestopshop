@@ -1,0 +1,115 @@
+/* The owner's one-time sign-up (src/setup.js). The shop app's own look (shop-app.css): coal, bone, Lalezar questions, one ember
+   per screen on the way forward (the wordmark sits in bone here, so the button is the only ember).
+   Device: THE SLIP. His answers come back on one bone paper slip with a torn top edge, the way a counter slip is handed over: the
+   only light surface in the flow, so it reads as the thing he is signing off. Everything before it is flat coal, as the app is.
+   One question per screen; the field under the question; the way forward sticks to the bottom when a screen runs long. */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--color-bg)}
+body.su{margin:0;background:var(--color-bg);color:var(--color-text);font:400 var(--t-16)/1.5 var(--font-ui);min-height:100dvh;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.su__main{max-width:560px;margin:0 auto;padding:0 var(--gutter) env(safe-area-inset-bottom,0px)}
+.su__top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:64px;gap:var(--s-3)}
+.su__back{justify-self:start;min-height:44px;padding:0 var(--s-3);margin-left:calc(-1 * var(--s-3));color:var(--color-muted);text-decoration:underline;text-underline-offset:.22em}
+.su__mark{grid-column:2;margin:0;font:400 1.125rem/1 var(--font-display);color:var(--color-strong);white-space:nowrap}
+.su__mark b{font-weight:400;color:var(--bone)}
+.su__step{grid-column:3;justify-self:end;margin:0;font:500 var(--t-14)/1.2 var(--font-ui);color:var(--color-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.su--note .su__main{padding-top:var(--s-6)}
+.su--note .su__mark{text-align:center}
+
+/* the screen: in from the side (260 ms), out by fading (140 ms) */
+[data-screen]{display:flex;flex-direction:column;min-height:calc(100dvh - 64px)}
+.su__h{margin:var(--s-6) 0 0;font:400 clamp(2.5rem,11vw,3.5rem)/.95 var(--font-display);color:var(--color-strong);letter-spacing:-.005em;text-wrap:balance}
+.su__h:focus{outline:0}
+.su__h--big{font-size:clamp(3.4rem,17vw,5rem);line-height:.9;margin-top:12vh}
+.su__sub{margin:var(--s-3) 0 0;font-size:var(--t-18);line-height:1.45;color:var(--color-muted);text-wrap:pretty;max-width:34ch}
+.su__mail{font-weight:500;color:var(--color-strong);overflow-wrap:anywhere}
+.su__url{margin:var(--s-3) 0 0;font-weight:600;font-size:var(--t-22);color:var(--color-strong);white-space:nowrap}
+
+.su__form{display:grid;gap:var(--s-6);margin-top:var(--s-8)}
+.su__field{display:grid;gap:var(--s-2)}
+.su__label{font-weight:500;color:var(--color-strong)}
+.su__label small{font-weight:400;color:var(--color-muted);font-size:var(--t-16)}
+.su__hint{margin:0;font-size:var(--t-14);color:var(--color-muted)}
+.su__in{width:100%;min-height:56px;padding:0 var(--s-4);background:var(--coal-1);border:1px solid var(--color-field);border-radius:var(--radius);color:var(--color-strong);font-size:var(--t-18)}   /* 18 px: iOS never zooms */
+.su__in--area{padding:var(--s-3) var(--s-4);line-height:1.4;resize:none}
+.su__in:focus{border-color:var(--white);outline:0}
+.su__in[aria-invalid="true"]{border-color:var(--ruby)}
+.su__in--pin{letter-spacing:.5em;font-variant-numeric:tabular-nums}
+.su__err{margin:0;color:var(--ruby);font-weight:500}
+.su__err:empty{display:none}
+.su__toggle{justify-self:start;min-height:44px;color:var(--color-text);text-decoration:underline;text-underline-offset:.22em}
+.su__money{position:relative}
+.su__money::before{content:"$";position:absolute;left:var(--s-4);top:50%;transform:translateY(-50%);color:var(--color-muted);font-size:var(--t-18)}
+.su__money .su__in{padding-left:var(--s-8)}
+
+/* big tap answers: borderless coal-1 bars (a field is a bordered box; an answer is not), the picked one bone */
+.su__choices{display:grid;gap:var(--s-2);border:0;margin:0;padding:0}
+.su__choice{display:flex;align-items:center;min-height:56px;padding:var(--s-3) var(--s-4);background:var(--coal-1);box-shadow:inset 0 0 0 1px var(--coal-2);border-radius:var(--radius);cursor:pointer;user-select:none}
+.su__choice input{position:absolute;opacity:0;pointer-events:none}
+.su__ct{display:grid;gap:var(--s-1);font-weight:500;font-size:var(--t-18);line-height:1.25;color:var(--color-strong)}
+.su__ct small{font-weight:400;font-size:var(--t-14);color:var(--color-muted)}
+.su__choice:has(input:checked){background:var(--bone);box-shadow:none}
+.su__choice:has(input:checked) .su__ct{color:var(--ink)}
+.su__choice:has(input:checked) .su__ct small{color:var(--coal-2)}
+.su__choice:has(input:focus-visible){outline:2px solid var(--color-focus);outline-offset:2px}
+.su__more{display:grid;gap:var(--s-4)}
+.su__more[hidden]{display:none}
+.su__quote{margin:0;padding:0;background:none;color:var(--color-strong);line-height:1.4}
+.su__quote span{display:block;margin-bottom:var(--s-1);font-size:var(--t-14);color:var(--color-muted)}
+
+/* the days: seven squares, a picked day is bone; an unpicked one dims */
+.su__days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--s-2);border:0;margin:0;padding:0}
+.su__days legend{padding:0;margin-bottom:var(--s-2)}
+.su__days label{display:flex;align-items:center;justify-content:center;min-height:52px;background:var(--coal-1);border-radius:var(--radius);cursor:pointer;font-weight:500;font-size:var(--t-16);color:var(--color-muted);user-select:none}
+.su__days input{position:absolute;opacity:0;pointer-events:none}
+.su__days label:has(input:checked){background:var(--bone);color:var(--ink)}
+.su__days label:has(input:focus-visible){outline:2px solid var(--color-focus);outline-offset:2px}
+@media (max-width:379px){.su__days{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.su__hours{display:grid;grid-template-columns:1fr auto 1fr;gap:var(--s-3);align-items:center}
+.su__hours span{color:var(--color-muted)}
+select.su__in{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ash) 50%),linear-gradient(135deg,var(--ash) 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:var(--s-8)}
+
+/* who drives on each day: Me | their name */
+.su__perday{display:grid;gap:var(--s-2)}
+.su__dayrow{display:grid;grid-template-columns:3rem 1fr;align-items:center;gap:var(--s-3);font-weight:500;color:var(--color-strong)}
+.su__seg{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-1);padding:var(--s-1);background:var(--coal-1);border-radius:var(--radius)}
+.su__seg label{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:2px;cursor:pointer;color:var(--color-muted);overflow:hidden}
+.su__seg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 var(--s-2)}
+.su__seg input{position:absolute;opacity:0;pointer-events:none}
+.su__seg label:has(input:checked){background:var(--bone);color:var(--ink)}
+.su__seg label:has(input:focus-visible){outline:2px solid var(--color-focus);outline-offset:1px}
+
+/* the bowls stepper */
+.su__step-in{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;background:var(--coal-1);border-radius:var(--radius);min-height:72px}
+.su__step-in button{display:grid;place-items:center;min-height:72px;font-size:1.75rem;color:var(--color-strong)}
+.su__step-in button:focus-visible{outline:2px solid var(--color-focus);outline-offset:-2px}
+.su__step-in output{text-align:center;font:600 2rem/1 var(--font-ui);color:var(--color-strong);font-variant-numeric:tabular-nums}
+
+/* the way forward: one ember button, full width; it sticks to the bottom when a screen runs past the phone */
+.su__go{position:sticky;bottom:0;margin-top:auto;padding:var(--s-8) 0 calc(var(--s-4) + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--coal-0) var(--s-6))}
+.su__btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:0 var(--s-4);border-radius:var(--radius);background:var(--color-action);color:var(--color-on-action);font-weight:600;font-size:var(--t-18)}
+.su__btn:active{background:var(--color-action-press)}
+.su__btn:focus-visible,.su__back:focus-visible,.su__toggle:focus-visible,.slip__row:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.su__btn[disabled]{background:var(--coal-2);color:var(--ash);cursor:default}
+
+/* THE SLIP: bone paper, ink type, a torn top edge; grouped like a receipt, each line tappable */
+.slip{position:relative;margin-top:var(--s-6);padding:var(--s-6) var(--s-5) var(--s-4);background:var(--bone);color:var(--ink);border-radius:0 0 var(--radius) var(--radius)}
+.slip::before{content:"";position:absolute;left:0;right:0;top:-6px;height:6px;background:radial-gradient(circle at 6px 6px,transparent 5px,var(--bone) 5.5px) -6px 0/12px 6px repeat-x}
+.slip__g+.slip__g{margin-top:var(--s-4);padding-top:var(--s-4);border-top:2px solid var(--ink)}
+.slip__h{margin:0 0 var(--s-1);font:400 1.375rem/1 var(--font-display);color:var(--ink)}
+.slip__row{display:grid;grid-template-columns:1fr auto;gap:0 var(--s-3);align-items:baseline;width:100%;min-height:48px;padding:var(--s-2) 0;border-top:1px solid oklch(0.16 0.012 50 / .14);color:var(--ink);cursor:pointer}
+.slip__h+.slip__row{border-top:0}
+.slip__k{grid-column:1;font-size:var(--t-14);color:var(--coal-2)}
+.slip__v{grid-column:1;font-weight:500;font-size:var(--t-18);line-height:1.3;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.slip__go{grid-column:2;grid-row:1/3;align-self:center;font-size:var(--t-22);line-height:1;color:var(--coal-2)}
+.su__off{margin:var(--s-5) 0 0;color:var(--color-text);font-size:var(--t-16);max-width:34ch}
+
+@media (prefers-reduced-motion:no-preference){
+  [data-screen][data-leave]{opacity:0;transition:opacity 140ms var(--ease-state)}
+  [data-screen][data-enter]{animation:su-in var(--dur-state) var(--ease-enter) both}
+  [data-screen][data-enter="back"]{animation-name:su-back}
+  @keyframes su-in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+  @keyframes su-back{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+}

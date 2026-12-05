@@ -682,8 +682,9 @@ html.pour-still.pour-mist body::before{background-image:url(img/mist-still.webp)
 .fx .ia{fill:#f6feff} .fx .ib{fill:#cdeff4} .fx .ic{fill:#9dd7e1} .fx .ig{fill:none;stroke:#fff;stroke-width:1;stroke-linecap:round;opacity:.9} .fx .slosh{transform-box:view-box;transform-origin:50px 70px}
 .fx .stl{fill:none;stroke:#6f7ca3;stroke-width:1.3;stroke-linecap:round} .fx .grom{fill:#141a2a} .fx .gromhl{fill:none;stroke:#5b6788;stroke-width:.9;stroke-linecap:round}
 .fx .head{transform-box:view-box}
-/* Home and hosting (2026-12-03): the brass tray, the teapot tips about its foot and pours, the glass fills from its foot */
-.fx .tpot{transform-box:view-box;transform-origin:34px 87px} .fx .ttea{transform-box:view-box;transform-origin:80px 85px} .fx .tsurf{transform-box:view-box;transform-origin:80px 69.4px} .fx .tstream{fill:none;stroke:#d98a1c;stroke-width:3.6;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0}
+/* Home and hosting: a brass tray, the teapot tips about its foot and pours into an istikan (a clear waisted tea glass on its saucer):
+   the tea is seen through the glass, the level rises from the foot, a gilt rim and a lit far rim; two faint wisps once the glass is full */
+.fx .tpot{transform-box:view-box;transform-origin:52px 87px} .fx .ttea{fill:#b4511d;opacity:.94;transform-box:view-box;transform-origin:80px 86.6px} .fx .tdeep{fill:#8a3413} .fx .tsurf{fill:#f0a256;transform-box:view-box;transform-origin:80px 70.6px} .fx .tbase{fill:#f1fdff;opacity:.55} .fx .trim{fill:none;stroke:#f3cf6b;stroke-width:1;stroke-linecap:round} .fx .tstream{fill:none;stroke:#d67a34;stroke-width:2.1;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0} .fx .tsteam path{fill:none;stroke:#fff;stroke-width:.9;stroke-linecap:round} .fx .tsteam{opacity:0;transform-box:view-box;transform-origin:80.6px 64px}
 .fx .mset{transform-box:view-box;transform-origin:50px 81px} .fx .mtag{transform-box:fill-box;transform-origin:50% 0%} .fx .gun{opacity:0;transform:translate(0px,-96px)} .fx .marm{fill:#232b42} .fx .mlens2{fill:#27304a} .fx .mhinge{fill:#9aa6c8} .fx .mdollar{fill:none;stroke:#1c1410;stroke-width:1.9;stroke-linecap:round} .fx .mpaper{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round} .fx .mlens{fill:#141a2a} .fx .mglint{fill:#7d8bb5;opacity:.5} .fx .mwhite{fill:#fff} .fx .mstrip{fill:var(--ember)} .fx .mink{fill:#1c1410} .fx .mroll{fill:none;stroke:#7d8bb5;stroke-width:1.3} .fx .mtrig{fill:#5b6788}
 .fx .cglass{fill:#fff;opacity:.5} .fx .cplane{fill:#8c63b8;opacity:.3} .fx .cedge{fill:none;stroke:#fff;stroke-width:1.4;stroke-linejoin:round;opacity:.95} .fx .cedge.in{stroke-width:.7;opacity:.5} .fx .cbase{fill:none;stroke:#fff;stroke-width:1;opacity:.7} .fx .cl1{fill:#d98a1c;opacity:.92} .fx .cl2{fill:#ffcf73} .fx .cliq{transform-box:view-box;transform-origin:50px 54px} .fx .clab{fill:none;stroke:#f3cf6b;stroke-width:1.1;stroke-linejoin:round} .fx .clab.thin{stroke-width:.6} .fx .chl{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;opacity:.85} .fx .chl.thin{stroke-width:1.2;opacity:.7} .fx .md{fill:#fffdf6;opacity:0;transform-box:fill-box;transform-origin:center}
 .fx .cg1{fill:#f3cf6b} .fx .cg2{fill:#cf9c33} .fx .cg3{fill:#94691c}
@@ -1177,6 +1178,14 @@ a[href^="tel:"]{white-space:nowrap}
    and drag on the same pictures. A deterrent only: nothing stops a screenshot. */
 img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 
+/* Photos never pop (2026-12-04): a card photo still loading waits unseen on its jewel tile, then rises in once decoded (app.js landShot) */
+.grid .tile img.shot{transition:opacity 280ms cubic-bezier(.16,1,.3,1)} .grid .tile img.shot.shot--wait{opacity:0;transition:none}
+@media (prefers-reduced-motion:reduce){.grid .tile img.shot{transition:none}}
+/* Gallery strip arrows: a 24 px column was too narrow a target for a thumb (audit 2026-12-04, 24x96 at 390) */
+@media (pointer:coarse){.gal[data-over] .gal__go{width:44px}}
+/* Press feel on touch (2026-12-04, "polished micro-interactions on every tap"): buttons, chips and the dock give under the thumb at once
+   and come back on release, like a pressed key. Scale is its own property, so no existing transform or transition is touched */
+@media (hover:none){.btn:active,.chips a:active,.dock>a:active,.dock>button:active{scale:.97}}
 /* THE SHELF DOORS (2026-12-03): every shelf as a flat jewel band on the empty pages. One per row on a phone, like aisle signs; three across from 720 */
 .doors{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-2);margin-top:var(--s-6)}
 .door{display:flex;align-items:end;justify-content:space-between;gap:var(--s-3);min-height:64px;padding:var(--s-3);border-radius:var(--radius);background:var(--tile);color:var(--color-on-tile);text-decoration:none;font-kerning:normal}

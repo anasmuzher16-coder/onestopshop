@@ -11,6 +11,9 @@ import { accountRoute, stockAlerts, restockReminders, scrubCodes } from "./accou
 import { loyaltyAdmin } from "./loyalty.js";
 import { placeOrder, orderStatus } from "./checkout.js";
 import { webhook, payStatus, sweep, cardReady } from "./pay.js";
+import { deliveryWays } from "./shopapp.js";
+import { setupRoute } from "./setup.js";
+import { flushAlerts, flushSoon } from "./alerts.js";
 import { deliveryRoute } from "./delivery.js";
 import { retryEmails, mailReady } from "./email.js";
 import { nightly } from "./backup.js";
@@ -129,7 +132,7 @@ async function page(request, env, url, ctx) {
   const live = liveHere(env, url); if (env.LIVE === "1" && originProblem(env)) console.error(JSON.stringify({ at: "seo", problem: originProblem(env) }));
   const seo = seoFor({ env, url, cat, meta, site }), canonical = seo.canonical, img = seo.share;
   const shell = await env.ASSETS.fetch(new URL("/index.html", url));
-  const extra = [`<link rel="canonical" href="${esc(canonical)}">`, `<meta name="oss-pay" content="${cardReady(env) ? "card" : "off"}">`, `<meta name="oss-mail" content="${mailReady(env) ? "on" : "off"}">`, `<meta name="oss-req-hours" content="${pickupRequestHours(env)}">`, `<meta name="oss-shisha-card" content="${env.STRIPE_TOBACCO_OK === "1" ? "1" : "0"}">`,
+  const extra = [`<link rel="canonical" href="${esc(canonical)}">`, `<meta name="oss-pay" content="${cardReady(env) ? "card" : "off"}">`, await deliverMeta(env), `<meta name="oss-mail" content="${mailReady(env) ? "on" : "off"}">`, `<meta name="oss-req-hours" content="${pickupRequestHours(env)}">`, `<meta name="oss-shisha-card" content="${env.STRIPE_TOBACCO_OK === "1" ? "1" : "0"}">`,
     `<meta property="og:type" content="${meta.product ? "product" : "website"}">`, `<meta property="og:site_name" content="${esc(site)}">`, `<meta property="og:locale" content="en_CA">`,
     `<meta property="og:title" content="${esc(meta.title)}">`, `<meta property="og:description" content="${esc(meta.desc)}">`, `<meta property="og:url" content="${esc(canonical)}">`,
     // the share picture: absolute, versioned per photo (a changed photo gets a new address, so previews refresh), sized when known
@@ -173,6 +176,7 @@ function publicFeed(cat) {
   return { categories: cat.categories, boxes: cat.boxes, products: cat.products.map(p => {
     const o = {}; for (const k of FEED) o[k] = p[k];
     o.for_sale = sellable(p); if (!o.for_sale) o.stock = 0; if (!(p.price_cents > 0)) o.price_cents = null;
+    { const cap = (cat.caps || {})[p.category_id]; if (o.for_sale && Number.isInteger(cap)) o.stock = Math.min(o.stock, cap); }   // the per-section online cap (migration 0015), as the pages and checkout show it
     if (weightUnknown(p)) o.weight_g = null;   // the import's placeholder weight (1 g, 2,500 g) is not a fact: unknown says unknown
     // the item's own public details (the charcoal mark, brand, size, description); the shop's notes on photo rights and sources stay private
     let d = {}; try { d = JSON.parse(p.details || "{}") || {}; } catch {}
@@ -191,12 +195,19 @@ const IMG_V = "?v=1794615693";   // IMG_V matches V in public/app.js; a photo wi
 const heroFirst = cat => heroPicks([...view(cat).front.values()], 1)[0] || null;
 const heroPreload = p => { const u = s => `img/pc/${p.img}${s}.webp${p.iv ? "?v=" + p.iv : IMG_V}`; return `<link rel="preload" as="image" fetchpriority="high" href="${u("")}" imagesrcset="${u("-s")} 360w, ${u("-m")} 540w, ${u("")} 720w${p.lw ? `, ${u("-l")} ${p.lw}w` : ""}" imagesizes="(min-width:960px) 42vw, 58vw">`; };
 
+// Local delivery paid by e-transfer or cash (src/shopapp.js deliveryWays): which ways are open, and the hour after which an order
+// hears back next morning, for the checkout's words (public/app.js DELIVER).
+// A third part names the owner's sign-up answers the checkout follows: "shisha" (shisha may go by local delivery) and "solo" (nobody
+// else sends orders, so one waits while he is away). The terms page's business name and HST number ride along (oss-legal).
+const deliverMeta = async env => { const w = await deliveryWays(env), flags = [w.shisha ? "shisha" : "", w.solo ? "solo" : ""].filter(Boolean).join(",");
+  return `<meta name="oss-deliver" content="${w.on ? [w.etransfer ? "etransfer" : "", "cash"].filter(Boolean).join(",") + ";" + (w.cut || 19) + (flags ? ";" + flags : "") : "off"}"><meta name="oss-legal" content="${esc(w.legal_name || "")}|${esc(w.hst_number || "")}">`; };
 export default {
   // every night: a full copy of the shop's records into the backup bucket
   async scheduled(event, env, ctx) {
     env = withCtx(env, ctx);
     if (event.cron === "*/10 * * * *") {   // every 10 minutes: unpaid orders checked with Stripe (stock it put back shows in the shop at once), and order emails the mail service refused sent again
       ctx.waitUntil(sweep(env).then(r => { console.log(JSON.stringify({ at: "pay-sweep", ...r })); if (r.paid || r.released) dropCatalog(ctx); }));
+      ctx.waitUntil(flushAlerts(env).catch(e => console.error(JSON.stringify({ at: "alerts", message: String(e && e.message || e) }))));   // the owner app's outbox (dry run until Twilio)
       ctx.waitUntil(retryEmails(env).then(r => { if (r.tried) console.log(JSON.stringify({ at: "email-retry", ...r })); }).catch(e => console.error(JSON.stringify({ at: "email-retry", message: String(e && e.message || e) }))));
       return;
     }
@@ -314,7 +325,7 @@ async function route(request, env, ctx) {
         return new Response(request.method === "HEAD" ? null : v.feed.body, { headers: head });
       }
       if (path === "/api/admin/loyalty") return await loyaltyAdmin(request, env, url, async (r, e) => { const s = await signedIn(r, e); return s?.owner ? s : openScope(e) === "all" ? { actor: s ? `${await openActor(e, r)} (${s.actor})` : await openActor(e, r) } : null; });   // the points program is the owner's setting, never staff
-      if (path.startsWith("/api/admin/")) { const r = await admin(request, env, url); if (request.method !== "GET" && r.ok) { await dropCatalog(ctx); ctx.waitUntil(stockAlerts(env, url.origin)); } return r; } // a change in the back office shows in the shop at once; anything back in stock emails whoever asked
+      if (path.startsWith("/api/admin/")) { const r = await admin(request, env, url); if (path.startsWith("/api/admin/app/") && r.ok) ctx.waitUntil(request.method === "GET" ? flushAlerts(env) : flushSoon(env)); if (request.method !== "GET" && r.ok) { await dropCatalog(ctx); ctx.waitUntil(stockAlerts(env, url.origin)); } return r; } // a change in the back office shows in the shop at once; anything back in stock emails whoever asked
       // the preview's open edit from an item's page (src/preview.js): a 404 unless PREVIEW_OPEN_EDIT is set; a save shows in the shop at once, as a back office one does.
       // No back-in-stock emails are sent from an open save (breaker, 2026-11-27: a stranger would choose the name in their subject line).
       if (path.startsWith("/api/open-edit/") && openScope(env)) { const r = await openEdit(request, env, url, new Set((await shopCatalog(env, ctx)).products.map(p => p.sku))); if (request.method !== "GET" && r.ok) await dropCatalog(ctx); return r; }
@@ -337,12 +348,16 @@ async function route(request, env, ctx) {
         headers.set("X-Robots-Tag", "noindex, nofollow"); headers.set("Cache-Control", "no-cache"); headers.set("Referrer-Policy", "no-referrer");
         return withPreview(env, new Response(page.body, { status: 200, headers }));
       }
+      // the owner's one-time sign-up (src/setup.js): the preview only; on theonestopshop.ca it falls through to the 404s below
+      if (path.startsWith("/setup/") || path.startsWith("/api/setup/")) { const r = await setupRoute(request, env, url); if (r) { if (request.method === "POST" && r.ok) await dropCatalog(ctx); return r; } }   // his bowls cap shows at once
       if (path.startsWith("/api/")) return json({ error: "Not found" }, 404);
       // an address with an empty part (/shop//shisha, //p/OSS-1001) goes to the same address with the slashes collapsed, so a
       // page has one address and its canonical link is never written with a double slash (seo.js, describe() and route.js all
       // read the collapsed path); only a page route gets here, the API answers above
       if (path.includes("//")) return new Response(null, { status: 301, headers: { ...SECURITY, Location: url.origin + path.replace(/\/{2,}/g, "/") + url.search, "Cache-Control": "public, max-age=86400" } });
       if (path === "/admin" || path.startsWith("/admin/")) {
+        // a text's link to one order (/admin/o/W1042) opens the app on that order
+        { const o = path.match(/^\/admin\/o\/([A-Z0-9]{3,12})$/); if (o) return Response.redirect(url.origin + "/admin?o=" + o[1], 302); }
         if (path !== "/admin") return Response.redirect(url.origin + "/admin", 302);
         const shell = await env.ASSETS.fetch(new URL("/admin.html", url)), headers = new Headers(shell.headers);
         for (const [k, v] of Object.entries(SECURITY)) headers.set(k, v);
@@ -371,7 +386,7 @@ async function route(request, env, ctx) {
         const q = to.toString().replace(/%2C/gi, ","); return new Response(null, { status: 301, headers: { ...SECURITY, Location: url.origin + "/shop/hookahs" + (q ? "?" + q : ""), "Cache-Control": "public, max-age=86400" } }); }
   { const to = charcoalMoved(url); if (to) return new Response(null, { status: 301, headers: { ...SECURITY, Location: url.origin + to, "Cache-Control": "public, max-age=86400" } }); }
       const lower = path.match(/^\/p\/([A-Za-z]+-\d+)\/?$/); if (lower && lower[1] !== lower[1].toUpperCase()) return Response.redirect(`${url.origin}/p/${lower[1].toUpperCase()}`, 301);   // an item number typed in small letters
-      if (path === "/intake.html") return new Response("Not found", { status: 404, headers: SECURITY });   // the questionnaire is only at its link
+      if (path === "/intake.html" || path === "/setup.html") return new Response("Not found", { status: 404, headers: SECURITY });   // the questionnaire is only at its link
       if (/\.[a-z0-9]{2,5}$/i.test(path)) return env.ASSETS.fetch(request); // a file that is not there: plain 404
       if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
       return await page(request, env, url, ctx);

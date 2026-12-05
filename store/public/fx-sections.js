@@ -52,7 +52,7 @@ function fit(layer, o) {
   if (beside >= Math.max(72, size * .6)) { o.style.height = Math.floor(beside) + "px"; return; } // still big enough to read beside the title
   // the title's box, not its tall line box; a title with no tails (g, j, p, q, y) leaves a little more room under it
   const foot = Math.min(T.bottom, h1.getBoundingClientRect().bottom) - (/[gjpqy,]/.test(h1.textContent) ? 0 : 10);
-  const under = L.bottom - foot - 4, s = Math.max(56, Math.floor(Math.min(size, under)));
+  const under = L.bottom - foot - 4, fitIn = Math.floor(Math.min(size, under)), s = Math.max(44, fitIn);   // under a two-line title it takes the room there is down to 44 px (Heat at 390 overlapped its title by 11 px at the old 56 px floor)
   o.style.cssText = `height:${s}px;top:auto;bottom:4px;translate:none`;
 }
 let uid = 0;
@@ -774,8 +774,20 @@ export function onSight(host, name) {
 // RULE: no act is aimed at a feature of the piece (a cap, a rim, a nozzle, a thread). An act may use only the box the
 // piece fills, the piece's own outline as a mask, and the tile. That is what lets any photo of any shape go in untouched.
 const INK = new Map();
+// The outline is read from a 48 x 60 copy. Drawing the full photo into a read-back canvas decoded and scaled it on the main thread inside
+// the tap (288 ms at 4x CPU even after img.decode(), 2026-12-04 profile), so the small copy is made off the thread first
+// (createImageBitmap with a resize) and only that is drawn; an engine that cannot do that reads the photo as before.
+function inkAhead(img) {
+  const k = img.currentSrc || img.src; if (INK.has(k) || typeof createImageBitmap !== "function") return Promise.resolve();
+  const small = /\/img\/pc\/[^/?]+?(-[sml])?\.webp/.test(k) ? k.replace(/(\/img\/pc\/[^/?]+?)(-[sml])?\.webp/, "$1-s.webp") : k;   // the shelf's own 360 px copy: a quarter of the pixels or less to decode
+  const read = fetch(small, { priority: "low" }).then(r => r.ok ? r.blob() : Promise.reject()).then(bl => createImageBitmap(bl, { resizeWidth: 48, resizeHeight: 60, resizeQuality: "low" })).then(bm => { INK.set(k, inkOf(bm)); bm.close?.(); }).catch(() => {});   // from the cached file, so the decode is off the thread
+  return Promise.race([read, new Promise(r => setTimeout(r, 350))]);   // a slow fetch never holds the act: past 350 ms the photo is read as before
+}
 function ink(img) {
   const k = img.currentSrc || img.src; if (INK.has(k)) return INK.get(k);
+  const out = inkOf(img); INK.set(k, out); return out;
+}
+function inkOf(img) {
   let out = null;
   try {
     const W = 48, H = 60, c = document.createElement("canvas"); c.width = W; c.height = H;
@@ -788,7 +800,7 @@ function ink(img) {
     if (r >= 0 && n < W * H * .92) out = { l: l / W, r: (r + 1) / W, t: t / H, b: (b + 1) / H };
     c.width = c.height = 0;
   } catch (e) { /* a photo that cannot be read simply has no act */ }
-  INK.set(k, out); return out;
+  return out;
 }
 // where the picture is drawn inside the stage (object-fit: contain, centred, inside the photo's own padding), in stage px
 function seat(stage, img) {
@@ -1071,25 +1083,32 @@ function piece(layer, go, host, cat) {
       img = n;
     };
   };
-  if (img.complete && img.naturalWidth) start(false); else img.addEventListener("load", () => start(true), { once: true });
+  // ink() draws the photo into a small canvas to find its outline. A photo not yet decoded is decoded right there, on the main thread,
+  // inside the tap (210 ms at 4x CPU on a heat piece, 2026-12-04 profile): it is decoded off the thread first, then read
+  const ready = late => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => inkAhead(img)).then(() => { const el = performance.now() - born; if (!late && el > 30) { T0 = Math.max(140, T0 - el); WIND = T0 - 140; hit = T0; } start(late); });
+  if (img.complete && img.naturalWidth) ready(false); else img.addEventListener("load", () => ready(true), { once: true });
 }
-// Home and hosting (/shop/home, 2026-12-03) borrows the Misc act until its own is drawn (the price gun over the shelf)
-// Home and hosting (/shop/home): its own object and its own act, never the Misc price gun (council 2026-12-03, PLAN.md)
+// Home and hosting (/shop/home): its own object and its own act, never the Misc price gun (council 2026-12-03, PLAN.md; owner's yes 2026-12-04)
 FX.home = function (layer, go, host, re) {
-  // A brass tray with a teapot and a tea glass. The pot tips about its foot and pours: the stream reaches the glass, the tea rises in it
-  // from the foot, the stream lets go from the spout and the pot sets back down. A tap pours a short top-up. No steam: that is smoke's.
-  const o = obj(layer, OBJ.home), q = c => o.querySelector(c), pot = q(".tpot"), tea = q(".ttea"), surf = q(".tsurf"), stream = q(".tstream");
+  // A brass tray with a teapot and an istikan on its saucer. The pot lifts and tips about its foot; the stream arcs from the spout over the
+  // rim and runs down into the glass; the tea rises from the foot, its surface rippling where the stream lands; the stream lets go of the
+  // spout and falls in after itself; the pot sets back down. Once the glass is full two faint wisps rise off it and fade (every part ends
+  // where it began, nothing is held). A re-draw pours a short top-up. Reduced motion: the full glass at rest, no wisps.
+  const o = obj(layer, OBJ.home.replaceAll("ID", "fxc" + (++uid))), q = c => o.querySelector(c), pot = q(".tpot"), tea = q(".ttea"), surf = q(".tsurf"), stream = q(".tstream"), steam = q(".tsteam");
   idle(layer, () => play(surf, [{ transform: "scale(1,1)", easing: SINE }, { transform: "scale(.94,1.6)", offset: .35, easing: SINE }, { transform: "scale(1.02,.9)", offset: .7, easing: SINE }, { transform: "scale(1,1)" }], 900, 0, "none"));
   if (!go) return;
-  const tip = 12, from = re ? .72 : .3, FULL = re ? T0 + 420 : T0 + 760, BACK = FULL + 80, POUR = Math.round(WIND + .3 * (BACK + 360 - WIND)) - 30;   // the stream leaves the spout once the pot has tipped
-  play(pot, [{ transform: "translateY(0px) rotate(0deg)", easing: ENTER }, { transform: "translateY(-2px) rotate(2deg)", offset: .12, easing: STATE },
-    { transform: `translateY(-1px) rotate(${tip}deg)`, offset: .3, easing: STATE }, { transform: `translateY(-1px) rotate(${tip}deg)`, offset: .74, easing: STATE },
-    { transform: "translateY(.6px) rotate(-.8deg)", offset: .9, easing: ENTER }, { transform: "translateY(0px) rotate(0deg)" }], BACK + 360 - WIND, WIND, "none");
-  play(stream, [{ opacity: 1, strokeDashoffset: 1, easing: "cubic-bezier(.55,0,1,.45)" }, { opacity: 1, strokeDashoffset: 0, offset: .25 }, { opacity: 1, strokeDashoffset: 0, offset: .75, easing: STATE }, { opacity: 1, strokeDashoffset: -1 }], FULL - POUR + 180, POUR, "none");
-  const rise = [{ transform: `scale(1,${from})`, easing: STATE }, { transform: "scale(1,1)" }], dy = (1 - from) * 15.6;
-  play(tea, rise, FULL - POUR - 100, POUR + 150);
-  play(surf, [{ transform: `translateY(${dy.toFixed(2)}px)`, easing: STATE }, { transform: "translateY(0px)" }], FULL - POUR - 100, POUR + 150);
+  const tip = 12, from = re ? .72 : .25, FULL = re ? T0 + 420 : T0 + 760, BACK = FULL + 80, POUR = Math.round(WIND + .3 * (BACK + 360 - WIND)) - 30;   // the stream leaves the spout once the pot has tipped
+  play(pot, [{ transform: "translateY(0px) rotate(0deg)", easing: ENTER }, { transform: "translateY(0px) rotate(2deg)", offset: .12, easing: STATE },
+    { transform: `translateY(0px) rotate(${tip}deg)`, offset: .3, easing: STATE }, { transform: `translateY(0px) rotate(${tip}deg)`, offset: .74, easing: STATE },   // tipped about its front foot (styles.css .tpot): the foot stays on the tray, the back lifts
+    { transform: "translateY(0px) rotate(-.6deg)", offset: .9, easing: ENTER }, { transform: "translateY(0px) rotate(0deg)" }], BACK + 360 - WIND, WIND, "none");
+  play(stream, [{ opacity: 1, strokeDashoffset: 1, easing: "cubic-bezier(.45,0,.9,.55)" }, { opacity: 1, strokeDashoffset: 0, offset: .22 }, { opacity: 1, strokeDashoffset: 0, offset: .76, easing: "cubic-bezier(.5,0,.9,.6)" }, { opacity: 1, strokeDashoffset: -1 }], FULL - POUR + 180, POUR, "none");
+  const fill = FULL - POUR - 100, dy = (1 - from) * 15.7;
+  play(tea, [{ transform: `scale(1,${from})`, easing: STATE }, { transform: "scale(1,1)" }], fill, POUR + 150);
+  // the surface rides the level up and rings where the stream lands, then lies flat
+  play(surf, [{ transform: `translateY(${dy.toFixed(2)}px) scale(1,1)`, easing: SINE }, { transform: `translateY(${(dy * .62).toFixed(2)}px) scale(.9,1.7)`, offset: .3, easing: SINE },
+    { transform: `translateY(${(dy * .3).toFixed(2)}px) scale(1.05,.8)`, offset: .62, easing: SINE }, { transform: "translateY(0px) scale(.98,1.25)", offset: .86, easing: SINE }, { transform: "translateY(0px) scale(1,1)" }], fill + 260, POUR + 150);
   play(q(".tglass"), [{ transform: "translateY(0px)", easing: STATE }, { transform: "translateY(.5px)", offset: .3, easing: STATE }, { transform: "translateY(0px)" }], 420, POUR + 160, "none");
+  if (!re) play(steam, [{ opacity: 0, transform: "translateY(2px) scale(1,.8)", easing: SINE }, { opacity: .32, transform: "translateY(-1px) scale(1,1)", offset: .35, easing: SINE }, { opacity: 0, transform: "translateY(-6px) scale(1.15,1.1)" }], 2600, FULL + 120, "none");
 };
 // a Home and hosting piece is served: it is set down on its tile like a glass on a tray, and settles. Never tipped or turned over
 // (the shopper's seat: mirrors and glassware must not look dropped)

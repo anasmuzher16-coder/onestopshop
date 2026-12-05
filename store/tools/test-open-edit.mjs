@@ -281,7 +281,8 @@ try {
     const { c, p } = await page(1440, 900); await p.goto(B + "/admin", { waitUntil: "domcontentloaded" }); await p.waitForTimeout(1200);
     ok(await p.locator(".pvbar").count() === 1, `${MODE}: the back office shows the banner`);
     if (MODE === "items") ok(await p.locator("[data-login] #passcode, [data-login] #staffname").count() === 1 && await p.locator("[data-tabs]").isHidden(), "items: the back office still asks for the passcode");
-    else ok(await p.locator("[data-login]").count() === 0 && await p.locator("[data-tabs]").isVisible(), "all: the back office opens without a passcode");
+    // the owner lands on the owner app (2026-12-04, its own screen, tabs folded away) or, without it, on the tabs: either way no sign-in
+    else ok(await p.locator("[data-login]").count() === 0 && (await p.locator("[data-tabs]").isVisible() || await p.locator("[data-app]").isVisible()), "all: the back office opens without a passcode");
     if (SHOTS) await p.screenshot({ path: join(SHOTS, `admin-${MODE}-1440.png`) });
     await c.close();
   }

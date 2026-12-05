@@ -1,0 +1,142 @@
+/* The owner app (dashboard-council/design.md): "the shop asks, you tap". One question on screen, its answers under the thumb.
+   Device: THE SLIP, the one raised surface holding the thing being decided. Same coal, bone and one ember as the store.
+   The ember appears once per screen, on the yes of the open slip. The only saturated mark besides it is "late". */
+.app-on .bar,.app-on .tabs{display:none}
+html.app-on{scroll-padding-bottom:calc(var(--appbar-h,88px) + 16px)}   /* focus and scrolling never park a row under the fixed answers */
+.app-on body,body.app-on{padding-bottom:0}
+.tabs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+.app{display:flex;flex-direction:column;min-height:100dvh;max-width:560px;margin:0 auto;padding:0 var(--gutter) calc(var(--appbar-h,88px) + var(--s-6))}
+main:has(.app){padding:0;max-width:none}
+.app__top{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);min-height:64px}
+.app__mark{font:400 1.375rem/1 var(--font-display);color:var(--color-strong);text-decoration:none;white-space:nowrap}
+.app__mark b{font-weight:400;color:var(--ember)}
+.app__clock{font:500 var(--t-12)/1.2 var(--font-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--color-muted);text-align:right}
+.app__clock[data-off]{color:var(--color-strong)}
+.app__head{margin:var(--s-4) 0 var(--s-5)}
+.app__h{font:400 clamp(2.5rem,11vw,3.5rem)/.95 var(--font-display);color:var(--color-strong);letter-spacing:-.005em;text-wrap:balance}
+.app__h--clear{font-size:clamp(4.2rem,22vw,6.5rem);line-height:.9;margin-top:10vh}
+.app__sub{margin-top:var(--s-2);font-size:var(--t-16);color:var(--color-muted);text-wrap:pretty;max-width:32ch}
+
+/* the slip */
+.slip{background:var(--color-raised);border-radius:var(--radius);padding:var(--s-5)}
+.slip+.slip{margin-top:var(--s-4)}
+.slip__meta{font:500 var(--t-12)/1.4 var(--font-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--color-muted)}
+.slip__meta .late{color:var(--ruby)}
+.slip__name{margin-top:var(--s-3);font:400 1.625rem/1.05 var(--font-display);color:var(--color-strong);overflow-wrap:anywhere}
+.slip__where{margin-top:var(--s-2);color:var(--color-muted)}
+.slip__lines{list-style:none;margin:var(--s-4) 0 0;padding:0}
+.slip__line{display:grid;grid-template-columns:44px 1fr auto;gap:var(--s-3);align-items:center;padding:var(--s-3) 0;border-top:1px solid var(--color-line)}
+.slip__line img,.slip__line .ph{width:44px;height:52px;object-fit:contain;background:var(--bonelt);border-radius:2px;display:block}
+.slip__iname{color:var(--color-strong);overflow-wrap:anywhere;line-height:1.3}
+.slip__note{display:block;font-size:var(--t-14);color:var(--color-muted)}
+.slip__note--gilt{color:var(--gilt)}
+.slip__qty{font-weight:600;color:var(--color-strong)}
+.slip__line[data-pick]{cursor:pointer}
+.slip__line[data-off] .slip__iname{text-decoration:line-through;color:var(--color-muted)}
+.slip__look{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.4fr;gap:var(--s-3)}
+.slip__total{display:flex;justify-content:space-between;align-items:baseline;padding-top:var(--s-4);border-top:1px solid var(--color-line);font-weight:600;color:var(--color-strong);font-size:var(--t-18)}
+.slip__when{margin-top:var(--s-2);color:var(--color-text)}
+.slip__alt{display:inline-flex;align-items:center;min-height:44px;margin-top:var(--s-2);color:var(--color-text);text-decoration:underline;text-underline-offset:.22em}
+
+/* rows inside a slip: the money check and the run's later stops (ledger grammar: hairlines, numbers right) */
+.ledger{list-style:none;margin:var(--s-3) 0 0;padding:0}
+.ledger li{display:grid;grid-template-columns:1fr auto;gap:var(--s-2) var(--s-3);align-items:center;padding:var(--s-3) 0;border-top:1px solid var(--color-line)}
+.ledger__who{color:var(--color-strong)}
+.ledger__sub{display:block;font-size:var(--t-14);color:var(--color-muted)}
+.ledger__amt{font-weight:600;color:var(--color-strong);text-align:right}
+.ledger__acts{grid-column:1/-1;display:flex;gap:var(--s-3);align-items:center}
+.ledger__acts .tap{flex:1}
+.ledger__less{display:flex;gap:var(--s-2);grid-column:1/-1}
+.ledger__less .input{flex:1}
+.ledger li[data-done] .ledger__who,.ledger li[data-done] .ledger__amt{color:var(--color-muted)}
+
+/* buttons: 56 px, thumb-sized */
+.tap{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 var(--s-4);border-radius:var(--radius);font-weight:600;font-size:var(--t-18);line-height:1.15;text-align:center;text-wrap:balance}
+.tap--yes{background:var(--color-action);color:var(--color-on-action)}
+.tap--yes:active{background:var(--color-action-press)}
+.tap--bone{background:var(--bone);color:var(--ink)}
+.tap--line{border:1px solid var(--color-field);color:var(--color-strong)}
+.tap--line:active{background:var(--coal-2)}
+.tap--sm{min-height:48px;font-size:var(--t-16)}
+.tap[disabled]{background:var(--coal-2);color:var(--ash);border-color:transparent;cursor:default}   /* never a dimmed ember */
+.callrow{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);margin-top:var(--s-4)}
+.callrow a{text-decoration:none}
+
+/* the dock: the open slip's answers, above the fixed bar */
+.dock-ans{max-width:560px;margin:0 auto var(--s-3);padding-bottom:var(--s-3);border-bottom:1px solid var(--color-line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:var(--s-3)}
+.dock-ans .tap{font-size:var(--t-16);padding-inline:var(--s-3)}
+.dock-ans--one{grid-template-columns:1fr}
+.appbar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:24px;background:linear-gradient(transparent,var(--coal-0));pointer-events:none}
+/* while a decision is open, Sold one steps back so the yes is the one lit thing */
+.appbar:has(.dock-ans) .tap--bone{background:var(--coal-2);color:var(--color-strong)}
+.appbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--coal-0);border-top:1px solid var(--color-line);padding:var(--s-3) var(--gutter) calc(var(--s-3) + env(safe-area-inset-bottom,0px))}
+.appbar__in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:var(--s-3)}
+.appbar .tap--line{min-width:7.5rem}
+
+/* the undo strip */
+.strip{position:fixed;left:0;right:0;z-index:31;bottom:calc(var(--appbar-h,88px) + var(--s-2));padding:0 var(--gutter)}
+.strip--sheet{bottom:calc(var(--s-4) + env(safe-area-inset-bottom,0px))}
+.strip__in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:var(--s-3);min-height:56px;padding:var(--s-2) var(--s-2) var(--s-2) var(--s-4);background:var(--bone);color:var(--ink);border-radius:var(--radius);box-shadow:0 8px 24px oklch(0 0 0 / .35)}
+.strip__msg{flex:1;line-height:1.3}
+.strip__btn{min-height:44px;padding:0 var(--s-3);font-weight:600;text-decoration:underline;text-underline-offset:.22em;color:var(--ink)}
+.strip[data-error] .strip__in{background:var(--white)}
+
+/* all clear */
+.quiet{list-style:none;margin:var(--s-8) 0 0;padding:0}
+.quiet li{display:flex;justify-content:space-between;gap:var(--s-4);padding:var(--s-4) 0;border-top:1px solid var(--color-line);font-size:var(--t-18)}
+.quiet li span:first-child{color:var(--color-muted)}
+.quiet li b{font-weight:500;color:var(--color-strong)}
+.quiet a{color:inherit}
+.also{margin-top:var(--s-6);color:var(--color-muted)}
+.also a{color:var(--color-strong)}
+
+/* More, at the very foot */
+.more{margin-top:var(--s-8);padding-top:var(--s-4);border-top:1px solid var(--color-line)}
+.more summary{min-height:48px;display:flex;align-items:center;color:var(--color-muted);cursor:pointer;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"+";margin-left:auto;font-size:1.25rem}
+.more[open] summary::after{content:"\2212"}
+.more nav{display:grid}
+.more nav button,.more nav a{min-height:48px;display:flex;align-items:center;border-top:1px solid var(--color-line);color:var(--color-strong);text-decoration:none;text-align:left}
+
+/* sheets (Sold one, Look up, the one confirm) */
+.asheet{position:fixed;inset:auto 0 0 0;margin:0;max-width:none;width:100%;max-height:88dvh;border:0;border-radius:var(--radius) var(--radius) 0 0;padding:var(--s-5) var(--gutter) calc(var(--s-5) + env(safe-area-inset-bottom,0px));background:var(--coal-1);color:var(--color-text);overflow:auto}
+.asheet::backdrop{background:oklch(0 0 0 / .55)}
+.asheet:focus-visible{outline:0}
+.asheet__in{max-width:560px;margin:0 auto;display:grid;gap:var(--s-4)}
+.asheet__h{font:400 1.75rem/1 var(--font-display);color:var(--color-strong)}
+.asheet__x{justify-self:end;min-height:44px;color:var(--color-muted);text-decoration:underline;text-underline-offset:.2em}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-3) var(--s-2)}
+.tile{display:grid;grid-template-rows:auto 1fr;gap:var(--s-2);padding:0;background:none;text-align:left;min-height:56px}
+.tile img,.tile .ph{width:100%;height:auto;aspect-ratio:1;padding:var(--s-2);object-fit:contain;background:var(--bonelt);border-radius:2px;display:block}
+.tile__name{color:var(--color-strong);font-size:var(--t-14);line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.tile__left{display:block;color:var(--color-muted);font-size:var(--t-12)}
+.found{list-style:none;margin:0;padding:0}
+.found li{padding:var(--s-3) 0;border-top:1px solid var(--color-line)}
+.found__row{display:grid;grid-template-columns:44px 1fr auto;gap:var(--s-3);align-items:center;width:100%;text-align:left}
+.found__row img,.found__row .ph{width:44px;height:52px;object-fit:contain;background:var(--bonelt);border-radius:2px}
+.found__acts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);margin-top:var(--s-3)}
+
+/* settings */
+.set{display:grid;gap:var(--s-5);margin-top:var(--s-4)}
+.set fieldset{border:0;margin:0;padding:0;display:grid;gap:var(--s-3)}
+.set legend{font:400 1.5rem/1.1 var(--font-display);color:var(--color-strong);margin-bottom:var(--s-2)}
+.set .hint{font-size:var(--t-14);color:var(--color-muted)}
+.days{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.days label{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;border:1px solid var(--color-field);border-radius:var(--radius);cursor:pointer}
+.days input{position:absolute;opacity:0;pointer-events:none}
+.days input:checked+span{color:var(--ink)}
+.days label:has(input:checked){background:var(--bone);border-color:var(--bone);color:var(--ink)}
+.days label:has(input:focus-visible){outline:2px solid var(--color-focus);outline-offset:2px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);min-height:48px}
+.switch input{width:28px;height:28px;accent-color:var(--bone)}
+.people li{display:grid;grid-template-columns:1fr auto;gap:var(--s-2);align-items:center}
+.outbox li{display:block}
+.outbox small{display:block;color:var(--color-muted)}
+
+@media (prefers-reduced-motion:no-preference){
+  .slip[data-enter]{animation:slip-in 260ms var(--ease-enter) both}
+  @keyframes slip-in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+}
+@media (min-width:900px){.app{padding-top:var(--s-6)}}
+.slip__where+.slip__total{margin-top:var(--s-4)}
