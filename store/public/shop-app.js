@@ -79,7 +79,6 @@ export function mountApp({ api, main, onMore, onSignOut }) {
       const order = list.slice().sort((a, b) => (b.id === st.focus) - (a.id === st.focus))[0];
       if (order) return { kind: d.me.can_confirm ? "send" : "look", order, n: list.length };
     }
-    if ((d.texts || []).length) return { kind: "texts" };
     if (d.money.length) return { kind: "money" };
     if (d.run.length) return { kind: "run" };
     if (d.refunds.length) return { kind: "money" };
@@ -92,9 +91,10 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     const n = d.orders.length + (d.money.length ? 1 : 0) + (d.refunds.length ? 1 : 0) + (d.run.length ? 1 : 0);
     const t = (d.texts || []).length;
     document.title = (n + t ? `(${n + t}) ` : "") + (st.unseen ? (st.unseen === 1 ? "New order · " : `${st.unseen} new orders · `) : "") + "One Stop Shop";
-    const view = c.kind === "send" ? sendView(c.order) : c.kind === "look" ? lookView(c.order) : c.kind === "texts" ? textsView() : c.kind === "money" ? moneyView() : c.kind === "run" ? runView() : clearView();
+    const view = c.kind === "send" ? sendView(c.order) : c.kind === "look" ? lookView(c.order) : c.kind === "money" ? moneyView() : c.kind === "run" ? runView() : clearView();
     const card = c.kind + ":" + (c.order ? c.order.id : c.kind === "run" ? d.run[0].id : "");
-    main.innerHTML = shell(view.body, view.dock);
+    const tx = textsBlock();   // texts to send sit under the heading, above whatever card is next, never in its way
+    main.innerHTML = shell(tx ? (view.body.includes("</header>") ? view.body.replace("</header>", () => "</header>" + tx) : tx + view.body) : view.body, view.dock);
     if (card === st.lastCard) main.querySelectorAll("[data-enter]").forEach(e => e.removeAttribute("data-enter"));
     st.lastCard = card; fitBar(); watchBar(); paintClock();
   }
@@ -152,13 +152,11 @@ export function mountApp({ api, main, onMore, onSignOut }) {
   }
   // ---- texts to send from the shop's phone: no text service will take a tobacco shop, so a person sends them ----
   const kinds = { order_placed: "Order in", order_confirmed: "Confirmed", delivered: "Handed over", missed: "Missed them", cancelled: "Cancelled" };
-  function textsView() {
-    const d = st.data, n = d.texts.length;
+  function textsBlock() {
+    const d = st.data, n = (d.texts || []).length; if (!n) return "";
     const rows = d.texts.map(x => `<li data-text="${x.id}"><span><span class="ledger__who">${esc(x.first)}<span class="ledger__sub num">${esc(x.order_id || "")} &middot; ${esc(kinds[x.kind] || "Text")}</span></span><span class="textbody">${esc(x.body)}</span></span>
       <span class="ledger__acts"><a class="tap tap--yes tap--sm" href="${esc(x.sms)}" data-texted="${x.id}" data-who="${esc(x.first)}">Text ${esc(x.first)}</a><button class="tap tap--line tap--sm" type="button" data-a="told" data-id="${x.id}" data-who="${esc(x.first)}">Already told them</button></span></li>`).join("");
-    const body = `<header class="app__head"><h1 class="app__h">${n > 1 ? `${n} texts to send.` : "Text them."}</h1><p class="app__sub">Each button opens Messages with the words filled in. Press send there. Skip anyone who replied STOP.</p></header>
-      <article class="slip" data-enter><p class="slip__meta">From the shop's phone</p><ul class="ledger texts">${rows}</ul></article>`;
-    return { body, dock: null };
+    return `<section class="slip slip--texts" aria-label="Texts to send" data-texts><p class="slip__meta">${n > 1 ? `${n} texts to send` : "A text to send"} from the shop's phone</p><p class="app__sub">Each button opens Messages with the words filled in. Press send there. Skip anyone who replied STOP.</p><ul class="ledger texts">${rows}</ul></section>`;
   }
   // ---- the money check: e-transfers that should have landed, and money owed back ----
   function moneyView() {

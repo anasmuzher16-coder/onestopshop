@@ -144,3 +144,5 @@ main:has(.app){padding:0;max-width:none}
 }
 @media (min-width:900px){.app{padding-top:var(--s-6)}}
 .slip__where+.slip__total{margin-top:var(--s-4)}
+.slip--texts{margin-bottom:var(--s-4)}
+.slip--texts .app__sub{margin:var(--s-2) 0 0}
