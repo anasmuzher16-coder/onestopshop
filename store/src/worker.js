@@ -12,7 +12,6 @@ import { loyaltyAdmin } from "./loyalty.js";
 import { placeOrder, orderStatus } from "./checkout.js";
 import { webhook, payStatus, sweep, cardReady } from "./pay.js";
 import { deliveryWays } from "./shopapp.js";
-import { setupRoute } from "./setup.js";
 import { flushAlerts, flushSoon } from "./alerts.js";
 import { deliveryRoute } from "./delivery.js";
 import { retryEmails, mailReady } from "./email.js";
@@ -348,8 +347,6 @@ async function route(request, env, ctx) {
         headers.set("X-Robots-Tag", "noindex, nofollow"); headers.set("Cache-Control", "no-cache"); headers.set("Referrer-Policy", "no-referrer");
         return withPreview(env, new Response(page.body, { status: 200, headers }));
       }
-      // the owner's one-time sign-up (src/setup.js): the preview only; on theonestopshop.ca it falls through to the 404s below
-      if (path.startsWith("/setup/") || path.startsWith("/api/setup/")) { const r = await setupRoute(request, env, url); if (r) { if (request.method === "POST" && r.ok) await dropCatalog(ctx); return r; } }   // his bowls cap shows at once
       if (path.startsWith("/api/")) return json({ error: "Not found" }, 404);
       // an address with an empty part (/shop//shisha, //p/OSS-1001) goes to the same address with the slashes collapsed, so a
       // page has one address and its canonical link is never written with a double slash (seo.js, describe() and route.js all
@@ -386,7 +383,7 @@ async function route(request, env, ctx) {
         const q = to.toString().replace(/%2C/gi, ","); return new Response(null, { status: 301, headers: { ...SECURITY, Location: url.origin + "/shop/hookahs" + (q ? "?" + q : ""), "Cache-Control": "public, max-age=86400" } }); }
   { const to = charcoalMoved(url); if (to) return new Response(null, { status: 301, headers: { ...SECURITY, Location: url.origin + to, "Cache-Control": "public, max-age=86400" } }); }
       const lower = path.match(/^\/p\/([A-Za-z]+-\d+)\/?$/); if (lower && lower[1] !== lower[1].toUpperCase()) return Response.redirect(`${url.origin}/p/${lower[1].toUpperCase()}`, 301);   // an item number typed in small letters
-      if (path === "/intake.html" || path === "/setup.html") return new Response("Not found", { status: 404, headers: SECURITY });   // the questionnaire is only at its link
+      if (path === "/intake.html") return new Response("Not found", { status: 404, headers: SECURITY });   // the questionnaire is only at its link
       if (/\.[a-z0-9]{2,5}$/i.test(path)) return env.ASSETS.fetch(request); // a file that is not there: plain 404
       if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
       return await page(request, env, url, ctx);

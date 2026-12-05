@@ -422,7 +422,7 @@ export async function admin(request, env, url) {
   }
   const actor = session.actor;
   // the open preview at "all" never reaches people's PINs, the owner's settings or the full backup (which holds them): only a real
-  // owner sign-in does (the owner's one-time sign-up, src/setup.js, 2026-12-04)
+  // owner sign-in does (the owner's one-time sign-up, 2026-12-04, since removed)
   const openOnly = all && !(signed && signed.owner);
   if (openOnly && (path.startsWith("/backup") || /^\/app\/(settings|staff|sessions)/.test(path) || (method !== "GET" && /^\/(staff|settings)/.test(path)))) { log("forbidden", { actor, path }); return json({ error: "Sign in as the owner to do this." }, 403); }
   const ownerOnly = /^\/(staff|settings|report|backup)/.test(path);
@@ -838,8 +838,8 @@ export async function admin(request, env, url) {
     await db.batch([db.prepare("UPDATE staff SET pin_hash = ? WHERE id = ?").bind(await hashPin(env, body.pin), st.id), db.prepare("DELETE FROM sessions WHERE staff_id = ?").bind(st.id), audit("staff.pin", `staff #${st.id}`, null, { name: st.name })]);
     return json({ ok: true });
   }
-  // never the sign-up link's hash; on the open preview, only the studio share (no phone, emails or other owner settings)
-  if (path === "/settings" && method === "GET") return json({ settings: Object.fromEntries((await db.prepare("SELECT key, value FROM settings WHERE substr(key, 1, 6) <> 'setup_'" + (openOnly ? " AND substr(key, 1, 13) = 'studio_share_'" : "")).all()).results.map(r => [r.key, r.value])) });
+  // on the open preview, only the studio share (no phone, emails or other owner settings)
+  if (path === "/settings" && method === "GET") return json({ settings: Object.fromEntries((await db.prepare("SELECT key, value FROM settings" + (openOnly ? " WHERE substr(key, 1, 13) = 'studio_share_'" : "")).all()).results.map(r => [r.key, r.value])) });
   if (path === "/settings" && method === "PUT") {
     const body = await request.json().catch(() => ({}));
     if (!["subtotal", "total"].includes(body.studio_share_basis)) return json({ error: "Pick what the studio share is worked out on." }, 400);
