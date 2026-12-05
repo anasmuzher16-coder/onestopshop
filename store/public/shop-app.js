@@ -147,7 +147,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     const unpaidEt = cash && s.pay_choice === "etransfer";
     const say = unpaidEt ? `Not paid. Collect ${money(s.collect_cents)} cash, or don't hand it over.` : cash ? `Collect ${money(s.collect_cents)} cash.` : "Paid. Nothing to collect.";
     const maps = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([s.street, s.city, s.postal].filter(Boolean).join(", "));
-    const body = `<header class="app__head"><h1 class="app__h">${d.run.length > 1 ? `${d.run.length} stops today.` : "One stop today."}</h1><p class="app__sub">In postal-code order. ${esc(d.window)}.</p></header>
+    const body = `<header class="app__head"><h1 class="app__h">${d.run.length > 1 ? `${d.run.length} stops today.` : "One stop today."}</h1><p class="app__sub">In postal-code order. ${esc(d.window)}.${d.driver ? ` ${esc(d.driver)} ${d.driver === "You" ? "drive" : "drives"}.` : ""}${d.float_cents ? ` Take ${money(d.float_cents)} in change.` : ""}</p></header>
       <article class="slip" data-enter data-stop="${esc(s.id)}"><p class="slip__meta">Stop 1 of ${d.run.length} &middot; ${s.units} item${s.units === 1 ? "" : "s"}${s.handover_fail ? ` &middot; last time: ${esc(words[s.handover_fail] || "")}` : ""}</p>
         <h2 class="slip__name">${esc(s.name)}</h2><p class="slip__where">${esc([s.street, s.city, s.postal].filter(Boolean).join(", "))}</p>
         <p class="slip__total"><span>${esc(say)}</span><span class="num">${cash ? money(s.collect_cents) : ""}</span></p>
@@ -164,6 +164,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
       <ul class="quiet"><li><span>Online today</span><b class="num">${q.online_n} ${q.online_n === 1 ? "order" : "orders"}${q.online_n ? ", " + money(q.online_cents) : ""}</b></li>
         <li><span>Sold in the shop</span><b class="num">${q.shop_sold}</b></li>
         <li><span>Going out ${esc(q.next_words || "next")}</span><b class="num">${q.next_n}</b></li></ul>
+      ${(d.flags || []).includes("legal") ? `<p class="also">The terms page still needs the business name and HST number. Add them in App settings.</p>` : ""}
       ${d.pickups ? `<p class="also">${d.pickups} pickup request${d.pickups === 1 ? "" : "s"} to check. <button class="slip__alt" type="button" data-a="more" data-to="orders">Open orders</button></p>` : ""}`;
     return { body, dock: null };
   }
@@ -225,6 +226,13 @@ export function mountApp({ api, main, onMore, onSignOut }) {
           <label class="field"><span>Delivery window</span><input class="input" name="delivery_window" value="${esc(s.delivery_window)}"></label>
           <label class="field"><span>Smallest order, before tax ($)</span><input class="input num" name="min_order" inputmode="decimal" value="${(+s.min_order_cents / 100).toFixed(2)}"></label>
           <label class="field"><span>Bowls shown online, at most</span><input class="input num" name="cap_bowls" inputmode="numeric" value="${esc(s.cap_bowls)}"></label></fieldset>
+        <fieldset><legend>The shop</legend>
+          <label class="switch"><span>Shisha can go by delivery</span><input type="checkbox" name="shisha_delivery" ${s.shisha_delivery === "1" ? "checked" : ""}></label>
+          <label class="field"><span>Change the driver carries ($)</span><input class="input num" name="cash_float" inputmode="decimal" value="${s.cash_float_cents === "" ? "" : (+s.cash_float_cents / 100).toFixed(2)}" placeholder="Not sure yet"></label>
+          <label class="field"><span>Legal business name</span><input class="input" name="legal_name" value="${esc(s.legal_name)}" placeholder="For the terms page"></label>
+          <label class="field"><span>HST number</span><input class="input num" name="hst_number" value="${esc(s.hst_number)}" placeholder="123456789 RT0001"></label>
+          <label class="field"><span>Pickup hours</span><input class="input" name="pickup_hours" value="${esc(s.pickup_hours)}"></label>
+          <label class="field"><span>Shop phone</span><input class="input num" name="shop_phone" type="tel" value="${esc(s.shop_phone)}"></label></fieldset>
         <fieldset><legend>Texts</legend>
           <label class="switch"><span>Text me about new orders</span><input type="checkbox" name="alerts_on" ${s.alerts_on === "1" ? "checked" : ""}></label>
           <label class="field"><span>Your phone</span><input class="input num" name="owner_phone" type="tel" value="${esc(s.owner_phone)}" placeholder="519-555-0144"></label>
@@ -244,7 +252,9 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     const v = n => f.elements[n].value.trim(), min = Math.round(parseFloat(v("min_order").replace(/[$,\s]/g, "")) * 100);
     const days = [...f.querySelectorAll('input[name="day"]:checked')].map(i => i.value).join(",");
     const body = { delivery_requests: f.delivery_requests.checked ? "1" : "0", alerts_on: f.alerts_on.checked ? "1" : "0", etransfer_email: v("etransfer_email"), delivery_days: days, delivery_window: v("delivery_window"),
-      min_order_cents: Number.isFinite(min) ? String(min) : "x", cap_bowls: v("cap_bowls"), owner_phone: v("owner_phone"), shop_email: v("shop_email"), text_cutoff_hour: v("text_cutoff_hour") };
+      min_order_cents: Number.isFinite(min) ? String(min) : "x", cap_bowls: v("cap_bowls"), owner_phone: v("owner_phone"), shop_email: v("shop_email"), text_cutoff_hour: v("text_cutoff_hour"),
+      shisha_delivery: f.shisha_delivery.checked ? "1" : "0", cash_float_cents: v("cash_float") === "" ? "" : (c => Number.isFinite(c) ? String(c) : "x")(Math.round(parseFloat(v("cash_float").replace(/[$,\s]/g, "")) * 100)),
+      legal_name: v("legal_name"), hst_number: v("hst_number").toUpperCase(), pickup_hours: v("pickup_hours"), shop_phone: v("shop_phone") };
     const err = f.querySelector("[data-set-err]"); err.textContent = "";
     try { await api("/app/settings", { method: "PUT", body }); strip("Saved.", null, 3); } catch (e) { if (e.message !== "signed out") err.textContent = e.message; }
   }

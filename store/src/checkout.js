@@ -197,7 +197,8 @@ export async function placeOrder(request, env, url) {
     // Charcoal (and anything stored as pickup_only) goes by pickup or our own local delivery, never by Canada Post or any
     // carrier (owner, 2026-11-24). Every service other than "local" is a carrier service, so all of them are refused.
     if (method === "ship" && body.service !== "local" && (p.ship === "pickup_only" || isCharcoal(p))) return json({ error: `${p.name} is pickup only or local delivery near Windsor: it cannot be shipped by Canada Post.`, sku, local_only: true }, 409);
-    if (deliv && tobacco(p)) return json({ error: `${p.name} is paid and picked up at the counter. Take it out to have the rest delivered.`, sku, field: "pay", counter_only: true }, 409);
+    // shisha by our own local delivery only once the owner said yes at sign-up (settings shisha_delivery, src/setup.js); else it stays a pickup
+    if (deliv && tobacco(p) && !ways.shisha) return json({ error: `${p.name} is paid and picked up at the counter. Take it out to have the rest delivered.`, sku, field: "pay", counter_only: true }, 409);
     if (pay === "card" && tobacco(p) && env.STRIPE_TOBACCO_OK !== "1") return json({ error: `${p.name} is paid at the counter when you pick it up.`, sku, field: "pay", counter_only: true }, 409);
     lines.push({ product: p, qty });
   }

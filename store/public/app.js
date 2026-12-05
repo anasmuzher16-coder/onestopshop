@@ -26,8 +26,12 @@ const CARD_ON = document.querySelector('meta[name="oss-pay"]')?.content === "car
 // Local delivery paid by e-transfer before delivery or cash at the door (2026-12-03, the owner app): the Worker writes which ways are
 // open into meta oss-deliver ("etransfer,cash;19", "cash;19" or "off"), the same switch checkout.js reads. With card off and these on,
 // the cart offers pickup and our own local delivery only (no carrier), and a delivery order is a request the shop confirms by text.
-const DELIVER = (c => { const [w, cut] = String(c || "off").split(";"), ways = w.split(",").filter(x => x === "etransfer" || x === "cash"); return { on: ways.length > 0, ways, cut: Number(cut) || 19 }; })(document.querySelector('meta[name="oss-deliver"]')?.content);
+// A third part carries the owner's sign-up answers: "shisha" (shisha may go by our local delivery) and "solo" (only he sends orders).
+const DELIVER = (c => { const [w, cut, f = ""] = String(c || "off").split(";"), ways = w.split(",").filter(x => x === "etransfer" || x === "cash"), flags = f.split(","); return { on: ways.length > 0, ways, cut: Number(cut) || 19, shisha: flags.includes("shisha"), solo: flags.includes("solo") }; })(document.querySelector('meta[name="oss-deliver"]')?.content);
 const LOCAL_ONLY = !CARD_ON && DELIVER.on;
+const SHISHA_DELIVERS = LOCAL_ONLY && DELIVER.shisha;   // card off, local delivery on, and the owner said shisha may go by it
+// the business name and HST number the owner gave at sign-up (meta oss-legal "name|hst"); blank shows a TBD mark, never nothing
+const LEGAL = (c => { const [name = "", hst = ""] = String(c || "").split("|"); return { name: name.trim(), hst: hst.trim() }; })(document.querySelector('meta[name="oss-legal"]')?.content);
 const PICKUP_ONLY = !CARD_ON && !LOCAL_ONLY;
 // The shop's mail connected or not: the Worker writes it into every page (meta oss-mail, from the same switch the server uses,
 // src/email.js mailReady). While it is off no email reaches a customer, so every line says the shop calls or texts instead, and a
@@ -180,7 +184,8 @@ const cartCents = (lines = cartLines()) => lines.reduce((a, l) => a + toCents(l.
 const feeText = n => n === 0 ? "Free" : money(n);
 // Pickup or local delivery only (charcoal): never Canada Post or any carrier; our own driver may bring it. The server holds the same rule.
 const isCharcoal = p => !!(p && p.details && p.details.charcoal);
-const localOnly = p => !!p && (p.ship === "pickup_only" || isCharcoal(p));
+// shisha the owner lets go by our local delivery (DELIVER.shisha) is never shipped by a carrier: pickup or local delivery, like charcoal
+const localOnly = p => !!p && (p.ship === "pickup_only" || isCharcoal(p) || (SHISHA_DELIVERS && (p.cat === "shisha" || !!p.details?.tobacco)));
 const carried = lines => !lines.some(l => localOnly(l.product));
 // No shipping to Quebec until the site has a French version (Charter of the French Language; plan section 8). The server refuses it too.
 const toQuebec = () => !!(state.dest && state.dest.prov === "QC");
@@ -1198,7 +1203,7 @@ function orderKeyDone() { state.orderKey = null; try { sessionStorage.removeItem
 // Shisha is paid at the counter until the card company approves it in writing (src/checkout.js, docs/PAYMENTS.md):
 // a cart holding it is picked up and paid at the counter, and the page says so before the shopper taps anything.
 const SHISHA_CARD = document.querySelector('meta[name="oss-shisha-card"]')?.content === "1";
-const counterPay = p => !!p && (p.cat === "shisha" || !!p.details?.tobacco) && !SHISHA_CARD;   // the same rule as checkout.js tobacco()
+const counterPay = p => !!p && (p.cat === "shisha" || !!p.details?.tobacco) && !SHISHA_CARD && !SHISHA_DELIVERS;   // the same rule as checkout.js tobacco()
 const counterPayIn = lines => lines.filter(l => counterPay(l.product));
 const payWay = sc => !sc.pickup ? (LOCAL_ONLY && sc.local ? (DELIVER.ways.includes(state.pay) ? state.pay : DELIVER.ways[0]) : "card") : !CARD_ON || counterPayIn(cartLines()).length ? "at_pickup" : state.pay === "at_pickup" ? "at_pickup" : "card";
 const payLabel = (sc, total) => sc.local && deliveryFeeNow() === null ? "Check delivery price" : payWay(sc) === "card" ? `Pay ${money(total / 100)}` : sc.local ? "Send order request" : "Send pickup request";   // paid at the counter: nothing is charged, so no total on the button
@@ -1210,7 +1215,7 @@ function payBlock(sc, total) {
     return `<fieldset class="co__set co__pay"><legend class="h3">Payment</legend><div class="opts">
       ${DELIVER.ways.includes("etransfer") ? opt("etransfer", "E-transfer", "Before we deliver. Our text has the details.") : ""}
       ${opt("cash", "Cash at the door", "Exact change helps the driver")}</div>
-      <p class="co__p" data-deliver-note>Nothing is paid now. We text you to confirm. Orders after ${DELIVER.cut > 12 ? DELIVER.cut - 12 : DELIVER.cut} pm hear back next morning.</p></fieldset>`;
+      <p class="co__p" data-deliver-note>Nothing is paid now. We text you to confirm. Orders after ${DELIVER.cut > 12 ? DELIVER.cut - 12 : DELIVER.cut} pm hear back next morning.${DELIVER.solo ? " If we're away, your order waits and we text you when we're back." : ""}</p></fieldset>`;
   }
   if (!sc.pickup) return `<fieldset class="co__set co__pay"><legend class="h3">Payment</legend><p class="co__p">${CARD_ON ? "By card on the next page. Apple Pay and Google Pay work there too." : "Card payment is not switched on yet. Choose pickup to pay at the counter, or call 519-255-2222."}</p></fieldset>`;
   if (!CARD_ON) return `<fieldset class="co__set co__pay"><legend class="h3">Payment</legend><p class="co__p">At the counter when you pick it up.</p></fieldset>`;
@@ -1556,7 +1561,7 @@ const viewPrivacy = () => doc("Privacy", "What we collect, why, who else handles
   ["Changes to this page", ["If we change how we handle your details, we update this page and its date. If we want to use details we already hold for a new purpose, we ask you first. Updated November 27, 2026."]],
 ], "");
 const viewTerms = () => doc("Terms of sale", "The plain rules for buying from us online.", [
-  ["Who you are buying from", [`One Stop Shop, 760 Wyandotte St E, Windsor, ON N9A 3J4. Call 519-255-2222. Legal business name ${TBD("")}.`]],
+  ["Who you are buying from", [`One Stop Shop, 760 Wyandotte St E, Windsor, ON N9A 3J4. Call 519-255-2222. Legal business name ${LEGAL.name ? esc(LEGAL.name) : TBD("")}. HST number ${LEGAL.hst ? esc(LEGAL.hst) : TBD("")}.`]],
   ["Prices and tax", [`Prices are in Canadian dollars. ${PICKUP_ONLY ? "Tax is added at checkout. For now every order is picked up at our Windsor counter, so Ontario's 13% HST applies. Before you send a pickup request, checkout shows each item's price, the tax and the total, and you can go back and change anything. You pay at the counter when you pick it up." : "Tax is added at checkout, based on the province the order ships to. Before you pay, checkout shows each item's price, delivery or shipping, tax and the total, and you can go back and change anything."} ${MAIL_ON ? "We email you a copy of your order." : "The confirmation page shows your order number and what you asked for."}`]],
   ...(PICKUP_ONLY ? [["For now", ["Online orders are picked up at 760 Wyandotte St E and paid at the counter. Local delivery and shipping open once we take card payment online; the rules for them are below."]]] : []),
   [PICKUP_ONLY ? "Shipping, once card payment opens" : "Shipping", ["We ship within Canada, except to Quebec for now: the site is in English only, and we will ship there once it is also in French. Anyone can pick up in Windsor. The price at checkout is the price you pay for shipping. Delivery times are the carrier's estimates. Cologne ships by ground only."]],

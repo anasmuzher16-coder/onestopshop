@@ -421,6 +421,10 @@ export async function admin(request, env, url) {
     const origin = request.headers.get("Origin"); if (origin && origin !== url.origin) return json({ error: "Wrong origin." }, 403);
   }
   const actor = session.actor;
+  // the open preview at "all" never reaches people's PINs, the owner's settings or the full backup (which holds them): only a real
+  // owner sign-in does (the owner's one-time sign-up, src/setup.js, 2026-12-04)
+  const openOnly = all && !(signed && signed.owner);
+  if (openOnly && (path.startsWith("/backup") || /^\/app\/(settings|staff|sessions)/.test(path) || (method !== "GET" && /^\/(staff|settings)/.test(path)))) { log("forbidden", { actor, path }); return json({ error: "Sign in as the owner to do this." }, 403); }
   const ownerOnly = /^\/(staff|settings|report|backup)/.test(path);
   if (ownerOnly && !session.owner) { log("forbidden", { actor, path }); return json({ error: "Only the owner can open this." }, 403); }
   // a phone kept signed in for 30 days asks for the PIN again (after 12 hours) before money, prices, people or settings
@@ -428,7 +432,12 @@ export async function admin(request, env, url) {
   if (session.long && !session.fresh && sensitive) return json({ error: "Type your PIN again to do this.", reauth: true }, 401);
   const canConfirm = !!(session.owner || session.can_confirm);
   if (path === "/me" && method === "GET") return json({ actor, owner: session.owner, can_confirm: canConfirm, long: !!session.long });
-  if (path.startsWith("/app/")) return appRoute({ request, env, url, path, db, session, json, takeForReady, itemInfo });
+  if (path.startsWith("/app/")) {
+    const r = await appRoute({ request, env, url, path, db, session, json, takeForReady, itemInfo });
+    // the open preview sees the app's home without his sign-up answers (who drives, the change float)
+    if (openOnly && path === "/app/home" && r.ok) { const d = await r.json(); delete d.driver; delete d.float_cents; delete d.flags; return json(d); }
+    return r;
+  }
 
   if (path === "/summary" && method === "GET") {
     const [tot, daily, top, slow, low, prov, ship, value, todo] = await db.batch([
@@ -829,7 +838,8 @@ export async function admin(request, env, url) {
     await db.batch([db.prepare("UPDATE staff SET pin_hash = ? WHERE id = ?").bind(await hashPin(env, body.pin), st.id), db.prepare("DELETE FROM sessions WHERE staff_id = ?").bind(st.id), audit("staff.pin", `staff #${st.id}`, null, { name: st.name })]);
     return json({ ok: true });
   }
-  if (path === "/settings" && method === "GET") return json({ settings: Object.fromEntries((await db.prepare("SELECT key, value FROM settings").all()).results.map(r => [r.key, r.value])) });
+  // never the sign-up link's hash; on the open preview, only the studio share (no phone, emails or other owner settings)
+  if (path === "/settings" && method === "GET") return json({ settings: Object.fromEntries((await db.prepare("SELECT key, value FROM settings WHERE substr(key, 1, 6) <> 'setup_'" + (openOnly ? " AND substr(key, 1, 13) = 'studio_share_'" : "")).all()).results.map(r => [r.key, r.value])) });
   if (path === "/settings" && method === "PUT") {
     const body = await request.json().catch(() => ({}));
     if (!["subtotal", "total"].includes(body.studio_share_basis)) return json({ error: "Pick what the studio share is worked out on." }, 400);
