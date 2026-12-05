@@ -363,14 +363,14 @@ function unhold(cards) {
 function keepShelf(path) {
   const openGroups = find.openGroups(), main = $("#main"), cards = new Map(), cat = path.split("/")[2], was = new URL(leftAddress(), location.origin);
   holder().replaceChildren();   // an older kept shelf still waiting in the holder is let go
-  for (const c of main.querySelectorAll(".grid--shop > .card, .grid--runs > .run > .card")) { const p = bySku[c.querySelector("[data-piece]")?.dataset.piece]; if (p && !cards.has(p.sku)) cards.set(p.sku, { el: c, key: cardKey(p) }); }
+  for (const c of main.querySelectorAll(".grid--shop > .card, .grid--runs > .cardrun > .card")) { const p = bySku[c.querySelector("[data-piece]")?.dataset.piece]; if (p && !cards.has(p.sku)) cards.set(p.sku, { el: c, key: cardKey(p) }); }
   const whole = !!main.querySelector(":scope > .shophead");   // a shelf page: the whole of it stays
   // cards still waiting to be drawn (a long shelf left within a few seconds) go on being drawn into the hidden shelf in idle moments
   kept = cards.size || whole ? { path, openGroups, entry: leftEntry(), fonts: fontLoads, search: was.pathname.replace(/\/+$/, "") === path.slice(1) ? was.search : null, sig: shelfSig(cat), width: innerWidth, height: innerHeight, nodes: whole ? [...main.children] : null, cards, queue: whole ? pending : null } : null;
   if (!kept) return;
   // the cards on screen now, read while the shelf is still laid out (no extra layout): Back draws these in its first frame
   if (whole && SAFARI_ENGINE) { const g = main.querySelector(".grid--shop"), all = g ? [...g.children] : [], top = 0, bottom = innerHeight; kept.now = [];
-    let i = all.findIndex(c => c.getBoundingClientRect().bottom > top); for (; i >= 0 && i < all.length; i++) { const r = all[i].getBoundingClientRect(); if (r.top > bottom) break; kept.now.push(all[i]); } }
+    let i = all.findIndex(c => c.getBoundingClientRect().bottom > top); for (; i >= 0 && i < all.length; i++) { const r = all[i].getBoundingClientRect(); if (r.top > bottom) break; kept.now.push(...(all[i].classList.contains("cardrun") ? all[i].children : [all[i]])); } }   // a Hookahs run: its cards, so a re-cut while held still finds their run (putShelf)
   unname();
   if (whole) { for (const n of [...main.childNodes]) if (n.nodeType !== 1) n.remove(); hold(kept.nodes, true); if (kept.queue) { const k = kept; setTimeout(() => drawHeld(k), 600); } }
   else holder().replaceChildren(...[...cards.values()].map(k => k.el));
@@ -390,7 +390,7 @@ function putShelf(k) {
   // (styles.css .card--now; left on, so it never toggles again; on Hookahs the class goes on the runs on screen). Chromium paints that
   // empty frame too (screencast, oss-work/hookahs/tools/back-frames.mjs, Heat and Hookahs at bfc1acb), but there the class cost Back a
   // frame over 34 ms on Hookahs and Charcoal (oss-work/hookahs/perf.md), so it stays Safari's until that is decided.
-  if (SAFARI_ENGINE) for (const c of k.now || []) c.classList.add("card--now");
+  if (SAFARI_ENGINE) for (const c of k.now || []) (c.parentElement?.classList.contains("cardrun") ? c.parentElement : c).classList.add("card--now");
   hold(k.nodes, false);
   const band = main.querySelector(":scope > .shophead"); if (band) band.ossBack = performance.now();   // fx-smoke.js: this band came back as it was left
   laterStart(null); keptBack = true;   // any queue left from the piece's page is dropped
@@ -659,21 +659,25 @@ function viewHome() {
 }
 
 // RUNS (roadmap 1.8, fleet/hookahs-grid): the Hookahs shelf (about 290 cards) is cut into runs of whole rows, each its own grid, and the
-// run, not the card, is what the browser skips while it is off screen (styles.css .run, content-visibility:auto). One switch per card
+// run, not the card, is what the browser skips while it is off screen (styles.css .cardrun, content-visibility:auto). One switch per card
 // cost a second style + layout + paint pass for each card a scroll jump or a Back brought near the screen (oss-work/hookahs/perf.md).
 // A run is RUN_ROWS whole rows at the width's column count (styles.css .grid: 2, 3 from 640 px, 4 from 960, 5 from 1500), so every card
 // sits exactly where one grid put it; crossing one of those widths cuts the runs again (the cards move, nothing is redrawn).
 const RUN_ROWS = 6, COLS = [["(min-width:1500px)", 5], ["(min-width:960px)", 4], ["(min-width:640px)", 3]].map(([q, n]) => [matchMedia(q), n]);
 const runSize = () => RUN_ROWS * (COLS.find(([m]) => m.matches)?.[1] || 2);
-const runOpen = n => `<div class="grid run" style="--r2:${Math.ceil(n / 2)};--r3:${Math.ceil(n / 3)};--r4:${Math.ceil(n / 4)};--r5:${Math.ceil(n / 5)}">`;
+const runOpen = n => `<div class="grid cardrun" style="--r2:${Math.ceil(n / 2)};--r3:${Math.ceil(n / 3)};--r4:${Math.ceil(n / 4)};--r5:${Math.ceil(n / 5)}">`;
 function inRuns(parts) { const n = runSize(); let h = ""; for (let i = 0; i < parts.length; i += n) h += runOpen(Math.min(n, parts.length - i)) + parts.slice(i, i + n).join("") + "</div>"; return h; }
 function recut(g) {   // the runs of one grid cut again for the new width; the cards (and anything waiting in their place) move, nothing is redrawn
-  const n = runSize(), kids = [];
-  for (const c of [...g.children]) { if (c.classList.contains("run")) { kids.push(...c.children); c.remove(); } else kids.push(c); }
+  const n = runSize(), kids = [], had = g.contains(document.activeElement) && document.activeElement;
+  // the card at the top of the screen stays where it was (moving nodes drops the browser's own scroll anchor), and focus stays put
+  const at = g.isConnected && !g.closest("[data-shelf-held]") && [...g.querySelectorAll(".card")].find(c => c.getBoundingClientRect().bottom > 0), top = at && at.getBoundingClientRect().top;
+  for (const c of [...g.children]) { if (c.classList.contains("cardrun")) { kids.push(...c.children); c.remove(); } else kids.push(c); }
   let group = [];
   const flush = () => { for (let i = 0; i < group.length; i += n) { const t = document.createElement("template"); t.innerHTML = runOpen(Math.min(n, group.length - i)) + "</div>"; const r = t.content.firstChild; r.append(...group.slice(i, i + n)); g.append(r); } group = []; };
   for (const c of kids) { if (c.matches(".series")) { flush(); g.append(c); } else group.push(c); }
   flush();
+  if (had && had !== document.activeElement) had.focus({ preventScroll: true });
+  if (at) scrollBy(0, at.getBoundingClientRect().top - top);
 }
 for (const [m] of COLS) m.addEventListener?.("change", () => { for (const g of document.querySelectorAll(".grid--runs")) recut(g); });
 

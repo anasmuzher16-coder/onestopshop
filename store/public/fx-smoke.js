@@ -174,7 +174,7 @@ function target() {
 }
 // The page re-draws itself on every change, so the one layer is moved into whichever spot is on screen. A re-draw
 // of the same page (add to cart, a quantity change) changes nothing a shopper can see: no fade, no restart.
-let key = "", later = false;
+let key = "", later = false, placing = false;
 // Back to a shelf kept whole (app.js KEEP THE SHELF ALIVE, which stamps the band's ossBack): the band is at rest, so its smoke is too. The
 // one smoke canvas served the piece's page meanwhile, so the bank is placed again in the frame after the shelf is shown and fades up
 // on its own layer (600 ms opacity, without the 300 ms wait an arrival has: it never pops), already settled, never rolling in a second
@@ -183,7 +183,7 @@ const keptBack = () => { const b = document.querySelector('.shophead[data-cat="h
 function place() {
   // (Hookahs, fleet/hookahs-grid: placing it costs a canvas resize, 9 ms at 4x CPU, and right after the first frame it ran into the
   // second, the one that draws the shelf's cards; it waits for an idle moment, 200 ms at most, then fades up as before)
-  if (!later && keptBack()) { later = true; requestAnimationFrame(() => (window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 200 }) : f => setTimeout(f, 0))(() => { place(); later = false; })); return; }
+  if (!placing && keptBack()) { if (later) return; later = true; requestAnimationFrame(() => (window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 200 }) : f => setTimeout(f, 0))(() => { placing = true; try { place(); } finally { placing = false; later = false; } })); return; }   // a second call meanwhile waits for the same one
   // arrived by a wave: made once the wave and the page's act are over; a re-draw (a tap) while that wait runs leaves it to the wait
   const tg = target(); if (tg && !ready && !calming) { if (SLOW && window.__wave?.active) calm(late); else init(); }
   if (!tg) { if (layer.isConnected) { layer.remove(); layer.classList.remove("on"); } key = ""; conf = null; return; }
