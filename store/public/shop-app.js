@@ -167,8 +167,8 @@ export function mountApp({ api, main, onMore, onSignOut }) {
   function counterBlock() {
     const d = st.data, list = d.counter || []; if (!list.length) return "";
     const rows = list.map(x => `<li data-counter="${esc(x.id)}"><span><span class="ledger__who">${esc(x.first)}<span class="ledger__sub num">${esc(x.id)}${x.delivered ? " &middot; the rest is delivered" : ""}</span></span><span class="ledger__sub">${esc(x.items.map(i => `${i.qty} × ${i.name}`).join(", "))}</span></span><span class="ledger__amt num">${money(x.counter_cents)}</span>
-      <span class="ledger__acts"><button class="tap tap--yes tap--sm" type="button" data-a="counter" data-id="${esc(x.id)}" data-outcome="paid" data-who="${esc(x.first)}">Picked up and paid</button>${d.me.can_confirm ? `<button class="slip__alt" type="button" data-a="counter" data-id="${esc(x.id)}" data-outcome="back" data-who="${esc(x.first)}">Not coming: back on the shelf</button>` : ""}</span></li>`).join("");
-    return `<section class="slip slip--texts" aria-label="Shisha at the counter" data-counter-list><p class="slip__meta">${list.length > 1 ? `${list.length} shisha pickups` : "A shisha pickup"} waiting at the counter</p><ul class="ledger">${rows}</ul></section>`;
+      <span class="ledger__acts"><button class="tap tap--line tap--sm" type="button" data-a="counter" data-id="${esc(x.id)}" data-outcome="paid" data-who="${esc(x.first)}">Picked up and paid</button>${d.me.can_confirm ? `<button class="slip__alt" type="button" data-a="counter" data-id="${esc(x.id)}" data-outcome="back" data-who="${esc(x.first)}">Not coming: back on the shelf</button>` : ""}</span></li>`).join("");
+    return `<section class="slip slip--texts" aria-label="Shisha at the counter" data-counter-list><p class="slip__stay slip__stay--head">Stays at the counter${list.length > 1 ? ` &middot; ${list.length}` : ""}</p><ul class="ledger">${rows}</ul></section>`;
   }
   // ---- the money check: e-transfers that should have landed, and money owed back ----
   function moneyView() {
@@ -192,7 +192,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     const body = `<header class="app__head"><h1 class="app__h">${d.run.length > 1 ? `${d.run.length} stops today.` : "One stop today."}</h1><p class="app__sub">In postal-code order. ${esc(d.window)}.${d.driver ? ` ${esc(d.driver)} ${d.driver === "You" ? "drive" : "drives"}.` : ""}${d.float_cents ? ` Take ${money(d.float_cents)} in change.` : ""}</p></header>
       <article class="slip" data-enter data-stop="${esc(s.id)}"><p class="slip__meta">Stop 1 of ${d.run.length} &middot; ${s.units} item${s.units === 1 ? "" : "s"}${s.handover_fail ? ` &middot; last time: ${esc(words[s.handover_fail] || "")}` : ""}</p>
         <h2 class="slip__name">${esc(s.name)}</h2><p class="slip__where">${esc([s.street, s.city, s.postal].filter(Boolean).join(", "))}</p>
-        ${s.stays && s.stays.length ? `<p class="slip__stay" data-stay>Leave at the shop: ${esc(s.stays.map(i => `${i.qty} × ${i.name}`).join(", "))}. The customer picks it up.</p>` : ""}
+        ${s.stays && s.stays.length ? `<p class="slip__stay" data-stay>Stays at the counter</p><p class="slip__stayline">${esc(s.stays.map(i => `${i.qty} × ${i.name}`).join(", "))}</p>` : ""}
         <p class="slip__total"><span>${esc(say)}</span><span class="num">${cash ? money(s.collect_cents) : ""}</span></p>
         <div class="callrow">${s.phone ? `<a class="tap tap--line tap--sm" href="tel:${esc(String(s.phone).replace(/[^\d+]/g, ""))}">Call</a>` : ""}<a class="tap tap--line tap--sm" href="${esc(maps)}" target="_blank" rel="noopener">Maps</a></div>
         ${st.cantFor === s.id ? `<div class="callrow">${Object.entries(words).map(([k, w]) => `<button class="tap tap--line tap--sm" type="button" data-a="cant" data-id="${esc(s.id)}" data-why="${k}">${esc(w)}</button>`).join("")}<button class="slip__alt" type="button" data-a="cant-close">Back</button></div>` : ""}</article>

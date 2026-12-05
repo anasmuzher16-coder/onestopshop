@@ -298,6 +298,7 @@ body:not([data-route]) .foot{visibility:hidden}
 .pile{margin-top:var(--s-6)}
 .pile__h{margin:0;font:600 var(--t-14)/1.3 var(--font-ui);color:var(--color-strong)}
 .pile__h::before{content:"";display:inline-block;width:.5em;height:.5em;margin-right:.45em;vertical-align:.08em;background:currentColor}
+.pile__note{margin:var(--s-1) 0 0;font-size:var(--t-14);color:var(--color-muted);max-width:60ch;text-wrap:pretty}
 .pile .done__lines{margin:var(--s-3) 0 0}
 .pile .totals,.pile .done__lines+.totals{margin:0}
 .pile .totals>.totals__held{border-top:0;padding-top:var(--s-3)}

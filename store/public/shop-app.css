@@ -39,6 +39,8 @@ main:has(.app){padding:0;max-width:none}
 .slip__stay{margin-top:var(--s-4);padding-top:var(--s-3);border-top:1px solid var(--color-field);font-weight:600;color:var(--color-strong)}
 .slip__stay::before{content:"";display:inline-block;width:.5em;height:.5em;margin-right:.45em;vertical-align:.08em;background:currentColor}
 .slip__lines--stay{margin-top:var(--s-2)}
+.slip__stay--head{margin-top:0;padding-top:0;border-top:0}
+.slip__stayline{margin-top:var(--s-1);color:var(--color-text);overflow-wrap:anywhere}
 .slip__total--stay{padding-top:var(--s-2);border-top:0;font-weight:500;font-size:var(--t-14);color:var(--color-muted)}
 .slip__when{margin-top:var(--s-2);color:var(--color-text)}
 .slip__alt{display:inline-flex;align-items:center;min-height:44px;margin-top:var(--s-2);color:var(--color-text);text-decoration:underline;text-underline-offset:.22em}

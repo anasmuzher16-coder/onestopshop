@@ -245,7 +245,7 @@ const carried = lines => !lines.some(l => localOnly(l.product));
 const toQuebec = () => !!(state.dest && state.dest.prov === "QC");
 const QC_NOTE = "<b>Not shipping to Quebec yet.</b> The site is in English only for now. Pickup in Windsor is free, or call <a class=\"link tel\" href=\"tel:+15192552222\">519-255-2222</a>.";
 const cpQuote = lines => state.dest && carried(lines) && !toQuebec() ? quote(state.dest, pack(lines)) : [];
-const freeNote = sub => sub >= FREE_LOCAL_CENTS ? "Free local delivery: your items are $200 or more before tax." : `Local delivery is free on orders of $200 or more before tax. Add ${money((FREE_LOCAL_CENTS - sub) / 100)} more to get it.`;
+const freeNote = (sub, held = false) => (sub >= FREE_LOCAL_CENTS ? "Free local delivery: your items are $200 or more before tax." : `Local delivery is free on orders of $200 or more before tax. Add ${money((FREE_LOCAL_CENTS - sub) / 100)} more to get it.`) + (held ? " Shisha picked up at the counter does not count toward it." : "");
 function saveCart() { store.set("cart", state.cart); syncChrome(); }
 function addToCart(sku) {
   const p = bySku[sku]; if (!forSale(p) || !stockFor(p)) return;   // nothing without a shop price ever reaches the cart
@@ -913,7 +913,7 @@ const dropOpt = lines => { const c = lines.filter(l => localOnly(l.product)), n 
 const cartLine = (p, qty, atCounter, apart) => `
       <li class="line" data-tone="${toneOf(p)}">
         <a class="line__tile tile ${fullTile(pictured(p)) ? "tile--photo" : ""}" href="/p/${p.sku}" aria-label="${esc(p.name)}">${colourShot(p, { small: true, use: "thumb" })}</a>
-        <div class="line__body"><a class="line__name" href="/p/${p.sku}">${esc(p.name)}</a><p class="line__meta num">${p.sku}${PICKUP_ONLY ? "" : ` &middot; ${counterPay(p) ? `<b class="line__pick">${apart ? "Pickup only" : "Pickup only, paid in the shop"}</b>` : localOnly(p) ? `<b class="line__pick">${atCounter ? "Pickup with this order" : "Pickup or local delivery only"}</b>` : `${p.kg} kg`}`}${stockShort(p, qty) ? ` &middot; only ${stockFor(p)} in stock` : qty >= LINE_MAX && PICKUP_ONLY ? ` &middot; ${LINE_MAX} is the most for one online order` : ""}</p>
+        <div class="line__body"><a class="line__name" href="/p/${p.sku}">${esc(p.name)}</a><p class="line__meta num">${p.sku}${PICKUP_ONLY ? "" : ` &middot; ${counterPay(p) ? (apart ? "" : `<b class="line__pick">Pickup only, paid in the shop</b>`) : localOnly(p) ? `<b class="line__pick">${atCounter ? "Pickup with this order" : "Pickup or local delivery only"}</b>` : `${p.kg} kg`}`}${stockShort(p, qty) ? ` &middot; only ${stockFor(p)} in stock` : qty >= LINE_MAX && PICKUP_ONLY ? ` &middot; ${LINE_MAX} is the most for one online order` : ""}</p>
           <div class="qty"><button type="button" aria-label="One less ${esc(p.name)}" data-qty="${p.sku}" data-n="${qty - 1}">&minus;</button><span class="num" aria-live="polite">${qty}</span><button type="button" aria-label="One more ${esc(p.name)}" data-qty="${p.sku}" data-n="${qty + 1}" ${qty >= stockFor(p) ? "disabled" : ""}>+</button></div></div>
         <p class="line__price num">${money(p.price * qty)}</p>
       </li>`;
@@ -949,7 +949,7 @@ function viewCart() {
         ${opts.map(o => `<label class="opt"><input type="radio" name="ship" value="${o.id}" ${chosen && o.id === chosen.id ? "checked" : ""}><span class="opt__name">${o.carrier} ${o.service}<small>${days(o.days)}</small></span><span class="num">${money(o.total)}</span></label>`).join("")}
         ${mixed ? dropOpt(lines) : ""}
       </fieldset>
-      ${canLocal ? `<p class="note" data-free-note>${freeNote(cartCents(sentLines(lines)))}</p>` : ""}
+      ${canLocal ? `<p class="note" data-free-note>${freeNote(cartCents(sentLines(lines)), splitOk(lines))}</p>` : ""}
       ${chosen ? `<details class="why" ${state.whyOpen ? "open" : ""}><summary>What makes up ${money(chosen.total)}</summary><dl>
         ${chosen.perParcel.map((p, i) => `<div><dt>Box ${i + 1}, billed at ${p.billableKg} kg</dt><dd class="num">${money(p.freight)}</dd></div>`).join("")}
         ${chosen.cover ? `<div><dt>Glass coverage and signature</dt><dd class="num">${money(chosen.cover)}</dd></div>` : ""}
@@ -1342,14 +1342,14 @@ function coTotals(lines, sc) {
         ${rewardRow(t.reward)}<div><dt>${pickup ? "Pickup" : local ? "Delivery" : "Shipping"}</dt><dd class="num">${pickup ? "Free" : local ? (t.fee === null ? "Enter your address" : feeText(t.shipping / 100)) : money(t.shipping / 100)}</dd></div>
         <div><dt>${taxLabel(t.prov)}</dt><dd class="num">${money(t.tax / 100)}</dd></div>
         <div class="totals__door"><dt>${local && t.fee === null ? "Total before delivery" : pickup && payWay(sc) === "at_pickup" ? "To pay at pickup" : sc.split ? "To pay for delivery" : "Total"}</dt><dd class="num">${money(t.total / 100)}</dd></div>
-      </dl>${sc.split ? counterPile(heldLines(lines).map(coLine).join(""), counterTotal(lines)) : ""}`;
+      </dl>${sc.split ? counterPile(heldLines(lines).map(coLine).join(""), counterTotal(lines), SHISHA_NOTE) : ""}`;
 }
 // what is asked for, one line per item, the way the confirmation lists it ("2 × name", the item code under it, the line's price)
 // a split order (roadmap 1.5) lists what is delivered, then the shisha picked up at the counter under its own heading
 const coLine = ({ product: p, qty }) => `<li><span><b class="num">${qty}</b> &times; ${esc(p.name)}<small class="line__sku num">${esc(p.sku)}</small></span><span class="num">${money(p.price * qty)}</span></li>`;
 const coLines = (lines, sc) => `<ul class="co__lines done__lines">${(sc && sc.split ? sentLines(lines) : lines).map(coLine).join("")}</ul>`;
 // the counter pile sits after the delivery total, with its own figure, so no sum ever reads across the two piles (design review r1)
-const counterPile = (rows, cents) => `<div class="pile" data-held><h3 class="pile__h">Picked up at the counter</h3><ul class="done__lines">${rows}</ul><dl class="totals"><div class="totals__held"><dt>Shisha at the counter, tax included</dt><dd class="num">${money(cents / 100)}</dd></div></dl></div>`;
+const counterPile = (rows, cents, note = "") => `<div class="pile" data-held><h3 class="pile__h">Picked up at the counter</h3>${note ? `<p class="pile__note" data-held-note>${note}</p>` : ""}<ul class="done__lines">${rows}</ul><dl class="totals"><div class="totals__held"><dt>Shisha at the counter, tax included</dt><dd class="num">${money(cents / 100)}</dd></div></dl></div>`;
 // the checkout's lines and totals change together (another tab's cart, a new price from the shop, points spent elsewhere)
 function swapTotals(f, lines, sc) { f.querySelector(".co__sum [data-held]")?.remove(); const t = f.querySelector(".totals"), l = f.querySelector(".co__lines"); if (t) t.outerHTML = coTotals(lines, sc); if (l) l.outerHTML = coLines(lines, sc); }
 // One key per order attempt. A retry after a lost answer sends the same key, so the shop can never make the order twice.
@@ -1449,9 +1449,8 @@ function viewCheckout() {
         ${field("city", "City or town", 'autocomplete="address-level2" maxlength="60" required')}
         ${state.dest.complete ? `<p class="co__p">Postal code <b class="num">${esc(state.dest.full)}</b>, ${esc(state.dest.prov)}. <button class="link" type="button" data-open-postal>Change</button></p>`
           : `<p class="co__p">We need the full postal code for the label. <button class="link" type="button" data-open-postal>Enter it</button></p>`}
-        ${local ? `<p class="co__p" data-run-line>Local delivery from our Windsor shop. ${localWhen()} <a class="link" href="/cart">Change</a></p><p class="co__p">${freeNote(cartCents(sentLines(lines)))}</p><div class="co__p" role="status" data-deliv-msg>${quoted ? `Good news, we deliver to ${esc(state.dest.full)}.` : ""}</div><p class="fine">Address check by <a class="link" href="https://www.geoapify.com/" rel="noopener">Geoapify</a>. Map data from OpenStreetMap contributors.</p>`
+        ${local ? `<p class="co__p" data-run-line>Local delivery from our Windsor shop. ${localWhen()} <a class="link" href="/cart">Change</a></p><p class="co__p">${freeNote(cartCents(sentLines(lines)), splitOk(lines))}</p><div class="co__p" role="status" data-deliv-msg>${quoted ? `Good news, we deliver to ${esc(state.dest.full)}.` : ""}</div><p class="fine">Address check by <a class="link" href="https://www.geoapify.com/" rel="noopener">Geoapify</a>. Map data from OpenStreetMap contributors.</p>`
           : `<p class="co__p">${chosen.carrier} ${chosen.service}, ${days(chosen.days)}. <a class="link" href="/cart">Change</a></p>`}</fieldset>`}
-      ${sc.split ? `<p class="co__p co__coal" data-held-note><b class="line__pick">Pickup only</b> ${heldLines(lines).map(l => esc(l.product.name)).join(", ")}. ${SHISHA_NOTE}</p>` : ""}
       ${sc.counter && !PICKUP_ONLY ? `<p class="co__p co__coal"><b class="line__pick">Pickup or local delivery only</b> ${lines.filter(l => localOnly(l.product)).map(l => esc(l.product.name)).join(", ")}</p>` : ""}
       ${payBlock(sc, shownTotals(lines, sc).total)}
       </div>
@@ -1488,7 +1487,7 @@ function payWords(o) {
       : p.status === "paid" ? `Paid. Your receipt is on its way to ${esc(o.email)}. ${o.method === "pickup" ? "We email you again when it is ready." : o.service === "Local delivery" ? "Our driver calls before coming." : "The tracking number follows when it ships."}`
       : p.slow ? (byCall(o) ? `Your payment is still being confirmed. This page shows it as soon as it is. ${askLine(o)}` : `Your payment is still being confirmed. The receipt comes to ${esc(o.email)} as soon as it is.`)
       : "Confirming your payment. This page updates by itself.",
-    door: p.status === "paid" ? "Paid" : p.method === "at_pickup" ? "To pay at pickup" : p.method === "etransfer" || p.method === "cash" ? "To pay" : "Total",
+    door: p.status === "paid" ? "Paid" : p.method === "at_pickup" ? "To pay at pickup" : p.method === "etransfer" || p.method === "cash" ? (o.counter ? "To pay for delivery" : "To pay") : "Total",
   };
 }
 // The confirmation and status pages list a split order (roadmap 1.5) as the delivered lines, then the shisha held at the counter.
@@ -1556,7 +1555,7 @@ function agreementHtml(o) {
   const to = o.address ? ` To ${esc(o.address.line1)}, ${esc(o.address.city)}.` : "";
   return `<section class="agree" data-agreement><h2 class="h3">Your agreement with us</h2>
     <p class="fine">Keep this copy for your records.</p>
-    <dl class="agree__list"><div><dt>Seller</dt><dd>${LEGAL.name ? esc(LEGAL.name) : TBD("legal business name")}, operating as One Stop Shop, ${SHOP_ADDRESS}. 519&#8209;255&#8209;2222. HST number ${LEGAL.hst ? esc(LEGAL.hst) : TBD("")}.</dd></div><div><dt>Order</dt><dd>${esc(o.id)}, placed ${when}. Items, prices, delivery and tax as listed above, in Canadian dollars. Total ${money(o.total_cents / 100)}, tax included.</dd></div><div><dt>Getting it</dt><dd>${esc(way)}${to}${o.counter ? ` Shisha is picked up and paid at the counter, ${money(o.counter.total_cents / 100)} with tax.` : ""}</dd></div><div><dt>Paying</dt><dd>${esc(pay)}</dd></div><div><dt>Cancelling</dt><dd>If we do not deliver within 30 days of the date we gave you, you can cancel for a full refund. We refund within 15 days.</dd></div><div><dt>Returns</dt><dd>All sales are final, except faulty, wrong, damaged or undelivered items: we repair, replace or refund them. Nothing here takes away your rights under Ontario’s Consumer Protection Act. <a class="link" href="/terms">Terms of sale</a>.</dd></div></dl>
+    <dl class="agree__list"><div><dt>Seller</dt><dd>${LEGAL.name ? esc(LEGAL.name) : TBD("legal business name")}, operating as One Stop Shop, ${SHOP_ADDRESS}. 519&#8209;255&#8209;2222. HST number ${LEGAL.hst ? esc(LEGAL.hst) : TBD("")}.</dd></div><div><dt>Order</dt><dd>${esc(o.id)}, placed ${when}. Items, prices, delivery and tax as listed above, in Canadian dollars. Total ${money(o.total_cents / 100)}, tax included.</dd></div><div><dt>Getting it</dt><dd>${esc(way)}${to}${o.counter ? ` Shisha is picked up and paid at the counter, ${money(o.counter.total_cents / 100)}, tax included.` : ""}</dd></div><div><dt>Paying</dt><dd>${esc(pay)}</dd></div><div><dt>Cancelling</dt><dd>If we do not deliver within 30 days of the date we gave you, you can cancel for a full refund. We refund within 15 days.</dd></div><div><dt>Returns</dt><dd>All sales are final, except faulty, wrong, damaged or undelivered items: we repair, replace or refund them. Nothing here takes away your rights under Ontario’s Consumer Protection Act. <a class="link" href="/terms">Terms of sale</a>.</dd></div></dl>
     <button class="btn btn--ghost" type="button" data-print>Print this receipt</button></section>`;
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-print]")) window.print(); });

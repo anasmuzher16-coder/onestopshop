@@ -100,8 +100,8 @@ for (const [engine, tag, device] of [["chromium", "chromium-390", { viewport: { 
     t(`${tag} cart: no sideways scroll`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await snap("cart");
     await p.goto(B + "/checkout", { waitUntil: "networkidle" }); await p.waitForSelector("[data-checkout]");
-    { const note = await p.locator("[data-held-note]").innerText().catch(() => ""), sum = await p.locator(".co__sum").innerText();
-      t(`${tag} checkout: the note names the shisha and says it is paid at the counter`, note.includes(NOTE) && note.includes(SH.name.split(" ")[0]), note);
+    { const note = await p.locator(".co__sum [data-held]").innerText().catch(() => ""), sum = await p.locator(".co__sum").innerText();
+      t(`${tag} checkout: the counter pile names the shisha and says it is paid at the counter, once`, note.includes(NOTE) && note.includes(SH.name.split(" ")[0]) && (await p.locator("[data-checkout]").innerText()).split(NOTE).length === 2, note);
       t(`${tag} checkout: the summary lists the shisha under its own heading`, /Picked up at the counter/i.test(sum) && await p.locator(".co__sum .pile").count() === 1, sum.slice(0, 300));
       const total = +(await p.locator(".totals[data-total]").getAttribute("data-total")), want = orderTotals(SENT, 1000, "ON").total;
       t(`${tag} checkout: the total to pay is the delivered lines; the counter's figure is apart, tax included`, total === want && sum.includes(money(want)) && new RegExp(`Shisha at the counter, tax included\\s*\\${money(COUNTER)}`).test(sum), `${total} vs ${want}; ${sum.slice(-300)}`);
@@ -154,13 +154,13 @@ for (const [engine, tag, device] of [["chromium", "chromium-390", { viewport: { 
     t("run card data: the shisha is named to stay, and the item count leaves it out", !!stop && stop.units === 2 && stop.stays?.length === 1 && stop.stays[0].qty === 1, JSON.stringify(stop));
     await p.goto(B + "/admin", { waitUntil: "networkidle" }); await p.waitForSelector("[data-stop]", { timeout: 15000 }).catch(() => {});
     const runCard = await p.locator("[data-stop]").first().innerText().catch(() => "");
-    t("run card: leave the shisha at the shop, the driver's count is the delivered items", /Leave at the shop: 1 × /.test(runCard) && /\b2 items\b/i.test(runCard), runCard);
+    t("run card: the shisha stays at the shop, the driver's count is the delivered items", /Stays at the counter\s*1 × /.test(runCard) && /\b2 items\b/i.test(runCard), runCard);
     if (shots) await p.screenshot({ path: `${shots}/webkit-390-shopapp-run.png`, fullPage: true });
     // the counter part's own end: the shop app lists it as waiting until it is picked up and paid, or put back on the shelf
     { const h2 = await J("/api/admin/app/home", null, owner), w = (h2.data.counter || []).find(x => x.id === o1.id);
       t("the shop app lists the shisha waiting at the counter after the send", !!w && w.counter_cents === COUNTER && w.items.length === 1, JSON.stringify(h2.data.counter).slice(0, 300));
       await p.goto(B + "/admin", { waitUntil: "networkidle" }); await p.waitForSelector("[data-counter-list]", { timeout: 15000 }).catch(() => {});
-      t("the waiting list shows on the app with its Picked up button", /waiting at the counter/i.test(await p.locator("[data-counter-list]").innerText().catch(() => "")) && await p.locator(`[data-counter="${o1.id}"] [data-outcome="paid"]`).count() === 1);
+      t("the waiting list shows on the app with its Picked up button", /Stays at the counter/i.test(await p.locator("[data-counter-list]").innerText().catch(() => "")) && await p.locator(`[data-counter="${o1.id}"] [data-outcome="paid"]`).count() === 1);
       if (shots) await p.screenshot({ path: `${shots}/webkit-390-shopapp-counter.png`, fullPage: true });
       const before = sql(`SELECT stock FROM products WHERE sku = '${SH.sku}'`)[0].stock, op1 = "cp-" + Date.now();
       const paid = await J(`/api/admin/app/orders/${o1.id}/counter`, { outcome: "paid", op: op1 }, owner);
