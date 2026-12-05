@@ -391,12 +391,12 @@ for (const e of ["pointerdown", "pointermove", "touchstart", "touchmove", "wheel
 const CAP = 4000;   // past this, a shorter lull will do: never mid-gesture, never in the second after a tap (that is when a new page is built)
 let lastTap = -1e9; for (const e of ["pointerdown", "click"]) addEventListener(e, () => { lastTap = performance.now(); }, { passive: true, capture: true });
 const idle = (f, o) => { const t0 = performance.now(); const look = () => { const n = performance.now(), q = n - lastInput;
-  if (w || document.hidden || !(q >= QUIET || (n - t0 >= CAP && q >= 250 && n - lastTap >= 1200))) { setTimeout(look, 180); return; } soon(f, o); }; look(); };
+  if (w || document.hidden || !(q >= QUIET || (n - t0 >= CAP && q >= 250 && n - lastTap >= 1200))) { setTimeout(look, 180); return; } soon(d => { if (w || performance.now() - lastInput < 150) { look(); return; } f(d); }, o); }; look(); };   // looked at again when it runs: a tap in between sends it back to waiting
 // WARM. After the page has loaded and gone quiet, every material is compiled, linked and drawn once into a single hidden pixel, so the
 // driver's last-minute work (it often finishes a program only at its first draw) is never paid inside a tap. With the parallel-compile
 // extension all of them compile at once off the main thread and are only asked for when done; without it, one per idle moment.
 // The first warm draw of the heaviest material is also timed: a device that cannot fill the screen in time starts at a lower render scale.
-let warmed = false, warming = false;
+let warmed = false, warming = false, warmQ = false;
 const KEYS = () => [...new Set(Object.values(W).map(x => x.m))];
 function hush(k) { if (!gl || gl.isContextLost()) return; fit(); const [x, y] = vp; gl.viewport(0, cv.height - 1, 1, 1); const P = prog(k); gl.useProgram(P.p);   // one pixel, every uniform it reads set
   if (P.u.uN) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, noise); gl.uniform1i(P.u.uN, 0); } if (P.u.uS) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.uniform1i(P.u.uS, 1); gl.uniform1f(P.u.uHas, 0); }
@@ -435,7 +435,7 @@ afterLoad(() => idle(warm, { timeout: 1000 }));
 // someone faster than the quiet moment: a finger on a link that will play a wave starts the warm-up now (that wave needs the context and
 // its program anyway, and with parallel compiles the tap then waits for them without freezing); any other touch (a product, a scroll)
 // never builds the WebGL context inside it (220 ms at 4x CPU, 2026-12-04 profile) and leaves the warm-up to a quiet moment
-addEventListener("pointerdown", e => { let u = null; try { const a = e.target.closest?.("a[href]"); u = a && new URL(a.href); } catch {} if (u && u.origin === location.origin && waveFor(u.pathname)) warm(); else idle(warm); }, { passive: true, capture: true });
+addEventListener("pointerdown", e => { let u = null; try { const a = e.target.closest?.("a[href]"); u = a && new URL(a.href); } catch {} if (u && u.origin === location.origin && waveFor(u.pathname)) warm(); else if (!warmed && !warmQ) { warmQ = true; idle(() => { warmQ = false; warm(); }); } }, { passive: true, capture: true });
 addEventListener("pointerdown", e => {   // only the book this finger is about to open goes to the GPU, before the finger lifts
   const a = e.target.closest?.("a[href]"); if (!a) return; let u; try { u = new URL(a.href); } catch { return; } if (u.origin !== location.origin) return;
   const key = waveFor(u.pathname), k = key && (W[key].atlas || W[key].sprite); if (!k || !imgs[k]) return; soon(() => { if (!gl || w || gl.isContextLost()) return; try { atlasTex(k); } catch {} });

@@ -52,7 +52,7 @@ function fit(layer, o) {
   if (beside >= Math.max(72, size * .6)) { o.style.height = Math.floor(beside) + "px"; return; } // still big enough to read beside the title
   // the title's box, not its tall line box; a title with no tails (g, j, p, q, y) leaves a little more room under it
   const foot = Math.min(T.bottom, h1.getBoundingClientRect().bottom) - (/[gjpqy,]/.test(h1.textContent) ? 0 : 10);
-  const under = L.bottom - foot - 4, fitIn = Math.floor(Math.min(size, under)), s = fitIn >= 44 ? fitIn : Math.max(56, fitIn);   // under a two-line title it takes the room there is down to 44 px (Heat at 390 overlapped its title by 11 px at the old 56 px floor)
+  const under = L.bottom - foot - 4, fitIn = Math.floor(Math.min(size, under)), s = Math.max(44, fitIn);   // under a two-line title it takes the room there is down to 44 px (Heat at 390 overlapped its title by 11 px at the old 56 px floor)
   o.style.cssText = `height:${s}px;top:auto;bottom:4px;translate:none`;
 }
 let uid = 0;
@@ -779,7 +779,9 @@ const INK = new Map();
 // (createImageBitmap with a resize) and only that is drawn; an engine that cannot do that reads the photo as before.
 function inkAhead(img) {
   const k = img.currentSrc || img.src; if (INK.has(k) || typeof createImageBitmap !== "function") return Promise.resolve();
-  return fetch(k, { priority: "low" }).then(r => r.ok ? r.blob() : Promise.reject()).then(bl => createImageBitmap(bl, { resizeWidth: 48, resizeHeight: 60, resizeQuality: "low" })).then(bm => { INK.set(k, inkOf(bm)); bm.close?.(); }).catch(() => {});   // from the cached file, so the decode is off the thread
+  const small = /\/img\/pc\/[^/?]+?(-[sml])?\.webp/.test(k) ? k.replace(/(\/img\/pc\/[^/?]+?)(-[sml])?\.webp/, "$1-s.webp") : k;   // the shelf's own 360 px copy: a quarter of the pixels or less to decode
+  const read = fetch(small, { priority: "low" }).then(r => r.ok ? r.blob() : Promise.reject()).then(bl => createImageBitmap(bl, { resizeWidth: 48, resizeHeight: 60, resizeQuality: "low" })).then(bm => { INK.set(k, inkOf(bm)); bm.close?.(); }).catch(() => {});   // from the cached file, so the decode is off the thread
+  return Promise.race([read, new Promise(r => setTimeout(r, 350))]);   // a slow fetch never holds the act: past 350 ms the photo is read as before
 }
 function ink(img) {
   const k = img.currentSrc || img.src; if (INK.has(k)) return INK.get(k);
@@ -1097,7 +1099,7 @@ FX.home = function (layer, go, host, re) {
   if (!go) return;
   const tip = 12, from = re ? .72 : .25, FULL = re ? T0 + 420 : T0 + 760, BACK = FULL + 80, POUR = Math.round(WIND + .3 * (BACK + 360 - WIND)) - 30;   // the stream leaves the spout once the pot has tipped
   play(pot, [{ transform: "translateY(0px) rotate(0deg)", easing: ENTER }, { transform: "translateY(-2px) rotate(2deg)", offset: .12, easing: STATE },
-    { transform: `translateY(-3px) rotate(${tip}deg)`, offset: .3, easing: STATE }, { transform: `translateY(-3px) rotate(${tip}deg)`, offset: .74, easing: STATE },   // lifted as it tips, so no corner sinks into the tray
+    { transform: `translateY(-5px) rotate(${tip}deg)`, offset: .3, easing: STATE }, { transform: `translateY(-5px) rotate(${tip}deg)`, offset: .74, easing: STATE },   // lifted as it tips, so no corner sinks into the tray
     { transform: "translateY(.6px) rotate(-.8deg)", offset: .9, easing: ENTER }, { transform: "translateY(0px) rotate(0deg)" }], BACK + 360 - WIND, WIND, "none");
   play(stream, [{ opacity: 1, strokeDashoffset: 1, easing: "cubic-bezier(.45,0,.9,.55)" }, { opacity: 1, strokeDashoffset: 0, offset: .22 }, { opacity: 1, strokeDashoffset: 0, offset: .76, easing: "cubic-bezier(.5,0,.9,.6)" }, { opacity: 1, strokeDashoffset: -1 }], FULL - POUR + 180, POUR, "none");
   const fill = FULL - POUR - 100, dy = (1 - from) * 15.7;
