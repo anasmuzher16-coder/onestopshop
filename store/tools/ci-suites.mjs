@@ -15,6 +15,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { SEED_FILES, seedPath } from "./seed-files.mjs";
+import { treeState, recordPasses } from "./ship-marks.mjs";   // pass marks for the ship guard (tools/ship.mjs)
 
 const STORE = fileURLToPath(new URL("../", import.meta.url)), WORK = join(process.env.RUNNER_TEMP || tmpdir(), "oss-ci"),   // outside the project, so the dev server never sees a file change
   PORT = +(process.env.PORT || 4493);
@@ -73,6 +74,8 @@ const CRASHER = /WPEWebProcess|WPENetwork|WebCore|MiniBrowser|eadedCompositor|ll
 const kernel = () => { if (WIN) return []; const r = spawnSync("sudo", ["-n", "dmesg"], { encoding: "utf8" }); if (r.status !== 0 || !r.stdout) return []; return r.stdout.split(NL).filter(l => /segfault|traps:|general protection/.test(l)); };
 const CRASHED = /Target crashed|Page crashed|browser has disconnected/, GONE = /Target page, context or browser has been closed/;
 
+// the commit this run tests, read before anything runs: a pass mark is written only if it is still HEAD, clean, at the end
+const START = GH ? null : treeState(join(STORE, ".."));
 // the seeded database, built once: migrations, then the seed files in order
 rmSync(WORK, { recursive: true, force: true }); mkdirSync(OUT, { recursive: true });
 writeFileSync(join(STORE, ".dev.vars"), "ADMIN_KEY=int-local-only" + NL);
@@ -137,4 +140,5 @@ try {
 const bad = results.filter(([, c]) => c !== 0);
 console.log(CARD ? "(card mode: fake Stripe keys)" : "(no card keys)");
 if (retried.length) console.log(`PASSED ON A SECOND TRY AFTER A CRASH: ${retried.join(", ")}`);
+if (START) { const m = recordPasses(join(STORE, ".."), START, results); console.log(m.recorded ? `pass marks for ${START.head.slice(0, 7)} written (${m.file})` : `no pass marks: ${m.why}`); }
 console.log(bad.length ? `FAILED: ${bad.map(([t]) => t).join(", ")}` : `ALL ${results.length} PASSED`); process.exit(bad.length ? 1 : 0);

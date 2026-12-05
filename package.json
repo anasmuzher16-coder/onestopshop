@@ -5,7 +5,12 @@
   "scripts": {
     "serve": "node tools/serve.mjs",
     "check": "node tools/check.mjs",
-    "test": "node tools/test-rates.mjs"
+    "test": "node tools/test-rates.mjs",
+    "ship": "node store/tools/ship.mjs",
+    "d1-remote": "node store/tools/d1-remote.mjs",
+    "test:alerts": "node --experimental-sqlite --no-warnings store/tools/test-alerts.mjs",
+    "test:ship": "node store/tools/test-ship.mjs",
+    "test:promise": "node store/tools/test-promise.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
