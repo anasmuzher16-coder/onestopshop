@@ -63,8 +63,8 @@ export function agreement(o, how) {
     "Returns: all sales are final, except faulty, wrong, damaged or undelivered items, which we repair, replace or refund. Nothing here takes away your rights under Ontario's Consumer Protection Act.",
     `Full terms of sale: ${terms ? terms + "/terms" : "the Terms of sale page on our site"}.`,
   ];
-  return { lines, html: `<p style="margin:0 0 8px;font-size:15px;color:#1b1713"><b>Your agreement with us</b><br>Keep this copy. It is your receipt for an order over $50.</p>${lines.map(l => `<p style="margin:0 0 8px">${esc(l)}</p>`).join("")}`,
-    text: ["Your agreement with us. Keep this copy. It is your receipt for an order over $50.", ...lines].join("\n") };
+  return { lines, html: `<p style="margin:0 0 8px;font-size:15px;color:#1b1713"><b>Your agreement with us</b><br>Keep this copy for your records.</p>${lines.map(l => `<p style="margin:0 0 8px">${esc(l)}</p>`).join("")}`,
+    text: ["Your agreement with us. Keep this copy for your records.", ...lines].join("\n") };
 }
 const withAgreement = (o, how, foot) => { const a = agreement(o, how); return a ? { html: `${a.html}<p style="margin:12px 0 0">${foot}</p>`, text: `${a.text}\n\n${foot}` } : { html: foot, text: foot }; };
 

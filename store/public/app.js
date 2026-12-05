@@ -560,7 +560,7 @@ function viewProduct(sku) {
   const asked = new URLSearchParams(location.search).get("colour"), base = bySku[sku];
   const p = base && base.family && bySku[asked] && bySku[asked].family === base.family ? bySku[asked] : base;
   if (!p) return `${band("missing", "ruby", "That one is gone.")}<section class="empty"><p class="lead">It may have sold out. <a class="link" href="/shop">See what is on the counter</a>.</p></section>`;
-  const c = catById[p.cat], parcels = pack([{ product: p, qty: 1 }]), opts = cpQuote([{ product: p, qty: 1 }]), b = parcels[0];
+  const c = catById[p.cat], parcels = pack([{ product: p, qty: 1 }]), opts = LOCAL_ONLY ? [] : cpQuote([{ product: p, qty: 1 }]), b = parcels[0];
   const inCart = state.cart.some(l => l.sku === p.sku);   // the colour chosen, not the address's first colour
   const fam = familyOf(p), sale = forSale(p);
   const more = SHELF.filter(x => x.cat === p.cat && x.sku !== sku && !x.dark && !isSold(x))
@@ -589,12 +589,12 @@ function viewProduct(sku) {
         : `<p class="pdp__price num">${whole(p.price)}</p>${inCart ? `<a class="btn btn--wide" href="/cart">In your cart. View cart</a>` : `<button class="btn btn--wide" type="button" data-add="${p.sku}">Add to cart</button>`}`}
       ${sale ? deliveryLine(p, opts) : ""}
       ${!sale ? factsSpec(p, fam) : counterPay(p) || PICKUP_ONLY ? "" : `<section class="ways" aria-labelledby="ways-h">
-        <h2 class="h3" id="ways-h">Delivery, shipping and pickup</h2>
-        ${opts.length || (state.dest && localOnly(p)) ? `<p class="ways__to">To ${esc(state.dest.full)}${state.dest.city ? ", " + esc(state.dest.city) : ""}. <button class="link" type="button" data-open-postal>Change</button></p>
+        <h2 class="h3" id="ways-h">${LOCAL_ONLY ? "Delivery and pickup" : "Delivery, shipping and pickup"}</h2>
+        ${opts.length || (state.dest && (localOnly(p) || LOCAL_ONLY)) ? `<p class="ways__to">To ${esc(state.dest.full)}${state.dest.city ? ", " + esc(state.dest.city) : ""}. <button class="link" type="button" data-open-postal>Change</button></p>
         <table class="ledger"><thead><tr><th scope="col">Service</th><th scope="col">Arrives</th><th scope="col" class="r">Cost</th></tr></thead>
         <tbody>${localRow(p)}${opts.map(o => `<tr><td>${o.carrier} ${o.service}</td><td>${days(o.days)}</td><td class="r num">${money(o.total)}</td></tr>`).join("")}
         <tr><td>Pick up at ${SHOP_STREET}</td><td>${pickupDay()}</td><td class="r num">Free</td></tr></tbody></table>`
-        : `<p class="ways__to">Local delivery from $10 near Windsor. Free pickup. ${localOnly(p) ? "" : p.ship === "ground_only" ? SAY.groundOne : SAY.shipsOne}</p>`}
+        : `<p class="ways__to">Local delivery from $10 near Windsor. Free pickup.${localOnly(p) || LOCAL_ONLY ? "" : " " + (p.ship === "ground_only" ? SAY.groundOne : SAY.shipsOne)}</p>`}
       </section>`}
       ${!sale ? "" : counterPay(p) || (PICKUP_ONLY && !localOnly(p)) ? `<section class="spec" aria-labelledby="spec-h"><h2 class="h3" id="spec-h">Details</h2><dl class="spec__list"><div><dt>Item</dt><dd class="num">${p.sku}</dd></div>${p.facts && "length" in p.facts ? lengthRow(p) : ""}${p.facts?.size || p.note ? `<div><dt>Size</dt><dd>${escN(p.facts?.size || p.note)}</dd></div>` : ""}<div><dt>Getting it</dt><dd>Pickup at the counter, paid in the shop</dd></div></dl></section>` : localOnly(p) ? counterSpec(p) : `<section class="spec" aria-labelledby="spec-h">
         <h2 class="h3" id="spec-h">Packed size</h2>
@@ -732,7 +732,7 @@ function deliveryLine(p, opts) {
   let s = deliveryNow(cartCents() + (state.cart.some(l => l.sku === p.sku) ? 0 : toCents(p.price)));
   if (localOnly(p) && (s.key === "far" || s.key === "ship" || s.key === "down")) s = { msg: "This one goes by local delivery or pickup", sub: "Canada Post does not carry it. Pickup is free", act: "Change" };
   else if (toQuebec()) s = { msg: "We do not ship to Quebec yet", sub: "The site is in English only for now. Pickup in Windsor is free", act: "Change" };
-  else if (state.dest && !opts.length && (s.key === "far" || s.key === "ship" || s.key === "down")) s = { msg: `We cannot price shipping to ${state.dest.full} here`, sub: "Call 519-255-2222, or pickup is free", act: "Change" };
+  else if (!LOCAL_ONLY && state.dest && !opts.length && (s.key === "far" || s.key === "ship" || s.key === "down")) s = { msg: `We cannot price shipping to ${state.dest.full} here`, sub: "Call 519-255-2222, or pickup is free", act: "Change" };
   // while orders are confirmed by hand, the one delivery promise sits under the price, the same words as the cart, checkout and Shipping page
   if (LOCAL_ONLY && !s.sub && s.key !== "far" && runNow()) s = { ...s, sub: runNow().line.replace(/\.$/, "") };
   return `<button class="dline" type="button" data-open-postal><span class="dline__msg">${esc(s.msg)}</span>${s.sub ? `<span class="dline__sub">${esc(s.sub)}</span>` : ""}<span class="dline__act">${esc(s.act)}</span></button>`;
@@ -1399,13 +1399,10 @@ function agreementHtml(o) {
   // the same lines as the receipt email (src/email.js agreement): how it reaches them and how they pay
   const way = o.method === "pickup" ? "Pickup at 760 Wyandotte St E, Windsor, once we tell you it is ready." : o.service === "Local delivery" ? `Local delivery to your address${o.eta ? ". " + o.eta : ", on the day we confirm with you"}.` : `Shipping by ${o.service || "carrier"}.`;
   const pay = p.method === "card" ? (p.status === "paid" ? "Paid by card." : "By card. Not paid until the card payment goes through.") : p.method === "etransfer" ? "By e-transfer before we deliver. Nothing is paid until we confirm." : p.method === "cash" ? "Cash at the door. Nothing is paid until we confirm." : "At the counter when you pick it up.";
+  const to = o.address ? ` To ${esc(o.address.line1)}, ${esc(o.address.city)}.` : "";
   return `<section class="agree" data-agreement><h2 class="h3">Your agreement with us</h2>
-    <p class="fine">Keep this copy. It is your receipt for an order over $50.</p>
-    <p class="fine">Seller: ${LEGAL.name ? esc(LEGAL.name) : TBD("legal business name")}, operating as One Stop Shop, ${SHOP_ADDRESS}. Phone 519-255-2222. HST number ${LEGAL.hst ? esc(LEGAL.hst) : TBD("")}.</p>
-    <p class="fine">Order ${esc(o.id)}, placed ${when}. The items, prices, delivery and tax are listed above, in Canadian dollars. Total ${money(o.total_cents / 100)}, tax included.</p>
-    <p class="fine">Getting it: ${esc(way)} Paying: ${esc(pay)}</p>
-    <p class="fine">Cancelling: if we do not deliver within 30 days of the delivery date we gave you (or of your order, if we gave none), you can cancel for a full refund. We refund within 15 days of your cancelling.</p>
-    <p class="fine">Returns: all sales are final, except faulty, wrong, damaged or undelivered items, which we repair, replace or refund. Nothing here takes away your rights under Ontario’s Consumer Protection Act. <a class="link" href="/terms">Terms of sale</a>.</p>
+    <p class="fine">Keep this copy for your records.</p>
+    <dl class="agree__list"><div><dt>Seller</dt><dd>${LEGAL.name ? esc(LEGAL.name) : TBD("legal business name")}, operating as One Stop Shop, ${SHOP_ADDRESS}. 519&#8209;255&#8209;2222. HST number ${LEGAL.hst ? esc(LEGAL.hst) : TBD("")}.</dd></div><div><dt>Order</dt><dd>${esc(o.id)}, placed ${when}. Items, prices, delivery and tax as listed above, in Canadian dollars. Total ${money(o.total_cents / 100)}, tax included.</dd></div><div><dt>Getting it</dt><dd>${esc(way)}${to}</dd></div><div><dt>Paying</dt><dd>${esc(pay)}</dd></div><div><dt>Cancelling</dt><dd>If we do not deliver within 30 days of the date we gave you, you can cancel for a full refund. We refund within 15 days.</dd></div><div><dt>Returns</dt><dd>All sales are final, except faulty, wrong, damaged or undelivered items: we repair, replace or refund them. Nothing here takes away your rights under Ontario’s Consumer Protection Act. <a class="link" href="/terms">Terms of sale</a>.</dd></div></dl>
     <button class="btn btn--ghost" type="button" data-print>Print this receipt</button></section>`;
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-print]")) window.print(); });
@@ -1437,7 +1434,7 @@ function viewOrder(id) {
       <div class="totals__door"><dt data-pay-door>${door}</dt><dd class="num">${c(o.total_cents)}</dd></div>
     </dl>
     ${agreementHtml(o)}
-    ${o.address ? `<p class="fine">Going to ${esc(o.address.line1)}, ${esc(o.address.city)}, ${esc(o.address.province)} ${esc(o.address.postal)}.</p>` : ""}
+    ${o.address && !(o.total_cents > AGREEMENT_OVER) ? `<p class="fine">Going to ${esc(o.address.line1)}, ${esc(o.address.city)}, ${esc(o.address.province)} ${esc(o.address.postal)}.</p>` : ""}
     <a class="btn btn--wide" href="/shop">Keep looking</a>
   </section>`;
 }
@@ -1613,7 +1610,7 @@ const viewTerms = () => doc("Terms of sale", "The plain rules for buying from us
   ["Who you are buying from", [`One Stop Shop, 760 Wyandotte St E, Windsor, ON N9A 3J4. Call 519-255-2222. Legal business name ${LEGAL.name ? esc(LEGAL.name) : TBD("")}. HST number ${LEGAL.hst ? esc(LEGAL.hst) : TBD("")}.`]],
   ["Prices and tax", [`Prices are in Canadian dollars. ${LOCAL_ONLY ? "Tax is added at checkout. For now every order is picked up or delivered in Windsor, so Ontario's 13% HST applies. Before you send your order, checkout shows each item's price, delivery, the tax and the total, and you can go back and change anything. Nothing is paid on the site: you pay " + payHow() + ", or at the counter for pickup." : PICKUP_ONLY ? "Tax is added at checkout. For now every order is picked up at our Windsor counter, so Ontario's 13% HST applies. Before you send a pickup request, checkout shows each item's price, the tax and the total, and you can go back and change anything. You pay at the counter when you pick it up." : "Tax is added at checkout, based on the province the order ships to. Before you pay, checkout shows each item's price, delivery or shipping, tax and the total, and you can go back and change anything."} ${MAIL_ON ? "We email you a copy of your order." : "The confirmation page shows your order number and what you asked for."}`]],
   ...(PICKUP_ONLY ? [["For now", ["Online orders are picked up at 760 Wyandotte St E and paid at the counter. Local delivery and shipping open once we take card payment online; the rules for them are below."]]] : []),
-  ...(LOCAL_ONLY ? [["Local delivery", [`We deliver ${esc(runDays())}, ${esc(RUN.window || "4 to 8 pm")}, within 25 km by road of our Windsor shop: $10 up to 10 km and $15 from there to 25 km, per order, plus tax. Orders with $200 or more in items before tax deliver free. ${esc(localWhen())} Your order is a request until we text you to confirm it, with the day it comes. Orders in by ${cutWords()} are confirmed the same day; later ones the next morning. You pay ${payHow()}.`]],
+  ...(LOCAL_ONLY ? [["Local delivery", [`We deliver ${esc(runDays())}, ${esc(RUN.window || "4 to 8 pm")}, within 25 km by road of our Windsor shop: $10 up to 10 km and $15 from there to 25 km, per order, plus tax. Orders with $200 or more in items before tax deliver free. ${esc(localWhen())} Your order is a request until we text you to confirm it, with the day it comes. Orders in by ${cutWords()} are confirmed the same day; later ones the next morning. You pay ${payHow()}.${SHISHA_DELIVERS ? "" : " Shisha is not delivered: it is picked up and paid in the shop."}`]],
     ["Shipping", ["We do not ship by carrier yet. When we do, this page will say so before you order."]]] : []),
   ...(LOCAL_ONLY ? [] : [[PICKUP_ONLY ? "Shipping, once card payment opens" : "Shipping", ["We ship within Canada, except to Quebec for now: the site is in English only, and we will ship there once it is also in French. Anyone can pick up in Windsor. The price at checkout is the price you pay for shipping. Delivery times are the carrier's estimates. Cologne ships by ground only."]],
   [PICKUP_ONLY ? "Local delivery, once card payment opens" : "Local delivery", ["We deliver within 25 km by road of our Windsor shop: $10 up to 10 km and $15 from there to 25 km, per order, plus tax. Orders with $200 or more in items before tax deliver free. Arrival times are estimates. Local delivery is paid by card when you order."]]]),

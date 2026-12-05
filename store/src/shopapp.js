@@ -239,10 +239,14 @@ export async function appRoute(c) {
         db.prepare(`UPDATE products SET stock = ?2, updated_at = ${NOW} WHERE sku = ?1 AND stock < ?2 AND NOT EXISTS (SELECT 1 FROM stock_moves WHERE ref = ?5 AND sku = ?1 AND reason = 'sale') AND EXISTS (SELECT 1 FROM orders WHERE id = ?5 AND status = 'pending' AND cancel_op IS NULL AND release_op IS NULL AND confirmed_at IS NULL)`).bind(i.sku, i.qty, null, null, id)]));
       const r = await c.takeForReady(db, id, actor);
       if (r.error) { const now = await db.prepare("SELECT confirmed_at, confirmed_by, status, cancelled_by FROM orders WHERE id = ?").bind(id).first(); if (now && (now.confirmed_at || now.status === "cancelled")) { Object.assign(o, now); return done(); } return r.error; }
-      const fresh = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(id).first(), day = nextRun(settings, today);
+      // the run the site promised when the order came in (rates-core.js nextDelivery), unless today's next run is later: a send late at
+      // night never names a day sooner than the order page did, so the text and the page always agree
+      const fresh = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(id).first(), soonest = nextRun(settings, today);
+      const promised = rates.nextDelivery({ days: settings.delivery_days, window: settings.delivery_window, cut: settings.text_cutoff_hour }, new Date(String(fresh.created_at).replace(/Z?$/, "Z")))?.run;
+      const day = promised && promised > soonest ? promised : soonest;
       const pay = fresh.pay_choice === "etransfer" && settings.etransfer_email ? `Please send ${money(fresh.total_cents)} by e-transfer to ${settings.etransfer_email} with ${id} in the message.` : `Pay ${money(fresh.total_cents)} cash at the door.`;
       const gone = drop.length ? `${drop.map(s => items.find(i => i.sku === s).name).join(" and ")} ${drop.length > 1 ? "were" : "was"} not on the shelf, so we took ${drop.length > 1 ? "them" : "it"} off. ` : "";
-      const text = `Hi ${first(fresh.name)}, it's One Stop Shop. ${gone}Your order ${id} is ready and comes ${dayWords(day, today)} between ${settings.delivery_window}. ${pay}`;
+      const text = `Hi ${first(fresh.name)}, it's One Stop Shop. ${gone}Your order ${id} is ready and comes ${dayWords(day, today)}, ${settings.delivery_window}. ${pay}`;
       const res = await db.batch([
         db.prepare(`UPDATE orders SET confirmed_at = ${NOW}, confirmed_by = ?2, deliver_on = ?3, updated_at = ${NOW} WHERE id = ?1 AND confirmed_at IS NULL AND status = 'ready'`).bind(id, actor, day),
         queueAlert(db, { audience: "customer", recipient: fresh.phone || "", kind: "order_confirmed", order_id: id, body: text, delay_s: UNDO_S, op, actor }),
@@ -315,9 +319,9 @@ export async function appRoute(c) {
       const why = ["no_id", "no_answer", "pay_other"].includes(body.why) ? body.why : null; if (!why) return json({ error: "Pick what happened." }, 400);
       if (o.status !== "ready" || !o.confirmed_at) return done();
       const day = nextRun(settings, today), words = dayWords(day, today);
-      const said = why === "no_answer" ? `We came by with order ${o.id} and missed you. We bring it again ${words} between ${settings.delivery_window}. Reply to pick another day.`
+      const said = why === "no_answer" ? `We came by with order ${o.id} and missed you. We bring it again ${words}, ${settings.delivery_window}. Reply to pick another day.`
         : why === "pay_other" ? `We could not take payment for order ${o.id} at the door. We bring it again ${words}. Reply and we sort out how you pay.`
-        : `We could not hand over order ${o.id} today. We bring it again ${words} between ${settings.delivery_window}. Reply with any questions.`;
+        : `We could not hand over order ${o.id} today. We bring it again ${words}, ${settings.delivery_window}. Reply with any questions.`;
       await db.batch([db.prepare(`UPDATE orders SET deliver_on = ?2, handover_fail = ?3, updated_at = ${NOW} WHERE id = ?1 AND status = 'ready'`).bind(id, day, why),
         audit("order.cant_hand_over", id, { deliver_on: o.deliver_on }, { deliver_on: day, why, op }),
         queueAlert(db, { audience: "customer", recipient: o.phone || "", kind: "missed", order_id: id, body: `One Stop Shop: ${said}`, op, actor })]);
@@ -449,7 +453,7 @@ async function home(db, session, settings, today, focus, env = {}) {
   const q = quiet.results[0], next = later.results[0];
   // customer texts due now that no text service sends: each is a "Text them" button (sms: link) for whoever holds the shop phone
   const texts = canConfirm && !smsReady(env) ? (await db.prepare(`SELECT a.id, a.order_id, a.kind, a.body, a.recipient, o.name FROM alerts a LEFT JOIN orders o ON o.id = a.order_id
-    WHERE a.audience = 'customer' AND a.channel = 'sms' AND a.status = 'waiting' AND a.send_after <= ${NOW} AND a.at >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-3 days') AND a.recipient <> '' AND (a.kind = 'cancelled' OR COALESCE(o.status, '') <> 'cancelled') ORDER BY a.id LIMIT 20`).all()).results
+    WHERE a.audience = 'customer' AND a.channel = 'sms' AND a.status = 'waiting' AND a.send_after <= ${NOW} AND a.at >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-3 days') AND a.recipient <> '' AND (a.kind = 'cancelled' OR COALESCE(o.status, '') <> 'cancelled') AND NOT (a.kind = 'order_placed' AND EXISTS (SELECT 1 FROM alerts b WHERE b.order_id = a.order_id AND b.audience = 'customer' AND b.id > a.id AND b.status IN ('waiting','sent'))) ORDER BY a.id LIMIT 20`).all()).results
     .map(a => ({ id: a.id, order_id: a.order_id, kind: a.kind, first: first(a.name), phone: a.recipient, body: a.body, sms: smsHref(a.recipient, a.body) })).filter(t => t.sms) : [];
   return { me: { actor: session.actor, name: who(session.actor), owner: !!session.owner, can_confirm: canConfirm, long: !!session.long },
     today, window: settings.delivery_window, delivery_on: settings.delivery_requests === "1", etransfer_email: settings.etransfer_email,

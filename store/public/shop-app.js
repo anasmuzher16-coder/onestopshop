@@ -155,7 +155,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
   function textsView() {
     const d = st.data, n = d.texts.length;
     const rows = d.texts.map(x => `<li data-text="${x.id}"><span><span class="ledger__who">${esc(x.first)}<span class="ledger__sub num">${esc(x.order_id || "")} &middot; ${esc(kinds[x.kind] || "Text")}</span></span><span class="textbody">${esc(x.body)}</span></span>
-      <span class="ledger__acts"><a class="tap tap--yes tap--sm" href="${esc(x.sms)}" data-texted="${x.id}" data-who="${esc(x.first)}">Text ${esc(x.first)}</a><button class="slip__alt" type="button" data-a="told" data-id="${x.id}" data-who="${esc(x.first)}">Already told them</button></span></li>`).join("");
+      <span class="ledger__acts"><a class="tap tap--yes tap--sm" href="${esc(x.sms)}" data-texted="${x.id}" data-who="${esc(x.first)}">Text ${esc(x.first)}</a><button class="tap tap--line tap--sm" type="button" data-a="told" data-id="${x.id}" data-who="${esc(x.first)}">Already told them</button></span></li>`).join("");
     const body = `<header class="app__head"><h1 class="app__h">${n > 1 ? `${n} texts to send.` : "Text them."}</h1><p class="app__sub">Each button opens Messages with the words filled in. Press send there. Skip anyone who replied STOP.</p></header>
       <article class="slip" data-enter><p class="slip__meta">From the shop's phone</p><ul class="ledger texts">${rows}</ul></article>`;
     return { body, dock: null };
