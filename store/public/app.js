@@ -370,7 +370,7 @@ function keepShelf(path) {
   if (whole && SAFARI_ENGINE) { const g = main.querySelector(".grid--shop"), all = g ? [...g.children] : [], top = 0, bottom = innerHeight; kept.now = [];
     let i = all.findIndex(c => c.getBoundingClientRect().bottom > top); for (; i >= 0 && i < all.length; i++) { const r = all[i].getBoundingClientRect(); if (r.top > bottom) break; kept.now.push(all[i]); } }
   unname();
-  if (whole) { for (const n of [...main.childNodes]) if (n.nodeType !== 1) n.remove(); hold(kept.nodes, true); if (kept.queue) { const k = kept; setTimeout(() => drawHeld(k), 1500); } }
+  if (whole) { for (const n of [...main.childNodes]) if (n.nodeType !== 1) n.remove(); hold(kept.nodes, true); if (kept.queue) { const k = kept; setTimeout(() => drawHeld(k), 600); } }
   else holder().replaceChildren(...[...cards.values()].map(k => k.el));
 }
 function drawHeld(k) { idle(dl => { if (kept !== k || !k.queue || k.queue.at >= k.queue.order.length || !k.nodes[0]?.isConnected || !isHeld(k.nodes[0])) return; drawLater(dl ? Math.max(3, Math.min(4, dl.timeRemaining())) : 4, -1, false, k.queue); drawHeld(k); }); }
