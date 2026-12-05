@@ -370,7 +370,7 @@ function keepShelf(path) {
   if (!kept) return;
   // the cards on screen now, read while the shelf is still laid out (no extra layout): Back draws these in its first frame
   if (whole && SAFARI_ENGINE) { const g = main.querySelector(".grid--shop"), all = g ? [...g.children] : [], top = 0, bottom = innerHeight; kept.now = [];
-    let i = all.findIndex(c => c.getBoundingClientRect().bottom > top); for (; i >= 0 && i < all.length; i++) { const r = all[i].getBoundingClientRect(); if (r.top > bottom) break; kept.now.push(...(all[i].classList.contains("cardrun") ? all[i].children : [all[i]])); } }   // a Hookahs run: its cards, so a re-cut while held still finds their run (putShelf)
+    let i = all.findIndex(c => c.getBoundingClientRect().bottom > top); for (; i >= 0 && i < all.length; i++) { const r = all[i].getBoundingClientRect(); if (r.top > bottom) break; kept.now.push(all[i]); } }   // on Hookahs these are runs (recut swaps in the new ones if the width changes while held)
   unname();
   if (whole) { for (const n of [...main.childNodes]) if (n.nodeType !== 1) n.remove(); hold(kept.nodes, true); if (kept.queue) { const k = kept; setTimeout(() => drawHeld(k), 600); } }
   else holder().replaceChildren(...[...cards.values()].map(k => k.el));
@@ -390,7 +390,7 @@ function putShelf(k) {
   // (styles.css .card--now; left on, so it never toggles again; on Hookahs the class goes on the runs on screen). Chromium paints that
   // empty frame too (screencast, oss-work/hookahs/tools/back-frames.mjs, Heat and Hookahs at bfc1acb), but there the class cost Back a
   // frame over 34 ms on Hookahs and Charcoal (oss-work/hookahs/perf.md), so it stays Safari's until that is decided.
-  if (SAFARI_ENGINE) for (const c of k.now || []) (c.parentElement?.classList.contains("cardrun") ? c.parentElement : c).classList.add("card--now");
+  if (SAFARI_ENGINE) for (const c of k.now || []) c.classList.add("card--now");
   hold(k.nodes, false);
   const band = main.querySelector(":scope > .shophead"); if (band) band.ossBack = performance.now();   // fx-smoke.js: this band came back as it was left
   laterStart(null); keptBack = true;   // any queue left from the piece's page is dropped
@@ -661,25 +661,30 @@ function viewHome() {
 // RUNS (roadmap 1.8, fleet/hookahs-grid): the Hookahs shelf (about 290 cards) is cut into runs of whole rows, each its own grid, and the
 // run, not the card, is what the browser skips while it is off screen (styles.css .cardrun, content-visibility:auto). One switch per card
 // cost a second style + layout + paint pass for each card a scroll jump or a Back brought near the screen (oss-work/hookahs/perf.md).
-// A run is RUN_ROWS whole rows at the width's column count (styles.css .grid: 2, 3 from 640 px, 4 from 960, 5 from 1500), so every card
-// sits exactly where one grid put it; crossing one of those widths cuts the runs again (the cards move, nothing is redrawn).
-const RUN_ROWS = 6, COLS = [["(min-width:1500px)", 5], ["(min-width:960px)", 4], ["(min-width:640px)", 3]].map(([q, n]) => [matchMedia(q), n]);
-const runSize = () => RUN_ROWS * (COLS.find(([m]) => m.matches)?.[1] || 2);
+// A run of 12 is whole rows at 2, 3 and 4 across (styles.css .grid: 2, 3 from 640 px, 4 from 960), so a phone turned on its side or a
+// window resized below 1500 px never cuts again (moving nodes would drop the browser's scroll anchor and the runs' remembered sizes).
+// At 5 across (1500 px and up) a run is 60, whole rows at every width; a window widened past 1500 px cuts its runs of 12 once, into 60s.
+const WIDE5 = matchMedia("(min-width:1500px)"), runSize = () => WIDE5.matches ? 60 : 12;
 const runOpen = n => `<div class="grid cardrun" style="--r2:${Math.ceil(n / 2)};--r3:${Math.ceil(n / 3)};--r4:${Math.ceil(n / 4)};--r5:${Math.ceil(n / 5)}">`;
 function inRuns(parts) { const n = runSize(); let h = ""; for (let i = 0; i < parts.length; i += n) h += runOpen(Math.min(n, parts.length - i)) + parts.slice(i, i + n).join("") + "</div>"; return h; }
 function recut(g) {   // the runs of one grid cut again for the new width; the cards (and anything waiting in their place) move, nothing is redrawn
-  const n = runSize(), kids = [], had = g.contains(document.activeElement) && document.activeElement;
-  // the card at the top of the screen stays where it was (moving nodes drops the browser's own scroll anchor), and focus stays put
-  const at = g.isConnected && !g.closest("[data-shelf-held]") && [...g.querySelectorAll(".card")].find(c => c.getBoundingClientRect().bottom > 0), top = at && at.getBoundingClientRect().top;
-  for (const c of [...g.children]) { if (c.classList.contains("cardrun")) { kids.push(...c.children); c.remove(); } else kids.push(c); }
+  const n = runSize(), kids = [], had = g.contains(document.activeElement) && document.activeElement, was = new Map();
+  // The card at the top of the screen stays where it was (moving nodes drops the browser's own scroll anchor; Safari has none), and
+  // focus stays put. Found run first, then card, so no skipped run is laid out to be measured; never on a held shelf.
+  const run = !g.closest("[data-shelf-held]") && [...g.children].find(c => c.classList.contains("cardrun") && c.getBoundingClientRect().bottom > 0);
+  const at = run && [...run.children].find(c => c.getBoundingClientRect().bottom > 0), top = at && at.getBoundingClientRect().top;
+  for (const c of [...g.children]) { if (c.classList.contains("cardrun")) { was.set(c, c.firstElementChild); kids.push(...c.children); c.remove(); } else kids.push(c); }
   let group = [];
   const flush = () => { for (let i = 0; i < group.length; i += n) { const t = document.createElement("template"); t.innerHTML = runOpen(Math.min(n, group.length - i)) + "</div>"; const r = t.content.firstChild; r.append(...group.slice(i, i + n)); g.append(r); } group = []; };
   for (const c of kids) { if (c.matches(".series")) { flush(); g.append(c); } else group.push(c); }
   flush();
+  if (kept?.now) kept.now = kept.now.map(e => was.has(e) ? was.get(e)?.parentElement || e : e);   // Safari's first-frame list follows its cards into the new runs
   if (had && had !== document.activeElement) had.focus({ preventScroll: true });
-  if (at) scrollBy(0, at.getBoundingClientRect().top - top);
+  // landed now and again in the next two frames, once the new runs near the screen have their real height (as putScroll does)
+  const land = () => { if (at?.isConnected) scrollBy(0, at.getBoundingClientRect().top - top); };
+  if (at) { land(); requestAnimationFrame(() => { land(); requestAnimationFrame(land); }); }
 }
-for (const [m] of COLS) m.addEventListener?.("change", () => { for (const g of document.querySelectorAll(".grid--runs")) recut(g); });
+WIDE5.addEventListener?.("change", () => { if (WIDE5.matches) for (const g of document.querySelectorAll(".grid--runs")) if ([...g.querySelectorAll(":scope > .cardrun")].some(r => r.childElementCount % 5 && r.nextElementSibling?.classList.contains("cardrun"))) recut(g); });
 
 // Hookahs: the shop's ticked pieces, grouped by kind. A tick means it is in the shop, in stock; nothing is ordered in, so an
 // unticked catalogue page is never shown (owner, 2026-11-26), and there is no "In the shop" / "From the catalogue" split.
