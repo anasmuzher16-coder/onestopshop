@@ -154,7 +154,7 @@ async function page(request, env, url, ctx) {
     // the counter's facts (roadmap 1.9): his own hours and number from /setup when he gave them, the printed ones while blank; no
     // delivery area while every order is a pickup, so nothing promises delivery in that mode
     .on("[data-foot-hours]", { element(e) { if (facts.hours) e.setInnerContent(facts.hoursHtml, { html: true }); } })
-    .on("[data-foot-phone]", { element(e) { if (facts.phone) { e.setInnerContent(facts.phone); if (facts.tel) e.setAttribute("href", facts.tel); else e.removeAttribute("href"); } } })
+    .on("[data-foot-phone]", { element(e) { if (facts.phone) { e.setInnerContent(facts.phone); e.setAttribute("href", facts.tel); } } })
     .on("[data-foot-delivery]", { element(e) { if (pickupOnly() && !ways.on) e.remove(); } })
     // signing in needs an emailed code: while the mail is off the header offers no "Sign in" (account.js shows "Account" to anyone signed in)
     .on("[data-account-link]", { element(e) { if (!mailReady(env)) e.setAttribute("hidden", ""); } })
@@ -209,14 +209,15 @@ const heroPreload = p => { const u = s => `img/pc/${p.img}${s}.webp${p.iv ? "?v=
 // else sends orders, so one waits while he is away). The terms page's business name and HST number ride along (oss-legal).
 // The counter's hours and number as the owner wrote them at /setup (settings pickup_hours, shop_phone; roadmap 1.9). Blank means the
 // printed ones stand (index.html footer, public/app.js SHOP_PHONE and SHOP_OPEN). A number becomes a tel: link only when its digits
-// are a North American number or start with +; anything else is printed without a link rather than dialled wrong.
+// are a whole North American number (real area code and exchange, no extension); anything else leaves the printed number standing.
 // TODO(owner): the delivery towns. No town list is stated anywhere yet (only "within 25 km by road"), so none is printed.
 function counterFacts(w) {
-  const hours = String(w?.pickup_hours || "").trim(), phone = String(w?.shop_phone || "").trim(), d = phone.replace(/\D/g, "");
-  const tel = !phone ? "" : d.length === 10 ? "tel:+1" + d : d.length === 11 && d[0] === "1" ? "tel:+" + d : phone.startsWith("+") && d.length >= 10 ? "tel:+" + d : "";
+  const raw = String(w?.shop_phone || "").trim(), d = raw.replace(/\D/g, ""), ok = /^1?[2-9]\d{2}[2-9]\d{6}$/.test(d);   // a whole North American number only
+  const hours = /\d/.test(String(w?.pickup_hours || "")) ? String(w.pickup_hours).trim() : "", phone = ok ? raw : "", tel = ok ? "tel:+1" + d.slice(-10) : "";
   // one day group per line, a time never apart from its am or pm (design review 2026-12-04), as the footer's built-in hours print
   const nb = t => t.replace(/(\d+) (am|pm|noon)\b/gi, "$1&nbsp;$2").replace(/(\d+(?:&nbsp;(?:am|pm))?) to (\d+)/gi, "$1&nbsp;to&nbsp;$2");
-  const hoursHtml = hours.split(/[,;]\s*/).filter(Boolean).map(x => nb(esc(x.trim()))).join("<br>");
+  const groups = hours.split(/[,;]\s*/).map(x => x.trim()).filter(Boolean).reduce((g, x) => { if (g.length && !/\d/.test(g[g.length - 1])) g[g.length - 1] += ", " + x; else g.push(x); return g; }, []);   // a day group without times joins the next
+  const hoursHtml = groups.map(x => nb(esc(x))).join("<br>");
   return { hours, hoursHtml, phone, tel };
 }
 const deliverMeta = async env => { const w = await deliveryWays(env), flags = [w.shisha ? "shisha" : "", w.solo ? "solo" : ""].filter(Boolean).join(",");

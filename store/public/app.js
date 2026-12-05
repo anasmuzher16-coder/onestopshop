@@ -188,18 +188,28 @@ const READY_WHEN = "usually the same or the next day";
 const pickupReady = (request = PICKUP_ONLY) => request ? "Usually ready the same or the next day" : pickupDay() === "Today" ? "Ready the same day" : "Ready tomorrow";
 const REQ_LAPSE = () => `A request we have not confirmed within ${REQ_SPAN} closes by itself.`;
 // the counter's address and hours, one line for the confirmation and the order's own page (the footer's hours)
-const SHOP_OPEN = "Open Mon to Sat 10&nbsp;to&nbsp;9, Sun 11&nbsp;to&nbsp;7", pickupWhere = () => `Pickup at ${SHOP_ADDRESS}. ${SHOP_OPEN}. ${directions()}`;
+const pickupWhere = () => `Pickup at ${SHOP_ADDRESS}. ${SHOP_OPEN}. ${directions()}`;
 // THE COUNTER IN REACH (roadmap 1.9): the facts a stranger checks before trusting a new shop, in the footer and beside the checkout's
 // send button. Only facts the site already states: the address, the hours and number (the owner's own words from /setup when he gave
 // them, meta oss-counter "hours|phone", src/worker.js counterFacts; the printed ones while blank), the 25 km delivery area (said
 // only when delivery is open) and the returns line of the terms. TODO(owner): delivery towns by name are not stated anywhere yet.
-const COUNTER = (c => { const [hours = "", phone = ""] = String(c || "").split("|").map(x => x.trim()), d = phone.replace(/\D/g, "");
-  const tel = !phone ? "tel:+15192552222" : d.length === 10 ? "tel:+1" + d : d.length === 11 && d[0] === "1" ? "tel:+" + d : phone.startsWith("+") && d.length >= 10 ? "tel:+" + d : "";
-  return { hours: hours || "Mon to Sat 10 to 9, Sun 11 to 7", phone: phone || "519-255-2222", tel }; })(document.querySelector('meta[name="oss-counter"]')?.content);
+// His number is used only when it is a whole North American number (10 digits, or 11 starting with 1, a real area code and exchange):
+// one with an extension or from elsewhere could be dialled wrong, so the printed number stands. Hours with no number in them stand down too.
+const COUNTER = (c => { const [hours = "", phone = ""] = String(c || "").split("|").map(x => x.trim()), d = phone.replace(/\D/g, ""), ok = /^1?[2-9]\d{2}[2-9]\d{6}$/.test(d);
+  return { hours: /\d/.test(hours) ? hours : "Mon to Sat 10 am to 9 pm, Sun 11 am to 7 pm", phone: ok ? phone : "519-255-2222", tel: ok ? "tel:+1" + d.slice(-10) : "tel:+15192552222" }; })(document.querySelector('meta[name="oss-counter"]')?.content);
+// every other place the site prints the counter's number takes his too, so one page never shows two numbers (breaker, 2026-12-04)
+const OWN_NUMBER = COUNTER.phone !== "519-255-2222";
+function ownNumber(root) {
+  if (!OWN_NUMBER || !root) return; for (const a of root.querySelectorAll('a[href="tel:+15192552222"]')) a.setAttribute("href", COUNTER.tel);
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) if (/519[-\u2011]255[-\u2011]2222/.test(n.data)) n.data = n.data.replace(/519[-\u2011]255[-\u2011]2222/g, COUNTER.phone);
+}
 const RETURNS_LINE = "All sales are final, except faulty, wrong, damaged or undelivered items.", AREA_LINE = "Within 25 km of our counter, by road.";
 // a time never splits from its am or pm, a range never splits at "to", and the hours print one day group per line, as a counter card does
 const nbTime = t => String(t).replace(/(\d+) (am|pm|noon)\b/gi, "$1\u00a0$2").replace(/(\d+(?:\u00a0(?:am|pm))?) to (\d+)/gi, "$1\u00a0to\u00a0$2");
-const hoursLines = h => String(h).split(/[,;]\s*/).filter(Boolean).map(x => esc(nbTime(x.trim()))).join("<br>");
+// a day group without its own times ("Mon, Tue, Wed 10 am to 9 pm") stays on the line of the group that has them
+const hourGroups = h => String(h).split(/[,;]\s*/).map(x => x.trim()).filter(Boolean).reduce((g, x) => { if (g.length && !/\d/.test(g[g.length - 1])) g[g.length - 1] += ", " + x; else g.push(x); return g; }, []);
+const hoursLines = h => hourGroups(h).map(x => esc(nbTime(x))).join("<br>");
+const SHOP_OPEN = "Open " + hourGroups(COUNTER.hours).map(x => esc(nbTime(x)).replace(/\u00a0/g, "&nbsp;")).join(", ");   // the confirmation's and order page's hours line
 const counterFacts = () => `<section class="co__facts" aria-labelledby="co-facts-h"><h2 class="co__facts-h" id="co-facts-h">Who you are ordering from</h2>
   <dl class="visit__facts">
     <div><dt>Visit</dt><dd>${directions(esc(SHOP_ADDRESS).replace(/ (N9A) (3J4)$/, "&nbsp;$1&nbsp;$2"))}</dd></div>
@@ -288,7 +298,7 @@ let pending = null;   // after the draw, until every waiting part is in: { q, or
 let runs = 0;
 // ---------- BACK TO THE SHELF (roadmap 1.9; polish AUDIT.md item 18) ----------
 // Back from a piece used to build its shelf again from nothing: every card parsed anew, drawn in chunks, its photo decoded again and
-// the whole grid measured (about 250 ms at 4x CPU). Now the cards of the shelf you left are kept, detached, and Back puts the same
+// the whole grid measured (polish AUDIT.md: about 250 ms of layout at 4x CPU). Now the cards of the shelf you left are kept and Back puts the same
 // nodes back where the fresh page has them: no parse, no decode, no chunked draw. The rest of the page (band, chips, filters) is built
 // as before, so the effects that attach to it start as on any visit. A kept card is taken back only if what it shows is still true
 // (cardKey: sale state, price, stock); anything else, and any card that was not kept, is drawn the usual way. Only the last shelf
@@ -300,8 +310,14 @@ function keepShelf(path) {
   for (const c of $$("#main .grid--shop > .card")) { const p = bySku[c.querySelector("[data-piece]")?.dataset.piece]; if (p && !cards.has(p.sku)) cards.set(p.sku, { el: c, key: cardKey(p) }); }
   kept = cards.size ? { path, cards } : null;
   // held in the page, unrendered, rather than dropped with #main: a card taken out of the document forgets the size it last had
-  // (contain-intrinsic-size auto), and the cards above the one you land on would come back at a guessed height (back-land.mjs)
-  if (kept) { let h = document.querySelector("[data-kept]"); if (!h) { h = document.createElement("div"); h.dataset.kept = ""; h.hidden = true; h.inert = true; document.body.append(h); } h.replaceChildren(...[...cards.values()].map(k => k.el)); }
+  // (contain-intrinsic-size auto), and the cards above the one you land on would come back at a guessed height (measured 24 to 131 px
+  // of drift in Chromium and WebKit with the cards detached, 0 to 1 px held: oss-work/trust/tools/back-land.mjs, 2026-12-04)
+  // The holder carries grid--shop so the cards keep their sizing rule (contain-intrinsic-size auto, styles.css .grid--shop .card) and
+  // with it the remembered size; it is outside #main and not a .grid, so nothing that looks for cards on the page finds these.
+  // Each card's transition names are cleared: the card you tapped carried "piece", and a second "piece" on Back stops the transition.
+  if (kept) { let h = document.querySelector("[data-kept]"); if (!h) { h = document.createElement("div"); h.dataset.kept = ""; h.className = "grid--shop"; h.hidden = true; h.inert = true; document.body.append(h); }
+    for (const k of cards.values()) for (const n of k.el.querySelectorAll(".tile, .sticker")) n.style.viewTransitionName = "";
+    h.replaceChildren(...[...cards.values()].map(k => k.el)); }
 }
 function putKept(main, from) {   // the fresh page's placeholders take the kept nodes; called straight after #main is filled
   if (!from) return; for (const s of main.querySelectorAll("[data-keep]")) { const k = from.get(s.dataset.keep); if (k) s.replaceWith(k.el); else s.remove(); }
@@ -363,7 +379,8 @@ function drain(run) { idle(dl => { if (!pending || pending.run !== run) return; 
 // Back to a spot down a long list: the cards through the remembered one (and a screen after it) are drawn before the scroll lands.
 function drawThrough(sku) {
   if (!pending) return; const L = pending, j = sku ? L.order.findIndex(k => L.q[k].sku === sku) : -1, first = firstScreen();
-  drawLater(0, j >= 0 ? j + first : L.order.length, false);   // no card to aim at: everything, so the remembered height exists. Not "first":
+  const there = j < 0 && sku && document.querySelector(`#main [data-piece="${sku}"]`);   // a kept card already in place: a screen's worth, not the whole list
+  drawLater(0, j >= 0 ? j + first : there ? L.at + first : L.order.length, false);   // no card to aim at: everything, so the remembered height exists. Not "first":
   // the scroll has not landed yet, so these labels wait for their cards to come into view, as on any Back
 }
 
@@ -384,45 +401,54 @@ function cardHTML(p, i = 9) {
 }
 
 // The card's line is chosen in words, never clipped by the browser (roadmap 1.9): a CSS line clamp ends wherever the box runs out,
-// often inside a word ("...prepoked. Each on"). The first sentence when it fits, after any opening that only says the name again
-// ("Zanobia's Double Apple is the classic..."). Otherwise whole words and an ellipsis, so a shortened line always shows it was
-// shortened (design review 2026-12-04: lines cut at a comma read as finished sentences that were not). The cut steps back over a
-// last comma clause start, an article with its adjective ("a tall"), a bare verb ("made", "paired") or a number without its unit.
-// About two lines on a 390 phone's card; the whole description stays on the product page.
-const CARD_LINE = 48, LOOSE = /\s+(?:a|an|the|and|or|but|with|of|for|to|in|on|at|by|from|its|your|our|is|are|has|have|that|which|this|than|as|made|sold|cut|paired|pairs|topped|pictured|offered|available|come|comes|gives|wraps|rises|sits|measure|measures|about|over|under|into|each|per|like|running|standing|sculpted|runs|up|x|\d[\d.,/]*)$/i;
-const ARTICLE_ADJ = /\s+(?:a|an|the)\s+[\w'-]+$/i;
+// often inside a word ("...prepoked. Each on"). In order: the first sentence when it fits, after any opening that only says the name
+// again ("Zanobia's Double Apple is the classic..."); else the longest opening part, up to a comma or before "with", "in", "for" or
+// "from", that stands as a phrase on its own ("A tart citrus flavour", no ellipsis); else whole words and an ellipsis, so a line that
+// stops mid-thought shows it. A part never stands if it ends on an article and its adjective ("a tall"), a bare verb ("made"), an
+// "-ing" word, a possessive or a number without its unit (design review 2026-12-04, rounds 1 and 2). About two lines on a 390 phone.
+// The whole description stays on the product page.
+const CARD_LINE = 48, LOOSE = /\s+(?:a|an|the|and|or|but|with|of|for|to|in|on|at|by|from|its|your|our|is|are|has|have|that|which|this|than|as|made|sold|cut|paired|pairs|topped|pictured|offered|available|come|comes|gives|wraps|wrap|rises|sits|measure|measures|marked|shaped|about|over|under|into|each|per|like|running|standing|sculpted|runs|up|halfway|x|\d[\d.,/]*)$/i;
+const ARTICLE_ADJ = /\s+(?:a|an|the)\s+[\w'-]+$/i, DANGLES = [LOOSE, ARTICLE_ADJ, /\w+ing$/i, /'s$/i, /\d$/, /\bas its box says$/i, /\s(?:half|thin|tall|wide|slim|short|clear|single|double)$/i];
+const dangles = c => DANGLES.some(re => re.test(c));
 const cardWords = w => String(w).toLowerCase().replace(/'s\b/g, "").match(/[a-z0-9]+/g) || [];
 const QUIET = new Set(["the", "a", "an", "this", "these"]);
 function cardLine(text, name = "", max = CARD_LINE) {
   const t = String(text || "").replace(/\s+/g, " ").trim(); if (!t) return "";
-  let s = (/^.+?[.!?](?=\s|$)/.exec(t) || [t])[0].replace(/[.!]$/, "");
+  // the first sentence: a stop followed by a capital or the end, never "Approx." or "Dr." (an abbreviation) or "1.5 L. of water"
+  let s = t; for (const m of t.matchAll(/[.!?](?=\s+["'(A-Z0-9]|$)/g)) { if (/\b(?:approx|dr|mr|mrs|ms|st|no|vs|etc|incl|co|jr|sr|[a-z])$/i.test(t.slice(0, m.index))) continue; s = t.slice(0, m.index); break; }
+  s = s.replace(/[.!?]+$/, "").trim(); if (!s) return "";
   const said = new Set(cardWords(name)), named = w => { const ws = cardWords(w).filter(x => !QUIET.has(x)); return ws.length > 0 && ws.every(x => said.has(x)); };
   const lead = /^([^,;:]+?)(?:[,;:]\s+|\s+(?:is|are)\s+)(.+)$/.exec(s);   // "Starbuzz heavy duty foil, 50 round..." / "Zanobia Peach is a..."
-  if (lead && named(lead[1]) && lead[2].length >= 12) s = lead[2][0].toUpperCase() + lead[2].slice(1);
-  if (s.length <= max) return nbCard(s);
-  const word = s.slice(0, max + 1), whole = word.slice(0, Math.max(0, word.lastIndexOf(" "))) || s.split(" ")[0];   // one word longer than the line is kept whole
-  const comma = whole.lastIndexOf(",");
-  let cut = whole;
-  if (comma >= 24) {   // a whole first part ("Starlight tablets come 100 to the box") reads better than half of the next...
-    cut = whole.slice(0, comma);
-    // ...unless the comma only splits two adjectives ("rises from a tall, knurled column"): then back over the article and its words
-    if (ARTICLE_ADJ.test(cut)) for (let i = 0; i < 6; i++) { const before = cut; cut = cut.replace(ARTICLE_ADJ, "").replace(LOOSE, ""); if (cut === before) break; }
-    if (cut.length < 20) cut = whole.slice(0, comma);
-  } else {   // mid-phrase: step back over what cannot end a line, and never split a name ("from Coco" of "Coco Cafe")
-    const next = s.slice(whole.length).trim().split(" ")[0] || "";
-    if (/^[A-Z]/.test(next)) while (/\s[A-Z][\w'-]*$/.test(cut)) cut = cut.replace(/\s[A-Z][\w'-]*$/, "");
-    for (let i = 0; i < 6; i++) { const before = cut; cut = cut.replace(/[,;:\s]+$/, "").replace(ARTICLE_ADJ, "").replace(LOOSE, ""); if (cut === before) break; }
-    if (cut.length < 20) cut = whole.replace(/\s+(?:a|an|the|and|or|with|of|for|to|in|on|at|by|from)$/i, "");   // too little left: plain whole words
+  if (lead && named(lead[1]) && (lead[1].match(/[a-z]{2,}/gi) || []).length >= 2 && lead[2].length >= 12) s = lead[2][0].toUpperCase() + lead[2].slice(1);
+  if (s.length <= max || !s.includes(" ")) return nbCard(s);   // one word longer than a line is the whole text: shown whole
+  let best = "";   // the longest opening part that stands on its own
+  for (const m of s.matchAll(/[,;:](?=\s)|\s(?=(?:with|in|for|from)\s)/g)) {
+    const c = s.slice(0, m.index).replace(/[,;:\s]+$/, ""); if (c.length > max) break;
+    // "a tall, tinted base": a comma between two adjectives. An article and its word may end a part only when what follows the comma
+    // starts a new thought (a name, "each", "with", a number), not another describing word before the noun
+    const after = s.slice(m.index + 1).trim().split(/\s+/), pair = /[,]/.test(s[m.index]) && ARTICLE_ADJ.test(c) && /^[a-z]/.test(after[0] || "") && !/^(?:each|one|two|a|an|the|with|and|or|but|so|sold|its|it|which|plus|in|from|for|all|both|made|cut|\d.*)$/.test(after[0]);
+    if (c.length >= 16 && !pair && !DANGLES.some(re => re !== ARTICLE_ADJ && re.test(c)) && !named(c)) best = c;
   }
+  if (best) return nbCard(best);
+  const word = s.slice(0, max + 1), whole = word.slice(0, Math.max(0, word.lastIndexOf(" "))) || s.split(" ")[0];   // one word longer than the line is kept whole
+  let cut = whole;
+  const next = (s.slice(whole.length).trim().split(" ")[0] || "").replace(/[,;:.]+$/, "");
+  if (/^[A-Z]/.test(next)) while (/\s[A-Z][\w'-]*$/.test(cut)) cut = cut.replace(/\s[A-Z][\w'-]*$/, "");   // never split a name ("from Coco" of "Coco Cafe")
+  // the noun is still to come ("a tall, tinted| base", "a one kilo| box"): back over the describing words to before the article
+  if (/^[a-z]/.test(next) && !/^(?:and|or|but|with|in|from|for|of|to|on|at|by|each|which|that|so|plus)$/.test(next)) cut = cut.replace(/[,;:\s]+$/, "").replace(/,\s*[\w'-]+$/, "").replace(/\s+(?:a|an|the|this|its|their)(?:\s+[\w'-]+){1,3}$/i, "");
+  for (let i = 0; i < 8; i++) { const before = cut; cut = cut.replace(/[,;:\s]+$/, "").replace(LOOSE, "").replace(/\s+\S+ing$/i, "").replace(/\s+\S+'s$/i, ""); if (cut === before) break; }
+  if (cut.length < 14) cut = whole.replace(/\s+(?:a|an|the|and|or|with|of|for|to|in|on|at|by|from)$/i, "");   // too little left: plain whole words
   return nbCard(cut.replace(/[,;:\s]+$/, "")) + "\u2026";
 }
 const nbCard = l => l.replace(/\b(a|an|the|A|An|The) (?=\S)/g, "$1\u00a0");   // an article never ends a line on its own
+// A size or note shown in place of a description is tidied, or left off when it reads as raw data ("Length 25cm | Length30cm", "8/10/11#")
+const tidyFact = v => { const t = String(v || "").trim(); if (!t || /[|#]/.test(t)) return ""; return (t[0].toUpperCase() + t.slice(1)).replace(/(\d)\s*[x\u00d7]\s*(?=\d)/gi, "$1 \u00d7 ").replace(/(\d)(cm|mm|ml|kg|g|in|L)\b/g, "$1 $2"); };
 // What a card says under the name: the item's own line, or for a hookah family its colours and whether it has a base.
 function cardMeta(p) {
   const desc = p.details?.description;   // one line on the card, the whole of it on the product page
   // nothing to say (the Ace accessories have no catalogue description): the card is its name alone, never an empty line or a
   // line written for it (design review, 2026-11-27)
-  if (!p.family) { const line = cardLine(desc || p.note || (p.facts && p.facts.size) || "", p.name); return line ? `<p class="card__meta">${escN(line)}</p>` : ""; }
+  if (!p.family) { const line = desc ? cardLine(desc, p.name) : cardLine(tidyFact(p.note || (p.facts && p.facts.size) || ""), p.name); return line ? `<p class="card__meta">${escN(line)}</p>` : ""; }
   const fam = familyOf(p), bits = stemSet(p) ? "Stem set, no base" : "", line = cardLine(desc, p.name);   // the chips carry the colour count
   return `${line ? `<p class="card__meta">${escN(line)}</p>` : ""}${fam.length > 1 ? swatchGroup(fam, p, { label: `Colours of ${p.name}`, card: p.sku }) : ""}${bits ? `<p class="card__meta card__meta--fam">${bits}</p>` : ""}`;
 }
@@ -997,7 +1023,7 @@ document.fonts?.ready.then(fitNav).catch(() => {});
 addEventListener("click", e => { const m = document.querySelector(".top__more[open]"); if (m && !m.contains(e.target)) m.open = false; });
 addEventListener("keydown", e => { if (e.key === "Escape") { const m = document.querySelector(".top__more[open]"); if (m) { m.open = false; m.querySelector("summary").focus(); } } });
 function syncChrome() {
-  $$("[data-cart-count]").forEach(e => e.textContent = cartCount());
+  $$("[data-cart-count]").forEach(e => e.textContent = cartCount()); ownNumber($(".dock")); ownNumber($("[data-delivery-strip]"));
   { const run = $("[data-foot-run]"), r = runNow(), t = r ? nbTime(r.line) : ""; if (run && run.textContent !== t) run.textContent = t; }   // the footer's delivery row carries the one promise (roadmap 1.4), in Windsor time now
   const h = route() || "#/";
   const [ra, rb] = h.replace(/^#\/?/, "").split("/"), asked = bySku[new URLSearchParams(location.search).get("colour")], base = ra === "p" ? bySku[rb] : null;
@@ -1754,7 +1780,7 @@ function render({ chunk = false } = {}) {
   // (wide: the tiles, a part, are drawn before the cards and still under the wave's cover, so nothing pops in on screen)
   if (chunk && real && !a && navInfo().cause === "wave") queue = { q: [], first: 1, wide: true };   // only under a wave: a crossfade to Home draws it whole
   let html, q, kr; try { html = !real ? viewMissing() : a === "shop" ? viewShop(b) : a === "p" ? viewProduct(b) : a === "cart" ? viewCart() : a === "shipping" ? viewShipping() : a === "set" ? viewSet() : a === "search" ? viewSearch() : a === "privacy" ? viewPrivacy() : a === "terms" ? viewTerms() : a === "checkout" ? viewCheckout() : a === "order" ? viewOrder(b) : a === "account" ? accountView(band) : !a ? viewHome() : viewMissing(); } finally { q = queue; queue = null; kr = reuse; reuse = null; }
-  putMain(html); putKept($("#main"), kr); keptBack = !!kr && !(q && q.q.some(x => x.sku)); laterStart(q);   // every card came back as it was
+  putMain(html); putKept($("#main"), kr); ownNumber($("#main")); keptBack = !!kr && !(q && q.q.some(x => x.sku)); laterStart(q);   // every card came back as it was
   document.body.dataset.route = a || "home";
   syncChrome();
   centreChip();
@@ -1794,7 +1820,8 @@ function putScroll(spot) {
   const y = typeof spot === "number" ? spot : spot.y || 0, root = document.documentElement, land = () => { scrollTo(0, y); const a = spot.sku && document.querySelector(`#main [data-piece="${spot.sku}"]`); if (a) scrollBy(0, a.getBoundingClientRect().top - spot.top); };
   // the shelf's own cards came back (BACK TO THE SHELF), photos and the sizes they last had included (they were held in the page,
   // keepShelf), so the page is not laid out whole again: the restoring pass below, every card of the shelf measured at once, was most
-  // of Back's 250 ms. The scroll lands on the remembered card, and once more next frame (back-land.mjs: 0 to 1 px, as before).
+  // of Back's main-thread time (oss-work/trust/tools/back-perf.mjs, 4x CPU: long tasks about 280 ms before, 150 ms after). The scroll
+  // lands on the remembered card, and once more next frame (back-land.mjs: 0 to 1 px from where you left, as before).
   if (keptBack) { keptBack = false; drawThrough(spot.sku); land(); requestAnimationFrame(land); return; }
   drawThrough(spot.sku); root.classList.add("restoring"); land();
   // cards off screen fall back to a guessed height once drawing stops (WebKit keeps no remembered size): the guess is set to a real card's
