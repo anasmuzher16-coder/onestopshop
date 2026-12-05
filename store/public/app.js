@@ -335,6 +335,7 @@ const shelfSig = cat => (cat ? SHELF.filter(p => p.cat === cat) : SHELF).map(p =
 // detached cards came back 24 to 131 px off, oss-work/trust/tools/back-land.mjs) and Back draws the page fresh around the cards that
 // are still true, as before. Each card's transition names are cleared: a second "piece" on Back stops a transition.
 let kept_h = null;
+const SAFARI_ENGINE = /AppleWebKit/.test(navigator.userAgent) && !/Chrome\//.test(navigator.userAgent);   // Safari, and every iPhone browser
 function holder() {
   if (!kept_h) { const h = document.createElement("div"); h.dataset.kept = ""; h.hidden = true; h.inert = true; const r = h.attachShadow({ mode: "open" }), st = document.createElement("style");
     st.textContent = ".grid--shop .card{content-visibility:auto;contain-intrinsic-size:auto var(--card-h,300px)}"; r.append(st, document.createElement("div")); document.body.append(h); kept_h = r.lastChild; }
@@ -364,6 +365,9 @@ function keepShelf(path) {
   // cards still waiting to be drawn (a long shelf left within a few seconds) go on being drawn into the hidden shelf in idle moments
   kept = cards.size || whole ? { path, search: location.search, sig: shelfSig(cat), nodes: whole ? [...main.children] : null, cards, queue: whole ? pending : null } : null;
   if (!kept) return;
+  // the cards on screen now, read while the shelf is still laid out (no extra layout): Back draws these in its first frame
+  if (whole && SAFARI_ENGINE) { const g = main.querySelector(".grid--shop"), all = g ? [...g.children] : [], top = 0, bottom = innerHeight; kept.now = [];
+    let i = all.findIndex(c => c.getBoundingClientRect().bottom > top); for (; i >= 0 && i < all.length; i++) { const r = all[i].getBoundingClientRect(); if (r.top > bottom) break; kept.now.push(all[i]); } }
   unname();
   if (whole) { for (const n of [...main.childNodes]) if (n.nodeType !== 1) n.remove(); hold(kept.nodes, true); if (kept.queue) drawHeld(kept); }
   else holder().replaceChildren(...[...cards.values()].map(k => k.el));
@@ -378,6 +382,10 @@ function putShelf(k) {
   const [a, b] = route().replace(/^#\/?/, "").split("/").filter(Boolean), main = $("#main");
   document.title = pageTitle(a, b, true);
   for (const n of [...main.childNodes]) if (!isHeld(n)) n.remove();
+  // Safari's engine works out which content-visibility:auto cards are near the screen a frame after a hidden shelf is shown, so it
+  // painted one empty frame (WebKit 390 recording, oss-work/back): there the cards that were on screen are drawn from the first frame
+  // (styles.css .card--now; left on, so it never toggles again). Chromium decides in the same frame, and the extra class cost it a frame.
+  if (SAFARI_ENGINE) for (const c of k.now || []) c.classList.add("card--now");
   hold(k.nodes, false);
   const band = main.querySelector(":scope > .shophead"); if (band) band.ossBack = performance.now();   // fx-smoke.js: this band came back as it was left
   laterStart(null); keptBack = true;   // any queue left from the piece's page is dropped

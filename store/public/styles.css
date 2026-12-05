@@ -865,6 +865,9 @@ button.dline:active{background:var(--color-line)}
 /* ========== END DELIVERY STRIP AND PRODUCT LINE ========== */
 /* Back and Forward land exactly: for one frame every card is really drawn */
 html.restoring .grid--shop .card{content-visibility:visible}
+/* Back to a kept shelf (app.js putShelf): the cards that were on screen are drawn in the first frame. Safari works out which
+   content-visibility:auto cards are near the screen only in the frame after a hidden shelf is shown, so it painted one empty frame */
+.grid--shop .card.card--now{content-visibility:visible}
 /* the chip row is chrome: it holds still through a page change instead of showing old and new chips over each other */
 .chips{view-transition-name:chips}
 ::view-transition-group(chips){animation:none}
