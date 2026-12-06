@@ -120,9 +120,6 @@ const STEPS = [
       <div class="su__form">${field("min", "Before tax", `<div class="su__money"><input class="su__in" id="min" inputmode="decimal" maxlength="7" value="${esc(String(a.min / 100))}" aria-describedby="min-hint"></div>`, "Smaller orders can still be picked up.")}</div>`,
     read() { const v = $("#min").value.trim().replace(/^\$/, ""); const c = Math.round(parseFloat(v) * 100);
       if (!/^\d{1,4}(\.\d{1,2})?$/.test(v) || !(c >= 0) || c > 100000) return ["min", "Type an amount, like 25."]; a.min = c; return null; } },
-  { id: "bowls", n: true,
-    html: () => `<h1 class="su__h" tabindex="-1">How many of each bowl should the website show?</h1><p class="su__sub">You keep the real count in the app. The website never shows more than this, so you’re never caught short.</p>
-      <div class="su__form"><div class="su__step-in" role="group" aria-label="Bowls shown, at most"><button type="button" data-cap="-1" aria-label="One fewer">&minus;</button><output id="cap" aria-live="polite">${a.cap}</output><button type="button" data-cap="1" aria-label="One more">+</button></div></div>` },
   { id: "shisha", n: true,
     html: () => `<h1 class="su__h" tabindex="-1">Shisha on deliveries?</h1><p class="su__sub">The driver checks ID at every door either way.</p>
       <div class="su__form">${choices("shisha", [{ v: "0", t: "Pickup only", sub: "Customers pick shisha up at the counter." }, { v: "1", t: "Yes, deliver it", sub: "Shisha goes on the run with everything else." }], a.shisha, "Shisha")}</div>`,
@@ -161,7 +158,7 @@ const STEPS = [
         ${group("Deliveries", row("When", `${esc(daysWords(a.days))}, ${esc(windowWords(a.from, a.to))}`, "days") + row("Driver", esc(drivesWords()), "drivers")
           + row("Change to carry", a.float === "yes" ? dollars(Math.round(a.floatAmt * 100)) : a.float === "no" ? "None" : "Not sure yet", "float") + row("Smallest order", dollars(a.min), "min")
           + row("Shisha", a.shisha === "1" ? "Delivered too" : "Pickup only", "shisha"))}
-        ${group("The website", row("Bowls shown, at most", String(a.cap), "bowls") + row("When you’re away", a.backup === "someone" ? `${esc(a.helper)} can say yes to orders` : "Orders wait for you", "backup")
+        ${group("The website", row("When you’re away", a.backup === "someone" ? `${esc(a.helper)} can say yes to orders` : "Orders wait for you", "backup")
           + row("Business name", a.legal_name ? esc(a.legal_name) : "Later", "legal") + row("HST number", a.hst_number ? esc(a.hst_number) : "Later", "legal")
           + row("Pickup hours", esc(a.pickup_hours), "hours") + row("Shop phone", esc(a.shop_phone), "phone"))}</div>
         <p class="su__off">Deliveries stay off for now. We switch them on together.</p><p class="su__err" id="send-err" role="alert"></p>`; },
@@ -209,8 +206,8 @@ function payload() {
     legal_name: a.legal_name, hst_number: a.hst_number, pickup_hours: a.pickup_hours, shop_phone: a.shop_phone };
 }
 const WHERE = { name: "you", phone: "mobile", pin: "pin", pin2: "pin", etransfer_email: "money", shop_email: "alerts", etransfer_autodeposit: "autodeposit", delivery_days: "days", delivery_window: "days", delivery_drivers: "drivers",
-  cash_float_cents: "float", till_cash: "till", min_order_cents: "min", cap_bowls: "bowls", shisha_delivery: "shisha", helper: "backup", orders_backup: "backup", legal_name: "legal", hst_number: "legal", pickup_hours: "hours", shop_phone: "phone" };
-const FIELD = { delivery_days: "days", delivery_window: "to", cap_bowls: "cap", delivery_drivers: "drive", cash_float_cents: "float", till_cash: "till", shisha_delivery: "shisha", etransfer_autodeposit: "autodeposit", orders_backup: "backup", min_order_cents: "min" };
+  cash_float_cents: "float", till_cash: "till", min_order_cents: "min", shisha_delivery: "shisha", helper: "backup", orders_backup: "backup", legal_name: "legal", hst_number: "legal", pickup_hours: "hours", shop_phone: "phone" };
+const FIELD = { delivery_days: "days", delivery_window: "to", delivery_drivers: "drive", cash_float_cents: "float", till_cash: "till", shisha_delivery: "shisha", etransfer_autodeposit: "autodeposit", orders_backup: "backup", min_order_cents: "min" };
 async function send() {
   if (sending) return; sending = true; const btn = $("[data-next]"); btn.disabled = true; btn.textContent = "Saving…";
   let r, d = {};
@@ -240,7 +237,6 @@ document.addEventListener("click", e => {
   // Back keeps what was typed on this screen (read, not checked)
   if (t.closest("[data-back]")) { if (at > 0) { try { STEPS[at].read && STEPS[at].read(); } catch {} toCheck = false; show(prevIndex(at), "back"); } return; }
   const ch = t.closest("[data-to]"); if (ch) { toCheck = true; return void show(STEPS.findIndex(x => x.id === ch.dataset.to), "back"); }
-  const cap = t.closest("[data-cap]"); if (cap) { a.cap = Math.max(1, Math.min(99, a.cap + +cap.dataset.cap)); $("#cap").textContent = a.cap; return; }
   const sh = t.closest("[data-show]"); if (sh) { showPin = !showPin; document.querySelectorAll(".su__in--pin").forEach(el => el.type = showPin ? "text" : "password"); sh.textContent = showPin ? "Hide the numbers" : "Show the numbers"; sh.setAttribute("aria-pressed", String(showPin)); return; }
 });
 // a picked answer shows its own field (and only its own); typing clears that field's old error
