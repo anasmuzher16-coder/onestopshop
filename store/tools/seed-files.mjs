@@ -154,6 +154,8 @@ export const SEED_FILES = [
   "catalog/live/photo-ok-n2-2026-12-06.sql",      // run twice: proves it is safe twice
   "catalog/live/photo-ok-n3-2026-12-06.sql",      // photo wave N3: 27 trays, wall items, kettles and colognes on the Gemini edit method (new photo files), passed by both reviewers; photo_ok = 1, guarded on sku+img
   "catalog/live/photo-ok-n3-2026-12-06.sql",      // run twice: proves it is safe twice
+  "catalog/live/photo-ok-n4-2026-12-06.sql",      // photo wave N4: 12 hookah bowls and a boxed tea set on the Gemini edit method (new photo files), passed by both reviewers; photo_ok = 1, guarded on sku+img
+  "catalog/live/photo-ok-n4-2026-12-06.sql",      // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 
