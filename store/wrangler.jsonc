@@ -45,7 +45,11 @@
       ],
       "triggers": { "crons": ["0 8 * * *", "*/10 * * * *"] },
       "r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "onestopshop-backups" }],
-      "vars": { "LIVE": "1", "SITE_NAME": "One Stop Shop", "CATALOG_SCOPE": "priced", "SITE_ORIGIN": "https://theonestopshop.ca", "SITE_URL": "https://theonestopshop.ca" }
+      // mail (owner 2026-12-05): sent through Resend as orders@ (domain verified, DKIM on resend._domainkey); customer replies and
+      // shop copies go to shop@, which Cloudflare Email Routing forwards to the shop's Gmail. The preview has no EMAIL_FROM, so its
+      // test orders keep their emails held and never mail anyone.
+      "vars": { "LIVE": "1", "SITE_NAME": "One Stop Shop", "CATALOG_SCOPE": "priced", "SITE_ORIGIN": "https://theonestopshop.ca", "SITE_URL": "https://theonestopshop.ca",
+        "EMAIL_FROM": "One Stop Shop <orders@theonestopshop.ca>", "OWNER_EMAIL": "shop@theonestopshop.ca" }
     }
   }
 }
