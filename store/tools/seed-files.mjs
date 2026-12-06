@@ -148,6 +148,8 @@ export const SEED_FILES = [
   "catalog/live/gallery-2026-12-04.sql",          // run twice: proves it is safe twice
   "catalog/live/nophoto-2026-12-04.sql",          // live gate: 6 baseline items with no photo held off live (photo_ok 0); guarded on img still empty
   "catalog/live/nophoto-2026-12-04.sql",          // run twice: proves it is safe twice
+  "catalog/live/photo-ok-n1-2026-12-06.sql",      // photo wave N1: 5 colognes and 3 serving trays on the Gemini edit method (new photo files), passed by both reviewers; photo_ok = 1, guarded on sku+img
+  "catalog/live/photo-ok-n1-2026-12-06.sql",      // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 
