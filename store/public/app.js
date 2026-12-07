@@ -724,7 +724,9 @@ function viewShop(cat) {
   ${c && c.id === DEAL_CAT && !empty && DEAL_WORDS.head ? dealStrip() : ""}${empty ? soonSection(c) : f ? f.html(() => shopGrid(cat)) : shopGrid(cat)}`;
 }
 // The shop's cologne deal, as the sign on the shelf says it (rates-core.js DEAL_WORDS): above the cologne grid, drawn with it.
-const dealStrip = () => `<aside class="deal" aria-label="${DEAL_WORDS.row}"><p class="deal__h"><span>${DEAL_WORDS.head.replace(/50% off$/, "<b>50% off</b>")}</span> <span class="deal__or">${DEAL_WORDS.or.replace(/free$/, "<b>free</b>")}</span></p><p class="deal__sub">${DEAL_WORDS.sub}</p></aside>`;
+// The cologne deal (shop sign, 2026-12-07; atelier pass chose B): the offer priced like a bottle, two of the shop's own price-gun
+// labels with DEAL in the header, stuck on once; the plain sentence says it in words (the labels are pictures of the same words).
+const dealStrip = () => `<aside class="deal" aria-label="${DEAL_WORDS.row}"><div class="deal__tags" aria-hidden="true">${[["2nd one", "50% off", -4], ["3rd one", "free", 3]].map(([k, v, r], i) => `<span class="sticker deal__tag" style="--r:${r}deg;--i:${i}"><span class="deal__hd">Deal</span><span class="deal__k">${k}</span><span class="sticker__v">${v}</span></span>`).join("")}</div><div class="deal__words"><p class="deal__h">${DEAL_WORDS.head}, ${DEAL_WORDS.or}.</p><p class="deal__sub">${DEAL_WORDS.sub}</p></div></aside>`;
 
 // The product page for charcoal: one plain answer about how it is bought, in place of the delivery and shipping rows.
 // The rule sits above the button, so nobody adds it to the cart before reading how it is bought.
