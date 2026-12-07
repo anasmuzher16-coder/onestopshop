@@ -1097,8 +1097,9 @@ FX.home = function (layer, go, host, re) {
   const o = obj(layer, OBJ.home.replaceAll("ID", "fxc" + (++uid))), q = c => o.querySelector(c), pot = q(".tpot"), tea = q(".ttea"), surf = q(".tsurf"), stream = q(".tstream"), steam = q(".tsteam");
   idle(layer, () => play(surf, [{ transform: "scale(1,1)", easing: SINE }, { transform: "scale(.94,1.6)", offset: .35, easing: SINE }, { transform: "scale(1.02,.9)", offset: .7, easing: SINE }, { transform: "scale(1,1)" }], 900, 0, "none"));
   if (!go) return;
-  const tip = 12, LIFT = 10, from = re ? .72 : .25, FULL = re ? T0 + 420 : T0 + 760, BACK = FULL + 80, POUR = Math.round(WIND + .3 * (BACK + 360 - WIND)) - 30;   // the stream leaves the spout once the pot has tipped
-  // lifted clear of the glass while it tips (owner, 2026-12-07: tipped on the tray, the spout ran through the glass). At full tip the
+  const tip = 12, LIFT = 10, from = re ? .72 : .25, FULL = re ? T0 + 700 : T0 + 1700, BACK = FULL + 80, POUR = Math.round(WIND + .3 * (BACK + 360 - WIND)) - 30;   // the stream leaves the spout once the pot has tipped
+  // lifted clear of the glass while it tips (owner, 2026-12-07: tipped on the tray, the spout ran through the glass; the 1.3 s pour
+  // snapped through, now about 2.3 s: a half-second tip, a second of pouring, a slow set-down). At full tip the
   // spout's underside stays above the rim and outside the glass wall; the tip sits over the glass where the stream starts (objects.js)
   play(pot, [{ transform: "translateY(0px) rotate(0deg)", easing: ENTER }, { transform: "translateY(-3px) rotate(2deg)", offset: .12, easing: STATE },
     { transform: `translateY(-${LIFT}px) rotate(${tip}deg)`, offset: .3, easing: STATE }, { transform: `translateY(-${LIFT}px) rotate(${tip}deg)`, offset: .74, easing: STATE },
