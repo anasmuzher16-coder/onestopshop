@@ -23,8 +23,10 @@ const order = async sku => { const r = await fetch(B + "/api/orders", { method: 
 const P = (await mod()).PRODUCTS, feed = (await (await fetch(B + "/api/catalog")).json()).products;
 ok(P.length > 0, "the catalogue module has products");
 if (PRICED) {
-  ok(P.every(p => p.price > 0), "priced scope: every product in the module has a price: " + P.filter(p => !(p.price > 0)).map(p => p.sku).slice(0, 5));
-  ok(feed.every(p => !(p.state === "tbd")), "priced scope: no Price TBD item in the public feed");
+  // Coming soon (owner, 2026-12-07): an unpriced item is on production as Price TBD only once its photo is approved; never for sale
+  const okd = new Set(sql("SELECT sku FROM products WHERE photo_ok = 1").map(r => r.sku)); await settle();
+  ok(P.every(p => p.price > 0 || (p.state === "tbd" && okd.has(p.sku))), "priced scope: every unpriced product in the module is Price TBD with an approved photo: " + P.filter(p => !(p.price > 0) && !(p.state === "tbd" && okd.has(p.sku))).map(p => p.sku).slice(0, 5));
+  ok(feed.every(p => p.price_cents > 0 || !p.for_sale), "priced scope: no unpriced item is for sale in the public feed");
 } else ok(P.some(p => p.state === "tbd"), "full scope (preview): Price TBD items are still shown");
 
 // the shelves (Option A, 2026-12-03): a sub-shelf chip is offered only when this site holds something on it, so production, which
@@ -37,9 +39,19 @@ if (PRICED) {
   ok(/const SHELVES = CATEGORIES\.filter\(c => SHELF\.some\(p => p\.cat === c\.id\)\)/.test(app), "the menu lists only shelves with something on this site");
   if (!PRICED) ok(M.PRODUCTS.some(p => p.cat === "home" && p.sub), "preview: Home and hosting is on its sub-shelves"); }
 // an unpriced item: its page answers 404 on production (301 to its section for an old unticked catalogue page), 200 on the preview
-const tbd = sql("SELECT p.sku FROM products p JOIN categories c ON c.id = p.category_id WHERE p.price_cents = 0 AND p.listed = 1 AND c.active = 1 ORDER BY p.sku").map(r => r.sku); await settle();
+const tbd = sql("SELECT p.sku FROM products p JOIN categories c ON c.id = p.category_id WHERE p.price_cents = 0 AND p.listed = 1 AND p.photo_ok = 0 AND c.active = 1 AND p.availability != 'dropped' AND NOT (COALESCE(p.supplier_id, '') IN ('ace', 'ace-acc') AND COALESCE(json_extract(p.facts_known, '$.stamp'), '') = 'none') ORDER BY p.sku").map(r => r.sku); await settle();
 const shownTbd = tbd.filter(s => P.some(p => p.sku === s));
-if (PRICED) { ok(shownTbd.length === 0, "priced scope: no unpriced row reaches the module"); const s = tbd[0]; if (s) { const c = await status("/p/" + s); ok(c === 404 || c === 301, `priced scope: unpriced /p/${s} gave ${c}, wanted 404`); } }
+if (PRICED) { ok(shownTbd.length === 0, "priced scope: no unpriced row without an approved photo reaches the module"); const s = tbd[0]; if (s) { const c = await status("/p/" + s); ok(c === 404 || c === 301, `priced scope: unpriced /p/${s} (photo not approved) gave ${c}, wanted 404`); }
+  // the same row once its photo is approved: on production as Price TBD, its page opens, and it still cannot be ordered
+  if (s) { await write(`UPDATE products SET photo_ok = 1 WHERE sku = '${s}'; INSERT INTO audit_log (actor, action, target) VALUES ('test', 'photo', '${s}')`);
+    const q = (await mod()).PRODUCTS.find(p => p.sku === s);
+    ok(!!q && q.state === "tbd" && !(q.price > 0), `priced scope: unpriced ${s} with an approved photo is shown as Price TBD: ${q && q.state}`);
+    ok(await status("/p/" + s) === 200, `priced scope: its page opens`); ok(await order(s) === 409, "priced scope: a Price TBD item cannot be ordered");
+    await write(`UPDATE products SET photo_ok = 0 WHERE sku = '${s}'; INSERT INTO audit_log (actor, action, target) VALUES ('test', 'photo', '${s}')`);
+    ok(!(await mod()).PRODUCTS.some(p => p.sku === s), `priced scope: and it leaves production when the approval is taken back`); }
+  // a row marked out of stock with the 9999 price (owner rule 2026-12-03) never shows, approved photo or not
+  const nine = sql("SELECT sku FROM products WHERE price_cents = 999900 LIMIT 1").map(r => r.sku)[0]; await settle();
+  if (nine) ok(!P.some(p => p.sku === nine), "priced scope: a 9999 out-of-stock marker never reaches the module"); }
 else if (shownTbd[0]) ok(await status("/p/" + shownTbd[0]) === 200, "preview: an unpriced item's page still opens");
 // a duplicate merged into another listing (catalog/live/dupes-2026-12-04.sql): never in either module; its old address goes to the
 // keeper only where the keeper is shown (the preview), and is a plain 404 on production while the keeper is not live there

@@ -117,7 +117,7 @@ function shownFacts(p) {
 // API does nothing on workers.dev, where the demo runs, so the version lives in the database, not in the cache.
 const KEY0 = "https://catalogue.internal/v2", FRESH = 20e3, USABLE = 600e3;
 // Two Workers share one database (2026-12-03): the workers.dev preview shows everything (the shop's working copy, prices typed
-// there), and theonestopshop.ca (wrangler env "live", CATALOG_SCOPE "priced") shows only items with the shop's price, and never
+// there), and theonestopshop.ca (wrangler env "live", CATALOG_SCOPE "priced") shows items with an approved photo (priced, or Price TBD), and never
 // a listing the shop renamed "Remove" (OSS-100187, OSS-140041: retired, kept in the database for the preview and old orders).
 // Applied where the catalogue is read (shopCatalog, and checkout's own read), so pages, search, the feed, the sitemap, page
 // titles and 404s, and what can be ordered all agree. The scope is part of the cache key, so one copy never serves the other.
@@ -125,7 +125,10 @@ const RETIRED_NAME = /^\s*remove\s*$/i;
 export const catalogScope = env => env && env.CATALOG_SCOPE === "priced" ? "priced" : "all";
 // Photo approval (owner 2026-12-03, migration 0014): theonestopshop.ca also needs the item's photo approved (photo_ok = 1, set only by
 // the photo pipeline's dated SQL). A price typed on the preview puts nothing on theonestopshop.ca until its photo passes.
-export const liveShown = p => p.price_cents > 0 && p.photo_ok === 1 && !RETIRED_NAME.test(String(p.name || ""));
+// Coming soon (owner, 2026-12-07): an unpriced item the shop has (on view, ticked) is on theonestopshop.ca too once its photo is
+// approved, as "Price TBD" with the call-the-counter line; it is never for sale (sellable needs a price). The 9999 out-of-stock
+// marker (owner rule 2026-12-03) never shows.
+export const liveShown = p => p.photo_ok === 1 && p.price_cents !== 999900 && !RETIRED_NAME.test(String(p.name || ""));
 export function scopeCatalog(env, cat) {
   if (catalogScope(env) !== "priced") return cat;
   return { ...cat, products: cat.products.filter(liveShown) };
