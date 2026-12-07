@@ -1097,7 +1097,7 @@ FX.home = function (layer, go, host, re) {
   const o = obj(layer, OBJ.home.replaceAll("ID", "fxc" + (++uid))), q = c => o.querySelector(c), pot = q(".tpot"), tea = q(".ttea"), surf = q(".tsurf"), streams = o.querySelectorAll(".tstream"), flow = q(".tflow"), steam = q(".tsteam");
   idle(layer, () => play(surf, [{ transform: "scale(1,1)", easing: SINE }, { transform: "scale(.94,1.6)", offset: .35, easing: SINE }, { transform: "scale(1.02,.9)", offset: .7, easing: SINE }, { transform: "scale(1,1)" }], 900, 0, "none"));
   if (!go) return;
-  const tip = 12, MORE = 5, LIFT = 10, from = re ? .72 : .04, FULL = re ? T0 + 700 : T0 + 1700, BACK = FULL + 80, POUR = Math.round(WIND + .3 * (BACK + 360 - WIND)) - 30;   // the stream leaves the spout once the pot has tipped
+  const tip = 12, MORE = 5, LIFT = 10, from = re ? .72 : 0, FULL = re ? T0 + 700 : T0 + 1700, BACK = FULL + 80, POUR = Math.round(WIND + .3 * (BACK + 360 - WIND)) - 30;   // the stream leaves the spout once the pot has tipped
   // lifted clear of the glass while it tips (owner, 2026-12-07: tipped on the tray, the spout ran through the glass; the 1.3 s pour
   // snapped through, now about 2.3 s: a half-second tip, a second of pouring, a slow set-down). At full tip the
   // spout's underside stays above the rim and outside the glass wall; the tip sits over the glass where the stream starts (objects.js)
@@ -1113,13 +1113,14 @@ FX.home = function (layer, go, host, re) {
   // the stream's top follows the spout tip as the pot tips further (12 to 17 degrees moves the tip 2.1 right and 0.8 down)
   play(flow, [{ transform: "translate(0px,0px)", easing: "linear" }, { transform: "translate(2.1px,.8px)" }], Math.round(WIND + .68 * D) - POUR, POUR, "none");
   play(q(".tshadow"), [{ opacity: 0, transform: "scale(1,1)", easing: STATE }, { opacity: .22, transform: "scale(.82,1)", offset: .26, easing: STATE }, { opacity: .22, transform: "scale(.8,1)", offset: .73, easing: SOFT }, { opacity: 0, transform: "scale(1,1)" }], D, WIND, "none");
-  const fill = Math.round(WIND + .7 * D) - POUR - 150, dy = (1 - from) * 15.7;
+  const fill = Math.round(WIND + .7 * D) - POUR - 150, dy = (1 - from) * 16;   // the tea is 16 units tall from its foot (86.6) to the brim (70.6)
   play(tea, [{ transform: `scale(1,${from})`, easing: STATE }, { transform: "scale(1,1)" }], fill, POUR + 150);
-  // the surface rides the level up and rings where the stream lands, then lies flat
-  play(surf, [{ transform: `translateY(${dy.toFixed(2)}px) scale(1,1)`, easing: SINE }, { transform: `translateY(${(dy * .62).toFixed(2)}px) scale(.9,1.7)`, offset: .3, easing: SINE },
-    { transform: `translateY(${(dy * .3).toFixed(2)}px) scale(1.05,.8)`, offset: .62, easing: SINE }, { transform: "translateY(0px) scale(.98,1.25)", offset: .86, easing: SINE }, { transform: "translateY(0px) scale(1,1)" }], fill + 260, POUR + 150);
+  // the surface rides exactly on the tea (same timing and easing, so no gap opens between them: design review 2026-12-07), hidden
+  // until tea is in the glass; it rings where the stream lands on its own scale, then lies flat
+  play(surf, [{ transform: `translateY(${dy.toFixed(2)}px)`, opacity: from > .1 ? 1 : 0, easing: STATE }, { transform: `translateY(${(dy * .94).toFixed(2)}px)`, opacity: 1, offset: .06, easing: STATE }, { transform: "translateY(0px)", opacity: 1 }], fill, POUR + 150);
+  play(surf, [{ scale: "1 1", easing: SINE }, { scale: ".9 1.7", offset: .3, easing: SINE }, { scale: "1.05 .8", offset: .62, easing: SINE }, { scale: ".98 1.25", offset: .86, easing: SINE }, { scale: "1 1" }], fill + 260, POUR + 150, "none");
   play(q(".tglass"), [{ transform: "translateY(0px)", easing: STATE }, { transform: "translateY(.5px)", offset: .3, easing: STATE }, { transform: "translateY(0px)" }], 420, POUR + 160, "none");
-  if (!re) play(steam, [{ opacity: 0, transform: "translateY(2px) scale(1,.8)", easing: SINE }, { opacity: .32, transform: "translateY(-1px) scale(1,1)", offset: .35, easing: SINE }, { opacity: 0, transform: "translateY(-6px) scale(1.15,1.1)" }], 2600, FULL + 120, "none");
+  if (!re) play(steam, [{ opacity: 0, transform: "translateY(2px) scale(1,.8)", easing: SINE }, { opacity: .5, transform: "translateY(-1px) scale(1,1)", offset: .35, easing: SINE }, { opacity: 0, transform: "translateY(-6px) scale(1.15,1.1)" }], 2600, FULL + 120, "none");
 };
 // a Home and hosting piece is served: it is set down on its tile like a glass on a tray, and settles. Never tipped or turned over
 // (the shopper's seat: mirrors and glassware must not look dropped)
