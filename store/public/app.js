@@ -241,6 +241,9 @@ const cartCents = (lines = cartLines()) => lines.reduce((a, l) => a + toCents(l.
 const DEAL_CAT = RATES.DEAL_CAT || "cologne", DEAL_WORDS = RATES.DEAL_WORDS || { head: "", or: "", sub: "", row: "Cologne deal" }, dealFor = RATES.dealFor || (() => 0);
 const cartDeal = (lines = cartLines()) => dealFor(lines.map(l => ({ cat: l.product.cat, cents: toCents(l.product.price), qty: l.qty })));
 const paidCents = (lines = cartLines()) => cartCents(lines) - cartDeal(lines);
+// the cart says what the deal would do next, only while a cologne is in it and the next bottle would change the sum (atelier ux-flows)
+const dealNudge = lines => { const n = lines.filter(l => l.product.cat === DEAL_CAT).reduce((a, l) => a + l.qty, 0) % 3;
+  return !DEAL_WORDS.head || !n ? "" : `<p class="fine deal__nudge" data-deal-nudge>${n === 1 ? "Add another cologne and the cheaper one is half off." : "Add a third cologne and the cheapest of the three is free."} <a class="link" href="/shop/${DEAL_CAT}">Colognes</a></p>`; };
 const dealRow = c => c > 0 ? `<div data-deal><dt>${DEAL_WORDS.row}</dt><dd class="num">&minus;${money(c / 100)}</dd></div>` : "";
 const feeText = n => n === 0 ? "Free" : money(n);
 // Pickup or local delivery only (charcoal): never Canada Post or any carrier; our own driver may bring it. The server holds the same rule.
@@ -1074,6 +1077,7 @@ function viewCart() {
       <div class="totals__door"><dt>${local && localFee === null ? "Total before delivery and tax" : "Total before tax"}</dt><dd class="num">${local ? money(paid + (localFee || 0)) : chosen ? money(paid + chosen.total) : money(paid)}</dd></div>
       ${held.length ? `<div class="totals__held"><dt>Shisha at the counter, before tax</dt><dd class="num">${money(cartCents(held) / 100)}</dd></div>` : ""}
     </dl>
+    ${dealNudge(lines)}
     ${!ready && !checking && !tooHeavy && !overUnits ? `<p class="fine" id="checkout-why">${counter ? (canLocal ? "Choose local delivery or pickup to check out." : mixed ? "Choose pickup, or leave the charcoal out to ship the rest, to check out." : "Choose pickup to check out.") : "Add a postal code or choose pickup to check out."}</p>` : ""}
     ${ready ? `<a class="btn btn--wide" href="/checkout">${inShop ? "Request pickup" : "Check out"}</a>` : `<button class="btn btn--wide" type="button" disabled ${overUnits ? 'aria-describedby="checkout-units"' : !checking && !tooHeavy ? 'aria-describedby="checkout-why"' : ""}>Check out</button>`}
     <p class="fine">${inShop ? `Tax is added on the next step. We check the shelf and ${TELL} when it is ready; you pay at the counter when you pick it up.` : "Tax is added at checkout."}</p>
