@@ -1272,3 +1272,11 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 .deal__tags{align-items:center}.deal__or{font:600 var(--t-14)/1 var(--font-ui);color:var(--color-muted);text-transform:lowercase}
 .deal__nudge{color:var(--color-strong);font-weight:600}
 [data-deal] dd{color:oklch(0.72 0.16 32)}   /* the saving in the house red, lifted for dark-ground contrast (computed below) */
+/* review r3: a figure never wraps; the PDP deal label is a whole small tag on its own line */
+[data-deal] dd{white-space:nowrap;flex:none}
+[data-deal] dt{min-width:0}
+.deal__tag--s{display:block;width:max-content;margin:0 0 var(--s-2) 0;vertical-align:0}
+.deal__tag--s .deal__k{display:block;padding:.3em .7em .35em;font-size:11px}
+.pdp__deal{text-wrap:pretty}
+@media (min-width:834px){.deal__hd{font-size:11px;font-weight:700}}
+.pdp__deal .sticker.deal__tag--s{display:table;width:auto;height:auto;min-width:0;max-width:none}
