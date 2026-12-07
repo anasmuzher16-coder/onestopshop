@@ -81,12 +81,6 @@ select.su__in{appearance:none;-webkit-appearance:none;background-image:linear-gr
 .su__seg label:has(input:checked){background:var(--bone);color:var(--ink)}
 .su__seg label:has(input:focus-visible){outline:2px solid var(--color-focus);outline-offset:1px}
 
-/* the bowls stepper */
-.su__step-in{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;background:var(--coal-1);border-radius:var(--radius);min-height:72px}
-.su__step-in button{display:grid;place-items:center;min-height:72px;font-size:1.75rem;color:var(--color-strong)}
-.su__step-in button:focus-visible{outline:2px solid var(--color-focus);outline-offset:-2px}
-.su__step-in output{text-align:center;font:600 2rem/1 var(--font-ui);color:var(--color-strong);font-variant-numeric:tabular-nums}
-
 /* the way forward: one ember button, full width; it sticks to the bottom when a screen runs past the phone */
 .su__go{position:sticky;bottom:0;margin-top:auto;padding:var(--s-8) 0 calc(var(--s-4) + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--coal-0) var(--s-6))}
 .su__btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:0 var(--s-4);border-radius:var(--radius);background:var(--color-action);color:var(--color-on-action);font-weight:600;font-size:var(--t-18)}
