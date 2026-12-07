@@ -1,6 +1,7 @@
 // The emails the store writes: order received, shipped, ready for pickup, and a low-stock note to the shop.
 // Each one is saved in the database first. It is sent only when a mail service is connected (RESEND_API_KEY and
 // EMAIL_FROM set); until then it is kept as "held", so nothing claims to have been sent when it was not.
+import { dealOf, DEAL_WORDS } from "../public/rates-core.js";
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = c => "$" + (c / 100).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 // Words a customer typed (a note, an address, a name saved before names were checked), made safe for mail apps that turn
@@ -75,7 +76,7 @@ const withAgreement = (o, how, foot) => { const a = agreement(o, how); return a 
 export function orderPlaced(site, o, items, how = "at_pickup") {
   if (how !== "paid" && o.pay_choice) return deliveryPlaced(site, o, items);
   const paid = how === "paid";
-  const rows = [...lines(items), ["Items", money(o.subtotal_cents)], ...(o.reward_cents ? [["Points reward", "−" + money(o.reward_cents)]] : []), [o.method === "pickup" ? "Pickup at the counter" : o.ship_service === "Local delivery" ? "Local delivery" : `Shipping, ${esc(o.ship_service || "")}`, o.method === "pickup" || (o.ship_service === "Local delivery" && !o.shipping_cents) ? "Free" : money(o.shipping_cents)],
+  const rows = [...lines(items), ["Items", money(o.subtotal_cents)], ...(dealOf(o) ? [[DEAL_WORDS.row, "−" + money(dealOf(o))]] : []), ...(o.reward_cents ? [["Points reward", "−" + money(o.reward_cents)]] : []), [o.method === "pickup" ? "Pickup at the counter" : o.ship_service === "Local delivery" ? "Local delivery" : `Shipping, ${esc(o.ship_service || "")}`, o.method === "pickup" || (o.ship_service === "Local delivery" && !o.shipping_cents) ? "Free" : money(o.shipping_cents)],
     [taxRow(o.tax_province), money(o.tax_cents)], [paid ? "Paid by card" : "To pay at pickup", money(o.total_cents), true]];
   const heading = paid ? `Order ${esc(o.id)} is paid` : `Order request ${esc(o.id)} is in`, first = esc(unlink(String(o.name).split(" ")[0]));
   const next = o.method === "pickup" ? "We email you when it is ready to pick up." : o.ship_service === "Local delivery" ? "Our driver calls before coming." : "We email the tracking number when it ships.";
@@ -90,7 +91,7 @@ export function orderPlaced(site, o, items, how = "at_pickup") {
 // A local delivery paid by e-transfer before delivery or cash at the door (2026-12-03): a request the shop confirms by text.
 function deliveryPlaced(site, o, items) {
   const first = esc(unlink(String(o.name).split(" ")[0])), et = o.pay_choice === "etransfer", held = counterRows(o, items);
-  const rows = [...lines(items.filter(i => !i.pickup)), ["Items", money(o.subtotal_cents)], ...(o.reward_cents ? [["Points reward", "−" + money(o.reward_cents)]] : []), ["Local delivery", o.shipping_cents ? money(o.shipping_cents) : "Free"],
+  const rows = [...lines(items.filter(i => !i.pickup)), ["Items", money(o.subtotal_cents)], ...(dealOf(o) ? [[DEAL_WORDS.row, "−" + money(dealOf(o))]] : []), ...(o.reward_cents ? [["Points reward", "−" + money(o.reward_cents)]] : []), ["Local delivery", o.shipping_cents ? money(o.shipping_cents) : "Free"],
     [taxRow(o.tax_province), money(o.tax_cents)], [et ? "To pay by e-transfer" : "To pay in cash at the door", money(o.total_cents), true], ...held];
   const heading = `Order ${esc(o.id)} is in`, intro = `Thank you, ${first}. We check the shelf, then text you to confirm. Nothing is paid yet: ${et ? "you pay by e-transfer before we deliver, and our text has the details" : "you pay cash at the door"}.${held.length ? ` ${esc(SHISHA_NOTE)}` : ""}`;
   const foot = withAgreement(o, "at_pickup", "Questions? Reply to this email or call the counter at 519-255-2222.");
@@ -112,7 +113,7 @@ export function newOrder(site, o, items, how = "at_pickup") {
   const a = (() => { try { return JSON.parse(o.address || "{}"); } catch { return {}; } })();
   const where = o.method === "ship" && a.line1 ? unlink([a.line1, a.city, a.province, a.postal].filter(Boolean).join(", ")) : "";
   // the figures the customer was shown, line for line, so the counter can answer "what did I pay for delivery" from the note
-  const rows = [...lines(items.filter(i => !i.pickup)), ["Items", money(o.subtotal_cents)], ...(o.reward_cents ? [["Points reward", "−" + money(o.reward_cents)]] : []),
+  const rows = [...lines(items.filter(i => !i.pickup)), ["Items", money(o.subtotal_cents)], ...(dealOf(o) ? [[DEAL_WORDS.row, "−" + money(dealOf(o))]] : []), ...(o.reward_cents ? [["Points reward", "−" + money(o.reward_cents)]] : []),
     [way, o.method === "pickup" || !o.shipping_cents ? "Free" : money(o.shipping_cents)], [`Tax, ${esc(o.tax_province || "")}`, money(o.tax_cents)],
     ...(where ? [["Deliver to", esc(where)]] : []), ...(a.note ? [["Note", esc(unlink(a.note))]] : []), ...(paid ? [] : [["Status", "To confirm"]]), ...(hold ? [["Open until", `${esc(hold.until)}`]] : []),
     [paid ? "Paid by card" : o.pay_choice === "etransfer" ? "To pay by e-transfer" : o.pay_choice === "cash" ? "To pay in cash at the door" : "To pay at pickup", money(o.total_cents), true], ...counterRows(o, items)];

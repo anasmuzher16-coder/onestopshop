@@ -85,7 +85,7 @@ async function replay(env, origin, row) {
     try { pay = { ...pay, ...(await openCheckout(env, origin, row)) }; } catch (e) { console.error(JSON.stringify({ at: "checkout", order: row.id, message: String(e && e.message || e) })); return stillOpen(); }
   }
   const items = (await db.prepare(`SELECT sku, name, qty, unit_cents, ${await pickupCol(db)} FROM order_items WHERE order_id = ? ORDER BY sku`).bind(row.id).all()).results.map(({ pickup, ...i }) => pickup ? { ...i, pickup: true } : i), q = parsed(row.ship_quote), a = parsed(row.address);
-  return json({ ok: true, replayed: true, pay, order: { id: row.id, method: row.method, name: row.name, email: row.email, ...(await follow(env, row.id, row.phone)), ...(row.pay_status === "pay_at_pickup" ? { request: true } : {}), service: row.ship_service, province: row.tax_province, subtotal_cents: row.subtotal_cents, reward_cents: row.reward_cents || 0, shipping_cents: row.shipping_cents, tax_cents: row.tax_cents, total_cents: row.total_cents,
+  return json({ ok: true, replayed: true, pay, order: { id: row.id, method: row.method, name: row.name, email: row.email, ...(await follow(env, row.id, row.phone)), ...(row.pay_status === "pay_at_pickup" ? { request: true } : {}), service: row.ship_service, province: row.tax_province, subtotal_cents: row.subtotal_cents, deal_cents: rates.dealOf(row), reward_cents: row.reward_cents || 0, shipping_cents: row.shipping_cents, tax_cents: row.tax_cents, total_cents: row.total_cents,
     tax_label: rates.taxLabel(row.tax_province), days: q.days ?? null, eta: q.eta ?? null, address: row.method === "ship" ? { line1: a.line1, city: a.city, province: a.province, postal: a.postal } : null, ...counterOf(row, items), items } });
 }
 // the pickup lines' own figure (roadmap 1.5): items before tax, the tax, and what the counter collects (orders.counter_cents)
@@ -215,8 +215,12 @@ export async function placeOrder(request, env, url) {
   const sent = lines.filter(l => !l.pickup), held = lines.filter(l => l.pickup);
   if (!sent.length) return json({ error: "Shisha is pickup only. Choose pickup for this order, or add something to deliver.", field: "pay", counter_only: true, sku: held[0].product.sku, pickup_lines: held.map(l => l.product.sku) }, 409);
   const subtotal = sent.reduce((a, l) => a + cents(l.product.price) * l.qty, 0), heldCents = held.reduce((a, l) => a + cents(l.product.price) * l.qty, 0);
+  // the cologne deal (rates-core.js cologneDeal) comes off the delivered or shipped items before anything else: the minimum, the
+  // free-delivery line, points and tax all count what is paid after it. Stored as part of the figures, never as its own column:
+  // deal = subtotal + shipping + tax - reward - total (rates.dealOf), so every order before the deal reads 0.
+  const deal = rates.dealFor(sent.map(l => ({ cat: l.product.cat, cents: cents(l.product.price), qty: l.qty }))), items = subtotal - deal;
   const counter = held.length ? { subtotal_cents: heldCents, ...(t => ({ tax_cents: t.tax, total_cents: t.total }))(rates.orderTotals(heldCents, 0, "ON")) } : null;
-  if (deliv && subtotal < ways.min_cents) return json({ error: `Delivery orders start at ${rates.money(ways.min_cents / 100)} of items before tax${held.length ? ", not counting the shisha picked up at the counter" : ""}. Add something, or pick it up free.`, field: "pay", min_cents: ways.min_cents }, 409);
+  if (deliv && items < ways.min_cents) return json({ error: `Delivery orders start at ${rates.money(ways.min_cents / 100)} of items before tax${held.length ? ", not counting the shisha picked up at the counter" : ""}. Add something, or pick it up free.`, field: "pay", min_cents: ways.min_cents }, 409);
   let shipping = 0, service = null, quote = {}, province = "ON", address = {}, eta = null;
   if (method === "ship") {
     const dest = rates.parsePostal(body.postal);
@@ -229,7 +233,7 @@ export async function placeOrder(request, env, url) {
       const d = await deliveryQuote(env, { line1, city, postal: dest.full }, request.headers.get("CF-Connecting-IP") || "local", await deliveryGate(env, request));   // the same per-visitor lookup count as the delivery check
       const other = lines.some(l => l.product.ship === "pickup_only" || isCharcoal(l.product)) ? "You can still pick it up free." : "You can still ship it or pick it up free.";
       if (d.status !== "ok") return json({ error: d.status === "far" ? `${dest.full} is past our 25 km delivery area. ${other}` : d.status === "down" ? `Delivery cannot be checked right now. ${other}` : "We could not confirm that address. Check the street number and postal code.", field: "line1", delivery: d.status }, 409);
-      const due = rates.localDue(d.fee_cents, subtotal);   // $200.00 of items before tax delivers free
+      const due = rates.localDue(d.fee_cents, items);   // $200.00 of items before tax delivers free
       if (body.delivery_fee_cents !== due) return json({ error: `Delivery to this address is ${due ? "$" + due / 100 : "free"}. Check the new total, then place your order.`, delivery: "ok", fee_cents: due, base_fee_cents: d.fee_cents }, 409);
       shipping = due; service = "Local delivery"; province = "ON";
       // a delivery request (e-transfer or cash) goes out on the next run after we confirm it: the one promise every page says (rates-core.js nextDelivery)
@@ -251,11 +255,11 @@ export async function placeOrder(request, env, url) {
     }
   }
   // signed in: the order joins the account; with points on, a reward the customer asked for comes off the items before tax
-  const loy = await orderLoyalty(db, customer, body.use_reward === true, subtotal);
-  if (loy.refused) { const t = rates.orderTotals(subtotal, shipping, province); return json({ error: "Your points reward is not available on this order. Check the new total, then place your order.", reward_gone: true, repriced: { subtotal_cents: subtotal, shipping_cents: shipping, tax_cents: t.tax, total_cents: t.total } }, 409); }
-  const { tax, total } = rates.orderTotals(subtotal - loy.reward_cents, shipping, province);
+  const loy = await orderLoyalty(db, customer, body.use_reward === true, items);
+  if (loy.refused) { const t = rates.orderTotals(items, shipping, province); return json({ error: "Your points reward is not available on this order. Check the new total, then place your order.", reward_gone: true, repriced: { subtotal_cents: subtotal, deal_cents: deal, shipping_cents: shipping, tax_cents: t.tax, total_cents: t.total } }, 409); }
+  const { tax, total } = rates.orderTotals(items - loy.reward_cents, shipping, province);
   // the shopper agreed to a figure: if ours is different, nothing is placed and they are shown the new one
-  if (body.expected_total_cents !== undefined && body.expected_total_cents !== total) return json({ error: `The total is now ${rates.money(total / 100)}. Check it, then place your order.`, repriced: { subtotal_cents: subtotal, reward_cents: loy.reward_cents, shipping_cents: shipping, tax_cents: tax, total_cents: total } }, 409);
+  if (body.expected_total_cents !== undefined && body.expected_total_cents !== total) return json({ error: `The total is now ${rates.money(total / 100)}. Check it, then place your order.`, repriced: { subtotal_cents: subtotal, deal_cents: deal, reward_cents: loy.reward_cents, shipping_cents: shipping, tax_cents: tax, total_cents: total } }, 409);
   // Stripe takes no card payment under 50 cents: a points reward that leaves less than that is paid at the counter
   if (pay === "card" && total < 50) return json({ error: "There is almost nothing left to pay. Choose pay at the counter, or add an item.", field: "pay" }, 409);
   if (key) quote = { ...quote, idem: keyed.idem, idem_req: sameOrder };
@@ -282,8 +286,8 @@ export async function placeOrder(request, env, url) {
   // the reward's points were spent by another order a moment ago: nothing is placed, the shopper sees the full price
   if (acct.redeemAt >= 0 && !first[1 + lines.length + acct.redeemAt].meta.changes) {
     await db.batch([db.prepare("DELETE FROM loyalty_ledger WHERE order_id = ?").bind(id), db.prepare("DELETE FROM order_items WHERE order_id = ?").bind(id), db.prepare("DELETE FROM orders WHERE id = ?").bind(id), ...unattempt(id)]);
-    const t = rates.orderTotals(subtotal, shipping, province);
-    return json({ error: "Your points reward is not available on this order. Check the new total, then place your order.", reward_gone: true, repriced: { subtotal_cents: subtotal, shipping_cents: shipping, tax_cents: t.tax, total_cents: t.total } }, 409);
+    const t = rates.orderTotals(items, shipping, province);
+    return json({ error: "Your points reward is not available on this order. Check the new total, then place your order.", reward_gone: true, repriced: { subtotal_cents: subtotal, deal_cents: deal, shipping_cents: shipping, tax_cents: t.tax, total_cents: t.total } }, 409);
   }
   // Many tries at the same moment all pass the check above before any is written: counted again now, with this order in,
   // so a burst from one visitor or one email gets no further than its limit. Nothing is held yet, so this one is simply removed.
@@ -298,7 +302,7 @@ export async function placeOrder(request, env, url) {
     if (deliv) { try { await newRequestAlerts(env, { id, name, phone, address: JSON.stringify(address), total_cents: total, pay_choice: pay }, url.origin);
       // the alert goes out after the answer (a slow push service never holds up the customer's Place order)
       const go = flushAlerts(env).catch(e => console.error(JSON.stringify({ at: "alerts", order: id, message: String(e && e.message || e) }))); if (typeof env.waitUntil === "function") env.waitUntil(go); else await go; } catch (e) { console.error(JSON.stringify({ at: "checkout", order: id, problem: "alerts not written", message: String(e && e.message || e) })); } }   // says plainly: wait for our "ready" email before coming in (kept, not sent, while mail is off)
-    return json({ ok: true, pay: { method: pay, status: "pay_at_pickup" }, order: { id, method, name, email, ...(await follow(env, id, phone)), service, province, subtotal_cents: subtotal, reward_cents: loy.reward_cents, points: loy.earn, account: !!customer, shipping_cents: shipping, tax_cents: tax, total_cents: total,
+    return json({ ok: true, pay: { method: pay, status: "pay_at_pickup" }, order: { id, method, name, email, ...(await follow(env, id, phone)), service, province, subtotal_cents: subtotal, deal_cents: deal, reward_cents: loy.reward_cents, points: loy.earn, account: !!customer, shipping_cents: shipping, tax_cents: tax, total_cents: total,
       tax_label: rates.taxLabel(province), days: quote.days ?? null, eta, address: method === "ship" ? address : null, request: true, ...(counter ? { counter } : {}),
       items: lines.map(l => ({ sku: l.product.sku, name: l.product.name, qty: l.qty, unit_cents: cents(l.product.price), ...(l.pickup ? { pickup: true } : {}) })) } }, 201);
   }
@@ -332,7 +336,7 @@ export async function placeOrder(request, env, url) {
       return json({ error: "The payment page did not open. Nothing was charged. Try again in a minute.", pay_down: true }, 503);
     }
   }   // a card receipt waits for the webhook
-  return json({ ok: true, pay: payInfo, order: { id, method, name, email, ...(await follow(env, id, phone)), service, province, subtotal_cents: subtotal, reward_cents: loy.reward_cents, points: loy.earn, account: !!customer, shipping_cents: shipping, tax_cents: tax, total_cents: total,
+  return json({ ok: true, pay: payInfo, order: { id, method, name, email, ...(await follow(env, id, phone)), service, province, subtotal_cents: subtotal, deal_cents: deal, reward_cents: loy.reward_cents, points: loy.earn, account: !!customer, shipping_cents: shipping, tax_cents: tax, total_cents: total,
     tax_label: rates.taxLabel(province), days: quote.days ?? null, eta, address: method === "ship" ? address : null,
     items: lines.map(l => ({ sku: l.product.sku, name: l.product.name, qty: l.qty, unit_cents: cents(l.product.price) })) } }, 201);
 }

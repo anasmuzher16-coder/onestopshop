@@ -252,11 +252,13 @@ export async function appRoute(c) {
       // pickup lines (shisha held at the counter, roadmap 1.5) never go with the driver, so they alone are nothing to send
       if (drop.length && items.every(i => i.pickup || drop.includes(i.sku))) return json({ error: "Nothing would be left to send. Cancel the order instead." }, 409);
       if (drop.length) {
-        const keep = items.filter(i => !drop.includes(i.sku)), unit = new Map((await db.prepare("SELECT sku, unit_cents FROM order_items WHERE order_id = ?").bind(id).all()).results.map(r => [r.sku, r.unit_cents]));
+        const keep = items.filter(i => !drop.includes(i.sku)), rows = (await db.prepare("SELECT i.sku, i.unit_cents, p.category_id FROM order_items i LEFT JOIN products p ON p.sku = i.sku WHERE i.order_id = ?").bind(id).all()).results, unit = new Map(rows.map(r => [r.sku, r.unit_cents])), catOf = new Map(rows.map(r => [r.sku, r.category_id]));
         // the delivered lines carry the order's figures; the pickup lines left keep their own counter figure with tax
-        const subtotal = keep.filter(i => !i.pickup).reduce((t, i) => t + unit.get(i.sku) * i.qty, 0), q = parse(o.ship_quote), reward = Math.min(o.reward_cents || 0, subtotal);
+        const sent = keep.filter(i => !i.pickup), subtotal = sent.reduce((t, i) => t + unit.get(i.sku) * i.qty, 0), q = parse(o.ship_quote);
+        // the cologne deal is worked out again on what is left (it can only shrink), and the minimum, free delivery and tax follow it
+        const deal = rates.dealFor(sent.map(i => ({ cat: catOf.get(i.sku), cents: unit.get(i.sku), qty: i.qty }))), paid = subtotal - deal, reward = Math.min(o.reward_cents || 0, paid);
         const heldSub = keep.filter(i => i.pickup).reduce((t, i) => t + unit.get(i.sku) * i.qty, 0), counterCents = heldSub ? rates.orderTotals(heldSub, 0, "ON").total : 0, split = await splitReady(db);
-        const shipping = Number.isInteger(q.base_fee_cents) ? Math.min(o.shipping_cents, rates.localDue(q.base_fee_cents, subtotal)) : o.shipping_cents, t = rates.orderTotals(subtotal - reward, shipping, "ON");   // never more than the customer agreed to
+        const shipping = Number.isInteger(q.base_fee_cents) ? Math.min(o.shipping_cents, rates.localDue(q.base_fee_cents, paid)) : o.shipping_cents, t = rates.orderTotals(paid - reward, shipping, "ON");   // never more than the customer agreed to
         const res = await db.batch([
           db.prepare(`UPDATE orders SET subtotal_cents = ?2, shipping_cents = ?3, tax_cents = ?4, total_cents = ?5, missing = ?6, ${split ? "counter_cents = ?9," : ""} updated_at = ${NOW} WHERE id = ?1 AND status = 'pending' AND confirmed_at IS NULL AND cancel_op IS NULL AND total_cents = ?7 AND NOT EXISTS (SELECT 1 FROM stock_moves WHERE ref = ?1 AND reason = 'sale' AND sku IN (SELECT value FROM json_each(?8)))`).bind(id, subtotal, shipping, t.tax, t.total, JSON.stringify(Object.fromEntries(drop.map(s => [s, items.find(i => i.sku === s).qty]))), o.total_cents, JSON.stringify(drop), ...(split ? [counterCents] : [])),
           db.prepare("DELETE FROM order_items WHERE order_id = ?1 AND sku IN (SELECT value FROM json_each(?2)) AND changes() = 1").bind(id, JSON.stringify(drop)),

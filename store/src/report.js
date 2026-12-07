@@ -28,13 +28,14 @@ export async function report(db, month, withRows = false) {
   // a sale is an order that took money (card paid by webhook, or paid at the counter). A card page that closed unpaid,
   // or a pay-at-counter pickup nobody collected, never counts, so it never shows as a refund either.
   const SOLD = "(status <> 'pending' AND (pay_status IS NULL OR pay_status IN ('paid','refunded','part_refunded')))";
-  // what came back, on the day it came back: a card refund (whole or part) from the refunds table, split across items,
+  // what came back, on the day it came back: a card refund (whole or part) from the refunds table, split across items (what was paid
+  // for them, after the cologne deal and any points reward, so the split never goes past the refund),
   // delivery and tax in the order's own proportions; a cancelled or till-refunded order with no card refund, whole.
   // An order counts as one refunded order only when the last of its refunds empties it.
   const REFUND_LINES = `SELECT id, status, method, source, ${REFUND_AT} AS at, subtotal_cents AS subtotal, shipping_cents AS delivery, tax_cents AS tax, total_cents AS total, 1 AS whole
       FROM orders WHERE ${SOLD} AND status IN ('cancelled','refunded') AND NOT EXISTS (SELECT 1 FROM refunds r WHERE r.order_id = orders.id AND r.status = 'succeeded')
-    UNION ALL SELECT o.id, o.status, o.method, o.source, r.updated_at, r.amount_cents * o.subtotal_cents / o.total_cents, r.amount_cents * o.shipping_cents / o.total_cents,
-      r.amount_cents - r.amount_cents * o.subtotal_cents / o.total_cents - r.amount_cents * o.shipping_cents / o.total_cents, r.amount_cents,
+    UNION ALL SELECT o.id, o.status, o.method, o.source, r.updated_at, r.amount_cents * (o.total_cents - o.shipping_cents - o.tax_cents) / o.total_cents, r.amount_cents * o.shipping_cents / o.total_cents,
+      r.amount_cents - r.amount_cents * (o.total_cents - o.shipping_cents - o.tax_cents) / o.total_cents - r.amount_cents * o.shipping_cents / o.total_cents, r.amount_cents,
       CASE WHEN o.refunded_cents >= o.paid_cents AND r.id = (SELECT MAX(id) FROM refunds x WHERE x.order_id = o.id AND x.status = 'succeeded') THEN 1 ELSE 0 END
       FROM refunds r JOIN orders o ON o.id = r.order_id WHERE r.status = 'succeeded' AND o.total_cents > 0`;
   const q = [

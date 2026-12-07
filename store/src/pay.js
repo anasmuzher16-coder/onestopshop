@@ -56,8 +56,10 @@ export async function openCheckout(env, origin, o) {
   const line = (name, cents, qty) => ({ quantity: qty, price_data: { currency: "cad", unit_amount: cents, product_data: { name } } });
   // a points reward comes off the items (tax was worked out after it): Stripe takes no negative lines, so the items
   // go as one line already reduced, and the page still adds up to exactly the order's total
-  const itemCents = items.reduce((t, i) => t + i.unit_cents * i.qty, 0), reward = o.reward_cents || 0;
-  const lines = reward > 0 ? (itemCents - reward > 0 ? [line(`Items, less a ${(reward / 100).toFixed(2)} points reward`, itemCents - reward, 1)] : []) : items.map(i => line(i.name, i.unit_cents, i.qty));
+  // the cologne deal the same way (rates.dealOf reads it back from the order's figures)
+  const itemCents = items.reduce((t, i) => t + i.unit_cents * i.qty, 0), reward = o.reward_cents || 0, deal = rates.dealOf(o), off = reward + deal;
+  const less = [deal > 0 ? `the ${(deal / 100).toFixed(2)} cologne deal` : "", reward > 0 ? `a ${(reward / 100).toFixed(2)} points reward` : ""].filter(Boolean).join(" and ");
+  const lines = off > 0 ? (itemCents - off > 0 ? [line(`Items, less ${less}`, itemCents - off, 1)] : []) : items.map(i => line(i.name, i.unit_cents, i.qty));
   if (o.shipping_cents > 0) lines.push(line(o.ship_service === "Local delivery" ? "Local delivery" : `Shipping, ${o.ship_service || "Canada Post"}`, o.shipping_cents, 1));
   if (o.tax_cents > 0) lines.push(line(rates.taxLabel(o.tax_province), o.tax_cents, 1));
   const sum = lines.reduce((a, l) => a + l.price_data.unit_amount * l.quantity, 0);

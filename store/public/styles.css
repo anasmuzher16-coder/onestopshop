@@ -1246,3 +1246,12 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 /* Press feel on touch (2026-12-04, "polished micro-interactions on every tap"): buttons, chips and the dock give under the thumb at once
    and come back on release, like a pressed key. Scale is its own property, so no existing transform or transition is touched */
 @media (hover:none){.btn:active,.chips a:active,.dock>a:active,.dock>button:active{scale:.97}}
+/* The cologne deal (app.js dealStrip): the shop's own sign, said once above the cologne grid. Two ruled lines and the deal in the
+   display face; the figures carry the gilt. No box, no badge: the same hairlines the chips sit on. */
+.deal{margin:0 var(--gutter);padding:var(--s-5) 0 var(--s-4);border-bottom:1px solid var(--color-line)}
+.deal__h{margin:0;font:400 var(--t-d1)/1.05 var(--font-display);color:var(--color-strong);text-wrap:balance}
+.deal__h b{font-weight:400;color:var(--gilt)}
+.deal__or{display:block;color:var(--color-text)}
+.deal__sub{margin:var(--s-2) 0 0;font-size:var(--t-14);color:var(--color-muted);max-width:52ch;text-wrap:pretty}
+@media (min-width:834px){.deal__or{display:inline}}
+.pdp__deal{margin:0 0 var(--s-4);font-size:var(--t-14);font-weight:600;color:var(--color-strong)}

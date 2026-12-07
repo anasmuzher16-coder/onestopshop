@@ -6,7 +6,7 @@ import { withPhone } from "./fixtures/phone.mjs";
 import { readFileSync } from "node:fs";
 import { parsePostal, pack, quote } from "../../site/rates.js";
 import { PRODUCTS } from "../../site/catalog.js";
-import { fuelOn } from "../public/rates-core.js";   // the fuel rate changes weekly: the sample engine is given this week's, so it still checks packing and rates
+import { fuelOn, cologneDeal, dealFor, dealOf } from "../public/rates-core.js";   // the fuel rate changes weekly: the sample engine is given this week's, so it still checks packing and rates
 const B = process.env.BASE || "http://127.0.0.1:4420";
 // the made-up sample rows this suite buys, switched back on in its own throwaway database (tools/fixtures/samples-on.mjs)
 await samplesOn(B, ["OSS-2001", "OSS-7001", "OSS-7002", "OSS-7006", "OSS-7008", "OSS-8003", "OSS-8004"]);
@@ -44,6 +44,20 @@ if (!CARD) {
   ok(pu.status === 201 && pu.data.order.shipping_cents === 0 && pu.data.order.tax_cents === Math.round(pu.data.order.subtotal_cents * 0.13) && pu.data.order.subtotal_cents === 2 * (await (await fetch(B + "/api/catalog")).json()).products.find(p => p.sku === "OSS-8004").price_cents + 30900, "no keys: a pickup paid at the counter is free, Ontario tax, the database's prices: " + pu.status + " " + (pu.data.error || JSON.stringify(pu.data.order?.subtotal_cents)));
   // rewritten 2026-11-27: a counter pickup is a request; it takes no stock until the shop marks it ready (checked below)
   ok(pu.status === 201 && pu.data.order.request === true && (await stockOf("OSS-2001")) === s2001, "no keys: the counter order is a request and takes no stock when placed");
+  // the cologne deal (rates-core.js cologneDeal, 2026-12-07): buy 1 get the 2nd 50% off, or buy 2 get the 3rd free, whichever saves more
+  for (const [u, want] of [[[4000], 0], [[4000, 3000], 1500], [[4000, 3000, 2000], 2000], [[6000, 5000, 1000], 2500], [[6000, 5000, 4000, 3000, 2000, 1000], 5000], [[2499, 2499], 1250], [[], 0]])
+    ok(cologneDeal(u) === want, `cologne deal on ${JSON.stringify(u)} saves ${want}, got ${cologneDeal(u)}`);
+  ok(dealFor([{ cat: "cologne", cents: 4000, qty: 2 }, { cat: "bowls", cents: 9000, qty: 3 }]) === 2000, "the deal counts cologne units only, qty 2 as two");
+  ok(dealOf({ subtotal_cents: 7000, shipping_cents: 0, tax_cents: 715, reward_cents: 0, total_cents: 6215 }) === 1500 && dealOf({ subtotal_cents: 7000, shipping_cents: 0, tax_cents: 910, total_cents: 7910 }) === 0, "an order's deal reads back from its figures, 0 before the deal");
+  { const cat = (await (await fetch(B + "/api/catalog")).json()).products, pr = s => Math.round(cat.find(p => p.sku === s).price * 100);
+    const a = pr("OSS-7001"), b = pr("OSS-7002"), deal = Math.round(Math.min(a, b) / 2), tax = Math.round((a + b - deal) * 0.13);
+    const r = await post({ ...who, ...at, method: "pickup", lines: [{ sku: "OSS-7001", qty: 1 }, { sku: "OSS-7002", qty: 1 }], expected_total_cents: a + b - deal + tax });
+    ok(r.status === 201 && r.data.order.subtotal_cents === a + b && r.data.order.deal_cents === deal && r.data.order.tax_cents === tax && r.data.order.total_cents === a + b - deal + tax, `two colognes: the cheaper is half off before tax (${r.status} ${JSON.stringify(r.data.order && { s: r.data.order.subtotal_cents, d: r.data.order.deal_cents, t: r.data.order.total_cents })} want deal ${deal})`);
+    const old = await post({ ...who, ...at, method: "pickup", lines: [{ sku: "OSS-7001", qty: 1 }, { sku: "OSS-7002", qty: 1 }], expected_total_cents: Math.round((a + b) * 1.13) });
+    ok(old.status === 409 && old.data.repriced && old.data.repriced.deal_cents === deal && old.data.repriced.total_cents === a + b - deal + tax, "a page that showed the full price is repriced with the deal, nothing placed");
+    const one = await post({ ...who, ...at, method: "pickup", lines: [{ sku: "OSS-7001", qty: 1 }, { sku: "OSS-8004", qty: 1 }] });
+    ok(one.status === 201 && one.data.order.deal_cents === 0 && one.data.order.total_cents === Math.round(one.data.order.subtotal_cents * 1.13), "one cologne and a non-cologne item: no deal");
+  }
   ok((await post({ ...who, ...at, method: "pickup", lines: [] })).status === 400, "empty cart refused");
   ok((await post({ ...who, ...at, method: "pickup", lines: [{ sku: "NOPE", qty: 1 }] })).status === 409, "unknown item refused");
   ok((await post({ ...who, ...at, method: "pickup", lines: [{ sku: "OSS-8004", qty: -2 }] })).status === 400, "negative quantity refused");

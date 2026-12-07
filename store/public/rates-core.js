@@ -225,3 +225,24 @@ export const taxRate = prov => HST[prov] ?? 0.05;
 // The one sum for an order's money, in whole cents, used by the checkout page and the server alike.
 export const orderTotals = (subtotal, shipping, prov) => { const tax = Math.round((subtotal + shipping) * taxRate(prov)); return { subtotal, shipping, tax, total: subtotal + shipping + tax }; };
 export const taxLabel = prov => `${HST[prov] ? "HST" : "GST"} ${Math.round(taxRate(prov) * 100)}%`;
+
+// The shop's cologne deal (the sign on the cologne shelf): buy 1, get the 2nd 50% off, or buy 2, get the 3rd free. Taken off online
+// too, automatically. Every cologne unit in the cart counts, dearest first; runs are consecutive in that order, and the grouping
+// that saves the shopper the most wins: a run of 3 makes its cheapest free, a run of 2 takes half off its cheaper one. Items only,
+// before tax and before any points reward. Input: the unit prices in cents of every cologne unit (qty 2 = two entries). Output: cents saved.
+export const DEAL_CAT = "cologne";
+export function cologneDeal(units) {
+  const u = (units || []).map(Number).filter(n => Number.isFinite(n) && n > 0).map(Math.round).sort((a, b) => b - a);
+  const best = [0];
+  for (let i = 1; i <= u.length; i++) {
+    best[i] = best[i - 1];
+    if (i >= 2) best[i] = Math.max(best[i], best[i - 2] + Math.round(u[i - 1] / 2));
+    if (i >= 3) best[i] = Math.max(best[i], best[i - 3] + u[i - 1]);
+  }
+  return best[u.length];
+}
+// The deal for a list of cart lines [{ cat, cents, qty }]: the cologne units only.
+export const dealFor = lines => cologneDeal((lines || []).filter(l => l && l.cat === DEAL_CAT).flatMap(l => Array.from({ length: Math.max(0, Math.floor(+l.qty || 0)) }, () => +l.cents)));
+export const DEAL_WORDS = { head: "Buy 1, get the 2nd 50% off", or: "or buy 2, get the 3rd free", sub: "On every cologne. It comes off in your cart by itself, and the cheaper bottle is the one discounted.", row: "Cologne deal" };
+// An order's deal, read back from its stored figures (no column of its own): every order placed before the deal reads 0.
+export const dealOf = o => Math.max(0, (+o?.subtotal_cents || 0) + (+o?.shipping_cents || 0) + (+o?.tax_cents || 0) - (+o?.reward_cents || 0) - (+o?.total_cents || 0));
