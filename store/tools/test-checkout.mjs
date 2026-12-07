@@ -49,7 +49,7 @@ if (!CARD) {
     ok(cologneDeal(u) === want, `cologne deal on ${JSON.stringify(u)} saves ${want}, got ${cologneDeal(u)}`);
   ok(dealFor([{ cat: "cologne", cents: 4000, qty: 2 }, { cat: "bowls", cents: 9000, qty: 3 }]) === 2000, "the deal counts cologne units only, qty 2 as two");
   ok(dealOf({ subtotal_cents: 7000, shipping_cents: 0, tax_cents: 715, reward_cents: 0, total_cents: 6215 }) === 1500 && dealOf({ subtotal_cents: 7000, shipping_cents: 0, tax_cents: 910, total_cents: 7910 }) === 0, "an order's deal reads back from its figures, 0 before the deal");
-  { const cat = (await (await fetch(B + "/api/catalog")).json()).products, pr = s => Math.round(cat.find(p => p.sku === s).price * 100);
+  { const cat = (await (await fetch(B + "/api/catalog")).json()).products, pr = s => cat.find(p => p.sku === s).price_cents;
     const a = pr("OSS-7001"), b = pr("OSS-7002"), deal = Math.round(Math.min(a, b) / 2), tax = Math.round((a + b - deal) * 0.13);
     const r = await post({ ...who, ...at, method: "pickup", lines: [{ sku: "OSS-7001", qty: 1 }, { sku: "OSS-7002", qty: 1 }], expected_total_cents: a + b - deal + tax });
     ok(r.status === 201 && r.data.order.subtotal_cents === a + b && r.data.order.deal_cents === deal && r.data.order.tax_cents === tax && r.data.order.total_cents === a + b - deal + tax, `two colognes: the cheaper is half off before tax (${r.status} ${JSON.stringify(r.data.order && { s: r.data.order.subtotal_cents, d: r.data.order.deal_cents, t: r.data.order.total_cents })} want deal ${deal})`);

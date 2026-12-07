@@ -104,7 +104,7 @@ try {
   }
   { // D the cologne deal (2026-12-07): the section says it, the cart and checkout take it off with the server's own sum, and the order
     // places at that figure first time (the server refuses a total it did not make, so a mismatch would show as an error here)
-    const cat = (await (await fetch(B + "/api/catalog")).json()).products, pr = s => Math.round(cat.find(x => x.sku === s).price * 100), deal = Math.round(Math.min(pr("OSS-7001"), pr("OSS-7002")) / 2);
+    const cat = (await (await fetch(B + "/api/catalog")).json()).products, pr = s => cat.find(x => x.sku === s).price_cents, deal = Math.round(Math.min(pr("OSS-7001"), pr("OSS-7002")) / 2);
     const money = c => "$" + (c / 100).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const { c, p } = await open({ cart: [{ sku: "OSS-7001", qty: 1 }, { sku: "OSS-7002", qty: 1 }] });
     await go(p, "/shop/cologne"); t("D the cologne section shows the deal", /Buy 1, get the 2nd 50% off/.test(await p.locator(".deal").innerText().catch(() => "")));
