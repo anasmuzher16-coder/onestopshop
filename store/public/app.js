@@ -242,9 +242,16 @@ const DEAL_CAT = RATES.DEAL_CAT || "cologne", DEAL_WORDS = RATES.DEAL_WORDS || {
 const cartDeal = (lines = cartLines()) => dealFor(lines.map(l => ({ cat: l.product.cat, cents: toCents(l.product.price), qty: l.qty })));
 const paidCents = (lines = cartLines()) => cartCents(lines) - cartDeal(lines);
 // the cart says what the deal would do next, only while a cologne is in it and the next bottle would change the sum (atelier ux-flows)
-const dealNudge = lines => { const n = lines.filter(l => l.product.cat === DEAL_CAT).reduce((a, l) => a + l.qty, 0) % 3;
-  return !DEAL_WORDS.head || !n ? "" : `<p class="fine deal__nudge" data-deal-nudge>${n === 1 ? "Add another cologne and the cheaper one is half off." : "Add a third cologne and the cheapest of the three is free."} <a class="link" href="/shop/${DEAL_CAT}">Colognes</a></p>`; };
-const dealRow = c => c > 0 ? `<div data-deal><dt>${DEAL_WORDS.row}</dt><dd class="num">&minus;${money(c / 100)}</dd></div>` : "";
+const dealNudge = lines => { const n = lines.filter(l => l.product.cat === DEAL_CAT).reduce((a, l) => a + l.qty, 0);
+  return !DEAL_WORDS.head || !n || n > 2 ? "" : `<p class="fine deal__nudge" data-deal-nudge>${n === 1 ? "Add another cologne and the cheaper one is half off." : "Add a third cologne and the cheapest of the three is free."} <a class="link" href="/shop/${DEAL_CAT}">Colognes</a></p>`; };
+// which bottles the best grouping discounts (the same search as rates-core cologneDeal, walked back), for the cart's words
+const dealParts = lines => { const u = lines.filter(l => l.product.cat === DEAL_CAT).flatMap(l => Array(l.qty).fill(toCents(l.product.price))).sort((a, b) => b - a), best = [0], how = [0];
+  for (let i = 1; i <= u.length; i++) { best[i] = best[i - 1]; how[i] = 0;
+    if (i >= 2 && best[i - 2] + Math.round(u[i - 1] / 2) > best[i]) { best[i] = best[i - 2] + Math.round(u[i - 1] / 2); how[i] = 2; }
+    if (i >= 3 && best[i - 3] + u[i - 1] > best[i]) { best[i] = best[i - 3] + u[i - 1]; how[i] = 3; } }
+  let free = 0, half = 0; for (let i = u.length; i > 0;) { if (how[i] === 3) { free++; i -= 3; } else if (how[i] === 2) { half++; i -= 2; } else i--; }
+  const n = k => k === 1 ? "one bottle" : k + " bottles"; return [free && n(free) + " free", half && n(half) + " half off"].filter(Boolean).join(", "); };
+const dealRow = (c, lines) => c > 0 ? `<div data-deal><dt>${DEAL_WORDS.row}${lines && dealParts(lines) ? `<span class="totals__how">${dealParts(lines)}</span>` : ""}</dt><dd class="num">&minus;${money(c / 100)}</dd></div>` : "";
 const feeText = n => n === 0 ? "Free" : money(n);
 // Pickup or local delivery only (charcoal): never Canada Post or any carrier; our own driver may bring it. The server holds the same rule.
 const isCharcoal = p => !!(p && p.details && p.details.charcoal);
@@ -729,7 +736,8 @@ function viewShop(cat) {
 // The shop's cologne deal, as the sign on the shelf says it (rates-core.js DEAL_WORDS): above the cologne grid, drawn with it.
 // The cologne deal (shop sign, 2026-12-07; atelier pass chose B): the offer priced like a bottle, two of the shop's own price-gun
 // labels with DEAL in the header, stuck on once; the plain sentence says it in words (the labels are pictures of the same words).
-const dealStrip = () => `<aside class="deal" aria-label="${DEAL_WORDS.row}"><div class="deal__tags" aria-hidden="true">${[["2nd one", "50% off", -4], ["3rd one", "free", 3]].map(([k, v, r], i) => `<span class="sticker deal__tag" style="--r:${r}deg;--i:${i}"><span class="deal__hd">Deal</span><span class="deal__k">${k}</span><span class="sticker__v">${v}</span></span>`).join("")}</div><div class="deal__words"><p class="deal__h">${DEAL_WORDS.head}, ${DEAL_WORDS.or}.</p><p class="deal__sub">${DEAL_WORDS.sub}</p></div></aside>`;
+const N = " ";
+const dealStrip = () => `<aside class="deal" aria-label="${DEAL_WORDS.row}"><div class="deal__tags" aria-hidden="true">${[["2nd one", "50% off", -4], ["3rd one", "free", 3]].map(([k, v, r], i) => `<span class="sticker deal__tag" style="--r:${r}deg;--i:${i}"><span class="deal__hd">Deal</span><span class="deal__k">${k}</span><span class="sticker__v">${v}</span></span>`).join("")}</div><div class="deal__words"><p class="deal__h">Buy${N}1, get the${N}2nd 50%${N}off.<br>Buy${N}2, get the${N}3rd${N}free.</p><p class="deal__sub">${DEAL_WORDS.sub}</p></div></aside>`;
 
 // The product page for charcoal: one plain answer about how it is bought, in place of the delivery and shipping rows.
 // The rule sits above the button, so nobody adds it to the cart before reading how it is bought.
@@ -816,7 +824,7 @@ function viewProduct(sku) {
       ${localOnly(p) && !PICKUP_ONLY ? counterLine(p) : ""}
       ${!sale ? `${p.state === "tbd" ? `<p class="pdp__avail">Price TBD. ${catItem(p) ? "In the shop now. " : ""}The shop sets the price and confirms stock.</p>` : `<p class="soldline">Coming soon.</p>`}<a class="btn btn--ghost btn--call btn--ask" href="tel:+15192552222">Ask the counter, 519-255-2222</a>`
         : sold ? `<p class="soldline">${p.dark ? "This one has sold. Each resin stem is poured once." : "Sold out for now."}</p><a class="btn btn--ghost btn--call" href="tel:+15192552222">Call the counter</a>`
-        : `<p class="pdp__price num">${whole(p.price)}</p>${p.cat === DEAL_CAT && DEAL_WORDS.head ? `<p class="pdp__deal">${DEAL_WORDS.head}, or buy 2, get the 3rd free. <a class="link" href="/shop/${DEAL_CAT}">Every cologne</a></p>` : ""}${inCart ? `<a class="btn btn--wide" href="/cart">In your cart. View cart</a>` : `<button class="btn btn--wide" type="button" data-add="${p.sku}">Add to cart</button>`}`}
+        : `<p class="pdp__price num">${whole(p.price)}</p>${p.cat === DEAL_CAT && DEAL_WORDS.head ? `<p class="pdp__deal"><span class="pdp__dealk">Cologne deal</span> 2nd${N}one 50%${N}off, 3rd${N}one${N}free. The cheaper bottle is the one discounted. <a class="link" href="/shop/${DEAL_CAT}">Shop all${N}cologne</a></p>` : ""}${inCart ? `<a class="btn btn--wide" href="/cart">In your cart. View cart</a>` : `<button class="btn btn--wide" type="button" data-add="${p.sku}">Add to cart</button>`}`}
       ${sale ? deliveryLine(p, opts) : ""}
       ${!sale ? factsSpec(p, fam) : counterPay(p) || PICKUP_ONLY ? "" : `<section class="ways" aria-labelledby="ways-h">
         <h2 class="h3" id="ways-h">${LOCAL_ONLY ? "Delivery and pickup" : "Delivery, shipping and pickup"}</h2>
@@ -1072,7 +1080,7 @@ function viewCart() {
     <div class="cart__sum">
     <dl class="totals">
       <div><dt>Items</dt><dd class="num">${money(sub)}</dd></div>
-      ${dealRow(dealC)}
+      ${dealRow(dealC, sentLines(lines))}
       <div><dt>${pickup ? "Pickup" : local ? "Delivery" : counter ? "Pickup or delivery" : "Shipping"}</dt><dd class="num">${pickup ? "Free" : local ? (localFee !== null ? feeText(localFee) : "At checkout") : chosen ? money(chosen.total) : checking ? "Checking" : counter ? "Choose above" : "add postal code"}</dd></div>
       <div class="totals__door"><dt>${local && localFee === null ? "Total before delivery and tax" : "Total before tax"}</dt><dd class="num">${local ? money(paid + (localFee || 0)) : chosen ? money(paid + chosen.total) : money(paid)}</dd></div>
       ${held.length ? `<div class="totals__held"><dt>Shisha at the counter, before tax</dt><dd class="num">${money(cartCents(held) / 100)}</dd></div>` : ""}
@@ -1453,7 +1461,7 @@ function coTotals(lines, sc) {
   const { pickup, local } = sc, t = shownTotals(lines, sc), units = lines.reduce((a, l) => a + l.qty, 0);
   return `<dl class="totals" data-total="${t.total}">
         <div><dt>Items</dt><dd class="num">${money(t.subtotal / 100)}</dd></div>
-        ${dealRow(t.deal)}${rewardRow(t.reward)}<div><dt>${pickup ? "Pickup" : local ? "Delivery" : "Shipping"}</dt><dd class="num">${pickup ? "Free" : local ? (t.fee === null ? "Enter your address" : feeText(t.shipping / 100)) : money(t.shipping / 100)}</dd></div>
+        ${dealRow(t.deal, lines)}${rewardRow(t.reward)}<div><dt>${pickup ? "Pickup" : local ? "Delivery" : "Shipping"}</dt><dd class="num">${pickup ? "Free" : local ? (t.fee === null ? "Enter your address" : feeText(t.shipping / 100)) : money(t.shipping / 100)}</dd></div>
         <div><dt>${taxLabel(t.prov)}</dt><dd class="num">${money(t.tax / 100)}</dd></div>
         <div class="totals__door"><dt>${local && t.fee === null ? "Total before delivery" : pickup && payWay(sc) === "at_pickup" ? "To pay at pickup" : sc.split ? "To pay for delivery" : "Total"}</dt><dd class="num">${money(t.total / 100)}</dd></div>
       </dl>${sc.split ? counterPile(heldLines(lines).map(coLine).join(""), counterTotal(lines), SHISHA_NOTE) : ""}`;
