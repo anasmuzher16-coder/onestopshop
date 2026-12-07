@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 const { chromium } = createRequire(process.env.PW_FROM || "C:/dev/puckempire-arena/package.json")("playwright");
 const B = (process.env.BASE || "http://127.0.0.1:4420").replace(/\/$/, "");
 // the made-up sample rows this suite buys, switched back on in its own throwaway database (tools/fixtures/samples-on.mjs)
-await samplesOn(B, ["OSS-5001", "OSS-7006", "OSS-7008", "OSS-8003", "OSS-8004"]);
+await samplesOn(B, ["OSS-5001", "OSS-7001", "OSS-7002", "OSS-7006", "OSS-7008", "OSS-8003", "OSS-8004"]);
 // Card orders go to Stripe's page (the local stand-in, tools/fake-stripe.mjs): pay there, come back, wait for the signed webhook.
 const payThrough = async (p, timeout = 15000) => { await p.waitForURL(u => /\/pay\/cs_/.test(String(u)) || /\/order\/W[A-Z0-9]{6}$/.test(String(u)), { timeout }); if (/\/pay\/cs_/.test(p.url())) { await p.locator("[data-fake-pay]").click(); await p.waitForURL(/\/order\/W[A-Z0-9]{6}$/, { timeout }); await p.waitForSelector('[data-pay-state="paid"]', { timeout }); } };
 // card payment on or off (2026-11-27): off, every order is a pickup paid at the counter and nothing offers delivery or shipping
@@ -101,6 +101,25 @@ try {
     t("11 home picks hold no sold piece and stay full", await p.locator(".shelf .grid .sticker--sold").count() === 0 && await p.locator(".shelf .grid .card").count() === 8);
     /* 11 (no sold piece on the gift pages) retired with the Gifts section, owner 2026-11-26 */
     await c.close();
+  }
+  { // D the cologne deal (2026-12-07): the section says it, the cart and checkout take it off with the server's own sum, and the order
+    // places at that figure first time (the server refuses a total it did not make, so a mismatch would show as an error here)
+    const cat = (await (await fetch(B + "/api/catalog")).json()).products, pr = s => Math.round(cat.find(x => x.sku === s).price * 100), deal = Math.round(Math.min(pr("OSS-7001"), pr("OSS-7002")) / 2);
+    const money = c => "$" + (c / 100).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const { c, p } = await open({ cart: [{ sku: "OSS-7001", qty: 1 }, { sku: "OSS-7002", qty: 1 }] });
+    await go(p, "/shop/cologne"); t("D the cologne section shows the deal", /Buy 1, get the 2nd 50% off/.test(await p.locator(".deal").innerText().catch(() => "")));
+    await go(p, "/p/OSS-7001"); t("D a cologne page says the deal once", await p.locator(".pdp__deal").count() === 1);
+    await go(p, "/p/OSS-8004"); t("D a non-cologne page does not", await p.locator(".pdp__deal").count() === 0);
+    await go(p, "/cart"); t("D the cart takes the deal off", (await p.locator("[data-deal]").innerText().catch(() => "")).includes(money(deal)), await p.locator(".totals").first().innerText().catch(() => ""));
+    if (await p.locator('input[name="ship"][value="pickup"]').count()) { await p.locator('input[name="ship"][value="pickup"]').check(); await p.waitForTimeout(150); }
+    await go(p, "/checkout"); t("D checkout shows the same deal", (await p.locator("[data-checkout] [data-deal]").innerText().catch(() => "")).includes(money(deal)));
+    let first = null; await c.route("**/api/orders", async r => { const res = await r.fetch(); if (first === null) first = res.status(); return r.fulfill({ response: res }); });
+    await p.fill("#co-name", "Deal Shopper"); await p.fill("#co-email", "deal@example.com"); await p.fill("#co-phone", "519-555-0163");
+    if (await p.locator('input[name="pay"][value="at_pickup"]').count()) await p.locator('input[name="pay"][value="at_pickup"]').check();
+    await p.locator('[data-checkout] button[type="submit"]').click(); await payThrough(p, 15000);
+    t("D the order placed first time at the page's total", first === 201, "first answer " + first);
+    t("D the confirmation shows the deal", (await p.locator("[data-deal]").innerText().catch(() => "")).includes(money(deal)));
+    t("D no page errors", !p.errs.length, p.errs.join(" | ")); await c.close();
   }
   { // 12 a missing order is not dressed as a real one
     const { c, p } = await open(); await go(p, "/order/WABC234"); const body = await main(p);
