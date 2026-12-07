@@ -1100,7 +1100,7 @@ FX.home = function (layer, go, host, re) {
   const tip = 12, MORE = 5, LIFT = 10, from = re ? .72 : 0, FULL = re ? T0 + 700 : T0 + 1700, BACK = FULL + 80, POUR = Math.round(WIND + .3 * (BACK + 360 - WIND)) - 30;   // the stream leaves the spout once the pot has tipped
   // lifted clear of the glass while it tips (owner, 2026-12-07: tipped on the tray, the spout ran through the glass; the 1.3 s pour
   // snapped through, now about 2.3 s: a half-second tip, a second of pouring, a slow set-down). At full tip the
-  // spout's underside stays above the rim and outside the glass wall; the tip sits over the glass where the stream starts (objects.js)
+  // spout's underside stays above the rim and outside the glass wall; the tip sits over the glass where the stream starts (tools/objects-r5.txt)
   // it keeps tipping as it empties (12 to 17 degrees), ticks back as the stream is cut, and sets down as slowly as it was lifted
   const D = BACK + 360 - WIND, SOFT = "cubic-bezier(.33,0,.2,1)";
   play(pot, [{ transform: "translateY(0px) rotate(0deg)", easing: STATE }, { transform: `translateY(-${LIFT}px) rotate(${tip}deg)`, offset: .26, easing: "linear" },
@@ -1111,13 +1111,14 @@ FX.home = function (layer, go, host, re) {
   const S = Math.round(WIND + .7 * D) - POUR, GROW = Math.min(.3, 220 / S), LET = Math.max(GROW + .05, 1 - 320 / S);
   for (const st of streams) play(st, [{ opacity: 1, strokeDashoffset: 1, easing: "cubic-bezier(.45,0,.9,.55)" }, { opacity: 1, strokeDashoffset: 0, offset: GROW }, { opacity: 1, strokeDashoffset: 0, offset: LET, easing: "cubic-bezier(.5,0,.9,.6)" }, { opacity: 1, strokeDashoffset: -1 }], S, POUR, "none");
   // the stream's top follows the spout tip as the pot tips further (12 to 17 degrees moves the tip 2.1 right and 0.8 down)
-  play(flow, [{ transform: "translate(0px,0px)", easing: "linear" }, { transform: "translate(2.1px,.8px)" }], Math.round(WIND + .68 * D) - POUR, POUR, "none");
-  play(q(".tshadow"), [{ opacity: 0, transform: "scale(1,1)", easing: STATE }, { opacity: .22, transform: "scale(.82,1)", offset: .26, easing: STATE }, { opacity: .22, transform: "scale(.8,1)", offset: .73, easing: SOFT }, { opacity: 0, transform: "scale(1,1)" }], D, WIND, "none");
+  if (flow) play(flow, [{ transform: "translate(0px,0px)", easing: "linear" }, { transform: "translate(2.1px,.8px)" }], Math.round(WIND + .68 * D) - POUR, POUR, "none");
+  const shadow = q(".tshadow"); if (shadow) play(shadow, [{ opacity: 0, transform: "scale(1,1)", easing: STATE }, { opacity: .22, transform: "scale(.82,1)", offset: .26, easing: STATE }, { opacity: .22, transform: "scale(.8,1)", offset: .73, easing: SOFT }, { opacity: 0, transform: "scale(1,1)" }], D, WIND, "none");
   const fill = Math.round(WIND + .7 * D) - POUR - 150, dy = (1 - from) * 16;   // the tea is 16 units tall from its foot (86.6) to the brim (70.6)
   play(tea, [{ transform: `scale(1,${from})`, easing: STATE }, { transform: "scale(1,1)" }], fill, POUR + 150);
   // the surface rides exactly on the tea (same timing and easing, so no gap opens between them: design review 2026-12-07), hidden
   // until tea is in the glass; it rings where the stream lands on its own scale, then lies flat
-  play(surf, [{ transform: `translateY(${dy.toFixed(2)}px)`, opacity: from > .1 ? 1 : 0, easing: STATE }, { transform: `translateY(${(dy * .94).toFixed(2)}px)`, opacity: 1, offset: .06, easing: STATE }, { transform: "translateY(0px)", opacity: 1 }], fill, POUR + 150);
+  play(surf, [{ translate: `0px ${dy.toFixed(2)}px`, opacity: from > .1 ? 1 : 0, easing: STATE }, { translate: `0px ${(dy * .94).toFixed(2)}px`, opacity: 1, offset: .06, easing: STATE }, { translate: "0px 0px", opacity: 1 }], fill, POUR + 150);
+  // the ripple is on the separate scale property: CSS scales first, then translates, so it rings about the surface wherever the level is
   play(surf, [{ scale: "1 1", easing: SINE }, { scale: ".9 1.7", offset: .3, easing: SINE }, { scale: "1.05 .8", offset: .62, easing: SINE }, { scale: ".98 1.25", offset: .86, easing: SINE }, { scale: "1 1" }], fill + 260, POUR + 150, "none");
   play(q(".tglass"), [{ transform: "translateY(0px)", easing: STATE }, { transform: "translateY(.5px)", offset: .3, easing: STATE }, { transform: "translateY(0px)" }], 420, POUR + 160, "none");
   if (!re) play(steam, [{ opacity: 0, transform: "translateY(2px) scale(1,.8)", easing: SINE }, { opacity: .5, transform: "translateY(-1px) scale(1,1)", offset: .35, easing: SINE }, { opacity: 0, transform: "translateY(-6px) scale(1.15,1.1)" }], 2600, FULL + 120, "none");
