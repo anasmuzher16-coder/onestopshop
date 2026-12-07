@@ -808,6 +808,10 @@ html.pour-still.pour-mist body::before{background-image:url(img/mist-still.webp)
   .shophead[data-fx="set"] .shophead__n{max-width:calc(100% - 180px)}   /* the open box's left flap reaches further in than the other objects (design review, 2026-11-27) */
   .shophead[data-fx]{min-height:124px}
   .shophead[data-fx="missing"]{padding-bottom:calc(var(--s-5) + 60px)}
+  /* Home and hosting and Heat: two-line titles left the teapot 66 px and the burner 45 px, a third of the other sections' objects
+     (owner, 2026-12-07: "microscopic compared to them"). The band keeps room under the title so each sits about 110-130 px. */
+  .shophead[data-cat="home"],.shophead[data-cat="heat"]{padding-bottom:calc(var(--s-5) + 64px)}
+  .shophead[data-cat="home"] .shophead__n{max-width:calc(100% - 150px)}
 }
 /* with motion turned off the smoke is simply there: no fade */
 @media (prefers-reduced-motion:reduce){.smoke{transition:none}}
