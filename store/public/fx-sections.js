@@ -1094,22 +1094,26 @@ FX.home = function (layer, go, host, re) {
   // rim and runs down into the glass; the tea rises from the foot, its surface rippling where the stream lands; the stream lets go of the
   // spout and falls in after itself; the pot sets back down. Once the glass is full two faint wisps rise off it and fade (every part ends
   // where it began, nothing is held). A re-draw pours a short top-up. Reduced motion: the full glass at rest, no wisps.
-  const o = obj(layer, OBJ.home.replaceAll("ID", "fxc" + (++uid))), q = c => o.querySelector(c), pot = q(".tpot"), tea = q(".ttea"), surf = q(".tsurf"), stream = q(".tstream"), steam = q(".tsteam");
+  const o = obj(layer, OBJ.home.replaceAll("ID", "fxc" + (++uid))), q = c => o.querySelector(c), pot = q(".tpot"), tea = q(".ttea"), surf = q(".tsurf"), streams = o.querySelectorAll(".tstream"), flow = q(".tflow"), steam = q(".tsteam");
   idle(layer, () => play(surf, [{ transform: "scale(1,1)", easing: SINE }, { transform: "scale(.94,1.6)", offset: .35, easing: SINE }, { transform: "scale(1.02,.9)", offset: .7, easing: SINE }, { transform: "scale(1,1)" }], 900, 0, "none"));
   if (!go) return;
-  const tip = 12, LIFT = 10, from = re ? .72 : .25, FULL = re ? T0 + 700 : T0 + 1700, BACK = FULL + 80, POUR = Math.round(WIND + .3 * (BACK + 360 - WIND)) - 30;   // the stream leaves the spout once the pot has tipped
+  const tip = 12, MORE = 5, LIFT = 10, from = re ? .72 : .04, FULL = re ? T0 + 700 : T0 + 1700, BACK = FULL + 80, POUR = Math.round(WIND + .3 * (BACK + 360 - WIND)) - 30;   // the stream leaves the spout once the pot has tipped
   // lifted clear of the glass while it tips (owner, 2026-12-07: tipped on the tray, the spout ran through the glass; the 1.3 s pour
   // snapped through, now about 2.3 s: a half-second tip, a second of pouring, a slow set-down). At full tip the
   // spout's underside stays above the rim and outside the glass wall; the tip sits over the glass where the stream starts (objects.js)
-  play(pot, [{ transform: "translateY(0px) rotate(0deg)", easing: ENTER }, { transform: "translateY(-3px) rotate(2deg)", offset: .12, easing: STATE },
-    { transform: `translateY(-${LIFT}px) rotate(${tip}deg)`, offset: .3, easing: STATE }, { transform: `translateY(-${LIFT}px) rotate(${tip}deg)`, offset: .78, easing: "cubic-bezier(.45,0,.3,1)" },
-    { transform: "translateY(.4px) rotate(-.4deg)", offset: .96, easing: STATE }, { transform: "translateY(0px) rotate(0deg)" }], BACK + 360 - WIND, WIND, "none");
+  // it keeps tipping as it empties (12 to 17 degrees), ticks back as the stream is cut, and sets down as slowly as it was lifted
+  const D = BACK + 360 - WIND, SOFT = "cubic-bezier(.33,0,.2,1)";
+  play(pot, [{ transform: "translateY(0px) rotate(0deg)", easing: STATE }, { transform: `translateY(-${LIFT}px) rotate(${tip}deg)`, offset: .26, easing: "linear" },
+    { transform: `translateY(-${LIFT + 1}px) rotate(${tip + MORE}deg)`, offset: .68, easing: STATE }, { transform: `translateY(-${LIFT + 1.6}px) rotate(${tip + 2}deg)`, offset: .73, easing: SOFT },
+    { transform: "translateY(.5px) rotate(-.3deg)", offset: .95, easing: STATE }, { transform: "translateY(0px) rotate(0deg)" }], D, WIND, "none");
   // the stream grows from the spout, runs while the pot holds its tip, and lets go from the spout down before the pot rights itself
   // (design review 2026-12-07: it used to stand over the glass after the pot had turned back)
-  const S = Math.round(WIND + .78 * (BACK + 360 - WIND)) - POUR, GROW = Math.min(.3, 200 / S), LET = Math.max(GROW + .05, 1 - 260 / S);
-  play(stream, [{ opacity: 1, strokeDashoffset: 1, easing: "cubic-bezier(.45,0,.9,.55)" }, { opacity: 1, strokeDashoffset: 0, offset: GROW }, { opacity: 1, strokeDashoffset: 0, offset: LET, easing: "cubic-bezier(.5,0,.9,.6)" }, { opacity: 1, strokeDashoffset: -1 }], S, POUR, "none");
-  play(q(".tshadow"), [{ opacity: 0, transform: "scale(1,1)", easing: STATE }, { opacity: .22, transform: "scale(.82,1)", offset: .3, easing: STATE }, { opacity: .22, transform: "scale(.82,1)", offset: .78, easing: "cubic-bezier(.45,0,.3,1)" }, { opacity: 0, transform: "scale(1,1)" }], BACK + 360 - WIND, WIND, "none");
-  const fill = FULL - POUR - 100, dy = (1 - from) * 15.7;
+  const S = Math.round(WIND + .7 * D) - POUR, GROW = Math.min(.3, 220 / S), LET = Math.max(GROW + .05, 1 - 320 / S);
+  for (const st of streams) play(st, [{ opacity: 1, strokeDashoffset: 1, easing: "cubic-bezier(.45,0,.9,.55)" }, { opacity: 1, strokeDashoffset: 0, offset: GROW }, { opacity: 1, strokeDashoffset: 0, offset: LET, easing: "cubic-bezier(.5,0,.9,.6)" }, { opacity: 1, strokeDashoffset: -1 }], S, POUR, "none");
+  // the stream's top follows the spout tip as the pot tips further (12 to 17 degrees moves the tip 2.1 right and 0.8 down)
+  play(flow, [{ transform: "translate(0px,0px)", easing: "linear" }, { transform: "translate(2.1px,.8px)" }], Math.round(WIND + .68 * D) - POUR, POUR, "none");
+  play(q(".tshadow"), [{ opacity: 0, transform: "scale(1,1)", easing: STATE }, { opacity: .22, transform: "scale(.82,1)", offset: .26, easing: STATE }, { opacity: .22, transform: "scale(.8,1)", offset: .73, easing: SOFT }, { opacity: 0, transform: "scale(1,1)" }], D, WIND, "none");
+  const fill = Math.round(WIND + .7 * D) - POUR - 150, dy = (1 - from) * 15.7;
   play(tea, [{ transform: `scale(1,${from})`, easing: STATE }, { transform: "scale(1,1)" }], fill, POUR + 150);
   // the surface rides the level up and rings where the stream lands, then lies flat
   play(surf, [{ transform: `translateY(${dy.toFixed(2)}px) scale(1,1)`, easing: SINE }, { transform: `translateY(${(dy * .62).toFixed(2)}px) scale(.9,1.7)`, offset: .3, easing: SINE },
