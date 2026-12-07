@@ -220,7 +220,7 @@ export async function placeOrder(request, env, url) {
   // deal = subtotal + shipping + tax - reward - total (rates.dealOf), so every order before the deal reads 0.
   const deal = rates.dealFor(sent.map(l => ({ cat: l.product.cat, cents: cents(l.product.price), qty: l.qty }))), items = subtotal - deal;
   const counter = held.length ? { subtotal_cents: heldCents, ...(t => ({ tax_cents: t.tax, total_cents: t.total }))(rates.orderTotals(heldCents, 0, "ON")) } : null;
-  if (deliv && items < ways.min_cents) return json({ error: `Delivery orders start at ${rates.money(ways.min_cents / 100)} of items before tax${held.length ? ", not counting the shisha picked up at the counter" : ""}. Add something, or pick it up free.`, field: "pay", min_cents: ways.min_cents }, 409);
+  if (deliv && items < ways.min_cents) return json({ error: `Delivery orders start at ${rates.money(ways.min_cents / 100)} of items before tax${deal ? ", after the cologne deal" : ""}${held.length ? ", not counting the shisha picked up at the counter" : ""}. Add something, or pick it up free.`, field: "pay", min_cents: ways.min_cents }, 409);
   let shipping = 0, service = null, quote = {}, province = "ON", address = {}, eta = null;
   if (method === "ship") {
     const dest = rates.parsePostal(body.postal);

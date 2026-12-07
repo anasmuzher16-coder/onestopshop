@@ -243,15 +243,18 @@ const cartDeal = (lines = cartLines()) => dealFor(lines.map(l => ({ cat: l.produ
 const paidCents = (lines = cartLines()) => cartCents(lines) - cartDeal(lines);
 // the cart says what the deal would do next, only while a cologne is in it and the next bottle would change the sum (atelier ux-flows)
 const dealNudge = lines => { const n = lines.filter(l => l.product.cat === DEAL_CAT).reduce((a, l) => a + l.qty, 0);
-  return !DEAL_WORDS.head || !n || n > 2 ? "" : `<p class="fine deal__nudge" data-deal-nudge>${n === 1 ? "Add another cologne and the cheaper one is half off." : "Add a third cologne and the cheapest of the three is free."} <a class="link" href="/shop/${DEAL_CAT}">Colognes</a></p>`; };
+  return !DEAL_WORDS.head || !n || n > 2 ? "" : `<p class="fine deal__nudge" data-deal-nudge>${n === 1 ? "Add another cologne and the cheaper one is half off." : "With a third cologne, the cheapest of the three can be free instead. The cart takes whichever saves you more."} <a class="link" href="/shop/${DEAL_CAT}">Shop cologne</a></p>`; };
 // which bottles the best grouping discounts (the same search as rates-core cologneDeal, walked back), for the cart's words
-const dealParts = lines => { const u = lines.filter(l => l.product.cat === DEAL_CAT).flatMap(l => Array(l.qty).fill(toCents(l.product.price))).sort((a, b) => b - a), best = [0], how = [0];
+const dealParts = lines => { const u = lines.filter(l => l.product.cat === DEAL_CAT).flatMap(l => Array(l.qty).fill({ c: toCents(l.product.price), n: shortName(l.product.name) })).sort((a, b) => b.c - a.c), best = [0], how = [0];
   for (let i = 1; i <= u.length; i++) { best[i] = best[i - 1]; how[i] = 0;
-    if (i >= 2 && best[i - 2] + Math.round(u[i - 1] / 2) > best[i]) { best[i] = best[i - 2] + Math.round(u[i - 1] / 2); how[i] = 2; }
-    if (i >= 3 && best[i - 3] + u[i - 1] > best[i]) { best[i] = best[i - 3] + u[i - 1]; how[i] = 3; } }
-  let free = 0, half = 0; for (let i = u.length; i > 0;) { if (how[i] === 3) { free++; i -= 3; } else if (how[i] === 2) { half++; i -= 2; } else i--; }
-  const n = k => k === 1 ? "one bottle" : k + " bottles"; return [free && n(free) + " free", half && n(half) + " half off"].filter(Boolean).join(", "); };
-const dealRow = (c, lines) => c > 0 ? `<div data-deal><dt>${DEAL_WORDS.row}${lines && dealParts(lines) ? `<span class="totals__how">${dealParts(lines)}</span>` : ""}</dt><dd class="num">&minus;${money(c / 100)}</dd></div>` : "";
+    if (i >= 2 && best[i - 2] + Math.round(u[i - 1].c / 2) > best[i]) { best[i] = best[i - 2] + Math.round(u[i - 1].c / 2); how[i] = 2; }
+    if (i >= 3 && best[i - 3] + u[i - 1].c > best[i]) { best[i] = best[i - 3] + u[i - 1].c; how[i] = 3; } }
+  const free = [], half = []; for (let i = u.length; i > 0;) { if (how[i] === 3) { free.push(u[i - 1].n); i -= 3; } else if (how[i] === 2) { half.push(u[i - 1].n); i -= 2; } else i--; }
+  const say = a => { const m = new Map(); a.forEach(x => m.set(x, (m.get(x) || 0) + 1)); return [...m].map(([x, k]) => k > 1 ? `${x} (${k})` : x).join(" and "); };
+  return [free.length && say(free) + " free", half.length && say(half) + " half off"].filter(Boolean).join("; "); };
+// a bottle's name as the cart says it: before the size, without "Eau de Parfum/Toilette" ("King Mood Eau de Parfum, 100 ml" -> "King Mood")
+const shortName = n => { const [a, ...rest] = String(n || "").split(","); return [a.replace(/\s+(eau de (parfum|toilette|cologne)|edp|edt|parfum)$/i, "").trim(), rest.join(",").trim()].filter(Boolean).join(" "); };   // "King Mood Eau de Parfum, 100 ml" -> "King Mood 100 ml": the size kept, so two sizes never read as one bottle
+const dealRow = (c, lines) => c > 0 ? `<div data-deal><dt>${DEAL_WORDS.row}${lines && dealParts(lines) ? `<span class="totals__how">${esc(dealParts(lines))}</span>` : ""}</dt><dd class="num">&minus;${money(c / 100)}</dd></div>` : "";
 const feeText = n => n === 0 ? "Free" : money(n);
 // Pickup or local delivery only (charcoal): never Canada Post or any carrier; our own driver may bring it. The server holds the same rule.
 const isCharcoal = p => !!(p && p.details && p.details.charcoal);
@@ -737,7 +740,7 @@ function viewShop(cat) {
 // The cologne deal (shop sign, 2026-12-07; atelier pass chose B): the offer priced like a bottle, two of the shop's own price-gun
 // labels with DEAL in the header, stuck on once; the plain sentence says it in words (the labels are pictures of the same words).
 const N = " ";
-const dealStrip = () => `<aside class="deal" aria-label="${DEAL_WORDS.row}"><div class="deal__tags" aria-hidden="true">${[["2nd one", "50% off", -4], ["3rd one", "free", 3]].map(([k, v, r], i) => `<span class="sticker deal__tag" style="--r:${r}deg;--i:${i}"><span class="deal__hd">Deal</span><span class="deal__k">${k}</span><span class="sticker__v">${v}</span></span>`).join("")}</div><div class="deal__words"><p class="deal__h">Buy${N}1, get the${N}2nd 50%${N}off.<br>Buy${N}2, get the${N}3rd${N}free.</p><p class="deal__sub">${DEAL_WORDS.sub}</p></div></aside>`;
+const dealStrip = () => `<aside class="deal" aria-label="${DEAL_WORDS.row}"><div class="deal__tags" aria-hidden="true">${[["2nd one", "50% off", -4], ["3rd one", "free", 3]].map(([k, v, r], i) => `<span class="sticker deal__tag" style="--r:${r}deg;--i:${i}"><span class="deal__hd">Deal</span><span class="deal__k">${k}</span><span class="sticker__v">${v}</span></span>`).join('<span class="deal__or">or</span>')}</div><div class="deal__words"><p class="deal__h">Buy${N}1, get the${N}2nd 50%${N}off.<br>Buy${N}2, get the${N}3rd${N}free.</p><p class="deal__sub">${DEAL_WORDS.sub}</p></div></aside>`;
 
 // The product page for charcoal: one plain answer about how it is bought, in place of the delivery and shipping rows.
 // The rule sits above the button, so nobody adds it to the cart before reading how it is bought.
@@ -824,7 +827,7 @@ function viewProduct(sku) {
       ${localOnly(p) && !PICKUP_ONLY ? counterLine(p) : ""}
       ${!sale ? `${p.state === "tbd" ? `<p class="pdp__avail">Price TBD. ${catItem(p) ? "In the shop now. " : ""}The shop sets the price and confirms stock.</p>` : `<p class="soldline">Coming soon.</p>`}<a class="btn btn--ghost btn--call btn--ask" href="tel:+15192552222">Ask the counter, 519-255-2222</a>`
         : sold ? `<p class="soldline">${p.dark ? "This one has sold. Each resin stem is poured once." : "Sold out for now."}</p><a class="btn btn--ghost btn--call" href="tel:+15192552222">Call the counter</a>`
-        : `<p class="pdp__price num">${whole(p.price)}</p>${p.cat === DEAL_CAT && DEAL_WORDS.head ? `<p class="pdp__deal"><span class="pdp__dealk">Cologne deal</span> 2nd${N}one 50%${N}off, 3rd${N}one${N}free. The cheaper bottle is the one discounted. <a class="link" href="/shop/${DEAL_CAT}">Shop all${N}cologne</a></p>` : ""}${inCart ? `<a class="btn btn--wide" href="/cart">In your cart. View cart</a>` : `<button class="btn btn--wide" type="button" data-add="${p.sku}">Add to cart</button>`}`}
+        : `<p class="pdp__price num">${whole(p.price)}</p>${p.cat === DEAL_CAT && DEAL_WORDS.head ? `<p class="pdp__deal"><span class="sticker deal__tag deal__tag--s" style="--r:-3deg" aria-hidden="true"><span class="deal__hd">Deal</span></span>Buy${N}1, get the${N}2nd 50%${N}off, or buy${N}2, get the${N}3rd${N}free. It comes off the cheaper bottles in your cart, whichever way saves you more. <a class="link" href="/shop/${DEAL_CAT}">Shop all${N}cologne</a></p>` : ""}${inCart ? `<a class="btn btn--wide" href="/cart">In your cart. View cart</a>` : `<button class="btn btn--wide" type="button" data-add="${p.sku}">Add to cart</button>`}`}
       ${sale ? deliveryLine(p, opts) : ""}
       ${!sale ? factsSpec(p, fam) : counterPay(p) || PICKUP_ONLY ? "" : `<section class="ways" aria-labelledby="ways-h">
         <h2 class="h3" id="ways-h">${LOCAL_ONLY ? "Delivery and pickup" : "Delivery, shipping and pickup"}</h2>

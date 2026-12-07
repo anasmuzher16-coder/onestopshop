@@ -1265,6 +1265,10 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 @media (max-width:833px){.deal{gap:var(--s-3);padding:var(--s-5) 0 var(--s-4)}.deal__h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.deal__tag{font-size:1.4rem}}
 /* tablet and up: labels first, the sentences beside them, all inside the grid edge (the tilt never crosses it) */
 @media (min-width:834px){.deal{grid-template-columns:auto 1fr;align-items:center;gap:var(--s-6)}.deal__tags{gap:var(--s-4);padding:var(--s-1) var(--s-1) var(--s-1) var(--s-1)}.deal__tag{font-size:2rem}}
-.pdp__deal{text-wrap:pretty}.pdp__dealk{display:inline-block;margin-right:.4em;padding:0 .45em;background:var(--ember);color:var(--white);font-size:.78em;letter-spacing:.1em;text-transform:uppercase;line-height:1.7;border-radius:.2em}
+.pdp__deal{text-wrap:pretty}.deal__tag--s{display:inline-block;vertical-align:.1em;margin-right:.6em;font-size:1rem;animation:none !important}.deal__tag--s .deal__hd{padding:0 .6em}.pdp__dealk{display:inline-block;margin-right:.4em;padding:0 .45em;background:var(--ember);color:var(--white);font-size:.78em;letter-spacing:.1em;text-transform:uppercase;line-height:1.7;border-radius:.2em}
 .totals__how{display:block;font-size:var(--t-14);font-weight:400;color:var(--color-muted)}
 .pdp__deal{margin:0 0 var(--s-4);font-size:var(--t-14);font-weight:600;color:var(--color-strong)}
+
+.deal__tags{align-items:center}.deal__or{font:600 var(--t-14)/1 var(--font-ui);color:var(--color-muted);text-transform:lowercase}
+.deal__nudge{color:var(--color-strong);font-weight:600}
+[data-deal] dd{color:oklch(0.72 0.16 32)}   /* the saving in the house red, lifted for dark-ground contrast (computed below) */
