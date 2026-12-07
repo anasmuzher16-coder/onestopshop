@@ -1097,10 +1097,12 @@ FX.home = function (layer, go, host, re) {
   const o = obj(layer, OBJ.home.replaceAll("ID", "fxc" + (++uid))), q = c => o.querySelector(c), pot = q(".tpot"), tea = q(".ttea"), surf = q(".tsurf"), stream = q(".tstream"), steam = q(".tsteam");
   idle(layer, () => play(surf, [{ transform: "scale(1,1)", easing: SINE }, { transform: "scale(.94,1.6)", offset: .35, easing: SINE }, { transform: "scale(1.02,.9)", offset: .7, easing: SINE }, { transform: "scale(1,1)" }], 900, 0, "none"));
   if (!go) return;
-  const tip = 12, from = re ? .72 : .25, FULL = re ? T0 + 420 : T0 + 760, BACK = FULL + 80, POUR = Math.round(WIND + .3 * (BACK + 360 - WIND)) - 30;   // the stream leaves the spout once the pot has tipped
-  play(pot, [{ transform: "translateY(0px) rotate(0deg)", easing: ENTER }, { transform: "translateY(0px) rotate(2deg)", offset: .12, easing: STATE },
-    { transform: `translateY(0px) rotate(${tip}deg)`, offset: .3, easing: STATE }, { transform: `translateY(0px) rotate(${tip}deg)`, offset: .74, easing: STATE },   // tipped about its front foot (styles.css .tpot): the foot stays on the tray, the back lifts
-    { transform: "translateY(0px) rotate(-.6deg)", offset: .9, easing: ENTER }, { transform: "translateY(0px) rotate(0deg)" }], BACK + 360 - WIND, WIND, "none");
+  const tip = 12, LIFT = 10, from = re ? .72 : .25, FULL = re ? T0 + 420 : T0 + 760, BACK = FULL + 80, POUR = Math.round(WIND + .3 * (BACK + 360 - WIND)) - 30;   // the stream leaves the spout once the pot has tipped
+  // lifted clear of the glass while it tips (owner, 2026-12-07: tipped on the tray, the spout ran through the glass). At full tip the
+  // spout's underside stays above the rim and outside the glass wall; the tip sits over the glass where the stream starts (objects.js)
+  play(pot, [{ transform: "translateY(0px) rotate(0deg)", easing: ENTER }, { transform: "translateY(-3px) rotate(2deg)", offset: .12, easing: STATE },
+    { transform: `translateY(-${LIFT}px) rotate(${tip}deg)`, offset: .3, easing: STATE }, { transform: `translateY(-${LIFT}px) rotate(${tip}deg)`, offset: .74, easing: STATE },
+    { transform: "translateY(-1px) rotate(-.6deg)", offset: .9, easing: ENTER }, { transform: "translateY(0px) rotate(0deg)" }], BACK + 360 - WIND, WIND, "none");
   play(stream, [{ opacity: 1, strokeDashoffset: 1, easing: "cubic-bezier(.45,0,.9,.55)" }, { opacity: 1, strokeDashoffset: 0, offset: .22 }, { opacity: 1, strokeDashoffset: 0, offset: .76, easing: "cubic-bezier(.5,0,.9,.6)" }, { opacity: 1, strokeDashoffset: -1 }], FULL - POUR + 180, POUR, "none");
   const fill = FULL - POUR - 100, dy = (1 - from) * 15.7;
   play(tea, [{ transform: `scale(1,${from})`, easing: STATE }, { transform: "scale(1,1)" }], fill, POUR + 150);
