@@ -1,6 +1,7 @@
 // Back office screens: sign in, Today (shop numbers), Stock (the inventory), Orders. Plain modules, no framework.
-import { mountApp } from "./shop-app.js";
-import { dealOf, DEAL_WORDS } from "./rates-core.js";   // the cologne deal, read back from the order's own figures   // the owner app: the first screen after sign-in (2026-12-03); everything here sits behind its "More"
+import { mountApp } from "./shop-app.js";   // the owner app: the first screen after sign-in (2026-12-03); everything here sits behind its "More"
+import * as RATES from "./rates-core.js";   // the cologne deal, read back from the order's own figures; by name, so a stale cached file never stops the page
+const dealOf = RATES.dealOf || (() => 0), DEAL_WORDS = RATES.DEAL_WORDS || { row: "Cologne deal" };
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = (cents, whole = false) => (cents < 0 ? "−$" : "$") + (Math.abs(cents) / 100).toLocaleString("en-CA", { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 });

@@ -1,6 +1,7 @@
 import { PRODUCTS, CATEGORIES, BOXES } from "/api/catalog-module";
 import { route, navigate, navInfo, spotHere, canGoBack, setQuery, setSpotAnchor, afterSwap, leftAddress, leftEntry } from "./route.js";
-import { parsePostal, pack, quote, money, days, MAX_QTY, fuelOn, orderTotals, taxRate, taxLabel, localArea, localDue, localEta, nextDelivery, FREE_LOCAL_CENTS, SHOP_HOURS, dealFor, DEAL_CAT, DEAL_WORDS } from "./rates.js";
+import { parsePostal, pack, quote, money, days, MAX_QTY, fuelOn, orderTotals, taxRate, taxLabel, localArea, localDue, localEta, nextDelivery, FREE_LOCAL_CENTS, SHOP_HOURS } from "./rates.js";
+import * as RATES from "./rates.js";   // read by name, so a browser still holding the last rates.js for a few minutes (public/_headers) loads the page with no deal, and the server reprices it
 import { accountView, afterRender, rewardCents, rewardRow, rewardFlag, rewardGone } from "./account.js";
 import { visitSource } from "./source.js";   // where the visit came from, sent with the order (back office report)
 import { shelfOf, ticked, hookahsListed, heroPicks, cutOut, byTurns, distinct } from "./picks.js";
@@ -237,6 +238,7 @@ const toCents = n => Math.round(n * 100);
 const cartCents = (lines = cartLines()) => lines.reduce((a, l) => a + toCents(l.product.price) * l.qty, 0);
 // the cologne deal (rates-core.js cologneDeal, the same sum the server makes) and what the items cost after it: the free-delivery line,
 // points and tax all count what is paid, so every figure here is the server's figure
+const DEAL_CAT = RATES.DEAL_CAT || "cologne", DEAL_WORDS = RATES.DEAL_WORDS || { head: "", or: "", sub: "", row: "Cologne deal" }, dealFor = RATES.dealFor || (() => 0);
 const cartDeal = (lines = cartLines()) => dealFor(lines.map(l => ({ cat: l.product.cat, cents: toCents(l.product.price), qty: l.qty })));
 const paidCents = (lines = cartLines()) => cartCents(lines) - cartDeal(lines);
 const dealRow = c => c > 0 ? `<div data-deal><dt>${DEAL_WORDS.row}</dt><dd class="num">&minus;${money(c / 100)}</dd></div>` : "";
@@ -719,7 +721,7 @@ function viewShop(cat) {
   const empty = !!c && !list.length, f = c && !empty && find.findShop(c.id);   // section filters (find.js); null when a section has nothing to filter by
   return `${shopBand(c, list)}
   <nav class="chips" aria-label="Categories"><a href="/shop" ${!c ? 'aria-current="page"' : ""}>All</a>${SHELVES.map(x => `<a href="/shop/${x.id}" ${c && c.id === x.id ? 'aria-current="page"' : ""}>${x.short || x.name}</a>`).join("")}</nav>
-  ${c && c.id === DEAL_CAT && !empty ? dealStrip() : ""}${empty ? soonSection(c) : f ? f.html(() => shopGrid(cat)) : shopGrid(cat)}`;
+  ${c && c.id === DEAL_CAT && !empty && DEAL_WORDS.head ? dealStrip() : ""}${empty ? soonSection(c) : f ? f.html(() => shopGrid(cat)) : shopGrid(cat)}`;
 }
 // The shop's cologne deal, as the sign on the shelf says it (rates-core.js DEAL_WORDS): above the cologne grid, drawn with it.
 const dealStrip = () => `<aside class="deal" aria-label="${DEAL_WORDS.row}"><p class="deal__h"><span>${DEAL_WORDS.head.replace(/50% off$/, "<b>50% off</b>")}</span> <span class="deal__or">${DEAL_WORDS.or.replace(/free$/, "<b>free</b>")}</span></p><p class="deal__sub">${DEAL_WORDS.sub}</p></aside>`;
@@ -809,7 +811,7 @@ function viewProduct(sku) {
       ${localOnly(p) && !PICKUP_ONLY ? counterLine(p) : ""}
       ${!sale ? `${p.state === "tbd" ? `<p class="pdp__avail">Price TBD. ${catItem(p) ? "In the shop now. " : ""}The shop sets the price and confirms stock.</p>` : `<p class="soldline">Coming soon.</p>`}<a class="btn btn--ghost btn--call btn--ask" href="tel:+15192552222">Ask the counter, 519-255-2222</a>`
         : sold ? `<p class="soldline">${p.dark ? "This one has sold. Each resin stem is poured once." : "Sold out for now."}</p><a class="btn btn--ghost btn--call" href="tel:+15192552222">Call the counter</a>`
-        : `<p class="pdp__price num">${whole(p.price)}</p>${p.cat === DEAL_CAT ? `<p class="pdp__deal">${DEAL_WORDS.head}, or buy 2, get the 3rd free. <a class="link" href="/shop/${DEAL_CAT}">Every cologne</a></p>` : ""}${inCart ? `<a class="btn btn--wide" href="/cart">In your cart. View cart</a>` : `<button class="btn btn--wide" type="button" data-add="${p.sku}">Add to cart</button>`}`}
+        : `<p class="pdp__price num">${whole(p.price)}</p>${p.cat === DEAL_CAT && DEAL_WORDS.head ? `<p class="pdp__deal">${DEAL_WORDS.head}, or buy 2, get the 3rd free. <a class="link" href="/shop/${DEAL_CAT}">Every cologne</a></p>` : ""}${inCart ? `<a class="btn btn--wide" href="/cart">In your cart. View cart</a>` : `<button class="btn btn--wide" type="button" data-add="${p.sku}">Add to cart</button>`}`}
       ${sale ? deliveryLine(p, opts) : ""}
       ${!sale ? factsSpec(p, fam) : counterPay(p) || PICKUP_ONLY ? "" : `<section class="ways" aria-labelledby="ways-h">
         <h2 class="h3" id="ways-h">${LOCAL_ONLY ? "Delivery and pickup" : "Delivery, shipping and pickup"}</h2>

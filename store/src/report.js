@@ -28,25 +28,26 @@ export async function report(db, month, withRows = false) {
   // a sale is an order that took money (card paid by webhook, or paid at the counter). A card page that closed unpaid,
   // or a pay-at-counter pickup nobody collected, never counts, so it never shows as a refund either.
   const SOLD = "(status <> 'pending' AND (pay_status IS NULL OR pay_status IN ('paid','refunded','part_refunded')))";
-  // what came back, on the day it came back: a card refund (whole or part) from the refunds table, split across items (what was paid
-  // for them, after the cologne deal and any points reward, so the split never goes past the refund),
+  // Items are what was paid for them: after the cologne deal and any points reward (total - delivery - tax), the same in sales,
+  // refunds and the studio share, so a fully refunded order always nets to nothing.
+  // what came back, on the day it came back: a card refund (whole or part) from the refunds table, split across items,
   // delivery and tax in the order's own proportions; a cancelled or till-refunded order with no card refund, whole.
   // An order counts as one refunded order only when the last of its refunds empties it.
-  const REFUND_LINES = `SELECT id, status, method, source, ${REFUND_AT} AS at, subtotal_cents AS subtotal, shipping_cents AS delivery, tax_cents AS tax, total_cents AS total, 1 AS whole
+  const REFUND_LINES = `SELECT id, status, method, source, ${REFUND_AT} AS at, total_cents - shipping_cents - tax_cents AS subtotal, shipping_cents AS delivery, tax_cents AS tax, total_cents AS total, 1 AS whole
       FROM orders WHERE ${SOLD} AND status IN ('cancelled','refunded') AND NOT EXISTS (SELECT 1 FROM refunds r WHERE r.order_id = orders.id AND r.status = 'succeeded')
     UNION ALL SELECT o.id, o.status, o.method, o.source, r.updated_at, r.amount_cents * (o.total_cents - o.shipping_cents - o.tax_cents) / o.total_cents, r.amount_cents * o.shipping_cents / o.total_cents,
       r.amount_cents - r.amount_cents * (o.total_cents - o.shipping_cents - o.tax_cents) / o.total_cents - r.amount_cents * o.shipping_cents / o.total_cents, r.amount_cents,
       CASE WHEN o.refunded_cents >= o.paid_cents AND r.id = (SELECT MAX(id) FROM refunds x WHERE x.order_id = o.id AND x.status = 'succeeded') THEN 1 ELSE 0 END
       FROM refunds r JOIN orders o ON o.id = r.order_id WHERE r.status = 'succeeded' AND o.total_cents > 0`;
   const q = [
-    db.prepare(`SELECT COUNT(*) AS orders, COALESCE(SUM(subtotal_cents),0) AS subtotal, COALESCE(SUM(shipping_cents),0) AS delivery, COALESCE(SUM(tax_cents),0) AS tax, COALESCE(SUM(total_cents),0) AS total
+    db.prepare(`SELECT COUNT(*) AS orders, COALESCE(SUM(total_cents - shipping_cents - tax_cents),0) AS subtotal, COALESCE(SUM(shipping_cents),0) AS delivery, COALESCE(SUM(tax_cents),0) AS tax, COALESCE(SUM(total_cents),0) AS total
       FROM orders WHERE created_at >= ?1 AND created_at < ?2 AND ${SOLD}`).bind(from, to),
     db.prepare(`SELECT * FROM (${REFUND_LINES}) WHERE at >= ?1 AND at < ?2 ORDER BY at, id`).bind(from, to),
-    db.prepare(`SELECT COALESCE(source, 'not recorded') AS source, COUNT(*) AS orders, SUM(subtotal_cents) AS subtotal FROM orders WHERE created_at >= ?1 AND created_at < ?2 AND ${SOLD} GROUP BY 1 ORDER BY subtotal DESC, source`).bind(from, to),
+    db.prepare(`SELECT COALESCE(source, 'not recorded') AS source, COUNT(*) AS orders, SUM(total_cents - shipping_cents - tax_cents) AS subtotal FROM orders WHERE created_at >= ?1 AND created_at < ?2 AND ${SOLD} GROUP BY 1 ORDER BY subtotal DESC, source`).bind(from, to),
     db.prepare("SELECT key, value, updated_by, updated_at FROM settings WHERE key IN ('studio_share_basis','studio_share_bp')"),
   ];
   if (withRows) q.push(
-    db.prepare(`SELECT 'sale' AS line, id, status, method, source, created_at AS at, subtotal_cents, shipping_cents, tax_cents, total_cents FROM orders WHERE created_at >= ?1 AND created_at < ?2 AND ${SOLD}
+    db.prepare(`SELECT 'sale' AS line, id, status, method, source, created_at AS at, total_cents - shipping_cents - tax_cents AS subtotal_cents, shipping_cents, tax_cents, total_cents FROM orders WHERE created_at >= ?1 AND created_at < ?2 AND ${SOLD}
       UNION ALL SELECT 'refund', id, status, method, source, at, -subtotal, -delivery, -tax, -total FROM (${REFUND_LINES}) WHERE at >= ?1 AND at < ?2
       ORDER BY at, id`).bind(from, to));
   const res = await db.batch(q);
@@ -57,7 +58,7 @@ export async function report(db, month, withRows = false) {
   const basisCents = net[basis];
   return {
     month, from, to, timezone: TZ, sales, refunds, net,
-    studio: { basis, basis_label: basis === "total" ? "full total paid, including tax and delivery" : "subtotal before tax and delivery", rate_bp: bp, basis_cents: basisCents, share_cents: share(basisCents, bp),
+    studio: { basis, basis_label: basis === "total" ? "full total paid, including tax and delivery" : "items paid for (after the cologne deal and points rewards), before tax and delivery", rate_bp: bp, basis_cents: basisCents, share_cents: share(basisCents, bp),
       confirmed: false, basis_set_by: set.studio_share_basis?.updated_by || "setup", basis_set_at: set.studio_share_basis?.updated_at || null },
     sources: res[2].results,
     ...(withRows ? { rows: res[4].results } : {}),

@@ -5,7 +5,7 @@
 // the pages on the shop's own address (SITE_ORIGIN, e.g. https://onestopshopwindsor.ca) are indexable; the same pages
 // reached any other way (the workers.dev demo address) keep noindex and point their canonical at SITE_ORIGIN.
 import { sellable, counterRow, counterPayRow, pickupOnly, toStorefront, IMG_VERSIONS } from "./catalog.js";
-import { SHOP_HOURS } from "../public/rates-core.js";
+import { SHOP_HOURS, DEAL_CAT, DEAL_WORDS } from "../public/rates-core.js";
 import { shopBand } from "../public/band.js";
 import { shelfOf } from "../public/picks.js";
 
@@ -139,7 +139,7 @@ export function seoFor({ env, url, cat, meta, site }) {
     const c = cat.categories.find(x => x.id === b); if (!c) return out;
     const list = shelf(cat, cat.products.filter(p => p.category_id === c.id));
     out.head.push(ld(crumbsLd([...home, shopCrumb, [c.name, `${origin}/shop/${c.id}`]])));
-    out.body = bandFor(cat, c) + `<section class="ssr">${crumbNav([["Home", "/"], ["Shop", "/shop"], [c.name, `/shop/${c.id}`]])}<p>${esc(meta.desc)}</p>${list.length ? `<ul>${list.map(item).join("")}</ul>` : `<p><a href="tel:+15192552222">519-255-2222</a></p>`}</section>`;
+    out.body = bandFor(cat, c) + `<section class="ssr">${crumbNav([["Home", "/"], ["Shop", "/shop"], [c.name, `/shop/${c.id}`]])}<p>${esc(meta.desc)}</p>${c.id === DEAL_CAT && list.length ? `<p>${esc(DEAL_WORDS.head)}, ${esc(DEAL_WORDS.or)}. ${esc(DEAL_WORDS.sub)}</p>` : ""}${list.length ? `<ul>${list.map(item).join("")}</ul>` : `<p><a href="tel:+15192552222">519-255-2222</a></p>`}</section>`;
   } else if (a === "p" && meta.product) {
     const p = meta.product, c = cat.categories.find(x => x.id === p.category_id), sku = canonicalSku(cat, p.sku), canon = `${origin}/p/${sku}`;
     out.canonical = canon; out.share = shareImage(origin, p, site);

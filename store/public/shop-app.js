@@ -134,6 +134,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     const body = `<header class="app__head"><h1 class="app__h">${esc(head[0])}</h1><p class="app__sub">${esc(head[1])}</p></header>
       <article class="slip" data-enter data-slip="${esc(o.id)}"><p class="slip__meta">${metaOf(o)}</p><h2 class="slip__name">${esc(o.name)}</h2><p class="slip__where">${esc(whereOf(o))}</p>
         ${linesHtml(o, picking ? "pick" : "show")}
+        ${o.deal_cents > 0 ? `<p class="slip__total slip__total--stay"><span>Cologne deal, already taken off</span><span class="num">&minus;${money(o.deal_cents)}</span></p>` : ""}
         <p class="slip__total"><span>${o.counter_cents > 0 ? "Delivery total" : "Total"}</span><span class="num">${money(o.total_cents)}</span></p>
         ${o.counter_cents > 0 ? `<p class="slip__total slip__total--stay"><span>Shisha at the counter, paid at pickup</span><span class="num">${money(o.counter_cents)}</span></p>` : ""}
         <p class="slip__when">Goes out on the next run, ${esc(st.data.window)}.</p>

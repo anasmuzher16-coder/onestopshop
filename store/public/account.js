@@ -4,6 +4,7 @@
 // Design: store/docs/ACCOUNTS-LOYALTY.md. Idea: THE COUNTER REMEMBERS YOU. Device: THE USUAL LABEL.
 import { PRODUCTS } from "/api/catalog-module";
 import { navigate } from "./route.js";
+import * as RATES from "./rates-core.js";   // the cologne deal, by name (a stale cached file reads as no deal)
 
 const bySku = Object.assign(Object.create(null), Object.fromEntries(PRODUCTS.map(p => [p.sku, p])));
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -281,7 +282,7 @@ function productKeep(sku) {
   at.insertAdjacentHTML("afterend", `<div class="keep"><button class="keep__b" type="button" data-keep="fav" data-sku="${sku}" aria-pressed="${fav}"></button>${p.stock === 0 && p.state === "sale" && MAIL_ON ? `<button class="keep__b" type="button" data-keep="alert" data-sku="${sku}" aria-pressed="${al}"></button>` : ""}</div>`);
   $$(".keep [data-keep]", info).forEach(keepWords);
 }
-const earnNow = l => { let cart = []; try { cart = JSON.parse(localStorage.getItem("oss:cart")) || []; } catch {} const sub = cart.reduce((a, x) => a + (bySku[x.sku] ? Math.round(bySku[x.sku].price * 100) * x.qty : 0), 0); return Math.floor(Math.max(0, sub - rewardCents(sub)) / 100) * l.points_per_dollar; };
+const earnNow = l => { let cart = []; try { cart = JSON.parse(localStorage.getItem("oss:cart")) || []; } catch {} const have = cart.filter(x => bySku[x.sku]), sub = have.reduce((a, x) => a + Math.round(bySku[x.sku].price * 100) * x.qty, 0), paid = sub - (RATES.dealFor ? RATES.dealFor(have.map(x => ({ cat: bySku[x.sku].cat, cents: Math.round(bySku[x.sku].price * 100), qty: x.qty }))) : 0); return Math.floor(Math.max(0, paid - rewardCents(paid)) / 100) * l.points_per_dollar; };   // points count what is paid, after the cologne deal, as the server does
 function checkoutBits() {
   const f = $("[data-checkout]"); if (!f) return;
   const l = L(), box = $("[data-acct-co]", f);
