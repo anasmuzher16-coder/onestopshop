@@ -162,6 +162,8 @@ export const SEED_FILES = [
   "catalog/live/photo-ok-n6-2026-12-06.sql",      // run twice: proves it is safe twice
   "catalog/live/photo-ok-n7-2026-12-06.sql",      // photo wave N7: 7 items (clear-glass hookahs), passed by both reviewers; photo_ok = 1, guarded on sku+img
   "catalog/live/photo-ok-n7-2026-12-06.sql",      // run twice: proves it is safe twice
+  "catalog/live/photo-ok-n8-2026-12-06.sql",      // photo wave N8: 24 items (colognes, glass tea and serving pieces, 2 clear-glass hookahs; atelier framing rule), passed by both reviewers; photo_ok = 1, guarded on sku+img
+  "catalog/live/photo-ok-n8-2026-12-06.sql",      // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 
