@@ -191,7 +191,7 @@ const REQ_LAPSE = () => `A request we have not confirmed within ${REQ_SPAN} clos
 // the counter's address and hours, one line for the confirmation and the order's own page (the footer's hours)
 const pickupWhere = () => `Pickup at ${SHOP_ADDRESS}. ${SHOP_OPEN}. ${directions()}`;
 // THE COUNTER IN REACH (roadmap 1.9): the facts a stranger checks before trusting a new shop, in the footer and beside the checkout's
-// send button. Only facts the site already states: the address, the hours and number (the owner's own words from /setup when he gave
+// send button. Only facts the site already states: the address, the hours and number (the owner's own words from his settings when he gave
 // them, meta oss-counter "hours|phone", src/worker.js counterFacts; the printed ones while blank), the 25 km delivery area (said
 // only when delivery is open) and the returns line of the terms. TODO(owner): delivery towns by name are not stated anywhere yet.
 // His number is used only when it is a whole North American number (10 digits, or 11 starting with 1, a real area code and exchange):

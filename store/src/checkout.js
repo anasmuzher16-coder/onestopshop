@@ -205,7 +205,7 @@ export async function placeOrder(request, env, url) {
     if (method === "ship" && pay === "card" && tobacco(p)) return json({ error: `${p.name} is picked up and paid at the counter: it cannot be paid by card for delivery. Choose pickup, or take it out to have the rest delivered.`, sku, field: "pay", counter_only: true }, 409);
     if (method === "ship" && body.service !== "local" && tobacco(p)) return json({ error: `${p.name} is pickup only or local delivery near Windsor: it cannot be shipped by Canada Post.`, sku, local_only: true }, 409);
     if (pay === "card" && tobacco(p) && env.STRIPE_TOBACCO_OK !== "1") return json({ error: `${p.name} is paid at the counter when you pick it up.`, sku, field: "pay", counter_only: true }, 409);
-    // shisha by our own local delivery only once the owner said yes at sign-up (settings shisha_delivery, src/setup.js). Until then a
+    // shisha by our own local delivery only once the owner said yes at sign-up (settings shisha_delivery). Until then a
     // delivery order still takes it, as a pickup line (roadmap 1.5): held at the counter and paid there, never in the driver's bag.
     if (deliv && tobacco(p) && !ways.shisha && !(await splitReady(db))) return json({ error: `${p.name} is paid and picked up at the counter. Take it out to have the rest delivered.`, sku, field: "pay", counter_only: true }, 409);   // a database without migration 0016 keeps the old rule
     lines.push({ product: p, qty, pickup: deliv && tobacco(p) && !ways.shisha });

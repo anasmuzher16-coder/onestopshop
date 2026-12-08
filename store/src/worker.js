@@ -12,7 +12,6 @@ import { loyaltyAdmin } from "./loyalty.js";
 import { placeOrder, orderStatus } from "./checkout.js";
 import { webhook, payStatus, sweep, cardReady } from "./pay.js";
 import { deliveryWays } from "./shopapp.js";
-import { setupRoute } from "./setup.js";
 import { flushAlerts, flushSoon } from "./alerts.js";
 import { deliveryRoute } from "./delivery.js";
 import { retryEmails, mailReady } from "./email.js";
@@ -151,7 +150,7 @@ async function page(request, env, url, ctx) {
     .on("[data-delivery-strip] .dstrip__act", { element(e) { if (ask === "slim") e.setInnerContent(SLIM_ACT); } })
     .on("[data-delivery-strip] .dchoose", { element(e) { if (ask === "choose") e.removeAttribute("hidden"); } })
     .on(".foot__en", { element(e) { e.setInnerContent(reach, { html: true }); } })
-    // the counter's facts (roadmap 1.9): his own number from /setup when he gave a whole one, the printed one otherwise; no
+    // the counter's facts (roadmap 1.9): his own number from the shop app settings when he gave a whole one, the printed one otherwise; no
     // delivery area while every order is a pickup, so nothing promises delivery in that mode
     .on("[data-foot-phone]", { element(e) { if (facts.phone) { e.setInnerContent(facts.phone); e.setAttribute("href", facts.tel); } } })
     .on("[data-foot-delivery]", { element(e) { if (pickupOnly() && !ways.on) e.remove(); } })
@@ -207,7 +206,7 @@ const heroPreload = p => { const u = s => `img/pc/${p.img}${s}.webp${p.iv ? "?v=
 // oss-run carries the delivery days and window, so every page says the one delivery promise (rates-core.js nextDelivery).
 // A third part names the owner's sign-up answers the checkout follows: "shisha" (shisha may go by local delivery) and "solo" (nobody
 // else sends orders, so one waits while he is away). The terms page's business name and HST number ride along (oss-legal).
-// The counter's number as the owner wrote it at /setup (settings shop_phone; roadmap 1.9), used only when it is a whole North American
+// The counter's number as the owner set it in the shop app (settings shop_phone; roadmap 1.9), used only when it is a whole North American
 // number (real area code and exchange, no extension), so it is never dialled wrong; otherwise the printed 519-255-2222 stands. When it
 // is used, every place the page prints the counter's number takes it (the footer here, the written-in content and the no-script note
 // below, the page itself in public/app.js ownNumber), so one page never shows two numbers (breaker, 2026-12-04).
@@ -376,8 +375,6 @@ async function route(request, env, ctx) {
         headers.set("X-Robots-Tag", "noindex, nofollow"); headers.set("Cache-Control", "no-cache"); headers.set("Referrer-Policy", "no-referrer");
         return withPreview(env, new Response(page.body, { status: 200, headers }));
       }
-      // the owner's one-time sign-up (src/setup.js): the preview only; on theonestopshop.ca it falls through to the 404s below
-      if (path.startsWith("/setup/") || path.startsWith("/api/setup/")) { const r = await setupRoute(request, env, url); if (r) { if (request.method === "POST" && r.ok) await dropCatalog(ctx); return r; } }   // his bowls cap shows at once
       if (path.startsWith("/api/")) return json({ error: "Not found" }, 404);
       // an address with an empty part (/shop//shisha, //p/OSS-1001) goes to the same address with the slashes collapsed, so a
       // page has one address and its canonical link is never written with a double slash (seo.js, describe() and route.js all
@@ -414,7 +411,7 @@ async function route(request, env, ctx) {
         const q = to.toString().replace(/%2C/gi, ","); return new Response(null, { status: 301, headers: { ...SECURITY, Location: url.origin + "/shop/hookahs" + (q ? "?" + q : ""), "Cache-Control": "public, max-age=86400" } }); }
   { const to = charcoalMoved(url); if (to) return new Response(null, { status: 301, headers: { ...SECURITY, Location: url.origin + to, "Cache-Control": "public, max-age=86400" } }); }
       const lower = path.match(/^\/p\/([A-Za-z]+-\d+)\/?$/); if (lower && lower[1] !== lower[1].toUpperCase()) return Response.redirect(`${url.origin}/p/${lower[1].toUpperCase()}`, 301);   // an item number typed in small letters
-      if (path === "/intake.html" || path === "/setup.html") return new Response("Not found", { status: 404, headers: SECURITY });   // the questionnaire is only at its link
+      if (path === "/intake.html") return new Response("Not found", { status: 404, headers: SECURITY });   // the questionnaire is only at its link
       if (/\.[a-z0-9]{2,5}$/i.test(path)) return env.ASSETS.fetch(request); // a file that is not there: plain 404
       if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
       return await page(request, env, url, ctx);

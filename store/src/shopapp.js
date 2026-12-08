@@ -41,7 +41,7 @@ export async function appReady(db) {
 
 // ---- settings (PLAN.md section 12), every one editable in the app ----
 export const APP_DEFAULTS = { delivery_requests: "0", etransfer_email: "", delivery_days: "1,2,3,4,5,6", delivery_window: "4 to 8 pm", text_cutoff_hour: "19", min_order_cents: "2500", cap_bowls: "3", owner_phone: "", shop_email: "", alerts_on: "1",
-  // the owner's answers at sign-up (src/setup.js, owner 2026-12-04: "I want Anjel's questions built into his sign up"). "" is "not sure yet".
+  // the owner's answers at sign-up (the one-time sign-up page, removed after use; owner 2026-12-04: "I want Anjel's questions built into his sign up"). "" is "not sure yet".
   //   delivery_drivers  {"1":"me","6":"Sam"}: who drives on each delivery day ("me" is the owner); the run card says who drives today
   //   cash_float_cents  change the driver carries; the run card says to take it. "0" none
   //   etransfer_autodeposit  yes / no: Autodeposit on for etransfer_email (records; the money check relies on it)
