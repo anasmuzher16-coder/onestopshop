@@ -1296,3 +1296,10 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 [data-deal] .totals__how{display:grid;grid-template-columns:auto 1fr;column-gap:.35em;padding-left:0;text-indent:0;-webkit-line-clamp:none;line-clamp:none;overflow:visible}
 [data-deal] .totals__how>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .pdp__dealsub{text-wrap:pretty;max-width:52ch}
+/* review r7: bottle list is its own full-width row under the deal line; one shared label column for Free and Half off */
+[data-deal]{flex-wrap:wrap}
+[data-deal] dd.totals__hows{flex:1 0 100%;white-space:normal;display:grid;grid-template-columns:max-content 1fr;column-gap:.4em;row-gap:var(--s-1);margin:var(--s-1) 0 0;font-size:var(--t-14);color:var(--color-muted)}
+.totals__hows b{font-weight:600;color:var(--color-strong)}
+.totals__hows span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.deal__sub{text-wrap:balance}
+.deal__nudge,.pdp__dealsub{text-wrap:balance}
