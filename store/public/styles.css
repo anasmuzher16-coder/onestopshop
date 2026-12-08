@@ -1303,3 +1303,5 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 .totals__hows span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .deal__sub{text-wrap:balance}
 .deal__nudge,.pdp__dealsub{text-wrap:balance}
+.deal__nudge{max-width:none}
+.deal__nudge{text-wrap:wrap}
