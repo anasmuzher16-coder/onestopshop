@@ -254,7 +254,7 @@ const dealParts = lines => { const u = lines.filter(l => l.product.cat === DEAL_
   return [...say(free, "Free"), ...say(half, "Half off")]; };   // one line per discounted bottle, the outcome first
 // a bottle's name as the cart says it: before the size, without "Eau de Parfum/Toilette" ("King Mood Eau de Parfum, 100 ml" -> "King Mood")
 const shortName = n => { const [a, ...rest] = String(n || "").split(","); return [a.replace(/\s+(eau de (parfum|toilette|cologne)|edp|edt|parfum)$/i, "").trim(), rest.join(",").trim()].filter(Boolean).join(" "); };   // "King Mood Eau de Parfum, 100 ml" -> "King Mood 100 ml": the size kept, so two sizes never read as one bottle
-const dealRow = (c, lines) => c > 0 ? `<div data-deal><dt>${DEAL_WORDS.row}${lines ? dealParts(lines).map(([h, t]) => `<span class="totals__how"><b>${h}</b> ${esc(t)}</span>`).join("") : ""}</dt><dd class="num">&minus;${money(c / 100)}</dd></div>` : "";
+const dealRow = (c, lines) => c > 0 ? `<div data-deal><dt>${DEAL_WORDS.row}${lines ? dealParts(lines).map(([h, t]) => `<span class="totals__how"><b>${h}</b><span>${esc(t)}</span></span>`).join("") : ""}</dt><dd class="num">&minus;${money(c / 100)}</dd></div>` : "";
 const feeText = n => n === 0 ? "Free" : money(n);
 // Pickup or local delivery only (charcoal): never Canada Post or any carrier; our own driver may bring it. The server holds the same rule.
 const isCharcoal = p => !!(p && p.details && p.details.charcoal);
