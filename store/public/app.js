@@ -252,7 +252,7 @@ const dealParts = lines => { const u = lines.filter(l => l.product.cat === DEAL_
   const free = [], half = []; for (let i = u.length; i > 0;) { if (how[i] === 3) { free.push(u[i - 1]); i -= 3; } else if (how[i] === 2) { half.push(u[i - 1]); i -= 2; } else i--; }
   const say = (a, how) => { const m = new Map(); a.forEach(x => m.set(x.k, { n: x.n, q: (m.get(x.k)?.q || 0) + 1 })); return [...m.values()].map(({ n, q }) => [how, (q > 1 ? `${q} × ` : "") + n]); };   // counted per SKU, so two products never merge under one short name
   return [...say(free, "Free"), ...say(half, "Half off")]; };   // one line per discounted bottle, the outcome first
-const shortName = n => { const [a, ...rest] = String(n || "").split(","); const t = [a.trim(), rest.join(",").trim()].filter(Boolean).join(" "); return t || "A cologne"; };   // "King Mood Eau de Parfum, 100 ml" -> "King Mood Eau de Parfum 100 ml": nothing stripped, so an EDP and an EDT never read as one
+const shortName = n => String(n || "").trim() || "A cologne";   // the exact name the cart line shows, so the deal list and the lines above it always match
 const dealRow = (c, lines) => c > 0 ? `<div data-deal><dt>${DEAL_WORDS.row}</dt><dd class="num">&minus;${money(c / 100)}</dd>${lines && dealParts(lines).length ? `<dd class="totals__hows">${dealParts(lines).map(([h, t]) => `<b>${h}</b> <span>${esc(t)}</span>`).join("")}</dd>` : ""}</div>` : "";
 const feeText = n => n === 0 ? "Free" : money(n);
 // Pickup or local delivery only (charcoal): never Canada Post or any carrier; our own driver may bring it. The server holds the same rule.
