@@ -107,7 +107,7 @@ try {
     const cat = (await (await fetch(B + "/api/catalog")).json()).products, pr = s => cat.find(x => x.sku === s).price_cents, deal = Math.round(Math.min(pr("OSS-7001"), pr("OSS-7002")) / 2);
     const money = c => "$" + (c / 100).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const { c, p } = await open({ cart: [{ sku: "OSS-7001", qty: 1 }, { sku: "OSS-7002", qty: 1 }] });
-    await go(p, "/shop/cologne"); t("D the cologne section shows the deal", /Buys1, get thes2nd 50%soff/.test(await p.locator(".deal").innerText().catch(() => "")));
+    await go(p, "/shop/cologne"); t("D the cologne section shows the deal", /Buy\s1, get the\s2nd 50%\soff/.test(await p.locator(".deal").innerText().catch(() => "")));
     await go(p, "/p/OSS-7001"); t("D a cologne page says the deal once", await p.locator(".pdp__deal").count() === 1);
     await go(p, "/p/OSS-8004"); t("D a non-cologne page does not", await p.locator(".pdp__deal").count() === 0);
     await go(p, "/cart"); t("D the cart takes the deal off", (await p.locator("[data-deal]").innerText().catch(() => "")).includes(money(deal)), await p.locator(".totals").first().innerText().catch(() => ""));
