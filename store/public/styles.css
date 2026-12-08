@@ -702,7 +702,9 @@ html.air-page .qchip[aria-pressed="false"]{background:var(--color-bg)}
    embers capped, 2026-12-08), and on the live layers a soft halo sits under each glyph; no patch behind the card (review r7: read as slabs) */
 html.pour-page,html.air-page{--color-muted:oklch(0.76 0.016 70)}   /* one secondary grey over weather, a step lighter than ash: counts, deal copy and card lines alike (review r8) */
 /* on the live layers (desktop) the weather moves past: a soft halo under each glyph instead, so no slab shows over a bright opening */
-html.pour-page :is(.card__name,.card__meta,.card__maker),html.air-page :is(.card__name,.card__meta,.card__maker){text-shadow:0 0 .2em var(--color-bg),0 0 .45em var(--color-bg),0 0 .8em var(--color-bg)}   /* a step lighter over weather: 4.9:1 or better (review r5) */
+html.pour-page :is(.card__name,.card__meta,.card__maker),html.air-page :is(.card__name,.card__meta,.card__maker){text-shadow:0 0 .15em rgb(17 11 8 / .7),0 0 .4em rgb(17 11 8 / .35)}   /* tight and light: hides a passing speck at the glyph edge without smudging a lit ground (review r9) */
+/* live specks and embers (desktop mist and air shelves): the fuller halo, on a ground dark enough that it never shows as a smudge */
+html.pour-airy :is(.card__name,.card__meta,.card__maker),html.air-page:not(.air-still) :is(.card__name,.card__meta,.card__maker){text-shadow:0 0 .2em var(--color-bg),0 0 .45em var(--color-bg),0 0 .8em var(--color-bg)}   /* a step lighter over weather: 4.9:1 or better (review r5) */
 /* the still is a frozen frame: its dust specks would sit on text lines, so the ground is dimmed to keep them faint */
 html.pour-still.pour-mist .still-bg{background-image:linear-gradient(rgb(17 11 8 / .45),rgb(17 11 8 / .45)),url(img/mist-still.webp)}
 @media print{html.air-still .still-bg{display:none}.pour,.pour--spritz{display:none !important}html.pour-still .still-bg{display:none}}

@@ -205,7 +205,7 @@ function firstOpen() {
   if (played.has(modeName) || performance.now() - popped < 800 || arrivedBack) return false;
   played.add(modeName); try { const k = KEY + ":" + modeName; if (sessionStorage.getItem(k)) return false; sessionStorage.setItem(k, "1"); } catch {} return true;
 }
-const toStill = () => { off(); gl = null; document.documentElement.classList.add("pour-still", "pour-page"); };
+const toStill = () => { off(); gl = null; document.documentElement.classList.remove("pour-airy"); document.documentElement.classList.add("pour-still", "pour-page"); };
 function settle() { heavy = false; for (let i = 0; i < 24; i++) { T += 1 / 30; step(2); } bank(1, true); show(); }
 // the cologne background: the same fine droplets the spray throws, hanging in the air behind the page. Each one drifts, glints, fades
 // and is replaced somewhere new, so the field never repeats. No smoke, no clouds. It is plain 2D and runs at half rate once settled.
@@ -239,14 +239,14 @@ function beginAir() {
     for (let i = 0; i < count; i++) { const p = drops[i], age = (now - p.born) / 1000; if (age < 0) continue; if (age >= p.life) { place(p, now, false); continue; }
       const q = age / p.life, fade = Math.min(1, q / .14) * Math.min(1, (1 - q) / .22), glint = .72 + .28 * Math.sin(p.ph + s * p.tw), e = p.fly ? 1 - Math.exp(-p.fly * age) : 1;
       const dx = p.vx * age + Math.sin(p.ph + age * .55) * p.sw, dy = p.vy * age + Math.cos(p.ph + age * .42) * p.sw * .5, px = ox() + (p.x - ox()) * e + dx, py = oy() + (p.y - oy()) * e + dy, sz = p.r * 2.4;
-      g.globalAlpha = Math.min(.5, p.a * fade * glint); /* speck peak held under what would take a caption line below 4.5:1 (review r8/r9) */ g.drawImage(dot, px - sz, py - sz, sz * 2, sz * 2); }
+      g.globalAlpha = Math.min(.28, p.a * fade * glint); /* speck peak held under what would take a caption line below 4.5:1 (review r8/r9) */ g.drawImage(dot, px - sz, py - sz, sz * 2, sz * 2); }
     g.globalAlpha = 1;
   };
   // back from another app: the clock skips the time away, so the field carries on instead of all expiring and regrowing
   // (heldAt is cleared so a scroll hold that spans the time away is not counted twice)
   const vis = () => { heldAt = 0; if (document.hidden) { hiddenAt = performance.now(); return; } if (!hiddenAt) return; const gap = performance.now() - hiddenAt; hiddenAt = 0; t0 += gap; prev = performance.now(); for (const p of drops) p.born += gap; };
   air = { c, fit, vis, raf: requestAnimationFrame(run) }; addEventListener("resize", fit); document.addEventListener("visibilitychange", fit); document.addEventListener("visibilitychange", vis); requestAnimationFrame(() => { if (air && air.c === c) c.classList.add("on"); });
-  document.documentElement.classList.remove("pour-still", "pour-mist"); document.documentElement.classList.add("pour-page");
+  document.documentElement.classList.remove("pour-still", "pour-mist"); document.documentElement.classList.add("pour-page", "pour-airy");   /* live mist: captions take the fuller halo */
   if (open) spritzAll();
 }
 function begin() {
@@ -266,7 +266,7 @@ function begin() {
   // swap: the canvas stays clear until it is done, so what shows is exactly what the burst made
   if (heavy && waved()) pre = 9; // the smoke wave hands over to a bank already rising
   if (!heavy) { heavy = false; pre = 24; settling = true; } else if (M.radial) spritzAll(); // a later visit opens on air already drifting, with no second big entrance
-  document.documentElement.classList.remove("pour-still"); document.documentElement.classList.add("pour-page"); if (!pre) { show(); requestAnimationFrame(() => { if (on) cv.classList.add("on"); }); } kick();
+  document.documentElement.classList.remove("pour-still", "pour-airy"); document.documentElement.classList.add("pour-page"); if (!pre) { show(); requestAnimationFrame(() => { if (on) cv.classList.add("on"); }); } kick();
 }
 let pre = 0, settling = false;
 function lead() {   // one frame's share of the head start
@@ -306,7 +306,7 @@ function freeLater() {
   freeT = setTimeout(wait, 250);
 }
 function off(later = false) { endSpray(); endAir(); on = false; pre = 0; settling = false; if (raf) cancelAnimationFrame(raf); raf = 0; cv.classList.remove("on"); cv.remove(); if (later && gl && !lost) freeLater(); else free(); }
-function stop() { document.documentElement.classList.remove("pour-page", "pour-still", "pour-mist"); if (on || air || spray || cv.isConnected) off(!!window.__wave?.active); }
+function stop() { document.documentElement.classList.remove("pour-page", "pour-still", "pour-mist", "pour-airy"); if (on || air || spray || cv.isConnected) off(!!window.__wave?.active); }
 // the filter bar is see-through while it sits in the page, and solid once it sticks over the products
 function stick() { if (!head || !chips || !head.isConnected) return; chips.classList.toggle("is-stuck", head.getBoundingClientRect().bottom < chips.getBoundingClientRect().top - .5); }
 // where the spray leaves the bottle
