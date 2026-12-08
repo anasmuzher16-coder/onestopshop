@@ -674,14 +674,15 @@ html.pour-still .still-bg{position:fixed;inset:0 0 auto;height:100lvh;z-index:-1
 html.pour-page body,html.air-page body{background:transparent}
 /* the still is a real layer, named like the live one, so a page change never captures, fades or slides it */
 .still-bg{display:none}
-/* one fine grain over every shelf still, so the stills share a surface (design review 2026-12-08, #15): a 256 px noise tile at 3%,
-   overlay-blended so it adds tooth without lifting the ground */
-html.pour-still .still-bg::after,html.air-still .still-bg::after{content:"";position:absolute;inset:0;background:url(img/grain.webp) 0 0 / 256px;opacity:.03;mix-blend-mode:overlay}
+/* one fine grain over every shelf still, so the stills share a surface and their soft gradients never band: a 256 px tile of white and
+   black specks at about 3.5% alpha, about 4 levels either way on the coal ground (an overlay blend measured under 1.2 levels: review r4 #15) */
+html.pour-still .still-bg::after,html.air-still .still-bg::after{content:"";position:absolute;inset:0;background:url(img/grain.webp) 0 0 / 256px;opacity:1}
 html.pour-still .still-bg,html.air-still .still-bg{display:block;view-transition-name:backdrop}
 html.pour-page .top{background:var(--color-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
 html.pour-page .chips:not(.is-stuck){background:transparent}
 html.pour-page .chips:not(.is-stuck) + .fbar{background:transparent}   /* the filter row is one material with the chips above it: see-through at rest, solid together once stuck (design review 2026-12-08, #18) */
 html.pour-page .chips a:not([aria-current]){background:var(--color-bg)}
+html.pour-page .qchip[aria-pressed="false"]{background:var(--color-bg)}   /* filter chips filled like the shelf chips above: no particles behind their labels (review r3 #18) */
 html.air-still .still-bg{position:fixed;inset:0 0 auto;height:100lvh;z-index:-1;pointer-events:none;background:var(--coal-0) center / cover no-repeat}
 html.air-still[data-air="bases"] .still-bg{background-image:url(img/air-bases.webp)}
 html.air-still[data-air="bowls"] .still-bg{background-image:url(img/air-bowls.webp)}
@@ -696,6 +697,12 @@ html.air-page .top{background:var(--color-bg);-webkit-backdrop-filter:none;backd
 html.air-page .chips:not(.is-stuck){background:transparent}
 html.air-page .chips:not(.is-stuck) + .fbar{background:transparent}   /* the filter row is one material with the chips above it: see-through at rest, solid together once stuck (design review 2026-12-08, #18) */
 html.air-page .chips a:not([aria-current]){background:var(--color-bg)}
+html.air-page .qchip[aria-pressed="false"]{background:var(--color-bg)}
+/* caption text over still or live weather: the stills keep every speck under the level that would take a caption below 4.5:1 (img/air-heat
+   embers capped, 2026-12-08), and on the live layers a soft halo sits under each glyph; no patch behind the card (review r7: read as slabs) */
+html.pour-page,html.air-page{--color-muted:oklch(0.76 0.016 70)}   /* one secondary grey over weather, a step lighter than ash: counts, deal copy and card lines alike (review r8) */
+/* on the live layers (desktop) the weather moves past: a soft halo under each glyph instead, so no slab shows over a bright opening */
+html.pour-page :is(.card__name,.card__meta,.card__maker),html.air-page :is(.card__name,.card__meta,.card__maker){text-shadow:0 0 .2em var(--color-bg),0 0 .45em var(--color-bg),0 0 .8em var(--color-bg)}   /* a step lighter over weather: 4.9:1 or better (review r5) */
 /* the still is a frozen frame: its dust specks would sit on text lines, so the ground is dimmed to keep them faint */
 html.pour-still.pour-mist .still-bg{background-image:linear-gradient(rgb(17 11 8 / .45),rgb(17 11 8 / .45)),url(img/mist-still.webp)}
 @media print{html.air-still .still-bg{display:none}.pour,.pour--spritz{display:none !important}html.pour-still .still-bg{display:none}}

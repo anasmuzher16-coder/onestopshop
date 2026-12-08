@@ -239,7 +239,7 @@ function beginAir() {
     for (let i = 0; i < count; i++) { const p = drops[i], age = (now - p.born) / 1000; if (age < 0) continue; if (age >= p.life) { place(p, now, false); continue; }
       const q = age / p.life, fade = Math.min(1, q / .14) * Math.min(1, (1 - q) / .22), glint = .72 + .28 * Math.sin(p.ph + s * p.tw), e = p.fly ? 1 - Math.exp(-p.fly * age) : 1;
       const dx = p.vx * age + Math.sin(p.ph + age * .55) * p.sw, dy = p.vy * age + Math.cos(p.ph + age * .42) * p.sw * .5, px = ox() + (p.x - ox()) * e + dx, py = oy() + (p.y - oy()) * e + dy, sz = p.r * 2.4;
-      g.globalAlpha = p.a * fade * glint; g.drawImage(dot, px - sz, py - sz, sz * 2, sz * 2); }
+      g.globalAlpha = Math.min(.5, p.a * fade * glint); /* speck peak held under what would take a caption line below 4.5:1 (review r8/r9) */ g.drawImage(dot, px - sz, py - sz, sz * 2, sz * 2); }
     g.globalAlpha = 1;
   };
   // back from another app: the clock skips the time away, so the field carries on instead of all expiring and regrowing

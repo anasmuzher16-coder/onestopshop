@@ -48,7 +48,7 @@ export function makeAir(canvas, make) {
     for (let i = 0; i < n; i++) { const p = drops[i], age = (t - p.born) / 1000; if (age < 0) continue; if (age >= p.life) { seat(p, c, t, false); continue; }
       const q = age / p.life, fade = Math.min(1, q / .14) * Math.min(1, (1 - q) / .22), shine = c.peak ? Math.abs(Math.sin(p.ph + s * c.flicker * p.tw)) ** c.peak : c.flicker ? .5 + .5 * Math.sin(p.ph + s * c.flicker * p.tw) ** 2 : .74 + .26 * Math.sin(p.ph + s * p.tw), e = p.fly ? 1 - Math.exp(-p.fly * age) : 1;
       const dx = p.vx * age + Math.sin(p.ph + age * .6) * p.sw, dy = p.vy * age + Math.cos(p.ph + age * .44) * p.sw * .45, x = (p.fly ? p.ox + (p.x - p.ox) * e : p.x) + dx, y = (p.fly ? p.oy + (p.y - p.oy) * e : p.y) + dy, z = p.r * (c.sprite === "ring" ? 1 : 2.4);
-      g.globalAlpha = p.a * fade * shine * level; g.drawImage(img, x - z, y - z, z * 2, z * 2); }
+      g.globalAlpha = Math.min(.5, p.a * fade * shine * level); /* speck/ember peak held under what would take a caption line below 4.5:1 (review r8/r9) */ g.drawImage(img, x - z, y - z, z * 2, z * 2); }
     g.globalAlpha = 1;
   }
   return {
