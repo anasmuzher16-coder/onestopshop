@@ -250,11 +250,11 @@ const dealParts = lines => { const u = lines.filter(l => l.product.cat === DEAL_
     if (i >= 2 && best[i - 2] + Math.round(u[i - 1].c / 2) > best[i]) { best[i] = best[i - 2] + Math.round(u[i - 1].c / 2); how[i] = 2; }
     if (i >= 3 && best[i - 3] + u[i - 1].c > best[i]) { best[i] = best[i - 3] + u[i - 1].c; how[i] = 3; } }
   const free = [], half = []; for (let i = u.length; i > 0;) { if (how[i] === 3) { free.push(u[i - 1].n); i -= 3; } else if (how[i] === 2) { half.push(u[i - 1].n); i -= 2; } else i--; }
-  const say = a => { const m = new Map(); a.forEach(x => m.set(x, (m.get(x) || 0) + 1)); return [...m].map(([x, k]) => k > 1 ? `${x} (${k})` : x).join(" and "); };
-  return [free.length && say(free) + " free", half.length && say(half) + " half off"].filter(Boolean).join("; "); };
+  const say = (a, how) => { const m = new Map(); a.forEach(x => m.set(x, (m.get(x) || 0) + 1)); return [...m].map(([x, k]) => `${how} · ${x}${k > 1 ? ` (${k})` : ""}`); };
+  return [...say(free, "Free"), ...say(half, "Half off")]; };   // one line per discounted bottle, the outcome first
 // a bottle's name as the cart says it: before the size, without "Eau de Parfum/Toilette" ("King Mood Eau de Parfum, 100 ml" -> "King Mood")
 const shortName = n => { const [a, ...rest] = String(n || "").split(","); return [a.replace(/\s+(eau de (parfum|toilette|cologne)|edp|edt|parfum)$/i, "").trim(), rest.join(",").trim()].filter(Boolean).join(" "); };   // "King Mood Eau de Parfum, 100 ml" -> "King Mood 100 ml": the size kept, so two sizes never read as one bottle
-const dealRow = (c, lines) => c > 0 ? `<div data-deal><dt>${DEAL_WORDS.row}${lines && dealParts(lines) ? `<span class="totals__how">${esc(dealParts(lines))}</span>` : ""}</dt><dd class="num">&minus;${money(c / 100)}</dd></div>` : "";
+const dealRow = (c, lines) => c > 0 ? `<div data-deal><dt>${DEAL_WORDS.row}${lines ? dealParts(lines).map(t => `<span class="totals__how" title="${esc(t)}">${esc(t)}</span>`).join("") : ""}</dt><dd class="num">&minus;${money(c / 100)}</dd></div>` : "";
 const feeText = n => n === 0 ? "Free" : money(n);
 // Pickup or local delivery only (charcoal): never Canada Post or any carrier; our own driver may bring it. The server holds the same rule.
 const isCharcoal = p => !!(p && p.details && p.details.charcoal);
@@ -827,7 +827,7 @@ function viewProduct(sku) {
       ${localOnly(p) && !PICKUP_ONLY ? counterLine(p) : ""}
       ${!sale ? `${p.state === "tbd" ? `<p class="pdp__avail">Price TBD. ${catItem(p) ? "In the shop now. " : ""}The shop sets the price and confirms stock.</p>` : `<p class="soldline">Coming soon.</p>`}<a class="btn btn--ghost btn--call btn--ask" href="tel:+15192552222">Ask the counter, 519-255-2222</a>`
         : sold ? `<p class="soldline">${p.dark ? "This one has sold. Each resin stem is poured once." : "Sold out for now."}</p><a class="btn btn--ghost btn--call" href="tel:+15192552222">Call the counter</a>`
-        : `<p class="pdp__price num">${whole(p.price)}</p>${p.cat === DEAL_CAT && DEAL_WORDS.head ? `<p class="pdp__deal"><span class="sticker deal__tag deal__tag--s" style="--r:-3deg" aria-hidden="true"><span class="deal__hd">Deal</span><span class="deal__k">on cologne</span></span>Buy${N}1, get the${N}2nd 50%${N}off, or buy${N}2, get the${N}3rd${N}free. It comes off the cheaper bottles in your cart, whichever way saves you more. <a class="link" href="/shop/${DEAL_CAT}">Shop all${N}cologne</a></p>` : ""}${inCart ? `<a class="btn btn--wide" href="/cart">In your cart. View cart</a>` : `<button class="btn btn--wide" type="button" data-add="${p.sku}">Add to cart</button>`}`}
+        : `<p class="pdp__price num">${whole(p.price)}</p>${p.cat === DEAL_CAT && DEAL_WORDS.head ? `<p class="pdp__deal"><span class="sticker deal__tag deal__tag--s" style="--r:-3deg" aria-hidden="true"><span class="deal__hd">Deal</span><span class="deal__k">on cologne</span></span><span class="pdp__dealh">Buy${N}1, get the${N}2nd 50%${N}off.</span><span class="pdp__dealh">Or buy${N}2, get the${N}3rd${N}free.</span>It comes off the cheaper bottles in your cart, whichever way saves you more. <a class="link" href="/shop/${DEAL_CAT}">Shop all${N}cologne</a></p>` : ""}${inCart ? `<a class="btn btn--wide" href="/cart">In your cart. View cart</a>` : `<button class="btn btn--wide" type="button" data-add="${p.sku}">Add to cart</button>`}`}
       ${sale ? deliveryLine(p, opts) : ""}
       ${!sale ? factsSpec(p, fam) : counterPay(p) || PICKUP_ONLY ? "" : `<section class="ways" aria-labelledby="ways-h">
         <h2 class="h3" id="ways-h">${LOCAL_ONLY ? "Delivery and pickup" : "Delivery, shipping and pickup"}</h2>
