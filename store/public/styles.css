@@ -1285,3 +1285,8 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 [data-deal] .totals__how{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .pdp__dealh{display:block;white-space:nowrap}
 .pdp__dealh+.pdp__dealh{margin-bottom:var(--s-1)}
+/* review r5: one muted value for the explanation everywhere; outcome-first bottle lines hang; offer said once on desktop */
+.pdp__dealsub{display:block;margin-top:var(--s-2);font-weight:400;color:var(--color-muted)}
+[data-deal] .totals__how{padding-left:1.1em;text-indent:-1.1em;margin-top:var(--s-1)}
+[data-deal] .totals__how b{font-weight:600;color:var(--color-strong)}
+@media (min-width:834px){.deal__h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
