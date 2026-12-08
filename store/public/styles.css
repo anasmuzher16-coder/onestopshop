@@ -1266,7 +1266,6 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 /* tablet and up: labels first, the sentences beside them, all inside the grid edge (the tilt never crosses it) */
 @media (min-width:834px){.deal{grid-template-columns:auto 1fr;align-items:center;gap:var(--s-6)}.deal__tags{gap:var(--s-4);padding:var(--s-1) var(--s-1) var(--s-1) var(--s-1)}.deal__tag{font-size:2rem}}
 .pdp__deal{text-wrap:pretty}.deal__tag--s{display:inline-block;vertical-align:.1em;margin-right:.6em;font-size:1rem;animation:none !important}.deal__tag--s .deal__hd{padding:0 .6em}.pdp__dealk{display:inline-block;margin-right:.4em;padding:0 .45em;background:var(--ember);color:var(--white);font-size:.78em;letter-spacing:.1em;text-transform:uppercase;line-height:1.7;border-radius:.2em}
-.totals__how{display:block;font-size:var(--t-14);font-weight:400;color:var(--color-muted)}
 .pdp__deal{margin:0 0 var(--s-4);font-size:var(--t-14);font-weight:600;color:var(--color-strong)}
 
 .deal__tags{align-items:center}.deal__or{font:600 var(--t-14)/1 var(--font-ui);color:var(--color-muted);text-transform:lowercase}
@@ -1282,19 +1281,14 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 .pdp__deal .sticker.deal__tag--s{display:table;width:auto;height:auto;min-width:0;max-width:none}
 /* review r4: one line per discounted bottle, cut with an ellipsis; PDP offer as two lines like the sign */
 [data-deal] dt{flex:1 1 auto;overflow:hidden}
-[data-deal] .totals__how{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .pdp__dealh{display:block;white-space:nowrap}
 .pdp__dealh+.pdp__dealh{margin-bottom:var(--s-1)}
 /* review r5: one muted value for the explanation everywhere; outcome-first bottle lines hang; offer said once on desktop */
 .pdp__dealsub{display:block;margin-top:var(--s-2);font-weight:400;color:var(--color-muted)}
-[data-deal] .totals__how{padding-left:1.1em;text-indent:-1.1em;margin-top:var(--s-1)}
-[data-deal] .totals__how b{font-weight:600;color:var(--color-strong)}
 @media (min-width:834px){.deal__h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 /* review r6: the nudge is a quiet aside; bottle names hang on a true two-column line; even rag on the PDP explanation */
 .deal__nudge{color:var(--color-muted);font-weight:400;margin-bottom:var(--s-6)}
 .deal__nudge .link{color:var(--color-strong);font-weight:600}
-[data-deal] .totals__how{display:grid;grid-template-columns:auto 1fr;column-gap:.35em;padding-left:0;text-indent:0;-webkit-line-clamp:none;line-clamp:none;overflow:visible}
-[data-deal] .totals__how>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .pdp__dealsub{text-wrap:pretty;max-width:52ch}
 /* review r7: bottle list is its own full-width row under the deal line; one shared label column for Free and Half off */
 [data-deal]{flex-wrap:wrap}
@@ -1303,5 +1297,5 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 .totals__hows span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .deal__sub{text-wrap:balance}
 .deal__nudge,.pdp__dealsub{text-wrap:balance}
-.deal__nudge{max-width:none}
 .deal__nudge{text-wrap:wrap}
+.pdp__deal .sticker.deal__tag--s{margin-bottom:var(--s-3)}
