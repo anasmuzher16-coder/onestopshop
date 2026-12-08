@@ -256,7 +256,7 @@ function late() {
   else if (gl && conf && layer.isConnected) { placedAt = performance.now(); apply(); kick(); }
 }
 const warm = () => { if (SLOW) return calm(late); if (ready) return; if (document.hidden) { document.addEventListener("visibilitychange", warm, { once: true }); return; } if (window.__wave?.active) { setTimeout(warm, 300); return; } late(); };
-const afterAir = (n = 0) => { if (ready) return; if (window.__air?.kind || n >= 20) requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(warm, 0))); else setTimeout(() => afterAir(n + 1), 50); };
+const afterAir = (n = 0) => { if (ready) return; if (window.__air?.kind || document.documentElement.classList.contains("air-still") || n >= 20) requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(warm, 0))); else setTimeout(() => afterAir(n + 1), 50); };
 if (!ready) afterAir();
 
 // Cart puff: it bursts outward in a fan where the piece lands, then lifts and thins. Transform and opacity only.

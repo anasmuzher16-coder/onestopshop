@@ -3,7 +3,13 @@
 // Nothing is looped or played back: the flow is computed live and new drifts start at random, so it never repeats.
 // WebGL2, no library, no images. With motion turned off, or on a phone that cannot run it, a designed still stands in.
 import { waved, afterSwap } from "./route.js";
-const RM = matchMedia("(prefers-reduced-motion: reduce)"), KEY = "oss:pour-open";
+// Touch screens (phones and tablets, any width or turn) show the designed still background instead of the live full-screen layer:
+// on an iPhone 16 Plus the live layer made scrolling lag (his report, 2026-12-07; WebKit probe in oss-work/night/w2/perf).
+// Decided once per page load, so turning a tablet never starts or stops the layer mid-page; only the motion setting is live.
+const RMQ = matchMedia("(prefers-reduced-motion: reduce)"), TOUCH = matchMedia("(pointer: coarse)").matches,
+  RM = { get matches() { return TOUCH || RMQ.matches; }, addEventListener: (t, f) => RMQ.addEventListener(t, f) }, KEY = "oss:pour-open";
+// the designed still is a real layer (styles.css .still-bg), shared with fx-air.js / fx-pour.js; only the page classes show it
+if (!document.querySelector(".still-bg")) { const s = document.createElement("div"); s.className = "still-bg"; s.setAttribute("aria-hidden", "true"); document.body.prepend(s); }
 const HOLD = 3.2, SETTLE = 4.8, CELLS = 422; // seconds; CELLS sets the size of one unit of flow against the height of the screen
 const V = `#version 300 es
 in vec2 a; out vec2 v; void main(){ v = a * .5 + .5; gl_Position = vec4(a, 0., 1.); }`;
@@ -38,13 +44,16 @@ function srgb(L, C, h) {
   const x = C * Math.cos(h * Math.PI / 180), y = C * Math.sin(h * Math.PI / 180), l = (L + .3963377774 * x + .2158037573 * y) ** 3, m = (L - .1055613458 * x - .0638541728 * y) ** 3, s = (L - .0894841775 * x - 1.291485548 * y) ** 3;
   return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s].map(n => { n = Math.min(1, Math.max(0, n)); return n <= .0031308 ? 12.92 * n : 1.055 * n ** (1 / 2.4) - .055; });
 }
-const RAMP = [[.155, .012, 50], [.205, .008, 80], [.265, .007, 80], [.315, .006, 80], [.345, .005, 80]].flatMap(c => srgb(...c));
+// warmed toward the coal ground (hue 50-60, a touch more chroma): at rest over a 1440 page the neutral grey read as a charcoal wash, not the
+// warm black (design review 2026-12-08, hookahs-1440 field ~55 against coal 17)
+const RAMP = [[.155, .012, 50], [.205, .011, 56], [.265, .010, 58], [.315, .009, 60], [.345, .008, 60]].flatMap(c => srgb(...c));
 const MIST = [[.155, .012, 50], [.205, .006, 240], [.265, .008, 235], [.318, .009, 232], [.345, .009, 230]].flatMap(c => srgb(...c));
 // what each section's air does: how it opens, how much stays afterward, and how it moves
 const MODES = {
-  hookahs: { end: 9, radial: false, rest: .3, sc: 2.1, lift: 2, restLift: .2, ramp: RAMP, power: [.03, .03], drifts: 9, size: [.0024, .0042] },
+  hookahs: { end: 9, radial: false, rest: .14 /* was .3: the settled field stays under the coal + 8 (review 2026-12-08); the opening is unchanged */, sc: 2.1, lift: 2, restLift: .2, ramp: RAMP, power: [.03, .03], drifts: 9, size: [.0024, .0042] },
   cologne: { air: true, end: 7.2, radial: true, rest: .74, sc: 6.4, lift: .34, restLift: .09, ramp: MIST, power: [.012, .018], drifts: 9, size: [.0012, .0024] },
 };
+let quietUntil = 0;
 let lite = false, M = MODES.hookahs, modeName = null, tick = 0, org = [.75, .8];
 const ease = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 
@@ -179,6 +188,7 @@ function frame(now) {
   raf = 0; if (!on || lost || manual) return;
   const wv = window.__wave?.active; if (wv && wv.phase === "cover" && wv.p > .92) { last = now; raf = requestAnimationFrame(frame); return; }   // under a wave's full body nothing here is seen: the GPU goes to the wave
   if (pre) { last = now; lead(); raf = requestAnimationFrame(frame); return; }
+  if (now < quietUntil && !(heavy && T < M.end)) { last = now; raf = requestAnimationFrame(frame); return; }   // scrolling: hold the frame, pause the clock
   const ms = Math.min(120, Math.max(1, now - last)); last = now;
   // a phone that truly struggles does less work and keeps moving. A steady 30 fps (Low Power Mode) is fine and is left alone.
   slow = ms > 45 ? slow + 1 : Math.max(0, slow - 2);
@@ -207,14 +217,18 @@ function beginAir() {
   const g = c.getContext("2d"); if (!g) { c.width = c.height = 0; c.remove(); document.documentElement.classList.add("pour-still", "pour-mist", "pour-page"); return; }
   const dot = document.createElement("canvas"); dot.width = dot.height = 24; const x = dot.getContext("2d"), rg = x.createRadialGradient(12, 12, 0, 12, 12, 12); rg.addColorStop(0, "rgba(255,253,248,1)"); rg.addColorStop(.42, "rgba(255,253,248,.6)"); rg.addColorStop(1, "rgba(255,253,248,0)"); x.fillStyle = rg; x.fillRect(0, 0, 24, 24);
   const rnd = (a, b) => a + Math.random() * (b - a); let w = 0, h = 0, drops = [], veil = [], limit = 1, slowFrames = 0, odd = false, wv2 = false, prev = performance.now();
+  let held = 0, heldAt = 0;
   let t0 = performance.now(), hiddenAt = 0; const ox = () => org[0] * w, oy = () => (1 - org[1]) * h;
   const place = (p, now, first) => { const u = Math.random(), v = veil.length && Math.random() < .64 ? veil[Math.floor(Math.random() * veil.length)] : null, near = () => (Math.random() + Math.random() + Math.random() - 1.5) * .24; p.x = (v ? v.x + near() : rnd(-.02, 1.02)) * w; p.y = (v ? v.y + near() : rnd(-.02, 1.02)) * h; p.vx = rnd(-7, 7); p.vy = rnd(1.5, 11); p.r = .18 + .62 * u * u * u; p.a = rnd(.16, .58); p.life = rnd(6, 15); p.born = first ? now - rnd(0, p.life) : now + rnd(0, 700); p.tw = rnd(.5, 1.6); p.ph = rnd(0, 6.28); p.sw = rnd(2, 8); p.fly = 0; };
-  const fit = () => { const d = Math.min(2, devicePixelRatio || 1), nw = c.clientWidth || innerWidth, nh = c.clientHeight || innerHeight, pw = Math.round(nw * d), ph = Math.round(nh * d); if (document.hidden && w) return; if (c.width && w === nw && Math.abs(h - nh) <= 140) return; w = nw; h = nh; W = w; Hh = h; c.width = pw; c.height = ph; g.setTransform(d, 0, 0, d, 0, 0); const n = Math.round(Math.min(1440, 180 + w * h / 1030)), now = performance.now();   // about 40% fewer drops than before (owner, 2026-11-26): the same haze, a frame cheaper on a slow phone
+  // soft mist and glints: 1.25x density reads the same as 2x on a Retina screen and fills 60% fewer pixels a frame (2026-12-08 perf pass)
+  const fit = () => { const d = Math.min(1.25, devicePixelRatio || 1), nw = c.clientWidth || innerWidth, nh = c.clientHeight || innerHeight, pw = Math.round(nw * d), ph = Math.round(nh * d); if (document.hidden && w) return; if (c.width && w === nw && Math.abs(h - nh) <= 140) return; w = nw; h = nh; W = w; Hh = h; c.width = pw; c.height = ph; g.setTransform(d, 0, 0, d, 0, 0); const n = Math.round(Math.min(1440, 180 + w * h / 1030)), now = performance.now();   // about 40% fewer drops than before (owner, 2026-11-26): the same haze, a frame cheaper on a slow phone
     if (!veil.length) for (let i = 0; i < 18; i++) veil.push({ x: Math.random(), y: Math.random(), r: rnd(.16, .32), vx: rnd(-.006, .006), vy: rnd(.002, .008), ph: rnd(0, 6.28) });
     while (drops.length < n) { const p = {}; place(p, now, !open); if (open) { p.born = t0 + rnd(650, 1150); p.fly = rnd(2.4, 4.2); p.life = rnd(8, 16); } drops.push(p); } drops.length = n; };
   fit(); aim();
   const run = now => {
     if (!air) return; air.raf = requestAnimationFrame(run);
+    if (now < quietUntil && !(open && now - t0 < 4600)) { held += now - (heldAt || now); heldAt = now; return; } heldAt = 0;   // never during the opening: the mist is handed the spray's drops on its clock   // scrolling: hold the frame; the clock skips the held time
+    if (held) { t0 += held; for (const p of drops) p.born += held; prev += held; held = 0; }
     const wv = window.__wave?.active; if (wv) { wv2 = !wv2; if (wv2 || wv.phase === "cover" && wv.p > .92) return; }   // half rate while a wave plays, nothing under its full body
     const ms = now - prev; odd = !odd; const settled = now - t0 > 4600;
     if (settled && odd) return;   // the air moves slowly: every other frame is plenty once the spray has landed
@@ -229,7 +243,8 @@ function beginAir() {
     g.globalAlpha = 1;
   };
   // back from another app: the clock skips the time away, so the field carries on instead of all expiring and regrowing
-  const vis = () => { if (document.hidden) { hiddenAt = performance.now(); return; } if (!hiddenAt) return; const gap = performance.now() - hiddenAt; hiddenAt = 0; t0 += gap; prev = performance.now(); for (const p of drops) p.born += gap; };
+  // (heldAt is cleared so a scroll hold that spans the time away is not counted twice)
+  const vis = () => { heldAt = 0; if (document.hidden) { hiddenAt = performance.now(); return; } if (!hiddenAt) return; const gap = performance.now() - hiddenAt; hiddenAt = 0; t0 += gap; prev = performance.now(); for (const p of drops) p.born += gap; };
   air = { c, fit, vis, raf: requestAnimationFrame(run) }; addEventListener("resize", fit); document.addEventListener("visibilitychange", fit); document.addEventListener("visibilitychange", vis); requestAnimationFrame(() => { if (air && air.c === c) c.classList.add("on"); });
   document.documentElement.classList.remove("pour-still", "pour-mist"); document.documentElement.classList.add("pour-page");
   if (open) spritzAll();
@@ -301,11 +316,26 @@ function place() {
   const next = hk || hkp ? "hookahs" : co || pdp ? "cologne" : null;
   head = hk || co || ((pdp || hkp) && (pdp || hkp).querySelector("[data-stage]")) || null; chips = hk || co ? head.parentNode.querySelector(":scope > .chips") : null;
   const settled = () => { if (document.querySelector("#main > :not(.ssr)")) arrivedBack = false; };   // only the page you came Back to skips its opening
-  if (!next) { stop(); modeName = null; settled(); return; }
+  if (!next) { stop(); modeName = null; watchStick(null, null); settled(); return; }
   if (next !== modeName) { document.documentElement.classList.remove("pour-still", "pour-mist"); if (on || air || spray || cv.isConnected) off(!!window.__wave?.active); }
-  modeName = next; M = MODES[next]; begin(); stick(); settled();
+  modeName = next; M = MODES[next]; begin(); watchStick(head, chips); settled();
 }
-addEventListener("scroll", stick, { passive: true });
+// whether the bar has come away from its header, watched by an IntersectionObserver on the header (no layout read per scroll event: the
+// old scroll handler read two positions every event and forced a layout each time, 2026-12-08 trace: ~330 ms of style and layout in a 3 s
+// scroll on Cologne). The bar sticks at its CSS top; it is stuck once the header's bottom has passed above that line.
+let stickIO = null;
+function watchStick(h, bar) {
+  if (stickIO) { stickIO.disconnect(); stickIO = null; }
+  if (!h || !bar || !h.isConnected) return; stick();
+  if (!window.IntersectionObserver) { stickIO = { disconnect() { removeEventListener("scroll", stick); } }; addEventListener("scroll", stick, { passive: true }); return; }
+  const top = parseFloat(getComputedStyle(bar).top) || 0;
+  stickIO = new IntersectionObserver(es => { const e = es[es.length - 1]; if (bar.isConnected) bar.classList.toggle("is-stuck", !e.isIntersecting && e.boundingClientRect.bottom <= top + .5); }, { rootMargin: `-${Math.round(top)}px 0px 0px 0px`, threshold: 0 });
+  stickIO.observe(h);
+}
+// while the page scrolls the live layer holds its last frame: scrolling is when the eye is on the products, and the frame budget goes to the
+// scroll (fps probe 2026-12-08: cologne scroll 30 fps, hookahs 32% slow frames on a GTX 1650; 60 with the layer still). Its clock pauses too, so
+// nothing jumps when it carries on.
+addEventListener("scroll", () => { quietUntil = performance.now() + 160; }, { passive: true });
 let rs = 0; addEventListener("resize", () => { clearTimeout(rs); rs = setTimeout(() => { if (on && !lost && !parked && (cv.clientWidth !== W || Math.abs(cv.clientHeight - Hh) > 140)) { if (size()) { if (heavy && T < M.end) show(); else settle(); } else toStill(); } }, 200); });
 document.addEventListener("visibilitychange", kick);
 addEventListener("pagehide", () => { if (on && !lost) { if (raf) cancelAnimationFrame(raf); raf = 0; release(); parked = true; } });

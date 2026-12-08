@@ -658,30 +658,40 @@ html:not(.hero-seen) .piece .sticker{animation-timing-function:linear(0,.25 6%,.
 /* The Pour: live smoke on the black page ground only. Fixed under all content; the header band, tiles, labels and bars stay opaque above it. */
 .pour{position:fixed;inset:0;width:100vw;height:100lvh;z-index:-1;pointer-events:none;opacity:0;transition:opacity .35s var(--ease-state)}
 .pour.on{opacity:1}
+/* a product page is read line by line: its drifting specks stay faint so none lands on a word as a full stop (review 2026-12-08) */
+body[data-route="p"] .pour.on:not(.pour--spritz){opacity:.5}
 /* the living background stays put through a page change: it is never captured, slid or scaled with the page */
 .pour:not(.pour--spritz){view-transition-name:backdrop}
 ::view-transition-group(backdrop){animation:none;z-index:-1}
 ::view-transition-old(backdrop){display:none}
 ::view-transition-new(backdrop){animation:none;opacity:1;width:100%;height:100%;object-fit:cover}
 .pour--spritz{z-index:40;opacity:1;transition:none}
-html.pour-still body::before{content:"";position:fixed;inset:0 0 auto;height:100lvh;z-index:-1;pointer-events:none;background:var(--coal-0) url(img/pour-still.webp) center / cover no-repeat}
+html.pour-still .still-bg{position:fixed;inset:0 0 auto;height:100lvh;z-index:-1;pointer-events:none;background:linear-gradient(rgb(17 11 8 / .62),rgb(17 11 8 / .62)),var(--coal-0) url(img/pour-still.webp) center / cover no-repeat}
+/* the live layer and the still sit at z -1 behind the page: body's own ground would paint over them (it did from 2026-11-24, when html got
+   its own ground), so on these pages it steps aside; html keeps the same colour */
+html.pour-page body,html.air-page body{background:transparent}
+/* the still is a real layer, named like the live one, so a page change never captures, fades or slides it */
+.still-bg{display:none}
+html.pour-still .still-bg,html.air-still .still-bg{display:block;view-transition-name:backdrop}
 html.pour-page .top{background:var(--color-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
 html.pour-page .chips:not(.is-stuck){background:transparent}
 html.pour-page .chips a:not([aria-current]){background:var(--color-bg)}
-html.air-still body::before{content:"";position:fixed;inset:0 0 auto;height:100lvh;z-index:-1;pointer-events:none;background:var(--coal-0) center / cover no-repeat}
-html.air-still[data-air="bases"] body::before{background-image:url(img/air-bases.webp)}
-html.air-still[data-air="bowls"] body::before{background-image:url(img/air-bowls.webp)}
-html.air-still[data-air="heat"] body::before{background-image:url(img/air-heat.webp)}
-html.air-still[data-air="hoses"] body::before{background-image:url(img/air-hoses.webp)}
-html.air-still[data-air="parts"] body::before{background-image:url(img/air-parts.webp)}
-html.air-still[data-air="misc"] body::before{background-image:url(img/air-misc.webp)}
-html.air-still[data-air="house"] body::before{background-image:url(img/air-house.webp)}
-html.air-still[data-air="calm"] body::before{background-image:url(img/air-calm.webp)}
+html.air-still .still-bg{position:fixed;inset:0 0 auto;height:100lvh;z-index:-1;pointer-events:none;background:var(--coal-0) center / cover no-repeat}
+html.air-still[data-air="bases"] .still-bg{background-image:url(img/air-bases.webp)}
+html.air-still[data-air="bowls"] .still-bg{background-image:url(img/air-bowls.webp)}
+html.air-still[data-air="heat"] .still-bg{background-image:url(img/air-heat.webp)}
+html.air-still[data-air="hoses"] .still-bg{background-image:url(img/air-hoses.webp)}
+html.air-still[data-air="parts"] .still-bg{background-image:url(img/air-parts.webp)}
+html.air-still[data-air="misc"] .still-bg{background-image:url(img/air-misc.webp)}
+html.air-still[data-air="house"] .still-bg{background-image:url(img/air-house.webp)}
+html.air-still[data-air="calm"] .still-bg{background-image:url(img/air-calm.webp)}
+html.air-still[data-air="charcoal"] .still-bg{background-image:url(img/air-heat.webp)}   /* charcoal's sparks and heat's embers share a still */
 html.air-page .top{background:var(--color-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
 html.air-page .chips:not(.is-stuck){background:transparent}
 html.air-page .chips a:not([aria-current]){background:var(--color-bg)}
-html.pour-still.pour-mist body::before{background-image:url(img/mist-still.webp)}
-@media print{html.air-still body::before{display:none}.pour,.pour--spritz{display:none !important}html.pour-still body::before{display:none}}
+/* the still is a frozen frame: its dust specks would sit on text lines, so the ground is dimmed to keep them faint */
+html.pour-still.pour-mist .still-bg{background-image:linear-gradient(rgb(17 11 8 / .45),rgb(17 11 8 / .45)),url(img/mist-still.webp)}
+@media print{html.air-still .still-bg{display:none}.pour,.pour--spritz{display:none !important}html.pour-still .still-bg{display:none}}
 .smoke{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity 600ms var(--ease-state) 300ms}
 .smoke.on{opacity:1}
 .smoke--hero{z-index:auto;transition:opacity 600ms var(--ease-state) 500ms}

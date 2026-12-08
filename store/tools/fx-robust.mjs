@@ -79,7 +79,7 @@ const probe = p => p.evaluate(() => {
   return {
     layers: host ? host.querySelectorAll(":scope > .fx").length : 0, allLayers: document.querySelectorAll(".fx").length,
     objs: document.querySelectorAll(".fx-obj").length, objW: r ? Math.round(r.width) : 0, ink: o ? (() => { const g = o.querySelector("svg"), b = g && g.getBBox(); return b && b.width > 20 && b.height > 20 ? +getComputedStyle(g).opacity * +getComputedStyle(o).opacity : 0; })() : 0,   // the drawing is there, has a size and is not faded out
-    fxCanvas: cvs.filter(c => c.closest(".fx")).length, stray: cvs.filter(c => !c.closest(".fx") && !c.classList.contains("smoke") && !(c.classList.contains("pour") && !matchMedia("(prefers-reduced-motion: reduce)").matches)).length,
+    fxCanvas: cvs.filter(c => c.closest(".fx")).length, stray: cvs.filter(c => !c.closest(".fx") && !c.classList.contains("smoke") && !(c.classList.contains("pour") && !matchMedia("(prefers-reduced-motion: reduce)").matches && !matchMedia("(pointer: coarse)").matches)).length,
     smoke: document.querySelectorAll(".smoke").length, smokeIn: host ? host.querySelectorAll(":scope > .smoke").length : 0,
     running: run.length, runningInFx: run.filter(inFx).length, names: run.slice(0, 5).map(a => (a.animationName || a.transitionProperty || "script") + "@" + cls(tg(a))),
     hidden: vis.filter(s => +getComputedStyle(s).opacity < 1).length, stickers: vis.length, loose: document.querySelectorAll(".puff,.fly").length,
@@ -305,10 +305,19 @@ if (SECS.includes("hookahs")) {
 // ---------- 7. ?still shows the stills ----------
 {
   const s = await open();
+  // a touch screen (this profile is an iPhone) never runs the live full-screen layer: the designed still shows, uncovered
+  await load(s, "shop/cologne"); await wait(s, 1500);
+  t("touch screen: the cologne page shows the mist still, no live layer", await s.evaluate(() => document.documentElement.classList.contains("pour-still") && document.documentElement.classList.contains("pour-mist") && !document.querySelector("canvas.pour") && /mist-still/.test(getComputedStyle(document.querySelector(".still-bg")).backgroundImage) && getComputedStyle(document.body).backgroundColor === "rgba(0, 0, 0, 0)"));
+  // /shop/bases is a moved shelf (301 to /shop/parts?sub=bases, worker.js MOVED_SHELVES): the parts shelf and its own still are read
+  await load(s, "shop/parts"); await wait(s, 1500);
+  t("touch screen: a section page shows its own air still, no live layer, uncovered", await s.evaluate(() => document.documentElement.classList.contains("air-still") && !document.querySelector("canvas.pour--air") && /air-parts/.test(getComputedStyle(document.querySelector(".still-bg")).backgroundImage) && getComputedStyle(document.querySelector(".still-bg")).display === "block" && getComputedStyle(document.body).backgroundColor === "rgba(0, 0, 0, 0)"));
+  await load(s, "shop/charcoal"); await wait(s, 1500);
+  t("touch screen: charcoal has a still too (never a bare ground)", await s.evaluate(() => document.documentElement.classList.contains("air-still") && /air-heat/.test(getComputedStyle(document.querySelector(".still-bg")).backgroundImage)));
+  t("the still is a named layer, so a page change never slides it", await s.evaluate(() => getComputedStyle(document.querySelector(".still-bg")).viewTransitionName === "backdrop"));
   if (SECS.includes("hookahs")) {
     await load(s, "shop/hookahs?still"); const got = await ready(s, ".shophead > .smoke--still"); await wait(s, 600);
     const k = await s.evaluate(() => { const e = document.querySelector(".shophead > .smoke--still"); return e ? { cls: e.className, i: e.children.length, bg: getComputedStyle(e.firstElementChild).backgroundImage, live: document.querySelectorAll("canvas.smoke").length, op: +getComputedStyle(e).opacity } : null; });
-    t("?still: the hookah page shows the smoke still on its black ground, no live smoke", await s.evaluate(() => document.documentElement.classList.contains("pour-still") && !document.querySelector("canvas.pour") && /pour-still/.test(getComputedStyle(document.body, "::before").backgroundImage)));
+    t("?still: the hookah page shows the smoke still on its black ground, no live smoke", await s.evaluate(() => document.documentElement.classList.contains("pour-still") && !document.querySelector("canvas.pour") && /pour-still/.test(getComputedStyle(document.querySelector(".still-bg")).backgroundImage) && getComputedStyle(document.body).backgroundColor === "rgba(0, 0, 0, 0)"));
     t("?still: the hookah band shows the bank stills, no live canvas", got && k && /smoke--bank/.test(k.cls) && /\bon\b/.test(k.cls) && k.i === 2 && /smoke-bank-a/.test(k.bg) && k.live === 0 && k.op === 1, J(k));
     const pr = shop.prods.find(x => x.cat === "hookahs" && !x.photo);
     if (pr) {

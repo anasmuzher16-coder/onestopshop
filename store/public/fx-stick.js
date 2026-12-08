@@ -29,9 +29,15 @@ const io = window.IntersectionObserver && new IntersectionObserver(es => {
       else { unobs(t); show(t); }   // reported off screen but sitting inside it (a card not drawn yet): shown, never blanked
       continue;
     }
-    if (e.isIntersecting) { unobs(t); go(t, Math.min(k++, 4) * 55); }
+    if (e.isIntersecting) { unobs(t); if (flinging()) show(t); else go(t, Math.min(k++, 4) * 55); }
   }
 }, { threshold: 0.35 });
+// a fast fling shows the labels as they are: at that speed the stick-on cannot be followed, and four springs per row on top of the scroll
+// were half of the slow frames measured on a scrolling shelf (fps probe 2026-12-08, GTX 1650: 30% -> 13% with the stick-on off)
+let lastY = scrollY, lastT = 0, speed = 0;
+addEventListener("scroll", () => { const n = performance.now(), dt = n - lastT; speed = dt > 0 && dt < 200 ? Math.abs(scrollY - lastY) / dt : 0; lastY = scrollY; lastT = n; }, { passive: true });
+const FINE = matchMedia("(pointer: fine)");   // mouse and trackpad only: a phone flick keeps its stick-on
+const flinging = () => FINE.matches && speed > 1.5 && performance.now() - lastT < 150;   // over 1500 px a second, still moving
 // held back from the first frame when it will stick on, so it never shows then jumps
 const watch = (t, animate) => { first.set(t, { animate }); if (animate) t.dataset.stick = "wait"; obs(t); };
 const isMisc = () => !!main.querySelector('.shophead[data-cat="misc"]');   // on misc the section entrance stamps the first screen
