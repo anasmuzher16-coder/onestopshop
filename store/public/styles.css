@@ -666,28 +666,35 @@ body[data-route="p"] .pour.on:not(.pour--spritz){opacity:.5}
 ::view-transition-old(backdrop){display:none}
 ::view-transition-new(backdrop){animation:none;opacity:1;width:100%;height:100%;object-fit:cover}
 .pour--spritz{z-index:40;opacity:1;transition:none}
-html.pour-still .still-bg{position:fixed;inset:0 0 auto;height:100lvh;z-index:-1;pointer-events:none;background:linear-gradient(rgb(17 11 8 / .62),rgb(17 11 8 / .62)),var(--coal-0) url(img/pour-still.webp) center / cover no-repeat}
+html.pour-still .still-bg{position:fixed;inset:0 0 auto;height:100lvh;z-index:-1;pointer-events:none;background:linear-gradient(rgb(17 11 8 / .15),rgb(17 11 8 / .15)),var(--coal-0) url(img/pour-still-3x.webp) center bottom / cover no-repeat}
+/* the phone smoke still: rendered from the live hookah smoke at 9 s, 1170x2532, black between the plumes so they read in the gutters and
+   margins around the cards (design review 2026-12-08: the 390 px still was near-invisible behind the cards) */
 /* the live layer and the still sit at z -1 behind the page: body's own ground would paint over them (it did from 2026-11-24, when html got
    its own ground), so on these pages it steps aside; html keeps the same colour */
 html.pour-page body,html.air-page body{background:transparent}
 /* the still is a real layer, named like the live one, so a page change never captures, fades or slides it */
 .still-bg{display:none}
+/* one fine grain over every shelf still, so the stills share a surface (design review 2026-12-08, #15): a 256 px noise tile at 3%,
+   overlay-blended so it adds tooth without lifting the ground */
+html.pour-still .still-bg::after,html.air-still .still-bg::after{content:"";position:absolute;inset:0;background:url(img/grain.webp) 0 0 / 256px;opacity:.03;mix-blend-mode:overlay}
 html.pour-still .still-bg,html.air-still .still-bg{display:block;view-transition-name:backdrop}
 html.pour-page .top{background:var(--color-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
 html.pour-page .chips:not(.is-stuck){background:transparent}
+html.pour-page .chips:not(.is-stuck) + .fbar{background:transparent}   /* the filter row is one material with the chips above it: see-through at rest, solid together once stuck (design review 2026-12-08, #18) */
 html.pour-page .chips a:not([aria-current]){background:var(--color-bg)}
 html.air-still .still-bg{position:fixed;inset:0 0 auto;height:100lvh;z-index:-1;pointer-events:none;background:var(--coal-0) center / cover no-repeat}
 html.air-still[data-air="bases"] .still-bg{background-image:url(img/air-bases.webp)}
 html.air-still[data-air="bowls"] .still-bg{background-image:url(img/air-bowls.webp)}
 html.air-still[data-air="heat"] .still-bg{background-image:url(img/air-heat.webp)}
 html.air-still[data-air="hoses"] .still-bg{background-image:url(img/air-hoses.webp)}
-html.air-still[data-air="parts"] .still-bg{background-image:url(img/air-parts.webp)}
+html.air-still[data-air="parts"] .still-bg{background-image:url(img/air-bases.webp)}   /* bases moved onto the parts shelf: its still is their bubbles rising through water, not the generic gold twinkles (design review 2026-12-08, #23) */
 html.air-still[data-air="misc"] .still-bg{background-image:url(img/air-misc.webp)}
 html.air-still[data-air="house"] .still-bg{background-image:url(img/air-house.webp)}
 html.air-still[data-air="calm"] .still-bg{background-image:url(img/air-calm.webp)}
 html.air-still[data-air="charcoal"] .still-bg{background-image:url(img/air-heat.webp)}   /* charcoal's sparks and heat's embers share a still */
 html.air-page .top{background:var(--color-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
 html.air-page .chips:not(.is-stuck){background:transparent}
+html.air-page .chips:not(.is-stuck) + .fbar{background:transparent}   /* the filter row is one material with the chips above it: see-through at rest, solid together once stuck (design review 2026-12-08, #18) */
 html.air-page .chips a:not([aria-current]){background:var(--color-bg)}
 /* the still is a frozen frame: its dust specks would sit on text lines, so the ground is dimmed to keep them faint */
 html.pour-still.pour-mist .still-bg{background-image:linear-gradient(rgb(17 11 8 / .45),rgb(17 11 8 / .45)),url(img/mist-still.webp)}

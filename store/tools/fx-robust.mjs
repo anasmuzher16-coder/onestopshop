@@ -308,9 +308,9 @@ if (SECS.includes("hookahs")) {
   // a touch screen (this profile is an iPhone) never runs the live full-screen layer: the designed still shows, uncovered
   await load(s, "shop/cologne"); await wait(s, 1500);
   t("touch screen: the cologne page shows the mist still, no live layer", await s.evaluate(() => document.documentElement.classList.contains("pour-still") && document.documentElement.classList.contains("pour-mist") && !document.querySelector("canvas.pour") && /mist-still/.test(getComputedStyle(document.querySelector(".still-bg")).backgroundImage) && getComputedStyle(document.body).backgroundColor === "rgba(0, 0, 0, 0)"));
-  // /shop/bases is a moved shelf (301 to /shop/parts?sub=bases, worker.js MOVED_SHELVES): the parts shelf and its own still are read
+  // /shop/bases is a moved shelf (301 to /shop/parts?sub=bases, worker.js MOVED_SHELVES): the parts shelf shows the bases still (bubbles)
   await load(s, "shop/parts"); await wait(s, 1500);
-  t("touch screen: a section page shows its own air still, no live layer, uncovered", await s.evaluate(() => document.documentElement.classList.contains("air-still") && !document.querySelector("canvas.pour--air") && /air-parts/.test(getComputedStyle(document.querySelector(".still-bg")).backgroundImage) && getComputedStyle(document.querySelector(".still-bg")).display === "block" && getComputedStyle(document.body).backgroundColor === "rgba(0, 0, 0, 0)"));
+  t("touch screen: a section page shows its own air still, no live layer, uncovered", await s.evaluate(() => document.documentElement.classList.contains("air-still") && !document.querySelector("canvas.pour--air") && /air-bases/.test(getComputedStyle(document.querySelector(".still-bg")).backgroundImage) && getComputedStyle(document.querySelector(".still-bg")).display === "block" && getComputedStyle(document.body).backgroundColor === "rgba(0, 0, 0, 0)"));
   await load(s, "shop/charcoal"); await wait(s, 1500);
   t("touch screen: charcoal has a still too (never a bare ground)", await s.evaluate(() => document.documentElement.classList.contains("air-still") && /air-heat/.test(getComputedStyle(document.querySelector(".still-bg")).backgroundImage)));
   t("the still is a named layer, so a page change never slides it", await s.evaluate(() => getComputedStyle(document.querySelector(".still-bg")).viewTransitionName === "backdrop"));
