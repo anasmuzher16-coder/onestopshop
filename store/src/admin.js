@@ -840,7 +840,7 @@ export async function admin(request, env, url) {
     return json({ ok: true });
   }
   // on the open preview, only the studio share (no phone, emails or other owner settings)
-  if (path === "/settings" && method === "GET") return json({ settings: Object.fromEntries((await db.prepare("SELECT key, value FROM settings" + (openOnly ? " WHERE substr(key, 1, 13) = 'studio_share_'" : "")).all()).results.map(r => [r.key, r.value])) });
+  if (path === "/settings" && method === "GET") return json({ settings: Object.fromEntries((await db.prepare("SELECT key, value FROM settings WHERE substr(key, 1, 6) <> 'setup_'" + (openOnly ? " AND substr(key, 1, 13) = 'studio_share_'" : "")).all()).results.map(r => [r.key, r.value])) });
   if (path === "/settings" && method === "PUT") {
     const body = await request.json().catch(() => ({}));
     if (!["subtotal", "total"].includes(body.studio_share_basis)) return json({ error: "Pick what the studio share is worked out on." }, 400);

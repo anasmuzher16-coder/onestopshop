@@ -33,8 +33,11 @@ const staffN = () => sql("SELECT COUNT(*) AS n FROM staff")[0].n;
 
 const owner = await A("/login", { method: "POST", body: { passcode: KEY }, from: nextIp() });
 const OC = cookie(owner); ok(owner.status === 200 && OC, "the owner signs in", owner.t.slice(0, 120));
+// a sign-up leftover (setup_*) never shows in the owner's settings list or the backup (the page is gone; a row may linger)
+sql("INSERT OR REPLACE INTO settings (key, value, updated_by, updated_at) VALUES ('setup_token_hash', '{\"h\":\"00\"}', 'test', datetime('now'))");
 { const s = await A("/settings", { headers: { Cookie: OC } });
-  ok(s.status === 200 && "studio_share_basis" in s.data.settings && !Object.keys(s.data.settings).some(k => k.startsWith("setup_")), "the owner's settings list carries no sign-up leftovers", JSON.stringify(Object.keys(s.data?.settings || {}))); }
+  ok(s.status === 200 && "studio_share_basis" in s.data.settings && !Object.keys(s.data.settings).some(k => k.startsWith("setup_")), "the owner's settings list hides a sign-up leftover row", JSON.stringify(Object.keys(s.data?.settings || {}))); }
+sql("DELETE FROM settings WHERE key = 'setup_token_hash'");
 
 // ---- the open preview cannot reach the owner's settings, people or PINs ----
 if (OPEN === "all") {
@@ -50,19 +53,29 @@ if (OPEN === "all") {
 }
 if (OPEN === "items") {
   for (const p of ["/settings", "/app/settings", "/staff", "/backup"]) ok((await A(p)).status === 401, "open items: " + p + " needs sign-in");
-  ok((await req("/api/open-edit/legal_name", { method: "PUT", body: { price_cents: 1 }, headers: { "X-OSS-Admin": "1" } })).status === 404, "open items: the open edit reaches items only");
+  ok((await req("/api/open-edit/legal_name", { method: "PUT", body: { price_cents: 1 }, headers: { "X-OSS-Admin": "1" } })).status === 404, "open items: the open edit takes item codes only");
+  { const was = JSON.stringify(sql("SELECT key, value FROM settings ORDER BY key"));
+    const e = await req("/api/open-edit/OSS-100024", { method: "PUT", body: { legal_name: "Evil Inc", hst_number: "999999999", etransfer_email: "thief@evil.test", shisha_delivery: "1" }, headers: { "X-OSS-Admin": "1" } });
+    ok(JSON.stringify(sql("SELECT key, value FROM settings ORDER BY key")) === was, "open items: an item save carrying setting names changes no setting", e.status + " " + e.t.slice(0, 120)); }
   console.log(f ? `${f} of ${n} FAILED` : `ALL ${n} PASSED`); process.exit(f ? 1 : 0);
 }
 
 // ---- what his answers drive (set here through the shop app, as he does now that the sign-up page is gone) ----
 const put = body => A("/app/settings", { method: "PUT", body, headers: { Cookie: OC } });
-{ const r = await put({ delivery_days: "0,1,2,3,4,5,6", delivery_drivers: '{"0":"Sam","1":"Sam","2":"Sam","3":"Sam","4":"Sam","5":"Sam","6":"Sam"}', cash_float_cents: "10000",
-    legal_name: "One Stop Shop Windsor Inc.", hst_number: "123456789 RT0001", shisha_delivery: "1", orders_backup: "none" });
-  ok(r.status === 200, "the owner saves his answers in the shop app", r.t.slice(0, 200)); }
-ok((await put({ legal_name: "<script>" })).status === 400, "a business name with markup is refused");
-ok((await put({ shisha_delivery: "maybe" })).status === 400, "a shisha answer other than yes or pickup only is refused");
+const GOOD = { owner_phone: "519-555-0142", etransfer_email: "pay@shop.test", etransfer_autodeposit: "yes", shop_email: "", delivery_days: "1,2,3,4,5,6", delivery_window: "4 to 8 pm",
+  delivery_drivers: '{"1":"me","2":"me","3":"me","4":"me","5":"Sam","6":"Sam"}', cash_float_cents: "10000", till_cash: "driver_till", min_order_cents: "2500", cap_bowls: "3", shisha_delivery: "1", orders_backup: "Sam",
+  legal_name: "One Stop Shop Windsor Inc.", hst_number: "123456789 RT0001", pickup_hours: "Mon to Sat 10 am to 9 pm, Sun 11 am to 7 pm", shop_phone: "519-255-2222" };
+{ const r = await put(GOOD); ok(r.status === 200, "the owner saves his answers in the shop app", r.t.slice(0, 200)); }
+// every answer is checked on the server (shopapp.js VALID); a refused save writes nothing
+{ const was = JSON.stringify(sql("SELECT key, value, updated_at FROM settings ORDER BY key"));
+  const BAD = [["owner_phone", "555"], ["etransfer_email", "not an email"], ["shop_email", "a@b"], ["delivery_days", ""], ["delivery_days", "1,1"], ["delivery_window", "<script>"],
+    ["min_order_cents", "-5"], ["cap_bowls", "0"], ["delivery_drivers", '{"1":"<b>"}'], ["delivery_drivers", '{"7":"Sam"}'], ["cash_float_cents", "12.5"], ["till_cash", "pocket"],
+    ["shisha_delivery", "maybe"], ["etransfer_autodeposit", "sure"], ["hst_number", "12345"], ["legal_name", "<script>"], ["pickup_hours", "<i>"], ["shop_phone", "12"], ["orders_backup", "R2-D2!"]];
+  for (const [k, v] of BAD) { const r = await put({ [k]: v }); ok(r.status === 400 && (r.data?.fields || []).includes(k), `a bad ${k} (${v}) is refused`, r.status + " " + r.t.slice(0, 120)); }
+  ok(JSON.stringify(sql("SELECT key, value, updated_at FROM settings ORDER BY key")) === was, "refused saves wrote nothing"); }
 // the shisha rule follows his answer: with yes a delivery order may carry shisha, with pickup only it is refused (and the rest can go)
 // (the seeded shop has no shisha on sale yet: one is put on sale in this throwaway local database only; the checkout reads it fresh)
+const deliverMeta = t => (t.match(/<meta name="oss-deliver" content="([^"]*)">/) || [, null])[1];
 { const pick = sql("SELECT sku FROM products WHERE category_id = 'shisha' ORDER BY sku LIMIT 1")[0];
   if (pick) sql(`UPDATE products SET price_cents = 2500, stock = 20, active = 1, listed = 1, photo_ok = 1 WHERE sku = '${pick.sku}'`);
   ok(!!pick, "a shisha item on sale to test with");
@@ -77,16 +90,25 @@ ok((await put({ shisha_delivery: "maybe" })).status === 400, "a shisha answer ot
     await put({ shisha_delivery: "1" }); }
   await new Promise(r => setTimeout(r, 31000));   // the pages' switch is kept 30 s per Worker
   const home = (await req("/")).t;
-  ok(/<meta name="oss-deliver" content="[^"]*;shisha,solo">/.test(home), "the pages say shisha may go by delivery, and that orders wait for him (no backup)", (home.match(/<meta name="oss-deliver"[^>]*>/) || [""])[0]);
+  ok(deliverMeta(home) === "etransfer,cash;19;shisha", "the pages say shisha may go by delivery, and someone else sends orders (not solo)", deliverMeta(home));
   ok(home.includes('<meta name="oss-legal" content="One Stop Shop Windsor Inc.|123456789 RT0001">'), "the terms page gets his business name and HST number", (home.match(/<meta name="oss-legal"[^>]*>/) || [""])[0]);
-  await put({ legal_name: "", shisha_delivery: "0" }); await new Promise(r => setTimeout(r, 31000));
+  await put({ orders_backup: "none", legal_name: "" }); await new Promise(r => setTimeout(r, 31000));
   const h2 = (await req("/")).t;
-  ok(!/<meta name="oss-deliver" content="[^"]*shisha/.test(h2) && h2.includes('<meta name="oss-legal" content="|123456789 RT0001">'), "pickup only drops the shisha tag; a blank name stays blank for the TBD mark", (h2.match(/<meta name="oss-(deliver|legal)"[^>]*>/g) || []).join(" "));
-  await put({ delivery_requests: "0" }); }
-// the run card and the flags read the answers
+  ok(deliverMeta(h2) === "etransfer,cash;19;shisha,solo" && h2.includes('<meta name="oss-legal" content="|123456789 RT0001">'), "only him: the checkout says orders wait; a blank name stays blank for the TBD mark", deliverMeta(h2));
+  await put({ shisha_delivery: "0" }); await new Promise(r => setTimeout(r, 31000));
+  const h3 = (await req("/")).t;
+  ok(deliverMeta(h3) === "etransfer,cash;19;solo", "pickup only drops the shisha tag while deliveries stay on", deliverMeta(h3));
+  await put({ delivery_requests: "0", shisha_delivery: "1", orders_backup: "Sam" }); }
+// the run card and the flags read the answers: "me" is the owner, each weekday its own driver, Sunday nobody
 { const h = await A("/app/home", { headers: { Cookie: OC } });
-  ok(h.status === 200 && h.data.driver === "Sam" && h.data.float_cents === 10000, "the run card knows who drives today and the change to take", JSON.stringify({ today: h.data?.today, driver: h.data?.driver, float: h.data?.float_cents }));
-  ok(Array.isArray(h.data.flags) && h.data.flags.includes("legal"), "with the business name blank, the app flags the terms page", JSON.stringify(h.data?.flags)); }
+  const dow = new Date(h.data.today + "T12:00:00Z").getUTCDay(), want = { 1: "You", 2: "You", 3: "You", 4: "You", 5: "Sam", 6: "Sam" }[dow] ?? null;
+  ok(h.status === 200 && h.data.driver === want && h.data.float_cents === 10000, "the run card knows who drives today and the change to take", JSON.stringify({ today: h.data?.today, driver: h.data?.driver, want, float: h.data?.float_cents }));
+  ok(JSON.stringify(h.data.flags) === '["legal"]', "with the business name blank, the app flags the terms page (and nothing else)", JSON.stringify(h.data?.flags)); }
+// every weekday's driver, read through the same lookup the run card uses (so a broken day lookup fails on any day the suite runs)
+{ const { driverOn } = await import(new URL("../src/shopapp.js", import.meta.url));
+  const S = { delivery_drivers: GOOD.delivery_drivers }, days = ["2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12"];   // Sun..Sat
+  ok(JSON.stringify(days.map(d => driverOn(S, d, { owner: true }))) === JSON.stringify([null, "You", "You", "You", "You", "Sam", "Sam"]), "each weekday gets its own driver; Sunday nobody", JSON.stringify(days.map(d => driverOn(S, d, { owner: true }))));
+  ok(driverOn(S, "2026-12-07", { owner: false }) === "The owner", "on someone else's phone his day reads The owner"); }
 
 console.log(f ? `${f} of ${n} FAILED` : `ALL ${n} PASSED`);
 process.exit(f ? 1 : 0);
