@@ -33,7 +33,7 @@ const staffN = () => sql("SELECT COUNT(*) AS n FROM staff")[0].n;
 
 const owner = await A("/login", { method: "POST", body: { passcode: KEY }, from: nextIp() });
 const OC = cookie(owner); ok(owner.status === 200 && OC, "the owner signs in", owner.t.slice(0, 120));
-// a sign-up leftover (setup_*) never shows in the owner's settings list or the backup (the page is gone; a row may linger)
+// a sign-up leftover (setup_*) never shows in the owner's settings list (the page is gone; a row may linger; the owner-only backup keeps every row)
 sql("INSERT OR REPLACE INTO settings (key, value, updated_by, updated_at) VALUES ('setup_token_hash', '{\"h\":\"00\"}', 'test', datetime('now'))");
 { const s = await A("/settings", { headers: { Cookie: OC } });
   ok(s.status === 200 && "studio_share_basis" in s.data.settings && !Object.keys(s.data.settings).some(k => k.startsWith("setup_")), "the owner's settings list hides a sign-up leftover row", JSON.stringify(Object.keys(s.data?.settings || {}))); }
@@ -42,7 +42,7 @@ sql("DELETE FROM settings WHERE key = 'setup_token_hash'");
 // ---- the open preview cannot reach the owner's settings, people or PINs ----
 if (OPEN === "all") {
   const before = staffN();
-  { const h = await A("/app/home"); ok(h.status === 200 && !("driver" in h.data) && !("float_cents" in h.data), "open all: the owner app's home opens without his answers", JSON.stringify(h.data).slice(0, 160)); }
+  { const h = await A("/app/home"); ok(h.status === 200 && !("driver" in h.data) && !("float_cents" in h.data) && !("flags" in h.data), "open all: the owner app's home opens without his answers", JSON.stringify(h.data).slice(0, 160)); }
   const s = await A("/settings"); ok(s.status === 200 && Object.keys(s.data.settings).every(k => k.startsWith("studio_share_")), "open all: the settings list shows only the studio share", JSON.stringify(s.data));
   ok((await A("/app/settings")).status === 403, "open all: the app's settings do not open");
   ok((await A("/app/settings", { method: "PUT", body: { etransfer_email: "thief@evil.test" } })).status === 403, "open all: the app's settings cannot be changed");
@@ -56,7 +56,7 @@ if (OPEN === "items") {
   ok((await req("/api/open-edit/legal_name", { method: "PUT", body: { price_cents: 1 }, headers: { "X-OSS-Admin": "1" } })).status === 404, "open items: the open edit takes item codes only");
   { const was = JSON.stringify(sql("SELECT key, value FROM settings ORDER BY key"));
     const e = await req("/api/open-edit/OSS-100024", { method: "PUT", body: { legal_name: "Evil Inc", hst_number: "999999999", etransfer_email: "thief@evil.test", shisha_delivery: "1" }, headers: { "X-OSS-Admin": "1" } });
-    ok(JSON.stringify(sql("SELECT key, value FROM settings ORDER BY key")) === was, "open items: an item save carrying setting names changes no setting", e.status + " " + e.t.slice(0, 120)); }
+    ok(e.status === 200 && e.data?.changed === false && JSON.stringify(sql("SELECT key, value FROM settings ORDER BY key")) === was, "open items: an item save (reaching the save) carrying setting names changes no setting", e.status + " " + e.t.slice(0, 120)); }
   console.log(f ? `${f} of ${n} FAILED` : `ALL ${n} PASSED`); process.exit(f ? 1 : 0);
 }
 
@@ -70,7 +70,8 @@ const GOOD = { owner_phone: "519-555-0142", etransfer_email: "pay@shop.test", et
 { const was = JSON.stringify(sql("SELECT key, value, updated_at FROM settings ORDER BY key"));
   const BAD = [["owner_phone", "555"], ["etransfer_email", "not an email"], ["shop_email", "a@b"], ["delivery_days", ""], ["delivery_days", "1,1"], ["delivery_window", "<script>"],
     ["min_order_cents", "-5"], ["cap_bowls", "0"], ["delivery_drivers", '{"1":"<b>"}'], ["delivery_drivers", '{"7":"Sam"}'], ["cash_float_cents", "12.5"], ["till_cash", "pocket"],
-    ["shisha_delivery", "maybe"], ["etransfer_autodeposit", "sure"], ["hst_number", "12345"], ["legal_name", "<script>"], ["pickup_hours", "<i>"], ["shop_phone", "12"], ["orders_backup", "R2-D2!"]];
+    ["shisha_delivery", "maybe"], ["etransfer_autodeposit", "sure"], ["hst_number", "12345"], ["legal_name", "<script>"], ["pickup_hours", "<i>"], ["shop_phone", "12"], ["orders_backup", "R2-D2!"],
+    ["delivery_requests", "2"], ["alerts_on", "yes"], ["text_cutoff_hour", "99"], ["text_cutoff_hour", "11"]];
   for (const [k, v] of BAD) { const r = await put({ [k]: v }); ok(r.status === 400 && (r.data?.fields || []).includes(k), `a bad ${k} (${v}) is refused`, r.status + " " + r.t.slice(0, 120)); }
   ok(JSON.stringify(sql("SELECT key, value, updated_at FROM settings ORDER BY key")) === was, "refused saves wrote nothing"); }
 // the shisha rule follows his answer: with yes a delivery order may carry shisha, with pickup only it is refused (and the rest can go)
@@ -99,11 +100,27 @@ const deliverMeta = t => (t.match(/<meta name="oss-deliver" content="([^"]*)">/)
   const h3 = (await req("/")).t;
   ok(deliverMeta(h3) === "etransfer,cash;19;solo", "pickup only drops the shisha tag while deliveries stay on", deliverMeta(h3));
   await put({ delivery_requests: "0", shisha_delivery: "1", orders_backup: "Sam" }); }
-// the run card and the flags read the answers: "me" is the owner, each weekday its own driver, Sunday nobody
-{ const h = await A("/app/home", { headers: { Cookie: OC } });
-  const dow = new Date(h.data.today + "T12:00:00Z").getUTCDay(), want = { 1: "You", 2: "You", 3: "You", 4: "You", 5: "Sam", 6: "Sam" }[dow] ?? null;
-  ok(h.status === 200 && h.data.driver === want && h.data.float_cents === 10000, "the run card knows who drives today and the change to take", JSON.stringify({ today: h.data?.today, driver: h.data?.driver, want, float: h.data?.float_cents }));
-  ok(JSON.stringify(h.data.flags) === '["legal"]', "with the business name blank, the app flags the terms page (and nothing else)", JSON.stringify(h.data?.flags)); }
+// Anjel signs in the way he does on the shop phone: his name and PIN on a staff row with role owner (the sign-up made it).
+// PINs are hashed with production's pepper (PIN_PEPPER, set by ci-suites for this suite); a row whose PIN was never set cannot sign in.
+const { hashPin } = await import(new URL("../src/staff.js", import.meta.url));
+const PIN = "482917", PEP = process.env.PIN_PEPPER || "";
+ok(!!PEP, "the store runs with a PIN pepper, as production does");
+sql(`INSERT INTO staff (name, pin_hash, active, created_by, role, can_confirm) VALUES ('Anjel', '${await hashPin({ PIN_PEPPER: PEP }, PIN)}', 1, 'test', 'owner', 1), ('Sam', 'unset', 1, 'test', 'staff', 1), ('Lee', '${await hashPin({ ADMIN_KEY: KEY }, PIN)}', 1, 'test', 'staff', 0)`);
+const pinIn = (name, pin, extra = {}) => A("/login", { method: "POST", body: { name, pin, ...extra }, from: nextIp() });
+const me = await pinIn("Anjel", PIN, { keep: true }), MC = cookie(me);
+ok(me.status === 200 && me.data.owner === true && me.data.long === true && /Max-Age=2592000/.test(me.r.headers.get("set-cookie") || ""), "his PIN signs him in as the owner, kept 30 days on his phone", me.t.slice(0, 160));
+ok((await pinIn("Sam", "482915")).status === 401, "a person whose PIN was never set cannot sign in");
+ok((await pinIn("Lee", PIN)).status === 401, "a PIN hashed without the pepper does not match (the pepper is used)");
+{ const lee2 = sql("SELECT id FROM staff WHERE name = 'Lee'")[0].id; sql(`UPDATE staff SET pin_hash = '${await hashPin({ PIN_PEPPER: PEP }, PIN)}' WHERE id = ${lee2}`);
+  const lee = await pinIn("Lee", PIN, { keep: true }); ok(lee.status === 200 && lee.data.owner === false && lee.data.long === false, "a staff PIN is not the owner and is never kept 30 days", lee.t.slice(0, 160));
+  const LC = cookie(lee); ok((await A("/app/settings", { headers: { Cookie: LC } })).status === 403 && (await A("/backup", { headers: { Cookie: LC } })).status === 403, "a staff session cannot open the owner's settings or the backup");
+  ok(sql(`SELECT long FROM sessions WHERE staff_id = ${lee2} ORDER BY rowid DESC LIMIT 1`)[0]?.long === 0, "the staff session is stored short"); }
+// the run card and the flags read the answers: "me" is the owner, each weekday its own driver, Sunday nobody (the day pinned with X-OSS-Test-Now)
+for (const [day, want, who] of [["2026-12-07", "You", MC], ["2026-12-11", "Sam", MC], ["2026-12-13", null, MC], ["2026-12-08", "You", OC]]) {
+  const h = await A("/app/home", { headers: { Cookie: who, "X-OSS-Test-Now": day + "T15:00:00-05:00" } });
+  ok(h.status === 200 && h.data.today === day && h.data.driver === want && h.data.float_cents === 10000, `the run card on ${day} knows who drives (${want}) and the change to take`, JSON.stringify({ today: h.data?.today, driver: h.data?.driver, float: h.data?.float_cents }));
+  if (who === MC && day === "2026-12-07") ok(h.data.me?.owner === true && h.data.me?.long === true, "his PIN session is the owner's and is stored kept (30 days)", JSON.stringify(h.data?.me));
+  if (day === "2026-12-07") ok(JSON.stringify(h.data.flags) === '["legal"]', "with the business name blank, the app flags the terms page (and nothing else)", JSON.stringify(h.data?.flags)); }
 // every weekday's driver, read through the same lookup the run card uses (so a broken day lookup fails on any day the suite runs)
 { const { driverOn } = await import(new URL("../src/shopapp.js", import.meta.url));
   const S = { delivery_drivers: GOOD.delivery_drivers }, days = ["2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12"];   // Sun..Sat
