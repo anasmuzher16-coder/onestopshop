@@ -71,6 +71,7 @@ for (const [p, code] of Object.entries(want)) { const { r } = await get(p); ok(r
   const away = await fetch(B + "/api/intake/ij9A2jg3vBRk", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://example.com" }, body: "{}", signal: AbortSignal.timeout(15000) }); ok(away.status === 403, "intake send refuses another site: " + away.status);
   const big = await fetch(B + "/api/intake/ij9A2jg3vBRk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: { x: "y".repeat(210000) } }), signal: AbortSignal.timeout(15000) }); ok(big.status === 413, "intake send refuses an oversized body: " + big.status);
   ok((await get("/intake.html")).r.status === 404, "the questionnaire file is not reachable without its link");
+  for (const u of ["/setup", "/setup/abc", "/setup.html", "/setup.js", "/setup.css", "/api/setup"]) ok((await get(u)).r.status === 404, "the one-time owner sign-up is gone (Anjel finished it 2026-12-07): " + u);
   ok(!(await get("/admin.js")).t.includes("ij9A2jg3vBRk"), "the questionnaire link is not printed in a public file"); }
 // the sample hookahs are retired (2026-11-24): a real product on sale (a shisha flavour) carries these checks now
 const prod = await get("/p/OSS-9601"), h = prod.r.headers;
