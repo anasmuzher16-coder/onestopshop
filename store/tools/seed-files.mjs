@@ -216,6 +216,10 @@ export const SEED_FILES = [
   "catalog/live/photo-ok-n33-2026-12-06.sql",      // run twice: proves it is safe twice
   "catalog/live/photo-ok-n34-2026-12-06.sql",      // photo wave N34: 1 items (Last Supper relief rebuilt from the full-size shop original, glare and reflections removed), passed by both reviewers; photo_ok = 1, guarded on sku+img
   "catalog/live/photo-ok-n34-2026-12-06.sql",      // run twice: proves it is safe twice
+  "catalog/live/photo-ok-n35-2026-12-06.sql",      // photo wave N35: 1 items (Steamulation Pro X II: shop mat letters and triangles removed from the logo window), passed by both reviewers; photo_ok = 1, guarded on sku+img
+  "catalog/live/photo-ok-n35-2026-12-06.sql",      // run twice: proves it is safe twice
+  "catalog/live/photo-ok-n36-2026-12-06.sql",      // photo wave N36: 2 items (Steamulation base edge refit to the shop disc; lion hookah table veins and glow removed from the glass), passed by both reviewers; photo_ok = 1, guarded on sku+img
+  "catalog/live/photo-ok-n36-2026-12-06.sql",      // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 
