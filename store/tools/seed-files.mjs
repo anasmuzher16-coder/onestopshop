@@ -214,6 +214,8 @@ export const SEED_FILES = [
   "catalog/live/photo-ok-n32-2026-12-06.sql",      // run twice: proves it is safe twice
   "catalog/live/photo-ok-n33-2026-12-06.sql",      // photo wave N33: 1 items (Hookah No. 76 on a fresh Gemini edit, mat and MOZE print removed from the glass), passed by both reviewers; photo_ok = 1, guarded on sku+img
   "catalog/live/photo-ok-n33-2026-12-06.sql",      // run twice: proves it is safe twice
+  "catalog/live/photo-ok-n34-2026-12-06.sql",      // photo wave N34: 1 items (Last Supper relief rebuilt from the full-size shop original, glare and reflections removed), passed by both reviewers; photo_ok = 1, guarded on sku+img
+  "catalog/live/photo-ok-n34-2026-12-06.sql",      // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 
