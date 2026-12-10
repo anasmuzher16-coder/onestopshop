@@ -77,7 +77,7 @@ const CRASHED = /Target crashed|Page crashed|browser has disconnected/, GONE = /
 // the commit this run tests, read before anything runs: a pass mark is written only if it is still HEAD, clean, at the end
 const START = GH ? null : treeState(join(STORE, ".."));
 // the seeded database, built once: migrations, then the seed files in order
-rmSync(WORK, { recursive: true, force: true }); mkdirSync(OUT, { recursive: true });
+rmSync(WORK, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); mkdirSync(OUT, { recursive: true });
 writeFileSync(join(STORE, ".dev.vars"), "ADMIN_KEY=int-local-only" + NL);
 let r = npx(["wrangler", "d1", "migrations", "apply", "onestopshop", "--local", "--persist-to", GOLD]);
 if (r.status) { console.error("migrations failed" + NL + r.stdout + r.stderr); process.exit(1); }
@@ -87,7 +87,7 @@ const geo = spawn(process.execPath, [join(STORE, "tools", "fake-geoapify.mjs")],
 
 async function runOnce(t) {
   const [name, ...flags] = t.split("+");
-  rmSync(STATE, { recursive: true, force: true }); cpSync(GOLD, STATE, { recursive: true });
+  rmSync(STATE, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); cpSync(GOLD, STATE, { recursive: true });   // Windows: a stopped workerd can hold the .sqlite-wal for a moment after its port frees (EBUSY crashed N31 twice)
   if (await listening(PORT)) console.log(`   !! port ${PORT} is taken before ${t} starts: ${workerds()}`);
   // SAMPLES_TEST_ONLY: the fixtures may switch demo samples on in this throwaway local database (src/admin.js samplesForTests)
   const vars = ["ADMIN_KEY:int-local-only", "GEOAPIFY_KEY:test", "GEOAPIFY_BASE:http://127.0.0.1:4499", "SAMPLES_TEST_ONLY:1", ...(CARD ? CARD_VARS : []), ...(MAIL.has(name) ? MAIL_VARS : []), ...(flags.includes("tobacco") ? ["STRIPE_TOBACCO_OK:1"] : []), ...(OPEN(flags) ? ["PREVIEW_OPEN_EDIT:" + OPEN(flags)] : []), ...SCOPE_VARS(flags), ...(PEPPERED.has(name) ? ["PIN_PEPPER:" + TEST_PEPPER] : [])];
