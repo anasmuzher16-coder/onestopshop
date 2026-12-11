@@ -222,6 +222,8 @@ export const SEED_FILES = [
   "catalog/live/photo-ok-n36-2026-12-06.sql",      // run twice: proves it is safe twice
   "catalog/live/photo-ok-n37-2026-12-06.sql",      // photo wave N37: 1 items (Steamulation Pro X II: bottom strip of the logo window reads as clear glass), passed by both reviewers; photo_ok = 1, guarded on sku+img
   "catalog/live/photo-ok-n37-2026-12-06.sql",      // run twice: proves it is safe twice
+  "catalog/live/photo-ok-n38-2026-12-06.sql",      // photo wave N38: 3 items (Steamulation Mini gold and white, Mr. Ed's big boss pro: shop mat removed, clear glass shows no shop wall), passed by both reviewers; photo_ok = 1, guarded on sku+img
+  "catalog/live/photo-ok-n38-2026-12-06.sql",      // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 
