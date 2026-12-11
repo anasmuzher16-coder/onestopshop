@@ -224,6 +224,8 @@ export const SEED_FILES = [
   "catalog/live/photo-ok-n37-2026-12-06.sql",      // run twice: proves it is safe twice
   "catalog/live/photo-ok-n38-2026-12-06.sql",      // photo wave N38: 3 items (Steamulation Mini gold and white, Mr. Ed's big boss pro: shop mat removed, clear glass shows no shop wall), passed by both reviewers; photo_ok = 1, guarded on sku+img
   "catalog/live/photo-ok-n38-2026-12-06.sql",      // run twice: proves it is safe twice
+  "catalog/live/photo-ok-n39-2026-12-06.sql",      // photo wave N39: 19 items (19 colognes from the shop's link images), passed by both reviewers; photo_ok = 1, guarded on sku+img
+  "catalog/live/photo-ok-n39-2026-12-06.sql",      // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 
