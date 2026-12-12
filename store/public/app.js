@@ -24,6 +24,8 @@ const isSold = p => forSale(p) && p.stock === 0;   // stock is the one truth: th
 // off, every order is a pickup paid at the counter, so nothing on the site offers delivery or shipping (breaker, 2026-11-27), and
 // an unpaid pickup holds at most 5 of one item and 15 in all (src/guard.js PICKUP_CAPS), so the cart stops there too.
 const CARD_ON = document.querySelector('meta[name="oss-pay"]')?.content === "card";
+const ORDERS_OFF = document.querySelector('meta[name="oss-orders"]')?.content === "off";   // the owner paused online orders (src/checkout.js ordersOff)
+const pausedLine = () => `<p class="lead" data-orders-off><b>Online orders are paused for now.</b> Call the counter or come in to the shop to buy.</p><a class="btn btn--wide btn--call" href="tel:+15192552222">Call 519-255-2222</a>`;
 // Local delivery paid by e-transfer before delivery or cash at the door (2026-12-03, the owner app): the Worker writes which ways are
 // open into meta oss-deliver ("etransfer,cash;19", "cash;19" or "off"), the same switch checkout.js reads. With card off and these on,
 // the cart offers pickup and our own local delivery only (no carrier), and a delivery order is a request the shop confirms by text.
@@ -251,9 +253,11 @@ const hoseNudge = lines => (RATES.MULTIBUY || []).map(g => { const u = lines.fil
     const low = Math.min(...u), cost = a => a.reduce((t, c) => t + c, 0) - RATES.multibuyDeal(a, g.tiers).saved, now = cost(u);
     // the one to three more that save the most: they must cost less than their own price, or there is nothing to say
     const pick = [1, 2, 3].map(add => ({ add, total: cost([...u, ...Array(add).fill(low)]) })).map(x => ({ ...x, gain: x.add * low - (x.total - now) })).filter(x => x.gain > 0).sort((a, b) => b.gain - a.gain || a.add - b.add)[0];
-    if (!pick) return "";
-    const more = `${["", "one more", "two more", "three more"][pick.add]} ${dollars(low)} ${pick.add === 1 ? "hose" : "hoses"}`, sum = `those ${u.length + pick.add} come to ${dollars(pick.total)}`;
-    return pick ? `<p class="fine deal__nudge" data-hose-nudge>${pick.total < now ? `Add ${more} and pay ${dollars(now - pick.total)} less: ${sum}.` : pick.total === now ? `Add ${more} for nothing more: ${sum}.` : `Add ${more} for ${dollars(pick.total - now)} more: ${sum}.`} Mix any of them. <a class="link" href="/shop/hoses">Shop${N}hoses</a></p>` : ""; }).join("");
+    if (!pick || (pick.total >= now && u.length >= g.tiers[0].n)) return "";   // the biggest run is made: no more selling when the next hoses save nothing
+    const kind = dealRange(g) || dollars(low), more = `${["", "one more", "two more", "three more"][pick.add]} ${kind}${N}${pick.add === 1 ? "hose" : "hoses"}`, n = u.length + pick.add, diff = Math.abs(pick.total - now);
+    const say = diff % 100 && diff % 100 !== 50 ? `about${N}${dollars(Math.round(diff / 100) * 100)}` : dollars(diff);   // $5.01 reads as a mistake: about $5
+    return `<p class="fine deal__nudge" data-hose-nudge>Make it ${n}${N}for${N}${dollars(pick.total)}: add ${more}${pick.total < now ? ` and pay ${say} less` : pick.total === now ? " for nothing more" : ` for ${say}`}. <a class="link" href="/shop/hoses">Shop${N}hoses</a></p>`; }).join("");
+const dealRange = g => { const c = g.skus.map(k => bySku[k]).filter(Boolean).map(p => toCents(p.price)).filter(n => n > 0).sort((a, b) => a - b); return !c.length ? "" : c[0] === c[c.length - 1] ? dollars(c[0]) : `${dollars(c[0])}–${dollars(c[c.length - 1])}`; };   // "$2.50", "$4.99–$5"
 const dollars = c => money(c / 100).replace(/\.00$/, "");   // the deal's own way of writing money: $10, $2.50
 // which bottles the best grouping discounts (the same search as rates-core cologneDeal, walked back), for the cart's words
 const dealParts = lines => { const u = lines.filter(l => l.product.cat === DEAL_CAT).flatMap(l => Array(l.qty).fill({ c: toCents(l.product.price), n: shortName(l.product.name), k: l.product.sku })).sort((a, b) => b.c - a.c), best = [0], how = [0];
@@ -267,7 +271,7 @@ const dealParts = lines => { const u = lines.filter(l => l.product.cat === DEAL_
     const all = lines.filter(l => p.group.skus.includes(l.product.sku)), T = all.reduce((a, l) => a + l.qty, 0), U = p.used.reduce((a, x) => a + x.n * x.k, 0);
     const units = all.flatMap(l => Array(l.qty).fill(toCents(l.product.price))).sort((a, b) => a - b), range = a => { const lo = a[0], hi = a[a.length - 1]; return lo === hi ? dollars(lo) : `${dollars(lo)}–${dollars(hi)}`; };
     const kind = `${range(units)} ${p.group.noun}`, rest = units.slice(0, T - U);   // the ones left out are the cheapest (rates-core multibuyDeal groups the dearest)
-    return [p.used.sort((a, b) => b.n - a.n).map(x => `${x.n} for ${dollars(x.cents)}${x.k > 1 ? ` ×${x.k}` : ""}`).join(" + "), U === T ? `Your ${T} ${kind}` : `${U} of your ${T} ${kind}, ${T - U} at ${range(rest)}${T - U === 1 ? "" : " each"}`]; });
+    return [p.used.sort((a, b) => b.n - a.n).map(x => `${x.n} for ${dollars(x.cents)}${x.k > 1 ? ` ×${x.k}` : ""}`).join(" + "), U === T ? `${kind}: all ${T}` : `${kind}: ${U} of your ${T}, ${T - U} at ${range(rest)}${T - U === 1 ? "" : " each"}`]; });
   return [...say(free, "Free"), ...say(half, "Half off"), ...multi]; };   // one line per discounted bottle, the outcome first
 const shortName = n => String(n || "").trim() || "A cologne";   // the exact name the cart line shows, so the deal list and the lines above it always match
 const dealRow = (c, lines, items) => c > 0 ? `<div data-deal><dt>${dealWord(lines ? lines.map(l => ({ sku: l.product.sku, cents: toCents(l.product.price), qty: l.qty })) : items, c)}</dt><dd class="num">&minus;${money(c / 100)}</dd>${lines && dealParts(lines).length ? `<dd class="totals__hows">${dealParts(lines).map(([h, t]) => `<b>${h}</b> <span>${esc(t)}</span>`).join("")}</dd>` : ""}</div>` : "";
@@ -758,7 +762,7 @@ function viewShop(cat) {
 const N = " ";
 // a hose in a multi-buy deal (rates-core MULTIBUY): the same price-gun label as the cologne deal, and the deal in plain words
 const hoseDeal = g => { const top = g.tiers[0], many = top.n > LINE_MAX;   // the biggest run needs mixing when one hose stops at LINE_MAX
-  return `<p class="pdp__deal" data-hose-deal="${esc(g.id)}"><span class="sticker deal__tag deal__tag--s" style="--r:-3deg" aria-hidden="true"><span class="deal__hd">Deal</span><span class="deal__k">${esc(`${top.n} for ${dollars(top.cents)}`)}</span></span>${g.tiers.slice(1).map(t => `<span class="pdp__dealh">Or${N}${t.n}${N}for${N}${dollars(t.cents)}</span>`).join(" ")} <span class="pdp__dealsub">Mix any hoses in this deal${many ? `, up to ${LINE_MAX} of one hose` : ""}. The cart takes it off for you. <a class="link" href="/shop/hoses">Shop${N}hoses</a></span></p>`; };
+  return `<p class="pdp__deal" data-hose-deal="${esc(g.id)}"><span class="sticker deal__tag deal__tag--s" style="--r:-3deg" aria-hidden="true"><span class="deal__hd">Deal</span><span class="deal__k deal__k--offer">${esc(`${top.n} for ${dollars(top.cents)}`)}</span></span><span class="deal__sr">Deal: ${g.tiers.map(t => `${t.n} for ${dollars(t.cents)}`).join(", or ")}.</span>${g.tiers.slice(1).map(t => `<span class="pdp__dealh pdp__dealor" aria-hidden="true">Or${N}${t.n}${N}for${N}${dollars(t.cents)}</span>`).join(" ")} <span class="pdp__dealsub">Mix any of the ${esc(dealRange(g))} disposable hoses${many ? `, up to ${LINE_MAX} of one${N}hose` : ""}. The cart takes it off for you. <a class="link" href="/shop/hoses">Shop${N}hoses</a></span></p>`; };
 const dealStrip = () => `<aside class="deal" aria-label="${DEAL_WORDS.row}"><div class="deal__tags" aria-hidden="true">${[["2nd one", "50% off", -4], ["3rd one", "free", 3]].map(([k, v, r], i) => `<span class="sticker deal__tag" style="--r:${r}deg;--i:${i}"><span class="deal__hd">Deal</span><span class="deal__k">${k}</span><span class="sticker__v">${v}</span></span>`).join('<span class="deal__or">or</span>')}</div><div class="deal__words"><p class="deal__h">Buy${N}1, get the${N}2nd 50%${N}off.<br>Buy${N}2, get the${N}3rd${N}free.</p><p class="deal__sub">${DEAL_WORDS.sub}</p></div></aside>`;
 
 // The product page for charcoal: one plain answer about how it is bought, in place of the delivery and shipping rows.
@@ -1108,9 +1112,9 @@ function viewCart() {
       ${held.length ? `<div class="totals__held"><dt>Shisha at the counter, before tax</dt><dd class="num">${money(cartCents(held) / 100)}</dd></div>` : ""}
     </dl>
     ${dealNudge(lines)}${hoseNudge(lines)}
-    ${!ready && !checking && !tooHeavy && !overUnits ? `<p class="fine" id="checkout-why">${counter ? (canLocal ? "Choose local delivery or pickup to check out." : mixed ? "Choose pickup, or leave the charcoal out to ship the rest, to check out." : "Choose pickup to check out.") : "Add a postal code or choose pickup to check out."}</p>` : ""}
-    ${ready ? `<a class="btn btn--wide" href="/checkout">${inShop ? "Request pickup" : "Check out"}</a>` : `<button class="btn btn--wide" type="button" disabled ${overUnits ? 'aria-describedby="checkout-units"' : !checking && !tooHeavy ? 'aria-describedby="checkout-why"' : ""}>Check out</button>`}
-    <p class="fine">${inShop ? `Tax is added on the next step. We check the shelf and ${TELL} when it is ready; you pay at the counter when you pick it up.` : "Tax is added at checkout."}</p>
+    ${!ORDERS_OFF && !ready && !checking && !tooHeavy && !overUnits ? `<p class="fine" id="checkout-why">${counter ? (canLocal ? "Choose local delivery or pickup to check out." : mixed ? "Choose pickup, or leave the charcoal out to ship the rest, to check out." : "Choose pickup to check out.") : "Add a postal code or choose pickup to check out."}</p>` : ""}
+    ${ORDERS_OFF ? pausedLine() : ready ? `<a class="btn btn--wide" href="/checkout">${inShop ? "Request pickup" : "Check out"}</a>` : `<button class="btn btn--wide" type="button" disabled ${overUnits ? 'aria-describedby="checkout-units"' : !checking && !tooHeavy ? 'aria-describedby="checkout-why"' : ""}>Check out</button>`}
+    ${ORDERS_OFF ? "" : `<p class="fine">${inShop ? `Tax is added on the next step. We check the shelf and ${TELL} when it is ready; you pay at the counter when you pick it up.` : "Tax is added at checkout."}</p>`}
     </div>
   </section>`;
 }
@@ -1210,7 +1214,7 @@ function syncChrome() {
     : ra === "set"
     ? `<a class="dock__side" href="/shop">Shop</a>${setPicks().some(Boolean) ? `<button class="dock__buy" type="button" data-add-set>Add the set <span class="num">${whole(setPicks().filter(Boolean).reduce((a, p) => a + p.price, 0))}</span></button>` : `<a class="dock__buy dock__buy--off" href="/shop">See what is in stock</a>`}<a class="dock__side dock__cart" href="/cart">Cart ${count}</a>`
     : ra === "cart" && lines.length
-    ? `<a class="dock__side" href="/shop">Shop</a>${canPay ? `<a class="dock__buy" href="/checkout">${sc.pickup && (!CARD_ON || counterPayIn(lines).length) ? "Request pickup" : "Check out"} <span class="num">${money(dockSub + (ship ? ship.total : sc && sc.local ? sc.localFee || 0 : 0))}</span></a>` : sc && sc.counter ? `<button class="dock__buy dock__buy--ask" type="button" data-pickup-jump>Choose how you get it</button>` : sc && sc.checking ? `<span class="dock__buy dock__buy--off">Checking delivery</span>` : `<button class="dock__buy" type="button" data-open-postal>${state.dest ? "Change postal code" : "Add postal code for shipping"}</button>`}<span class="dock__side dock__cart"><span class="dock__w">Cart </span>${count}</span>`
+    ? `<a class="dock__side" href="/shop">Shop</a>${canPay && !ORDERS_OFF ? `<a class="dock__buy" href="/checkout">${sc.pickup && (!CARD_ON || counterPayIn(lines).length) ? "Request pickup" : "Check out"} <span class="num">${money(dockSub + (ship ? ship.total : sc && sc.local ? sc.localFee || 0 : 0))}</span></a>` : ORDERS_OFF ? `<a class="dock__buy dock__buy--ask" href="tel:+15192552222">Call to order</a>` : sc && sc.counter ? `<button class="dock__buy dock__buy--ask" type="button" data-pickup-jump>Choose how you get it</button>` : sc && sc.checking ? `<span class="dock__buy dock__buy--off">Checking delivery</span>` : `<button class="dock__buy" type="button" data-open-postal>${state.dest ? "Change postal code" : "Add postal code for shipping"}</button>`}<span class="dock__side dock__cart"><span class="dock__w">Cart </span>${count}</span>`
     : `<a href="/" ${h === "#/" ? 'aria-current="page"' : ""}>Home</a><a href="/shop" ${here(h.startsWith("#/shop"), h === "#/shop")}>Shop</a><a href="/search" ${h === "#/search" ? 'aria-current="page"' : ""}>Search</a><a href="/cart" ${h === "#/cart" ? 'aria-current="page"' : ""}>Cart ${count}</a>`;
   syncDelivery();
 }
@@ -1565,6 +1569,7 @@ async function watchPayment(o) {
 function viewCheckout() {
   const lines = cartLines();
   if (!lines.length) return viewCart();
+  if (ORDERS_OFF) return `${band("checkout", "emerald", "Checkout")}<section class="empty">${pausedLine()}<p><a class="link" href="/cart">Back to your cart</a></p></section>`;
   const sc = shipChoice(lines), { pickup, local, chosen } = sc;
   if (!state.ship && !chosen && (sc.status === "far" || sc.status === "down")) return `${band("checkout", "emerald", "One step back.")}<section class="empty"><p class="lead">${sc.status === "far" ? `${esc(state.dest.full)} is past our 25 km delivery area.` : "We cannot check delivery right now."} You can still <a class="link" href="/cart">${carried(lines) ? "ship it or pick it up free" : "pick it up free"}</a>.</p></section>`;
   if (sc.checking && !pickup && !chosen && !local) return `${band("checkout", "emerald", "Checkout")}<section class="empty"><p class="lead" role="status">Checking delivery to ${esc(state.dest.full)}.</p></section>`;

@@ -1299,4 +1299,8 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 .deal__nudge,.pdp__dealsub{text-wrap:balance}
 .deal__nudge{text-wrap:wrap}
 .deal__nudge .link,.pdp__dealsub .link{white-space:nowrap}
+.deal__tag--s .deal__k--offer{font-size:1.25rem;letter-spacing:.02em}@media (min-width:834px){.deal__tag--s .deal__k--offer{font-size:1.5rem}}
+.deal__sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pdp__dealor{font-weight:400;color:var(--color-muted)}
+.pdp__deal .pdp__dealsub{text-wrap:pretty}
 .pdp__deal .sticker.deal__tag--s{margin-bottom:var(--s-3)}

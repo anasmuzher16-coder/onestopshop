@@ -120,9 +120,15 @@ export async function orderStatus(request, env, url) {
     ...(choice ? { pay_choice: choice, paid: o.paid_cents >= o.total_cents, ...(o.deliver_on && status === "confirmed" ? { deliver_words: dayWords(o.deliver_on, shopLocal(new Date()).date) } : {}) } : {}), items } });
 }
 
+// Online orders on or off (owner, 2026-12-12: "make sure orders are offline"): settings key orders_online, "0" is off. Off, no order
+// can be placed (the server refuses, whatever the page says) and the cart and checkout say to call or come in. A missing row reads as on,
+// a failed read as off.
+export const ORDERS_OFF_WORDS = "Online orders are paused for now. Call the counter at 519-255-2222 or come in to the shop.";
+export async function ordersOff(env) { try { return (await env.DB.prepare("SELECT value FROM settings WHERE key = 'orders_online'").first("value")) === "0"; } catch { return true; } }   // a failed read keeps orders off: the owner said "make sure"
 export async function placeOrder(request, env, url) {
   if (!(request.headers.get("Content-Type") || "").startsWith("application/json")) return json({ error: "Send JSON." }, 415);
   const origin = request.headers.get("Origin"); if (origin && origin !== url.origin) return json({ error: "Wrong origin." }, 403);
+  if (await ordersOff(env)) return json({ error: ORDERS_OFF_WORDS, orders_off: true }, 503);   // the owner's switch (settings orders_online = "0")
   const body = await request.json().catch(() => null); if (!body || typeof body !== "object") return json({ error: "That order could not be read." }, 400);
   const db = env.DB;
   const name = text(body.name, 80), email = text(body.email, 120), phone = body.phone ? text(String(body.phone), 30) : null, note = body.note ? text(String(body.note), 240) : null;

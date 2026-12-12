@@ -9,7 +9,7 @@ import { admin, photo, signedIn, shopDevice, openEdit } from "./admin.js";
 import { openScope, openActor, previewHead, PREVIEW_SCRIPT, PREVIEW_BANNER, withPreview } from "./preview.js";
 import { accountRoute, stockAlerts, restockReminders, scrubCodes } from "./account.js";
 import { loyaltyAdmin } from "./loyalty.js";
-import { placeOrder, orderStatus } from "./checkout.js";
+import { placeOrder, orderStatus, ordersOff } from "./checkout.js";
 import { webhook, payStatus, sweep, cardReady } from "./pay.js";
 import { deliveryWays } from "./shopapp.js";
 import { flushAlerts, flushSoon } from "./alerts.js";
@@ -220,7 +220,8 @@ function counterFacts(w) {
   const swap = str => !ok || typeof str !== "string" ? str : str.replace(/tel:\+15192552222/g, tel).replace(/\+1-519-255-2222/g, `+1-${ten.slice(0, 3)}-${ten.slice(3, 6)}-${ten.slice(6)}`).replace(/(?<!\+1-)519(?:-|&#8209;|\u2011)255(?:-|&#8209;|\u2011)2222/g, esc(phone));   // the structured data's +1- form is done above
   return { phone, tel, swap };
 }
-const deliverMeta = async env => { const w = await deliveryWays(env), flags = [w.shisha ? "shisha" : "", w.solo ? "solo" : ""].filter(Boolean).join(",");
+const deliverMeta = async env => (await ordersOff(env) ? `<meta name="oss-orders" content="off">` : "") + await deliverMeta1(env);
+const deliverMeta1 = async env => { const w = await deliveryWays(env), flags = [w.shisha ? "shisha" : "", w.solo ? "solo" : ""].filter(Boolean).join(",");
   return `<meta name="oss-deliver" content="${w.on ? [w.etransfer ? "etransfer" : "", "cash"].filter(Boolean).join(",") + ";" + (w.cut || 19) + (flags ? ";" + flags : "") : "off"}"><meta name="oss-legal" content="${esc(w.legal_name || "")}|${esc(w.hst_number || "")}">${w.on ? `<meta name="oss-run" content="${esc(w.days || "")}|${esc(w.window || "")}">` : ""}${(f => f.phone ? `<meta name="oss-counter" content="|${esc(f.phone)}">` : "")(counterFacts(w))}`; };
 export default {
   // every night: a full copy of the shop's records into the backup bucket
