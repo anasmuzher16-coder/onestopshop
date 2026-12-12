@@ -63,7 +63,7 @@ if (!CARD) {
     ok(multibuyDeal([500, 500, 500, 500], F).saved === 1000, "four $5 hoses save $10");
     ok(dealWord([{ sku: "OSS-120008", unit_cents: 250, qty: 3 }], 250) === "Hose deal", "a hose deal alone reads Hose deal");
     ok(dealWord([{ sku: "OSS-160001", unit_cents: 4000, qty: 2 }], 2000) === "Cologne deal", "a cologne deal alone reads Cologne deal");
-    ok(dealWord([{ sku: "OSS-120008", unit_cents: 250, qty: 3 }, { sku: "OSS-160001", unit_cents: 4000, qty: 2 }], 2250) === "Deals", "both read Deals");
+    ok(dealWord([{ sku: "OSS-120008", unit_cents: 250, qty: 3 }, { sku: "OSS-160001", unit_cents: 4000, qty: 2 }], 2250) === "Deal", "both read Deal");
     // the shop drops missing lines (rates-core dropDeal, breakers 2026-12-12): what is left never costs more
     const X = { sku: "OSS-3003", cat: "bowls", cents: 2000, qty: 1 }, o1 = [h("OSS-120008", 9), h("OSS-120009", 1), X], d0 = dealFor(o1), nine = [h("OSS-120008", 9)];
     const tog = dropDeal(o1, nine, d0), s1 = [h("OSS-120008", 9), h("OSS-120009", 1)], d1 = dropDeal(o1, s1, d0), d2 = dropDeal(s1, nine, d1);
