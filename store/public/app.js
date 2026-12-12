@@ -239,11 +239,16 @@ const cartCents = (lines = cartLines()) => lines.reduce((a, l) => a + toCents(l.
 // the cologne deal (rates-core.js cologneDeal, the same sum the server makes) and what the items cost after it: the free-delivery line,
 // points and tax all count what is paid, so every figure here is the server's figure
 const DEAL_CAT = RATES.DEAL_CAT || "cologne", DEAL_WORDS = RATES.DEAL_WORDS || { head: "", or: "", sub: "", row: "Cologne deal" }, dealFor = RATES.dealFor || (() => 0);
-const cartDeal = (lines = cartLines()) => dealFor(lines.map(l => ({ cat: l.product.cat, cents: toCents(l.product.price), qty: l.qty })));
+const multibuyParts = RATES.multibuyParts || (() => []), multibuyOf = RATES.multibuyOf || (() => null), dealWord = RATES.dealWord || (() => DEAL_WORDS.row);
+const cartDeal = (lines = cartLines()) => dealFor(lines.map(l => ({ sku: l.product.sku, cat: l.product.cat, cents: toCents(l.product.price), qty: l.qty })));
 const paidCents = (lines = cartLines()) => cartCents(lines) - cartDeal(lines);
 // the cart says what the deal would do next, only while a cologne is in it and the next bottle would change the sum (atelier ux-flows)
 const dealNudge = lines => { const n = lines.filter(l => l.product.cat === DEAL_CAT).reduce((a, l) => a + l.qty, 0);
   return !DEAL_WORDS.head || !n || n > 2 ? "" : `<p class="fine deal__nudge" data-deal-nudge>${n === 1 ? "Add another cologne and the cheaper one is half off." : "With a third cologne, the cheapest of the three can be free instead. The cart takes whichever saves you more."} <a class="link" href="/shop/${DEAL_CAT}">Shop cologne</a></p>`; };
+// the hose deals (rates-core MULTIBUY): one line when one or two more hoses from the same deal would finish a run
+const hoseNudge = lines => (RATES.MULTIBUY || []).map(g => { const n = lines.filter(l => g.skus.includes(l.product.sku)).reduce((a, l) => a + l.qty, 0);
+    const t = n && g.tiers.map(t => ({ ...t, add: t.n - (n % t.n) })).filter(t => t.add <= 2 && t.add < t.n).sort((a, b) => a.add - b.add || b.n - a.n)[0];
+    return t ? `<p class="fine deal__nudge" data-hose-nudge>Add ${t.add === 1 ? "one more hose" : "two more hoses"} from the ${esc(g.say)} deal and ${t.n} are ${money(t.cents / 100).replace(/\.00$/, "")}. Mix any of them.</p>` : ""; }).join("");
 // which bottles the best grouping discounts (the same search as rates-core cologneDeal, walked back), for the cart's words
 const dealParts = lines => { const u = lines.filter(l => l.product.cat === DEAL_CAT).flatMap(l => Array(l.qty).fill({ c: toCents(l.product.price), n: shortName(l.product.name), k: l.product.sku })).sort((a, b) => b.c - a.c), best = [0], how = [0];
   for (let i = 1; i <= u.length; i++) { best[i] = best[i - 1]; how[i] = 0;
@@ -251,9 +256,11 @@ const dealParts = lines => { const u = lines.filter(l => l.product.cat === DEAL_
     if (i >= 3 && best[i - 3] + u[i - 1].c > best[i]) { best[i] = best[i - 3] + u[i - 1].c; how[i] = 3; } }
   const free = [], half = []; for (let i = u.length; i > 0;) { if (how[i] === 3) { free.push(u[i - 1]); i -= 3; } else if (how[i] === 2) { half.push(u[i - 1]); i -= 2; } else i--; }
   const say = (a, how) => { const m = new Map(); a.forEach(x => m.set(x.k, { n: x.n, q: (m.get(x.k)?.q || 0) + 1 })); return [...m.values()].map(({ n, q }) => [how, (q > 1 ? `${q} × ` : "") + n]); };   // counted per SKU, so two products never merge under one short name
-  return [...say(free, "Free"), ...say(half, "Half off")]; };   // one line per discounted bottle, the outcome first
+  const multi = multibuyParts(lines.map(l => ({ sku: l.product.sku, cents: toCents(l.product.price), qty: l.qty })))   // the hose deals: "3 for $5" with how many runs of it
+    .flatMap(p => p.used.map(u => [`${u.n} for ${money(u.cents / 100).replace(/\.00$/, "")}`, `${u.k > 1 ? `${u.k} × ` : ""}${u.n} ${p.group.noun}`]));
+  return [...say(free, "Free"), ...say(half, "Half off"), ...multi]; };   // one line per discounted bottle, the outcome first
 const shortName = n => String(n || "").trim() || "A cologne";   // the exact name the cart line shows, so the deal list and the lines above it always match
-const dealRow = (c, lines) => c > 0 ? `<div data-deal><dt>${DEAL_WORDS.row}</dt><dd class="num">&minus;${money(c / 100)}</dd>${lines && dealParts(lines).length ? `<dd class="totals__hows">${dealParts(lines).map(([h, t]) => `<b>${h}</b> <span>${esc(t)}</span>`).join("")}</dd>` : ""}</div>` : "";
+const dealRow = (c, lines, items) => c > 0 ? `<div data-deal><dt>${dealWord(lines ? lines.map(l => ({ sku: l.product.sku, cents: toCents(l.product.price), qty: l.qty })) : items, c)}</dt><dd class="num">&minus;${money(c / 100)}</dd>${lines && dealParts(lines).length ? `<dd class="totals__hows">${dealParts(lines).map(([h, t]) => `<b>${h}</b> <span>${esc(t)}</span>`).join("")}</dd>` : ""}</div>` : "";
 const feeText = n => n === 0 ? "Free" : money(n);
 // Pickup or local delivery only (charcoal): never Canada Post or any carrier; our own driver may bring it. The server holds the same rule.
 const isCharcoal = p => !!(p && p.details && p.details.charcoal);
@@ -739,6 +746,8 @@ function viewShop(cat) {
 // The cologne deal (shop sign, 2026-12-07; atelier pass chose B): the offer priced like a bottle, two of the shop's own price-gun
 // labels with DEAL in the header, stuck on once; the plain sentence says it in words (the labels are pictures of the same words).
 const N = " ";
+// a hose in a multi-buy deal (rates-core MULTIBUY): the same price-gun label as the cologne deal, and the deal in plain words
+const hoseDeal = g => `<p class="pdp__deal" data-hose-deal="${esc(g.id)}"><span class="sticker deal__tag deal__tag--s" style="--r:-3deg" aria-hidden="true"><span class="deal__hd">Deal</span><span class="deal__k">${esc(g.tiers[g.tiers.length - 1].n + " for " + money(g.tiers[g.tiers.length - 1].cents / 100).replace(/\.00$/, ""))}</span></span><span class="pdp__dealh">${esc(g.say.replace(/, /g, ". "))}.</span> <span class="pdp__dealsub">Mix any of the hoses in this deal. It comes off in your cart by itself.</span></p>`;
 const dealStrip = () => `<aside class="deal" aria-label="${DEAL_WORDS.row}"><div class="deal__tags" aria-hidden="true">${[["2nd one", "50% off", -4], ["3rd one", "free", 3]].map(([k, v, r], i) => `<span class="sticker deal__tag" style="--r:${r}deg;--i:${i}"><span class="deal__hd">Deal</span><span class="deal__k">${k}</span><span class="sticker__v">${v}</span></span>`).join('<span class="deal__or">or</span>')}</div><div class="deal__words"><p class="deal__h">Buy${N}1, get the${N}2nd 50%${N}off.<br>Buy${N}2, get the${N}3rd${N}free.</p><p class="deal__sub">${DEAL_WORDS.sub}</p></div></aside>`;
 
 // The product page for charcoal: one plain answer about how it is bought, in place of the delivery and shipping rows.
@@ -826,7 +835,7 @@ function viewProduct(sku) {
       ${localOnly(p) && !PICKUP_ONLY ? counterLine(p) : ""}
       ${!sale ? `${p.state === "tbd" ? `<p class="pdp__avail">Price TBD. ${catItem(p) ? "In the shop now. " : ""}The shop sets the price and confirms stock.</p>` : `<p class="soldline">Coming soon.</p>`}<a class="btn btn--ghost btn--call btn--ask" href="tel:+15192552222">Ask the counter, 519-255-2222</a>`
         : sold ? `<p class="soldline">${p.dark ? "This one has sold. Each resin stem is poured once." : "Sold out for now."}</p><a class="btn btn--ghost btn--call" href="tel:+15192552222">Call the counter</a>`
-        : `<p class="pdp__price num">${whole(p.price)}</p>${p.cat === DEAL_CAT && DEAL_WORDS.head ? `<p class="pdp__deal"><span class="sticker deal__tag deal__tag--s" style="--r:-3deg" aria-hidden="true"><span class="deal__hd">Deal</span><span class="deal__k">on cologne</span></span><span class="pdp__dealh">Buy${N}1, get the${N}2nd 50%${N}off.</span> <span class="pdp__dealh">Or buy${N}2, get the${N}3rd${N}free.</span> <span class="pdp__dealsub">It comes off the cheaper bottles in your cart, whichever way saves you more. <a class="link" href="/shop/${DEAL_CAT}">Shop all${N}cologne</a></span></p>` : ""}${inCart ? `<a class="btn btn--wide" href="/cart">In your cart. View cart</a>` : `<button class="btn btn--wide" type="button" data-add="${p.sku}">Add to cart</button>`}`}
+        : `<p class="pdp__price num">${whole(p.price)}</p>${p.cat === DEAL_CAT && DEAL_WORDS.head ? `<p class="pdp__deal"><span class="sticker deal__tag deal__tag--s" style="--r:-3deg" aria-hidden="true"><span class="deal__hd">Deal</span><span class="deal__k">on cologne</span></span><span class="pdp__dealh">Buy${N}1, get the${N}2nd 50%${N}off.</span> <span class="pdp__dealh">Or buy${N}2, get the${N}3rd${N}free.</span> <span class="pdp__dealsub">It comes off the cheaper bottles in your cart, whichever way saves you more. <a class="link" href="/shop/${DEAL_CAT}">Shop all${N}cologne</a></span></p>` : ""}${multibuyOf(p.sku) ? hoseDeal(multibuyOf(p.sku)) : ""}${inCart ? `<a class="btn btn--wide" href="/cart">In your cart. View cart</a>` : `<button class="btn btn--wide" type="button" data-add="${p.sku}">Add to cart</button>`}`}
       ${sale ? deliveryLine(p, opts) : ""}
       ${!sale ? factsSpec(p, fam) : counterPay(p) || PICKUP_ONLY ? "" : `<section class="ways" aria-labelledby="ways-h">
         <h2 class="h3" id="ways-h">${LOCAL_ONLY ? "Delivery and pickup" : "Delivery, shipping and pickup"}</h2>
@@ -1087,7 +1096,7 @@ function viewCart() {
       <div class="totals__door"><dt>${local && localFee === null ? "Total before delivery and tax" : "Total before tax"}</dt><dd class="num">${local ? money(paid + (localFee || 0)) : chosen ? money(paid + chosen.total) : money(paid)}</dd></div>
       ${held.length ? `<div class="totals__held"><dt>Shisha at the counter, before tax</dt><dd class="num">${money(cartCents(held) / 100)}</dd></div>` : ""}
     </dl>
-    ${dealNudge(lines)}
+    ${dealNudge(lines)}${hoseNudge(lines)}
     ${!ready && !checking && !tooHeavy && !overUnits ? `<p class="fine" id="checkout-why">${counter ? (canLocal ? "Choose local delivery or pickup to check out." : mixed ? "Choose pickup, or leave the charcoal out to ship the rest, to check out." : "Choose pickup to check out.") : "Add a postal code or choose pickup to check out."}</p>` : ""}
     ${ready ? `<a class="btn btn--wide" href="/checkout">${inShop ? "Request pickup" : "Check out"}</a>` : `<button class="btn btn--wide" type="button" disabled ${overUnits ? 'aria-describedby="checkout-units"' : !checking && !tooHeavy ? 'aria-describedby="checkout-why"' : ""}>Check out</button>`}
     <p class="fine">${inShop ? `Tax is added on the next step. We check the shelf and ${TELL} when it is ready; you pay at the counter when you pick it up.` : "Tax is added at checkout."}</p>
@@ -1706,7 +1715,7 @@ function viewOrder(id) {
     ${doneLines(o.items, true)}
     <dl class="totals">
       <div><dt>Items</dt><dd class="num">${c(o.subtotal_cents)}</dd></div>
-      ${dealRow(o.deal_cents || 0)}${o.reward_cents > 0 ? `<div><dt>Points reward</dt><dd class="num">&minus;${c(o.reward_cents)}</dd></div>` : ""}
+      ${dealRow(o.deal_cents || 0, null, o.items)}${o.reward_cents > 0 ? `<div><dt>Points reward</dt><dd class="num">&minus;${c(o.reward_cents)}</dd></div>` : ""}
       <div><dt>${o.method === "pickup" ? "Pickup" : o.service === "Local delivery" ? "Delivery" : "Shipping"}</dt><dd class="num">${o.method === "pickup" || (o.service === "Local delivery" && !o.shipping_cents) ? "Free" : c(o.shipping_cents)}</dd></div>
       <div><dt>${esc(o.tax_label)}</dt><dd class="num">${c(o.tax_cents)}</dd></div>
       <div class="totals__door"><dt data-pay-door>${door}</dt><dd class="num">${c(o.total_cents)}</dd></div>

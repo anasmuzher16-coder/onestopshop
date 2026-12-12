@@ -256,7 +256,7 @@ export async function appRoute(c) {
         // the delivered lines carry the order's figures; the pickup lines left keep their own counter figure with tax
         const sent = keep.filter(i => !i.pickup), subtotal = sent.reduce((t, i) => t + unit.get(i.sku) * i.qty, 0), q = parse(o.ship_quote);
         // the cologne deal is worked out again on what is left (it can only shrink), and the minimum, free delivery and tax follow it
-        const deal = rates.dealFor(sent.map(i => ({ cat: catOf.get(i.sku), cents: unit.get(i.sku), qty: i.qty }))), paid = subtotal - deal, reward = Math.min(o.reward_cents || 0, paid);
+        const deal = rates.dealFor(sent.map(i => ({ sku: i.sku, cat: catOf.get(i.sku), cents: unit.get(i.sku), qty: i.qty }))), paid = subtotal - deal, reward = Math.min(o.reward_cents || 0, paid);
         const heldSub = keep.filter(i => i.pickup).reduce((t, i) => t + unit.get(i.sku) * i.qty, 0), counterCents = heldSub ? rates.orderTotals(heldSub, 0, "ON").total : 0, split = await splitReady(db);
         const shipping = Number.isInteger(q.base_fee_cents) ? Math.min(o.shipping_cents, rates.localDue(q.base_fee_cents, paid)) : o.shipping_cents, t = rates.orderTotals(paid - reward, shipping, "ON");   // never more than the customer agreed to
         const res = await db.batch([

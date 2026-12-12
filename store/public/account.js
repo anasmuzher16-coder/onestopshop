@@ -282,7 +282,7 @@ function productKeep(sku) {
   at.insertAdjacentHTML("afterend", `<div class="keep"><button class="keep__b" type="button" data-keep="fav" data-sku="${sku}" aria-pressed="${fav}"></button>${p.stock === 0 && p.state === "sale" && MAIL_ON ? `<button class="keep__b" type="button" data-keep="alert" data-sku="${sku}" aria-pressed="${al}"></button>` : ""}</div>`);
   $$(".keep [data-keep]", info).forEach(keepWords);
 }
-const earnNow = l => { let cart = []; try { cart = JSON.parse(localStorage.getItem("oss:cart")) || []; } catch {} const have = cart.filter(x => bySku[x.sku]), sub = have.reduce((a, x) => a + Math.round(bySku[x.sku].price * 100) * x.qty, 0), paid = sub - (RATES.dealFor ? RATES.dealFor(have.map(x => ({ cat: bySku[x.sku].cat, cents: Math.round(bySku[x.sku].price * 100), qty: x.qty }))) : 0); return Math.floor(Math.max(0, paid - rewardCents(paid)) / 100) * l.points_per_dollar; };   // points count what is paid, after the cologne deal, as the server does
+const earnNow = l => { let cart = []; try { cart = JSON.parse(localStorage.getItem("oss:cart")) || []; } catch {} const have = cart.filter(x => bySku[x.sku]), sub = have.reduce((a, x) => a + Math.round(bySku[x.sku].price * 100) * x.qty, 0), paid = sub - (RATES.dealFor ? RATES.dealFor(have.map(x => ({ sku: x.sku, cat: bySku[x.sku].cat, cents: Math.round(bySku[x.sku].price * 100), qty: x.qty }))) : 0); return Math.floor(Math.max(0, paid - rewardCents(paid)) / 100) * l.points_per_dollar; };   // points count what is paid, after the cologne deal, as the server does
 function checkoutBits() {
   const f = $("[data-checkout]"); if (!f) return;
   const l = L(), box = $("[data-acct-co]", f);

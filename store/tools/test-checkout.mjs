@@ -6,7 +6,7 @@ import { withPhone } from "./fixtures/phone.mjs";
 import { readFileSync } from "node:fs";
 import { parsePostal, pack, quote } from "../../site/rates.js";
 import { PRODUCTS } from "../../site/catalog.js";
-import { fuelOn, cologneDeal, dealFor, dealOf } from "../public/rates-core.js";   // the fuel rate changes weekly: the sample engine is given this week's, so it still checks packing and rates
+import { fuelOn, cologneDeal, dealFor, dealOf, multibuyDeal, multibuyParts, dealWord, MULTIBUY } from "../public/rates-core.js";   // the fuel rate changes weekly: the sample engine is given this week's, so it still checks packing and rates
 const B = process.env.BASE || "http://127.0.0.1:4420";
 // the made-up sample rows this suite buys, switched back on in its own throwaway database (tools/fixtures/samples-on.mjs)
 await samplesOn(B, ["OSS-2001", "OSS-7001", "OSS-7002", "OSS-7006", "OSS-7008", "OSS-8003", "OSS-8004"]);
@@ -48,6 +48,22 @@ if (!CARD) {
   for (const [u, want] of [[[4000], 0], [[4000, 3000], 1500], [[4000, 3000, 2000], 2000], [[6000, 5000, 1000], 2500], [[6000, 5000, 4000, 3000, 2000, 1000], 5000], [[2499, 2499], 1250], [[], 0]])
     ok(cologneDeal(u) === want, `cologne deal on ${JSON.stringify(u)} saves ${want}, got ${cologneDeal(u)}`);
   ok(dealFor([{ cat: "cologne", cents: 4000, qty: 2 }, { cat: "bowls", cents: 9000, qty: 3 }]) === 2000, "the deal counts cologne units only, qty 2 as two");
+  // the hose multi-buys (owner 2026-12-12: "1 for $2.50, 3 for $5, 10 for $10" and "1 for $4.99 / $5, 4 for $10", mix any of them)
+  { const h = (sku, qty, cents = 250) => ({ sku, cat: "hoses", cents, qty }), T = MULTIBUY.find(g => g.id === "hose-250").tiers, F = MULTIBUY.find(g => g.id === "hose-500").tiers;
+    for (const [n, want] of [[1, 0], [2, 0], [3, 250], [4, 250], [5, 250], [6, 500], [9, 750], [10, 1500], [11, 1500], [13, 1750], [20, 3000], [23, 3250]])
+      ok(dealFor([h("OSS-120008", n)]) === want, `${n} $2.50 hoses save ${want}, got ${dealFor([h("OSS-120008", n)])}`);
+    ok(dealFor([h("OSS-120008", 1), h("OSS-120011", 1), h("OSS-120033", 1)]) === 250, "three different $2.50 hoses mix into one 3 for $5");
+    ok(dealFor([h("OSS-120003", 2, 499), h("OSS-120025", 2, 500)]) === 998, "two $4.99 and two $5 hoses are 4 for $10, saving 9.98");
+    ok(dealFor([h("OSS-120003", 3, 499)]) === 0, "three $4.99 hoses get no deal");
+    ok(dealFor([h("OSS-120008", 2), h("OSS-120003", 2, 499)]) === 0, "hoses from different deals never mix");
+    ok(dealFor([h("OSS-999999", 10)]) === 0, "a hose outside the deals gets nothing");
+    ok(dealFor([h("OSS-120008", 3), { sku: "OSS-160001", cat: "cologne", cents: 4000, qty: 2 }]) === 2250, "hose deal and cologne deal add up");
+    ok(multibuyDeal([250, 250], T).saved === 0 && multibuyDeal([], T).saved === 0 && multibuyDeal([-5, NaN, 250], T).saved === 0, "too few, empty or junk units save nothing");
+    ok(JSON.stringify(multibuyParts([h("OSS-120008", 16)])[0].used.sort((a, b) => b.n - a.n)) === JSON.stringify([{ n: 10, cents: 1000, k: 1 }, { n: 3, cents: 500, k: 2 }]), "16 hoses are one 10 for $10 and two 3 for $5");
+    ok(multibuyDeal([500, 500, 500, 500], F).saved === 1000, "four $5 hoses save $10");
+    ok(dealWord([{ sku: "OSS-120008", unit_cents: 250, qty: 3 }], 250) === "Hose deal", "a hose deal alone reads Hose deal");
+    ok(dealWord([{ sku: "OSS-160001", unit_cents: 4000, qty: 2 }], 2000) === "Cologne deal", "a cologne deal alone reads Cologne deal");
+    ok(dealWord([{ sku: "OSS-120008", unit_cents: 250, qty: 3 }, { sku: "OSS-160001", unit_cents: 4000, qty: 2 }], 2250) === "Deals", "both read Deals"); }
   ok(dealOf({ subtotal_cents: 7000, shipping_cents: 0, tax_cents: 715, reward_cents: 0, total_cents: 6215 }) === 1500 && dealOf({ subtotal_cents: 7000, shipping_cents: 0, tax_cents: 910, total_cents: 7910 }) === 0, "an order's deal reads back from its figures, 0 before the deal");
   { const cat = (await (await fetch(B + "/api/catalog")).json()).products, pr = s => cat.find(p => p.sku === s).price_cents;
     const a = pr("OSS-7001"), b = pr("OSS-7002"), deal = Math.round(Math.min(a, b) / 2), tax = Math.round((a + b - deal) * 0.13);

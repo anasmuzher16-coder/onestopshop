@@ -241,8 +241,37 @@ export function cologneDeal(units) {
   }
   return best[u.length];
 }
-// The deal for a list of cart lines [{ cat, cents, qty }]: the cologne units only.
-export const dealFor = lines => cologneDeal((lines || []).filter(l => l && l.cat === DEAL_CAT).flatMap(l => Array.from({ length: Math.max(0, Math.floor(+l.qty || 0)) }, () => +l.cents)));
+// Multi-buy deals (the shop's hose signs, owner 2026-12-12: "mix any of them"): every unit of any SKU in a group counts together,
+// and a run of `n` units costs `cents`. Dearest first, the grouping that saves the most wins, the rest pay their own price.
+// Items only, before tax and before any points reward, like the cologne deal.
+export const MULTIBUY = [
+  { id: "hose-250", word: "Hose deal", say: "3 for $5, 10 for $10", noun: "hoses",
+    skus: ["OSS-120008", "OSS-120009", "OSS-120010", "OSS-120011", "OSS-120012", "OSS-120013", "OSS-120033"], tiers: [{ n: 10, cents: 1000 }, { n: 3, cents: 500 }] },
+  { id: "hose-500", word: "Hose deal", say: "4 for $10", noun: "hoses",
+    skus: ["OSS-120003", "OSS-120025"], tiers: [{ n: 4, cents: 1000 }] },
+];
+export const multibuyOf = sku => MULTIBUY.find(g => g.skus.includes(sku)) || null;
+// cents saved on a list of unit prices by a group's tiers, and which tiers the best grouping used ({ saved, used: [{ n, cents, k }] })
+export function multibuyDeal(units, tiers) {
+  const u = (units || []).map(Number).filter(n => Number.isFinite(n) && n > 0).map(Math.round).sort((a, b) => b - a), pre = [0];
+  u.forEach((c, i) => { pre[i + 1] = pre[i] + c; });
+  const best = [0], how = [null];
+  for (let i = 1; i <= u.length; i++) {
+    best[i] = best[i - 1]; how[i] = null;
+    for (const t of tiers || []) if (i >= t.n) { const run = pre[i] - pre[i - t.n], s = best[i - t.n] + run - t.cents; if (run > t.cents && s > best[i]) { best[i] = s; how[i] = t; } }
+  }
+  const used = new Map(); for (let i = u.length; i > 0;) { const t = how[i]; if (t) { used.set(t, (used.get(t) || 0) + 1); i -= t.n; } else i--; }
+  return { saved: best[u.length], used: [...used].map(([t, k]) => ({ n: t.n, cents: t.cents, k })) };
+}
+const unitsOf = (lines, keep) => (lines || []).filter(l => l && keep(l)).flatMap(l => Array.from({ length: Math.max(0, Math.floor(+l.qty || 0)) }, () => +l.cents));
+// Each multi-buy group's saving on cart lines [{ sku, cents, qty }]: [{ group, saved, used }] for the groups that save something.
+export const multibuyParts = lines => MULTIBUY.map(g => ({ group: g, ...multibuyDeal(unitsOf(lines, l => g.skus.includes(l.sku)), g.tiers) })).filter(p => p.saved > 0);
+// The deal for a list of cart lines [{ sku, cat, cents, qty }]: the cologne deal on the cologne units plus every multi-buy group.
+export const dealFor = lines => cologneDeal(unitsOf(lines, l => l.cat === DEAL_CAT && !multibuyOf(l.sku))) + multibuyParts(lines).reduce((a, p) => a + p.saved, 0);
 export const DEAL_WORDS = { head: "Buy 1, get the 2nd 50% off", or: "or buy 2, get the 3rd free", sub: "Taken off in your cart by itself, whichever way saves you more.", row: "Cologne deal" };
+// The receipt row's word for an order's deal, from its items [{ sku, unit_cents | cents, qty }] and the deal it got: a hose deal
+// alone reads "Hose deal", the cologne deal alone "Cologne deal", both "Deals".
+export const dealWord = (items, cents) => { const m = multibuyParts((items || []).map(i => ({ sku: i.sku, cents: i.unit_cents ?? i.cents, qty: i.qty }))).reduce((a, p) => a + p.saved, 0);
+  return !m ? DEAL_WORDS.row : m >= cents ? MULTIBUY[0].word : "Deals"; };
 // An order's deal, read back from its stored figures (no column of its own): every order placed before the deal reads 0.
 export const dealOf = o => Math.max(0, (+o?.subtotal_cents || 0) + (+o?.shipping_cents || 0) + (+o?.tax_cents || 0) - (+o?.reward_cents || 0) - (+o?.total_cents || 0));
