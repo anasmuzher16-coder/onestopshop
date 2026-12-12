@@ -6,7 +6,7 @@ import { withPhone } from "./fixtures/phone.mjs";
 import { readFileSync } from "node:fs";
 import { parsePostal, pack, quote } from "../../site/rates.js";
 import { PRODUCTS } from "../../site/catalog.js";
-import { fuelOn, cologneDeal, dealFor, dealOf, multibuyDeal, multibuyParts, dealWord, MULTIBUY } from "../public/rates-core.js";   // the fuel rate changes weekly: the sample engine is given this week's, so it still checks packing and rates
+import { fuelOn, cologneDeal, dealFor, dealOf, multibuyDeal, multibuyParts, dealWord, dropDeal, MULTIBUY } from "../public/rates-core.js";   // the fuel rate changes weekly: the sample engine is given this week's, so it still checks packing and rates
 const B = process.env.BASE || "http://127.0.0.1:4420";
 // the made-up sample rows this suite buys, switched back on in its own throwaway database (tools/fixtures/samples-on.mjs)
 await samplesOn(B, ["OSS-2001", "OSS-7001", "OSS-7002", "OSS-7006", "OSS-7008", "OSS-8003", "OSS-8004"]);
@@ -63,7 +63,21 @@ if (!CARD) {
     ok(multibuyDeal([500, 500, 500, 500], F).saved === 1000, "four $5 hoses save $10");
     ok(dealWord([{ sku: "OSS-120008", unit_cents: 250, qty: 3 }], 250) === "Hose deal", "a hose deal alone reads Hose deal");
     ok(dealWord([{ sku: "OSS-160001", unit_cents: 4000, qty: 2 }], 2000) === "Cologne deal", "a cologne deal alone reads Cologne deal");
-    ok(dealWord([{ sku: "OSS-120008", unit_cents: 250, qty: 3 }, { sku: "OSS-160001", unit_cents: 4000, qty: 2 }], 2250) === "Deals", "both read Deals"); }
+    ok(dealWord([{ sku: "OSS-120008", unit_cents: 250, qty: 3 }, { sku: "OSS-160001", unit_cents: 4000, qty: 2 }], 2250) === "Deals", "both read Deals");
+    // the shop drops missing lines (rates-core dropDeal, breaker 2026-12-12): what is left never costs more, together or one send at a time
+    const X = { sku: "OSS-3003", cat: "bowls", cents: 2000, qty: 1 }, o1 = [h("OSS-120008", 9), h("OSS-120009", 1), X], d0 = dealFor(o1), nine = [h("OSS-120008", 9)];
+    const tog = dropDeal(o1, nine, d0), s1 = [h("OSS-120008", 9), h("OSS-120009", 1)], d1 = dropDeal(o1, s1, d0), d2 = dropDeal(s1, nine, d1);
+    ok(d0 === 1500 && d1 === 1500, "dropping the bowl leaves 10 hoses at $10");
+    ok(tog === d2 && 2250 - tog === 900, `9 hoses left pay $9 whether dropped together or after (${2250 - tog}, ${2250 - d2})`);
+    ok(dealWord([{ sku: "OSS-120008", unit_cents: 250, qty: 9 }], tog) === "Hose deal", "hoses left after a drop still read Hose deal");
+    const m = [h("OSS-120003", 2, 499), h("OSS-120025", 2, 500)], dm = dealFor(m);
+    ok(998 - dropDeal(m, [h("OSS-120003", 2, 499)], dm) === 499 && 1000 - dropDeal(m, [h("OSS-120025", 2, 500)], dm) === 501, "half the 4 for $10 hoses pay about half of $10");
+    const c = [h("OSS-120008", 3), { sku: "OSS-160001", cat: "cologne", cents: 4000, qty: 2 }, { sku: "OSS-160002", cat: "cologne", cents: 3000, qty: 1 }], dc = dealFor(c);
+    ok(dc === 3250 && dropDeal(c, c.slice(0, 2), dc) === dealFor(c.slice(0, 2)), "dropping a cologne works the cologne deal out again");
+    ok(dropDeal(c, [h("OSS-120008", 2), c[1], c[2]], dc) === 3167, "dropping one of 3 hoses: the 2 left pay two thirds of $5");
+    ok(dropDeal([X, { ...X, sku: "OSS-3004" }], [X], 0) === 0, "an order with no deal keeps none");
+    for (const [n, k] of [[10, 1], [10, 4], [13, 2], [3, 1], [20, 9]]) { const a = [h("OSS-120008", n)], dd = dealFor(a), b = [h("OSS-120008", n - k)];
+      ok((n - k) * 250 - dropDeal(a, b, dd) <= n * 250 - dd, `${n} hoses less ${k} never cost more than ${n}`); } }
   ok(dealOf({ subtotal_cents: 7000, shipping_cents: 0, tax_cents: 715, reward_cents: 0, total_cents: 6215 }) === 1500 && dealOf({ subtotal_cents: 7000, shipping_cents: 0, tax_cents: 910, total_cents: 7910 }) === 0, "an order's deal reads back from its figures, 0 before the deal");
   { const cat = (await (await fetch(B + "/api/catalog")).json()).products, pr = s => cat.find(p => p.sku === s).price_cents;
     const a = pr("OSS-7001"), b = pr("OSS-7002"), deal = Math.round(Math.min(a, b) / 2), tax = Math.round((a + b - deal) * 0.13);

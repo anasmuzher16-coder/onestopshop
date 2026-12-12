@@ -255,9 +255,9 @@ export async function appRoute(c) {
         const keep = items.filter(i => !drop.includes(i.sku)), rows = (await db.prepare("SELECT i.sku, i.unit_cents, p.category_id FROM order_items i LEFT JOIN products p ON p.sku = i.sku WHERE i.order_id = ?").bind(id).all()).results, unit = new Map(rows.map(r => [r.sku, r.unit_cents])), catOf = new Map(rows.map(r => [r.sku, r.category_id]));
         // the delivered lines carry the order's figures; the pickup lines left keep their own counter figure with tax
         const sent = keep.filter(i => !i.pickup), subtotal = sent.reduce((t, i) => t + unit.get(i.sku) * i.qty, 0), q = parse(o.ship_quote);
-        // the deals are worked out again on what is left, and the minimum, free delivery and tax follow it. A multi-buy can break apart
-        // (10 hoses for $10, one missing: 9 would be $15), so what is left never costs more than the whole order's items did (breaker, 2026-12-12)
-        const deal = Math.min(subtotal, Math.max(rates.dealFor(sent.map(i => ({ sku: i.sku, cat: catOf.get(i.sku), cents: unit.get(i.sku), qty: i.qty }))), subtotal - ((o.subtotal_cents || 0) - rates.dealOf(o)))), paid = subtotal - deal, reward = Math.min(o.reward_cents || 0, paid);
+        // the deals are worked out again on what is left (rates-core dropDeal), and the minimum, free delivery and tax follow it
+        const line = i => ({ sku: i.sku, cat: catOf.get(i.sku), cents: unit.get(i.sku), qty: i.qty });
+        const deal = rates.dropDeal(items.filter(i => !i.pickup).map(line), sent.map(line), rates.dealOf(o)), paid = subtotal - deal, reward = Math.min(o.reward_cents || 0, paid);
         const heldSub = keep.filter(i => i.pickup).reduce((t, i) => t + unit.get(i.sku) * i.qty, 0), counterCents = heldSub ? rates.orderTotals(heldSub, 0, "ON").total : 0, split = await splitReady(db);
         const shipping = Number.isInteger(q.base_fee_cents) ? Math.min(o.shipping_cents, rates.localDue(q.base_fee_cents, paid)) : o.shipping_cents, t = rates.orderTotals(paid - reward, shipping, "ON");   // never more than the customer agreed to
         const res = await db.batch([
