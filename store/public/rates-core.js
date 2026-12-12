@@ -270,8 +270,8 @@ export const multibuyParts = lines => MULTIBUY.map(g => ({ group: g, ...multibuy
 export const dealFor = lines => cologneDeal(unitsOf(lines, l => l.cat === DEAL_CAT && !multibuyOf(l.sku))) + multibuyParts(lines).reduce((a, p) => a + p.saved, 0);
 export const DEAL_WORDS = { head: "Buy 1, get the 2nd 50% off", or: "or buy 2, get the 3rd free", sub: "Taken off in your cart by itself, whichever way saves you more.", row: "Cologne deal" };
 // The receipt row's word for an order's deal, from its items [{ sku, unit_cents | cents, qty }] and the deal it got: a hose deal
-// alone reads "Hose deal", the cologne deal alone "Cologne deal", both "Deals".
+// alone reads "Hose deal", the cologne deal alone "Cologne deal", both "Deals", a sum that no longer matches "Deal".
 export const dealWord = (items, cents) => { const m = multibuyParts((items || []).map(i => ({ sku: i.sku, cents: i.unit_cents ?? i.cents, qty: i.qty }))).reduce((a, p) => a + p.saved, 0);
-  return !m ? DEAL_WORDS.row : m >= cents ? MULTIBUY[0].word : "Deals"; };
+  return !m ? DEAL_WORDS.row : m === cents ? MULTIBUY[0].word : m < cents ? "Deals" : "Deal"; };   // more than the order got: the deal list changed since, so the plain word
 // An order's deal, read back from its stored figures (no column of its own): every order placed before the deal reads 0.
 export const dealOf = o => Math.max(0, (+o?.subtotal_cents || 0) + (+o?.shipping_cents || 0) + (+o?.tax_cents || 0) - (+o?.reward_cents || 0) - (+o?.total_cents || 0));

@@ -239,16 +239,19 @@ const cartCents = (lines = cartLines()) => lines.reduce((a, l) => a + toCents(l.
 // the cologne deal (rates-core.js cologneDeal, the same sum the server makes) and what the items cost after it: the free-delivery line,
 // points and tax all count what is paid, so every figure here is the server's figure
 const DEAL_CAT = RATES.DEAL_CAT || "cologne", DEAL_WORDS = RATES.DEAL_WORDS || { head: "", or: "", sub: "", row: "Cologne deal" }, dealFor = RATES.dealFor || (() => 0);
-const multibuyParts = RATES.multibuyParts || (() => []), multibuyOf = RATES.multibuyOf || (() => null), dealWord = RATES.dealWord || (() => DEAL_WORDS.row);
+const multibuyParts = RATES.multibuyParts || (() => []), multibuyOf = RATES.multibuyOf || (() => null), dealWord = RATES.dealWord || (() => "Deal");
 const cartDeal = (lines = cartLines()) => dealFor(lines.map(l => ({ sku: l.product.sku, cat: l.product.cat, cents: toCents(l.product.price), qty: l.qty })));
 const paidCents = (lines = cartLines()) => cartCents(lines) - cartDeal(lines);
 // the cart says what the deal would do next, only while a cologne is in it and the next bottle would change the sum (atelier ux-flows)
 const dealNudge = lines => { const n = lines.filter(l => l.product.cat === DEAL_CAT).reduce((a, l) => a + l.qty, 0);
   return !DEAL_WORDS.head || !n || n > 2 ? "" : `<p class="fine deal__nudge" data-deal-nudge>${n === 1 ? "Add another cologne and the cheaper one is half off." : "With a third cologne, the cheapest of the three can be free instead. The cart takes whichever saves you more."} <a class="link" href="/shop/${DEAL_CAT}">Shop cologne</a></p>`; };
-// the hose deals (rates-core MULTIBUY): one line when one or two more hoses from the same deal would finish a run
-const hoseNudge = lines => (RATES.MULTIBUY || []).map(g => { const n = lines.filter(l => g.skus.includes(l.product.sku)).reduce((a, l) => a + l.qty, 0);
-    const t = n && g.tiers.map(t => ({ ...t, add: t.n - (n % t.n) })).filter(t => t.add <= 2 && t.add < t.n).sort((a, b) => a.add - b.add || b.n - a.n)[0];
-    return t ? `<p class="fine deal__nudge" data-hose-nudge>Add ${t.add === 1 ? "one more hose" : "two more hoses"} from the ${esc(g.say)} deal and ${t.n} are ${money(t.cents / 100).replace(/\.00$/, "")}. Mix any of them.</p>` : ""; }).join("");
+// the hose deals (rates-core MULTIBUY): one line when one to three more hoses from the same deal cost less than their own price
+const hoseNudge = lines => (RATES.MULTIBUY || []).map(g => { const u = lines.filter(l => g.skus.includes(l.product.sku)).flatMap(l => Array(l.qty).fill(toCents(l.product.price)));
+    if (!u.length || !RATES.multibuyDeal) return "";
+    const low = Math.min(...u), cost = a => a.reduce((t, c) => t + c, 0) - RATES.multibuyDeal(a, g.tiers).saved, now = cost(u);
+    // the one to three more that save the most: they must cost less than their own price, or there is nothing to say
+    const pick = [1, 2, 3].map(add => ({ add, total: cost([...u, ...Array(add).fill(low)]) })).map(x => ({ ...x, gain: x.add * low - (x.total - now) })).filter(x => x.gain > 0).sort((a, b) => b.gain - a.gain || a.add - b.add)[0];
+    return pick ? `<p class="fine deal__nudge" data-hose-nudge>Add ${["", "one more hose", "two more hoses", "three more hoses"][pick.add]} from the ${esc(g.say)} deal and your ${u.length + pick.add} hoses come to ${money(pick.total / 100)}. Mix any of them.</p>` : ""; }).join("");
 // which bottles the best grouping discounts (the same search as rates-core cologneDeal, walked back), for the cart's words
 const dealParts = lines => { const u = lines.filter(l => l.product.cat === DEAL_CAT).flatMap(l => Array(l.qty).fill({ c: toCents(l.product.price), n: shortName(l.product.name), k: l.product.sku })).sort((a, b) => b.c - a.c), best = [0], how = [0];
   for (let i = 1; i <= u.length; i++) { best[i] = best[i - 1]; how[i] = 0;
