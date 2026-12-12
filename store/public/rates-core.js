@@ -269,22 +269,33 @@ export const multibuyParts = lines => MULTIBUY.map(g => ({ group: g, ...multibuy
 // The deal for a list of cart lines [{ sku, cat, cents, qty }]: the cologne deal on the cologne units plus every multi-buy group.
 export const dealFor = lines => cologneDeal(unitsOf(lines, l => l.cat === DEAL_CAT && !multibuyOf(l.sku))) + multibuyParts(lines).reduce((a, p) => a + p.saved, 0);
 // The deal on what is left when the shop drops missing lines (src/shopapp.js "Send the rest"), from the lines before this drop
-// [{ sku, cat, cents, qty }], the lines left, and the deal the order holds now (dealOf). The cologne deal is worked out again on what is
-// left (fewer bottles never cost more). The multi-buy units together keep the rate they were paying: a hose deal can break apart
-// (10 for $10 less one is 3 for $5 three times, $15), so what is left of them pays its share of what they paid, by price, or its own deal
-// if that is less. Shares multiply, so dropping lines together or one send at a time ends on the same figure (breaker, 2026-12-12).
+// [{ sku, cat, cents, qty }], the lines left, and the deal the order holds now (dealOf). Fewer items never cost more:
+//   the cologne deal is worked out again on what is left (fewer bottles never cost more);
+//   each multi-buy deal on its own: a hose deal can break apart (10 for $10 less one is 3 for $5 three times, $15), so the hoses left
+//   in it pay their share, by price, of what that deal's hoses paid before, or their own deal on what is left if that is less.
+// What each deal's hoses paid before comes from the deal the order holds: its own saving, any amount above that (an earlier drop)
+// shared out by price, and on an order that never had the hose deal, only what it had. (breakers, 2026-12-12)
 export function dropDeal(before, left, held) {
-  const isM = l => !!multibuyOf(l.sku), sub = ls => (ls || []).filter(Boolean).reduce((t, l) => t + Math.round(+l.cents) * Math.max(0, Math.floor(+l.qty || 0)), 0);
-  const colo = ls => cologneDeal(unitsOf(ls, l => l.cat === DEAL_CAT && !isM(l)));
-  const mBefore = (before || []).filter(l => l && isM(l)), mLeft = (left || []).filter(l => l && isM(l)), bSub = sub(mBefore), lSub = sub(mLeft);
-  const bPaid = Math.min(bSub, Math.max(0, bSub - (Math.max(0, +held || 0) - colo(before))));
-  const lPaid = !lSub ? 0 : Math.min(lSub - multibuyParts(mLeft).reduce((a, p) => a + p.saved, 0), bSub ? Math.round(bPaid * lSub / bSub) : lSub);
-  return Math.min(sub(left), colo(left) + lSub - lPaid);
+  const qty = l => Math.max(0, Math.floor(+l.qty || 0)), sub = ls => ls.reduce((t, l) => t + Math.round(+l.cents) * qty(l), 0);
+  const B = (before || []).filter(Boolean), L = (left || []).filter(Boolean);
+  const colo = ls => cologneDeal(unitsOf(ls, l => l.cat === DEAL_CAT && !multibuyOf(l.sku)));
+  const gs = MULTIBUY.map(g => { const b = B.filter(l => g.skus.includes(l.sku)), lf = L.filter(l => g.skus.includes(l.sku));
+    return { g, bSub: sub(b), lSub: sub(lf), own: multibuyDeal(unitsOf(b, () => true), g.tiers).saved, ownLeft: multibuyDeal(unitsOf(lf, () => true), g.tiers).saved }; });
+  const ownAll = gs.reduce((a, x) => a + x.own, 0), bAll = gs.reduce((a, x) => a + x.bSub, 0), have = Math.max(0, (+held || 0) - colo(B));
+  let out = colo(L);
+  for (const x of gs) {
+    if (!x.lSub) continue;
+    // this deal's saving before the drop: its share of what the order holds for the hose deals
+    const saved = have <= ownAll ? (ownAll ? Math.round(have * x.own / ownAll) : 0) : x.own + (bAll ? Math.round((have - ownAll) * x.bSub / bAll) : 0);
+    const paid = Math.max(0, x.bSub - Math.min(x.bSub, saved));
+    out += x.lSub - Math.min(x.lSub - x.ownLeft, x.bSub ? Math.round(paid * x.lSub / x.bSub) : x.lSub);
+  }
+  return Math.min(sub(L), out);
 }
 export const DEAL_WORDS = { head: "Buy 1, get the 2nd 50% off", or: "or buy 2, get the 3rd free", sub: "Taken off in your cart by itself, whichever way saves you more.", row: "Cologne deal" };
 // The receipt row's word for an order's deal, from its items [{ sku, unit_cents | cents, qty }] and the deal it got: a hose deal
-// alone reads "Hose deal", the cologne deal alone "Cologne deal", both "Deals", a sum that no longer matches "Deal".
+// alone reads "Hose deal", no hoses "Cologne deal", anything else "Deal".
 export const dealWord = (items, cents) => { const m = multibuyParts((items || []).map(i => ({ sku: i.sku, cents: i.unit_cents ?? i.cents, qty: i.qty }))).reduce((a, p) => a + p.saved, 0);
-  return !m ? DEAL_WORDS.row : m === cents || (items || []).every(i => multibuyOf(i.sku)) ? MULTIBUY[0].word : m < cents ? "Deals" : "Deal"; };   // hoses only (a drop can leave them paying less than their own deal): Hose deal; more than the order got: the deal list changed since, so the plain word
+  return !(items || []).some(i => multibuyOf(i.sku)) ? DEAL_WORDS.row : m === cents ? MULTIBUY[0].word : "Deal"; };   // no hose: the cologne deal; exactly the hose deal: Hose deal; anything else (both, or a drop shared it out) the plain word, never a wrong one
 // An order's deal, read back from its stored figures (no column of its own): every order placed before the deal reads 0.
 export const dealOf = o => Math.max(0, (+o?.subtotal_cents || 0) + (+o?.shipping_cents || 0) + (+o?.tax_cents || 0) - (+o?.reward_cents || 0) - (+o?.total_cents || 0));

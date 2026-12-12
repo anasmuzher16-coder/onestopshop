@@ -64,12 +64,13 @@ if (!CARD) {
     ok(dealWord([{ sku: "OSS-120008", unit_cents: 250, qty: 3 }], 250) === "Hose deal", "a hose deal alone reads Hose deal");
     ok(dealWord([{ sku: "OSS-160001", unit_cents: 4000, qty: 2 }], 2000) === "Cologne deal", "a cologne deal alone reads Cologne deal");
     ok(dealWord([{ sku: "OSS-120008", unit_cents: 250, qty: 3 }, { sku: "OSS-160001", unit_cents: 4000, qty: 2 }], 2250) === "Deals", "both read Deals");
-    // the shop drops missing lines (rates-core dropDeal, breaker 2026-12-12): what is left never costs more, together or one send at a time
+    // the shop drops missing lines (rates-core dropDeal, breakers 2026-12-12): what is left never costs more
     const X = { sku: "OSS-3003", cat: "bowls", cents: 2000, qty: 1 }, o1 = [h("OSS-120008", 9), h("OSS-120009", 1), X], d0 = dealFor(o1), nine = [h("OSS-120008", 9)];
     const tog = dropDeal(o1, nine, d0), s1 = [h("OSS-120008", 9), h("OSS-120009", 1)], d1 = dropDeal(o1, s1, d0), d2 = dropDeal(s1, nine, d1);
     ok(d0 === 1500 && d1 === 1500, "dropping the bowl leaves 10 hoses at $10");
     ok(tog === d2 && 2250 - tog === 900, `9 hoses left pay $9 whether dropped together or after (${2250 - tog}, ${2250 - d2})`);
-    ok(dealWord([{ sku: "OSS-120008", unit_cents: 250, qty: 9 }], tog) === "Hose deal", "hoses left after a drop still read Hose deal");
+    { const p5 = [h("OSS-120008", 10), h("OSS-120003", 2, 499), h("OSS-120025", 2, 500)]; ok(1998 - dropDeal(p5, p5.slice(1), dealFor(p5)) === 1000, "each deal keeps its own rate: the 4 for $10 hoses left still pay $10"); }
+    ok(dealWord([{ sku: "OSS-120008", unit_cents: 250, qty: 9 }], tog) === "Deal", "hoses left paying less than their own deal read the plain word Deal");
     const m = [h("OSS-120003", 2, 499), h("OSS-120025", 2, 500)], dm = dealFor(m);
     ok(998 - dropDeal(m, [h("OSS-120003", 2, 499)], dm) === 499 && 1000 - dropDeal(m, [h("OSS-120025", 2, 500)], dm) === 501, "half the 4 for $10 hoses pay about half of $10");
     const c = [h("OSS-120008", 3), { sku: "OSS-160001", cat: "cologne", cents: 4000, qty: 2 }, { sku: "OSS-160002", cat: "cologne", cents: 3000, qty: 1 }], dc = dealFor(c);
