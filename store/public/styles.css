@@ -1298,4 +1298,5 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 .deal__sub{text-wrap:balance}
 .deal__nudge,.pdp__dealsub{text-wrap:balance}
 .deal__nudge{text-wrap:wrap}
+.deal__nudge .link,.pdp__dealsub .link{white-space:nowrap}
 .pdp__deal .sticker.deal__tag--s{margin-bottom:var(--s-3)}
