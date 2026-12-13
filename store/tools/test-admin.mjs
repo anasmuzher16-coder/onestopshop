@@ -67,6 +67,14 @@ ok(m.PRODUCTS.filter(x => x.cat === "cologne" && /^OSS-16\d{4}$/.test(x.sku)).ev
 const made = await call("/products", { method: "POST", body: { name: "Test bottle", category_id: "cologne", price_cents: 4200, weight_g: 300, box_id: "XS", ship_class: "ground_only", details: { ml: 50, kind: "Eau de parfum", notes: "Test" }, stock: 2, active: false } });
 ok(made.status === 201 && /^OSS-70\d\d$/.test(made.data.sku), "new product gets a number in its section: " + made.data.sku);
 ok((await call("/products", { method: "POST", body: { name: "", category_id: "misc" } })).status === 400, "product with no name refused");
+// no weight is asked for (owner, 2026-11-30): a new item without one is stored at the 1 g placeholder with its weight unknown, so it
+// goes by pickup or local delivery only (never a carrier at 1 g) until someone types a weight in the item editor (2026-12-13)
+{ const nw = await call("/products", { method: "POST", body: { name: "No weight jar", category_id: "misc", price_cents: 900, box_id: "XS", ship_class: "standard", stock: 0, active: true } });
+  const nr = nw.status === 201 ? (await call("/products")).data.products.find(x => x.sku === nw.data.sku) : null;
+  ok(nr && nr.weight_g === 1 && !nr.weight_known_g && !(nr.needs || []).includes("weight"), "a product is added without a weight: the 1 g placeholder, never shown as weighed or asked for: " + nw.status + " " + JSON.stringify(nw.data));
+  const cm = await import("data:text/javascript;base64," + Buffer.from(await (await fetch(B + "/api/catalog-module?nw=" + Date.now())).text()).toString("base64"));
+  const sw = cm.PRODUCTS.find(x => x.sku === nw.data.sku); ok(sw && sw.ship === "pickup_only", "with no weight it is pickup or local only on the store, whatever its shipping type says: " + (sw && sw.ship));
+  ok((await call("/products", { method: "POST", body: { name: "Bad weight", category_id: "misc", price_cents: 900, box_id: "XS", weight_g: 0 } })).status === 400, "a weight sent through the API is still checked"); }
 // photo
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==", "base64");
 ok((await call(`/products/${made.data.sku}/photo`, { method: "POST", body: Buffer.from("not an image at all, just text padded out ".repeat(8)), raw: true, type: "image/png" })).status === 415, "a file that is not a photo is refused");

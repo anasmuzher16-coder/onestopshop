@@ -70,7 +70,14 @@ the place in the code that follows it. "Follow-up" items are known gaps left for
 - Sessions: 32 random bytes from `crypto.getRandomValues`, stored only as a SHA-256 hash; a new token at every
   sign-in; HttpOnly, SameSite=Strict, Secure on https; 12-hour absolute limit and a 2-hour idle limit; deleted on
   sign-out; all of a person's sessions deleted when the owner removes them or resets their PIN.
-- Roles: staff do the daily work; staff, settings, the monthly report and the full backup are owner only (403).
+- Roles: staff do the daily work; staff, settings, the monthly report and the full backup are owner only (403). Today shows
+  "Download a backup" only to an owner session (`/me` `owner`), so staff are never offered a link that answers 403 (2026-12-13).
+- "Keep me signed in on this phone" is on both sign-in forms, because an owner-level staff row (role `owner`) signs in with a
+  name and PIN. The server keeps only the owner (`sessions.long`, 30 days); the login answer says `long`. When the box was
+  ticked and `long` is false, the back office says so in a note: "Only the owner stays signed in for 30 days. You'll be signed
+  out after 2 idle hours." (2026-12-13; nothing fails silently.)
+- Office > Team > New PIN opens a small form under the person's row: the PIN typed twice, hidden (`type=password`,
+  `inputmode=numeric`), checked for 6 digits and a match before the same `POST /staff/:id/pin` (2026-12-13; was a browser prompt).
 
 ## Placing an order: limits, and pickups as requests (src/guard.js, src/checkout.js, src/admin.js, src/pay.js; 2026-11-26, reworked twice 2026-11-27)
 All numbers here are owner-vetoable defaults; they live in src/guard.js (and DECISIONS.md beside the repo says so).
@@ -240,6 +247,18 @@ All numbers here are owner-vetoable defaults; they live in src/guard.js (and DEC
   "ready" means one customer email.
 - Money is whole cents end to end. The studio share is rounded once, at the end, half away from zero, in integer
   maths. Values typed as numbers into text (like "counted 9") are bound as strings, because D1 binds JS numbers as REAL.
+
+## Weights are not asked for (owner, 2026-11-30; back office 2026-12-13)
+- The full product form has no weight field and `POST /api/admin/products` no longer requires `weight_g`. `products.weight_g`
+  is NOT NULL, so a new item sent without one is stored at the import's placeholder, 1 g, with `facts_known` `{"weight_g":null}`.
+- `weightUnknown` (src/catalog.js) no longer needs a family: any row whose facts say the weight is unknown and that still holds
+  the placeholder is unknown, so such an item is pickup or local delivery only (`counterRow`, storefront `ship`, the feed's
+  `weight_g: null`) and is never priced for a carrier at 1 g. `knownWeightG` returns null for it. Rows with a real weight,
+  or with no weight fact at all, are unchanged. A weight sent through the API is still checked (1 g to 30 kg) and stored.
+- The item editor keeps its optional weight box; typing a weight there still marks it weighed and lets the item ship. The
+  "N g is very light" warning is gone. Existing weights are untouched.
+- "Sample numbers" (Today) shows only when the seeded demo orders (S1001 and up, `sample@example.com`) are in the last 30
+  days (`GET /summary` `sample`); "Sample orders" (Orders) only when a listed order is one of them.
 
 ## The item editor (2026-11-26)
 - `PUT /api/admin/products/:sku/info` takes any of `name`, `colours` (`[{ name, hex? }]`, up to 16), `stock`

@@ -76,12 +76,14 @@ async function readCatalog(db, more) {
 // A weight the shop typed in the item editor (2026-11-27) is the item's real shipping weight: it is stored in products.weight_g
 // (whole grams, the column rates and checkout read) and marked details.weighed (a shop column no import touches), so even a
 // weight that equals a placeholder counts as known.
+// A back-office item added with no weight (weights will not be added, owner 2026-11-30) is stored the same way, 1 g with
+// facts_known {"weight_g":null}: it has no family and is still unknown, so pickup or local only until a weight is typed.
 export const shopWeighed = p => !!p && parse(p.details).weighed === true;
 const placeholderWeight = p => p.weight_g <= 1 || (String(p.family || "").startsWith("ace-") && p.weight_g === 2500);
-export const weightUnknown = p => { if (!p || !p.family || shopWeighed(p)) return false; const f = parse(p.facts_known); if (!("weight_g" in f) || f.weight_g > 0) return false; return placeholderWeight(p); };
+export const weightUnknown = p => { if (!p || shopWeighed(p)) return false; const f = parse(p.facts_known); if (!("weight_g" in f) || f.weight_g > 0) return false; return placeholderWeight(p); };
 // The weight in grams the item editor starts on: the shop's own, else a real one on the row or in the facts; null while unknown
 // (an import's placeholder is never shown as if it were weighed).
-export const knownWeightG = p => { if (!p) return null; if (shopWeighed(p)) return p.weight_g; const f = parse(p.facts_known); if (p.weight_g <= 1 && f.weight_g > 0) return f.weight_g; if (p.family && placeholderWeight(p)) return null; return p.weight_g > 0 ? p.weight_g : null; };
+export const knownWeightG = p => { if (!p) return null; if (shopWeighed(p)) return p.weight_g; const f = parse(p.facts_known); if (p.weight_g <= 1 && f.weight_g > 0) return f.weight_g; if ((p.family || "weight_g" in f) && placeholderWeight(p)) return null; return p.weight_g > 0 ? p.weight_g : null; };
 // A weight as the shop types it in the item editor: "250 g", "1.2 kg", "0.75kg". Whole grams after conversion (grams take no
 // decimals; kilograms up to 3), from 1 g up to 30 kg, the carrier's limit for one parcel. Anything else is null (refused).
 export function weightGrams(v) {
@@ -212,7 +214,7 @@ export function toStorefront(cat) {
       ...(more.length ? { more } : {}),
       // an unpriced hookah is not sold at all, so it carries no "pickup only" line; once priced without a weight, it is pickup or local only
       // an unpriced Ace accessory is the same: shown, not sold, so no pickup line until it is priced (then pickup or local until weighed)
-      ship: coal || (weightTbd && (sale || !(grouped(p) || p.family.startsWith("acc-")))) ? "pickup_only" : p.ship_class, stock: sale ? shown(p) : 0, details,
+      ship: coal || (weightTbd && (sale || !(grouped(p) || String(p.family || "").startsWith("acc-")))) ? "pickup_only" : p.ship_class, stock: sale ? shown(p) : 0, details,
       ...(p.family && !grouped(p) ? { facts, ...(p.family.startsWith("acc-") ? { acc: true } : {}), ...(weightTbd ? { weightTbd: true } : {}), counted: p.availability === "counted" } : {}),   // acc: an item from Ace's accessories catalogue, one card each
       // owner, 2026-11-30: no colour selector; each colour is its own listing (lead: every row is its own card) and no colour
       // name, chip or list is shown anywhere on the storefront. The colour data stays in the database untouched.

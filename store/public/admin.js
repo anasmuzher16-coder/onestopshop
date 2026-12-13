@@ -6,7 +6,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = (cents, whole = false) => (cents < 0 ? "−$" : "$") + (Math.abs(cents) / 100).toLocaleString("en-CA", { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 });
 const main = $("#main"), sheet = $("[data-sheet]"), toastEl = $("[data-toast]");
-let toastT; const toast = msg => { toastEl.textContent = msg; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => toastEl.hidden = true, 2600); };
+let toastT; const toast = (msg, ms = 2600) => { toastEl.textContent = msg; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => toastEl.hidden = true, ms); };
 
 async function api(path, opts = {}) {
   const init = { method: opts.method || "GET", headers: {}, credentials: "same-origin" };
@@ -45,7 +45,11 @@ function gate() {
 document.addEventListener("submit", async e => {
   const f = e.target.closest("[data-login]"); if (!f) return; e.preventDefault();
   const btn = $('button[type="submit"]', f); btn.disabled = true;
-  try { await api("/login", { method: "POST", body: { ...(state.ownerGate ? { passcode: f.passcode.value } : { name: f.staffname.value, pin: f.pin.value }), keep: !!(f.keep && f.keep.checked) } }); state.in = true; try { localStorage.setItem("oss:gate", state.ownerGate ? "owner" : "staff"); } catch {} await boot(); }
+  const keep = !!(f.keep && f.keep.checked);
+  try { const r = await api("/login", { method: "POST", body: { ...(state.ownerGate ? { passcode: f.passcode.value } : { name: f.staffname.value, pin: f.pin.value }), keep } }); state.in = true; try { localStorage.setItem("oss:gate", state.ownerGate ? "owner" : "staff"); } catch {} await boot();
+    // the tick is on both forms, because an owner-level person (Anjel) signs in with a name and PIN; the server keeps only the
+    // owner (src/admin.js login), so a tick it did not honour is said out loud instead of failing silently
+    if (keep && !r.long) toast(r.owner ? "This phone could not be kept signed in. You'll be signed out after 2 idle hours." : "Only the owner stays signed in for 30 days. You'll be signed out after 2 idle hours.", 9000); }
   catch (err) { $("[data-err]", f).textContent = err.message; btn.disabled = false; if (f.pin) { f.pin.value = ""; f.pin.focus(); } }
 });
 
@@ -74,7 +78,7 @@ function viewHome(s) {
   const need = (n, label, hint, go) => `<button class="need ${n ? "" : "zero"}" type="button" data-go="${go}"><b class="num">${n || 0}</b><span>${label}</span><em>${n ? hint : "All clear"}</em></button>`;
   const whole = money(t.today_cents).slice(1).split(".");
   return `<div class="today">
-    <section class="hero wide"><p class="meta">${new Date().toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric" })}<span class="sample">Sample numbers</span></p>
+    <section class="hero wide"><p class="meta">${new Date().toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric" })}${s.sample ? `<span class="sample">Sample numbers</span>` : ""}</p>
       <h1 class="hero__fig num"><sup>$</sup>${whole[0]}</h1>
       <p class="hero__sub">sold today across ${t.today_orders} ${t.today_orders === 1 ? "order" : "orders"}</p></section>
     <section class="wide trio">
@@ -106,7 +110,7 @@ function viewHome(s) {
         <div><dt>Units on the shelf</dt><dd class="num">${s.value.units} across ${s.value.products} products</dd></div>
         <div><dt>Stock at cost</dt><dd class="num">${money(s.value.cost_cents, true)}</dd></div>
         <div><dt>Stock at shelf price</dt><dd class="num">${money(s.value.retail_cents, true)}</dd></div></dl>
-        <p class="fineprint" style="margin-top:var(--s-4)"><a href="/api/admin/backup" download>Download a backup</a> of every product, order and stock change, as one file.</p></section>
+        ${state.me.owner ? `<p class="fineprint" style="margin-top:var(--s-4)"><a href="/api/admin/backup" download>Download a backup</a> of every product, order and stock change, as one file.</p>` : ""}</section>
     </div></div>`;
 }
 
@@ -170,7 +174,7 @@ async function saveTally(input) {
 }
 function editSheet(p) {
   const isNew = !p, d = p ? JSON.parse(p.details || "{}") : {}, c = p ? catOf(p.category_id) : state.categories[0];
-  p = p || { name: "", category_id: c.id, price_cents: "", cost_cents: "", weight_g: "", box_id: "S", ship_class: "standard", note: "", low_stock_at: 1, active: 1, glass: 0, stock: 0 };
+  p = p || { name: "", category_id: c.id, price_cents: "", cost_cents: "", box_id: "S", ship_class: "standard", note: "", low_stock_at: 1, active: 1, glass: 0, stock: 0 };
   const opt = (v, label, cur) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(label)}</option>`, dol = c => c === "" || c === null || c === undefined ? "" : (c / 100).toFixed(2);
   sheet.innerHTML = `<form class="sheet__in" data-product="${isNew ? "" : p.sku}" novalidate>
     <div class="sheet__top"><div><p class="meta">${isNew ? "New product" : p.sku}</p><h2 class="h2" style="margin:0">${isNew ? "Add a product" : esc(p.name)}</h2></div><button class="sheet__x" type="button" data-close>Close</button></div>
@@ -185,11 +189,11 @@ function editSheet(p) {
     <div data-cologne ${p.category_id === "cologne" ? "" : "hidden"}><div class="grid2"><label class="field"><span>Size, mL</span><input class="input num" name="ml" inputmode="numeric" value="${esc(d.ml ?? "")}"></label>
       <label class="field"><span>Kind</span><input class="input" name="kind" value="${esc(d.kind ?? "")}" placeholder="Eau de parfum"></label></div>
       <label class="field" style="margin-top:var(--s-3)"><span>Scent notes</span><input class="input" name="notes" value="${esc(d.notes ?? "")}" maxlength="120" placeholder="Saffron, rose, oud"></label></div>
-    <div class="grid2"><label class="field"><span>Weight, grams</span><input class="input num" name="weight_g" inputmode="numeric" value="${esc(p.weight_g)}" required></label>
-      <label class="field"><span>Ships in</span><select class="input" name="box_id">${state.boxes.map(b => opt(b.id, `${b.label} (${b.l_cm} x ${b.w_cm} x ${b.h_cm} cm)`, p.box_id)).join("")}</select></label></div>
+    <label class="field"><span>Ships in</span><select class="input" name="box_id">${state.boxes.map(b => opt(b.id, `${b.label} (${b.l_cm} x ${b.w_cm} x ${b.h_cm} cm)`, p.box_id)).join("")}</select></label>
     <label class="field"><span>How it can ship</span><select class="input" name="ship_class">${opt("standard", "Any service", p.ship_class)}${opt("ground_only", "Ground only (cologne, anything flammable)", p.ship_class)}${opt("pickup_only", "Pickup or local delivery only (never shipped)", p.ship_class)}</select></label>
     <div class="grid2"><label class="field"><span>Your cost, $ (private)</span><input class="input num" name="cost" inputmode="decimal" value="${dol(p.cost_cents)}" ${state.me.owner ? "" : 'readonly aria-describedby="price-who"'}></label>
       <label class="field"><span>Warn me at</span><input class="input num" name="low_stock_at" inputmode="numeric" value="${esc(p.low_stock_at)}"></label></div>
+    ${isNew ? `<p class="fineprint">A new item goes by pickup or local delivery until it has a weight.</p>` : ""}
     ${isNew ? `<label class="field"><span>How many on the shelf now</span><input class="input num" name="stock" inputmode="numeric" value="0"></label>` : ""}
     <label class="check"><input type="checkbox" name="glass" ${p.glass ? "checked" : ""}> Glass, pack with care</label>
     ${p.sample ? `<p class="fineprint">A made-up sample from the demo, not the shop's stock, so it stays hidden from the store. Add the real item as a new product.</p>` : `<label class="check"><input type="checkbox" name="active" ${p.active ? "checked" : ""}> Show in the store</label>`}
@@ -207,8 +211,7 @@ document.addEventListener("submit", async e => {
   const sku = f.dataset.product, err = $("[data-err]", f), price = cents(f.price.value);
   if (!f.name.value.trim()) return err.textContent = "Give it a name.";
   if (price === null || price < 0) return err.textContent = "Enter the price as dollars, like 49.99.";
-  if (!(parseInt(f.weight_g.value, 10) > 0)) return err.textContent = "Enter the weight in grams. A kitchen scale is fine.";
-  const body = { name: f.name.value, category_id: f.category_id.value, price_cents: price, cost_cents: f.cost.value.trim() === "" ? null : cents(f.cost.value), weight_g: parseInt(f.weight_g.value, 10), box_id: f.box_id.value,
+  const body = { name: f.name.value, category_id: f.category_id.value, price_cents: price, cost_cents: f.cost.value.trim() === "" ? null : cents(f.cost.value), box_id: f.box_id.value,
     ship_class: f.ship_class.value, note: f.note.value, ...(f.variant_label ? { variant_label: f.variant_label.value } : {}), low_stock_at: parseInt(f.low_stock_at.value, 10) || 0, glass: f.glass.checked, ...(f.active ? { active: f.active.checked } : {}),   // a sample has no switch (it stays off)
     details: f.category_id.value === "cologne" ? { ml: parseInt(f.ml.value, 10) || null, kind: f.kind.value, notes: f.notes.value } : {} };
   if (!sku) body.stock = parseInt(f.stock.value, 10) || 0;
@@ -245,19 +248,12 @@ function needRow(p) {
     <button class="row__main" type="button" data-info="${p.sku}"><span class="row__name">${esc(p.name)}</span><span class="row__meta">${p.sku} &middot; ${esc(c.name)}</span><span class="state lack">Needs ${needWords(p.needs)}</span></button>
     <button class="bar__link" type="button" data-info="${p.sku}" aria-label="Fill in ${esc(p.name)}">Fill in</button></div>`;
 }
-// Common hookah colours. Clear and Rainbow are drawn by CSS (a check pattern, a colour wheel).
-const PALETTE = [["Black", "#141414"], ["Silver", "#c3c5c9"], ["Gold", "#c9a24a"], ["Rose gold", "#c48b7f"], ["Red", "#c2262e"], ["Blue", "#2b59c3"], ["Green", "#2e8b57"], ["Purple", "#6c3fa6"], ["Pink", "#e58bb4"], ["White", "#f3f1ea"], ["Clear", ""], ["Rainbow", ""], ["Gunmetal", "#4b5057"], ["Bronze", "#8a5a2b"]];
-const swatch = (name, hex, on, custom) => `<button class="sw" type="button" data-sw data-name="${esc(name)}"${custom && hex ? ` data-hex="${esc(hex)}"` : ""} aria-pressed="${on}"><i class="sw__dot${name === "Clear" && !custom ? " sw__dot--clear" : name === "Rainbow" && !custom ? " sw__dot--rainbow" : ""}"${hex ? ` style="background:${esc(hex)}"` : ""}></i><span>${esc(name)}</span></button>`;
-const pickedColours = f => $$("[data-sw][aria-pressed=true]", f).map(b => b.dataset.hex ? { name: b.dataset.name, hex: b.dataset.hex } : { name: b.dataset.name });
-function colourCount(f) { const n = pickedColours(f).length, o = $("[data-colcount]", f); if (o) o.textContent = n ? `${n} picked` : "none picked"; }
 function infoSheet(p) {
   if (!p) return;
-  const d = pj(p.details), had = Array.isArray(d.colours) ? d.colours : [], hexes = d.colour_hex || {}, c = catOf(p.category_id), owner = state.me.owner;
-  const known = new Set(PALETTE.map(x => x[0].toLowerCase())), custom = had.filter(n => !known.has(n.toLowerCase()));
+  const c = catOf(p.category_id), owner = state.me.owner;
   const queue = state.products.filter(x => x.needs), at = queue.findIndex(x => x.sku === p.sku), counted = p.availability === "counted";
-  const hookahRow = /^(ace|hose|bowl|hookah)-/.test(p.family || "");   // one colour of a hookah, or of one of the shop's hoses or bowls
   const check = (p.needs || []).includes("check"), d0 = pj(p.details), lenRow = (p.needs || []).includes("length") || typeof d0.length === "string";
-  sheet.innerHTML = `<form class="sheet__in info" data-info-form="${p.sku}" data-orig="${esc(JSON.stringify(had))}" novalidate>
+  sheet.innerHTML = `<form class="sheet__in info" data-info-form="${p.sku}" novalidate>
     <div class="sheet__top"><div><p class="meta">${p.sku}${at >= 0 ? ` &middot; ${at + 1} of ${queue.length} to fill in` : ""}</p><h2 class="h2" style="margin:0">${esc(p.name)}</h2></div><button class="sheet__x" type="button" data-close>Close</button></div>
     <div class="photo">${thumb(p, c.tone).replace('width="52" height="64"', 'width="96" height="120"')}<div><p data-stillneed>${p.needs ? `Still needed: ${needWords(p.needs)}.` : "Everything is filled in. Change anything that is not right."}</p><p class="fineprint">Fill in what you know and leave the rest. Only what you change is saved, with your name.</p></div></div>
     <label class="field"><span>Name</span><input class="input" name="name" value="${esc(p.name)}" maxlength="80" autocomplete="off" required></label>
@@ -275,17 +271,8 @@ function infoSheet(p) {
         <p class="fineprint" id="price-say">${!owner ? "Prices are set by the owner." : p.price_cents > 0 ? "In dollars, like 24.99." : `In dollars, like 24.99. A price puts it on sale${p.listed && !p.active ? ", in place of Price TBD" : ""}.`}</p></div></div>
     <p class="err" role="alert" data-err></p><p class="remind" data-saved aria-live="polite"></p>
     <div class="sheet__act"><button class="btn" type="submit" data-then="stay">Save</button>${queue.some(x => x.sku !== p.sku) ? `<button class="btn btn--ghost" type="submit" data-then="next">Save and next</button>` : ""}</div></form>`;
-  colourCount($("[data-info-form]", sheet));
   if (!sheet.open) sheet.showModal();
 }
-function addColour() {
-  const f = $("[data-info-form]", sheet), name = f.newcol.value.replace(/\s+/g, " ").trim(), err = $("[data-err]", f);
-  if (!/^\p{L}[\p{L} &/'-]{0,23}$/u.test(name)) { err.textContent = "Give the colour a name, letters only, up to 24."; f.newcol.focus(); return; }
-  const same = $$("[data-sw]", f).find(b => b.dataset.name.toLowerCase() === name.toLowerCase());
-  if (same) same.setAttribute("aria-pressed", "true"); else $("[data-swgrid]", f).insertAdjacentHTML("beforeend", swatch(name, f.newhex.value, true, true));
-  err.textContent = ""; f.newcol.value = ""; f.newhex.value = "#808080"; colourCount(f); f.newcol.focus();
-}
-document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.name === "newcol") { e.preventDefault(); addColour(); } });
 document.addEventListener("submit", async e => {
   const f = e.target.closest("[data-info-form]"); if (!f) return; e.preventDefault();
   const sku = f.dataset.infoForm, p = state.products.find(x => x.sku === sku), err = $("[data-err]", f), said = $("[data-saved]", f), then = e.submitter?.dataset.then || "stay";
@@ -298,7 +285,6 @@ document.addEventListener("submit", async e => {
   if (f.weight && f.weight.value.trim() !== "") {
     const w = readWeight(f.weight.value, (f.querySelector("input[name=wunit]:checked") || {}).value || "g");
     if (!w || !(w.g >= 1) || w.g > 30000) { err.textContent = "Weight is a number in grams or kilograms, like 250 g or 1.2 kg, up to 30 kg."; f.weight.setAttribute("aria-invalid", "true"); return f.weight.focus(); }
-    if (w.unit === "g" && w.g < 10 && !w.typed) { err.textContent = `${w.g} g is very light. If you meant kilograms, tap kg. If it really is ${w.g} g, type it as ${w.g} g.`; f.weight.setAttribute("aria-invalid", "true"); return f.weight.focus(); }
     if (String(w.g) !== f.weight.dataset.was) body.weight = `${w.n} ${w.unit}`;
   }
   // no colours (owner, 2026-11-30): each colour is its own listing; the editor never shows or sends colours
@@ -380,6 +366,8 @@ const orderEnd = o => { const k = (ORDER_STATE[o.status] || ["done"])[0]; return
 const orderRow = o => `<button class="row order" type="button" data-order="${esc(o.id)}"><span class="row__main"><span class="row__name">${esc(o.name)}</span><span class="row__meta">${orderMeta(o)}</span></span>${orderEnd(o)}</button>`;
 // Clear junk: a request row with a tick box, its phone and the short tag of the network it came from
 const selRow = o => `<label class="row order" data-selrow="${esc(o.id)}"><input type="checkbox" data-osel="${esc(o.id)}" ${state.osel.has(o.id) ? "checked" : ""} aria-label="Select ${esc(o.name)}, ${esc(o.id)}"><span class="row__main"><span class="row__name">${esc(o.name)}</span><span class="row__meta">${orderMeta(o)}${o.phone ? ` &middot; ${esc(o.phone)}` : ""}${o.net ? ` &middot; network ${esc(o.net)}` : ""}</span></span>${orderEnd(o)}</label>`;
+// the demo's seeded orders are numbered S1001 and up (tools/seed.mjs); a real order number starts with W (src/checkout.js)
+const isSampleOrder = o => /^S\d+$/.test(o.id || "");
 function viewOrders() {
   const todo = isTodo, found = state.found, reqs = state.orders.filter(toConfirm);
   const list = found ? found.orders : state.selecting ? reqs : state.orders.filter(o => state.oflt === "all" || (state.oflt === "todo" ? todo(o) : !todo(o)));
@@ -390,7 +378,7 @@ function viewOrders() {
       ${nets.length ? `<label class="field"><span>Select every request from one network</span><select class="input" data-onet><option value="">Pick a network</option>${nets.map(([n, c]) => `<option value="${esc(n)}">Network ${esc(n)}: ${c} requests</option>`).join("")}</select></label>` : ""}
       <div class="sheet__act"><button class="btn btn--danger" type="button" data-bulkcancel ${state.osel.size ? "" : "disabled"}>Cancel <span data-selcount>${state.osel.size}</span> selected</button><button class="btn btn--ghost" type="button" data-selecting>Done</button></div><p class="err" role="alert" data-bulkerr></p></div>`
     : `<p><button class="chip" type="button" data-selecting>Clear junk requests</button></p>`) : "";
-  return `<div class="tools"><h1 class="h1">Orders<span class="sample">Sample orders</span></h1>
+  return `<div class="tools"><h1 class="h1">Orders${state.orders.some(isSampleOrder) ? `<span class="sample">Sample orders</span>` : ""}</h1>
     <form class="tools__top" data-ofind role="search"><input class="input" id="oq" type="search" placeholder="Find: order number, name, phone or email" value="${esc(state.oq)}" maxlength="80" aria-label="Find an order by number, name, phone or email"><button class="btn" type="submit">Find</button></form>
     <div class="chips" role="group" aria-label="Filter">${chip("todo", "To do " + state.orders.filter(todo).length)}${chip("done", "Finished")}${chip("all", "All " + state.orders.length)}</div>
     ${found ? `<p class="tools__help" data-found>${found.orders.length} found for &ldquo;${esc(found.q)}&rdquo;${found.more ? `, the newest ${found.orders.length} shown: type more to narrow it` : ""}. <button class="chip" type="button" data-ofindclear>Clear</button></p>` : ""}
@@ -465,7 +453,7 @@ function viewOffice(r, staff, settings, intake) {
       <label class="check"><input type="radio" name="basis" value="total" data-basis ${settings.studio_share_basis === "total" ? "checked" : ""}> Full total paid, with tax and delivery</label></fieldset>
       <button class="btn btn--ghost" type="button" data-savebasis hidden>Save the new basis</button><p class="fineprint">Change it only when the owner has confirmed the basis in writing. Each change is logged with your name.</p></section>
     <section class="wide team"><h2 class="h2">Team</h2>
-      <div class="rows">${staff.map(p => `<div class="row staff"><span class="row__main"><span class="row__name">${esc(p.name)}</span><span class="row__meta">${p.last_in ? "Last in " + when(p.last_in) : "Not signed in yet"} &middot; added ${when(p.created_at)}</span></span><span class="staff__act"><button class="bar__link" type="button" data-repin="${p.id}" data-name="${esc(p.name)}">New PIN</button><button class="bar__link" type="button" data-unstaff="${p.id}" data-name="${esc(p.name)}">Remove</button></span></div>`).join("") || `<p class="empty">No staff yet. Add the first person below; they sign in with their name and PIN.</p>`}</div>
+      <div class="rows">${staff.map(p => `<div class="row staff"><span class="row__main"><span class="row__name">${esc(p.name)}</span><span class="row__meta">${p.last_in ? "Last in " + when(p.last_in) : "Not signed in yet"} &middot; added ${when(p.created_at)}</span></span><span class="staff__act"><button class="bar__link" type="button" data-repin="${p.id}" data-name="${esc(p.name)}" aria-expanded="false">New PIN</button><button class="bar__link" type="button" data-unstaff="${p.id}" data-name="${esc(p.name)}">Remove</button></span></div>`).join("") || `<p class="empty">No staff yet. Add the first person below; they sign in with their name and PIN.</p>`}</div>
       <form class="addstaff" data-addstaff novalidate><label class="field"><span>First name</span><input class="input" name="sname" maxlength="30" autocomplete="off" required></label>
         <label class="field"><span>PIN, 6 digits</span><input class="input num" name="spin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" required></label>
         <button class="btn" type="submit">Add</button><p class="err" role="alert" data-err></p></form>
@@ -547,12 +535,17 @@ document.addEventListener("click", async e => {
   if ((el = t.closest("[data-savebasis]"))) { const v = ($('input[name="basis"]:checked') || {}).value; el.disabled = true; try { await api("/settings", { method: "PUT", body: { studio_share_basis: v } }); toast("Saved. The report is worked out again."); render(); } catch (er) { toast(er.message); el.disabled = false; } return; }
   if ((el = t.closest("[data-month]"))) { state.month = el.dataset.month; return render(); }
   if ((el = t.closest("[data-unstaff]"))) { const n = el.dataset.name; if (!confirm(`Remove ${n}? Their sign-in stops now. Their past changes keep their name.`)) return; try { await api(`/staff/${el.dataset.unstaff}`, { method: "DELETE", body: {} }); toast(`${n} removed.`); render(); } catch (er) { toast(er.message); } return; }
-  if ((el = t.closest("[data-repin]"))) { const pin = prompt(`New 6-digit PIN for ${el.dataset.name}`); if (pin === null) return; try { await api(`/staff/${el.dataset.repin}/pin`, { method: "POST", body: { pin: pin.trim() } }); toast("PIN changed. Their old sign-ins ended."); } catch (er) { toast(er.message); } return; }
+  // New PIN (2026-12-13): a small form under the person's row, the PIN typed twice and hidden, in place of a browser prompt
+  if ((el = t.closest("[data-repin]"))) { const row = el.closest(".staff"), had = row.nextElementSibling && row.nextElementSibling.matches("[data-repinform]");
+    $$("[data-repinform]").forEach(x => x.remove()); $$("[data-repin]").forEach(b => b.setAttribute("aria-expanded", "false")); if (had) return;
+    row.insertAdjacentHTML("afterend", `<form class="repin" data-repinform="${esc(el.dataset.repin)}" novalidate>
+      <label class="field"><span>New PIN for ${esc(el.dataset.name)}, 6 digits</span><input class="input num" name="pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" required></label>
+      <label class="field"><span>Type it again</span><input class="input num" name="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" required></label>
+      <p class="err" role="alert" data-err></p><div class="sheet__act"><button class="btn" type="submit">Save new PIN</button><button class="btn btn--ghost" type="button" data-repincancel>Cancel</button></div></form>`);
+    el.setAttribute("aria-expanded", "true"); $("[name=pin1]", row.nextElementSibling).focus(); return; }
+  if (t.closest("[data-repincancel]")) { const f = t.closest("[data-repinform]"), b = $(`[data-repin="${f.dataset.repinform}"]`); f.remove(); if (b) { b.setAttribute("aria-expanded", "false"); b.focus(); } return; }
   if ((el = t.closest("[data-edit]"))) return editSheet(state.products.find(p => p.sku === el.dataset.edit));
   if ((el = t.closest("[data-info]"))) return infoSheet(state.products.find(p => p.sku === el.dataset.info));
-  if ((el = t.closest("[data-sw]"))) { el.setAttribute("aria-pressed", el.getAttribute("aria-pressed") === "true" ? "false" : "true"); colourCount(el.closest("form")); return; }
-  if ((el = t.closest("[data-addcol]"))) { const box = $("[data-newcol]", sheet), open = box.hidden; box.hidden = !open; el.setAttribute("aria-expanded", String(open)); if (open) $("[name=newcol]", box).focus(); return; }
-  if (t.closest("[data-addcol-go]")) return addColour();
   if ((el = t.closest("[data-order]"))) return orderSheet(el.dataset.order).catch(er => toast(er.message));
   if ((el = t.closest("[data-resendmail]"))) { el.disabled = true; const oid = $("[data-ordersheet]", sheet)?.dataset.ordersheet; try { await api(`/emails/${el.dataset.resendmail}/resend`, { method: "POST", body: {} }); toast("Sent."); } catch (er) { toast(er.message); } if (oid) return orderSheet(oid).catch(er => toast(er.message)); return; }
   if ((el = t.closest("[data-mail]"))) return mailView(el.dataset.mail).catch(er => toast(er.message));
@@ -610,6 +603,16 @@ document.addEventListener("submit", async e => {
   if (q.length < 2) return toast("Type at least 2 characters.");
   const btn = $('button[type="submit"]', f); btn.disabled = true;
   try { state.found = await api("/orders/find?q=" + encodeURIComponent(q)); state.selecting = false; await render(); } catch (er) { toast(er.message); btn.disabled = false; }
+});
+document.addEventListener("submit", async e => {
+  const f = e.target.closest("[data-repinform]"); if (!f) return; e.preventDefault();
+  const err = $("[data-err]", f), a = f.pin1.value.trim(), b = f.pin2.value.trim();
+  $$("[aria-invalid]", f).forEach(i => i.removeAttribute("aria-invalid"));
+  if (!/^\d{6}$/.test(a)) { err.textContent = "A PIN is exactly 6 digits."; f.pin1.setAttribute("aria-invalid", "true"); return f.pin1.focus(); }
+  if (a !== b) { err.textContent = "The two PINs do not match. Type it again."; f.pin2.value = ""; f.pin2.setAttribute("aria-invalid", "true"); return f.pin2.focus(); }
+  const btn = $('button[type="submit"]', f); btn.disabled = true;
+  try { await api(`/staff/${f.dataset.repinform}/pin`, { method: "POST", body: { pin: a } }); const bt = $(`[data-repin="${f.dataset.repinform}"]`); f.remove(); if (bt) bt.setAttribute("aria-expanded", "false"); toast("PIN changed. Their old sign-ins ended."); }
+  catch (er) { err.textContent = er.message; btn.disabled = false; }
 });
 document.addEventListener("submit", async e => {
   const f = e.target.closest("[data-addstaff]"); if (!f) return; e.preventDefault();

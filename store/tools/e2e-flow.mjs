@@ -154,7 +154,8 @@ try {
   t("a price changed in the back office shows in the store", mod === 27.5 && /27/.test(await p.locator(".pdp__tile .sticker__v").innerText()), String(mod));
   // new product from the phone
   await p.goto(B + "/admin", { waitUntil: "networkidle" }); await p.waitForSelector("[data-app]"); await p.click(".more summary"); await p.click("[data-to=\"home\"]"); await p.waitForSelector(".hero__fig"); await p.locator('[data-tab="stock"]').tap(); await p.locator("[data-new]").tap(); await p.waitForSelector("dialog[open] form");
-  await p.fill('dialog[open] input[name="name"]', "Brass mouth tip"); await p.selectOption('dialog[open] select[name="category_id"]', "misc"); await p.fill('dialog[open] input[name="price"]', "12"); await p.fill('dialog[open] input[name="weight_g"]', "60"); await p.selectOption('dialog[open] select[name="box_id"]', "XS"); await p.fill('dialog[open] input[name="stock"]', "6");
+  await p.fill('dialog[open] input[name="name"]', "Brass mouth tip"); await p.selectOption('dialog[open] select[name="category_id"]', "misc"); await p.fill('dialog[open] input[name="price"]', "12"); await p.selectOption('dialog[open] select[name="box_id"]', "XS"); await p.fill('dialog[open] input[name="stock"]', "6");
+  t("the new product form asks for no weight (owner, 2026-11-30)", await p.locator('dialog[open] [name="weight_g"], dialog[open] [name="weight"]').count() === 0);
   await p.locator('dialog[open] button[type="submit"]').tap(); await p.waitForFunction(() => !document.querySelector("dialog[open]"), null, { timeout: 8000 });
   await p.goto(B + "/shop/misc", { waitUntil: "networkidle" });
   t("a product added in the back office appears in the store", /Brass mouth tip/.test(await p.locator("#main").innerText()));

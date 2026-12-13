@@ -441,7 +441,7 @@ export async function admin(request, env, url) {
   }
 
   if (path === "/summary" && method === "GET") {
-    const [tot, daily, top, slow, low, prov, ship, value, todo] = await db.batch([
+    const [tot, daily, top, slow, low, prov, ship, value, todo, demo] = await db.batch([
       db.prepare(`SELECT
         COALESCE(SUM(CASE WHEN date(created_at,${LOCAL}) = date('now',${LOCAL}) THEN total_cents END),0) AS today_cents,
         COUNT(CASE WHEN date(created_at,${LOCAL}) = date('now',${LOCAL}) THEN 1 END) AS today_orders,
@@ -459,6 +459,7 @@ export async function admin(request, env, url) {
       db.prepare(`SELECT COALESCE(SUM(shipping_cents),0) AS collected, COALESCE(SUM(label_cents),0) AS paid, COUNT(*) AS parcels FROM orders WHERE method = 'ship' AND label_cents IS NOT NULL AND status IN ${SOLD} AND created_at >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-30 days')`),
       db.prepare("SELECT COALESCE(SUM(stock * COALESCE(cost_cents, 0)),0) AS cost_cents, COALESCE(SUM(stock * price_cents),0) AS retail_cents, COALESCE(SUM(stock),0) AS units, COUNT(*) AS products FROM products WHERE active = 1"),
       db.prepare(`SELECT SUM(status = 'paid') AS to_pack, SUM(status = 'packed') AS to_ship, SUM(status = 'ready') AS waiting_pickup, SUM(status = 'ready' AND COALESCE(ready_at, updated_at) <= strftime('%Y-%m-%dT%H:%M:%SZ','now','-3 days')) AS pickup_overdue, SUM(${TO_CONFIRM("orders")}) AS to_confirm FROM orders WHERE status IN ('paid','packed','ready','pending')`),
+      db.prepare(`SELECT COUNT(*) AS n FROM orders WHERE id GLOB 'S[0-9]*' AND email = 'sample@example.com' AND status IN ${SOLD} AND created_at >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-30 days')`),
     ]);
     // EVERY pickup request still to confirm, for Today's own list (2026-11-27): while the shop's mail is not connected no new-order note
     // reaches anyone, so Today is where staff see a new request: name, phone, when, and how many items. Never only the newest few
@@ -466,7 +467,8 @@ export async function admin(request, env, url) {
     const C = `SELECT o.id, o.name, o.phone, o.created_at, o.pay_expires_at, o.total_cents, COALESCE((SELECT SUM(qty) FROM order_items i WHERE i.order_id = o.id), 0) AS units FROM orders o WHERE ${TO_CONFIRM("o")}`;
     const [cOld, cNew] = await db.batch([db.prepare(`${C} ORDER BY o.created_at ASC, o.id ASC LIMIT ${OPEN_CAP / 2}`), db.prepare(`${C} ORDER BY o.created_at DESC, o.id DESC LIMIT ${OPEN_CAP / 2}`)]);
     const cm = new Map([...cOld.results, ...cNew.results].map(o => [o.id, o])), confirm = [...cm.values()].sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id));
-    return json({ totals: tot.results[0], daily: daily.results, top: top.results, slow: slow.results, low: low.results, provinces: prov.results, shipping: ship.results[0], value: value.results[0], todo: todo.results[0], confirm, confirm_cut: (todo.results[0].to_confirm || 0) > confirm.length, mail_on: mailReady(env), actor, owner: session.owner });
+    // the demo's seeded orders (tools/seed.mjs: S1001 and up, sample@example.com) are in these figures: Today says "Sample numbers" only then
+    return json({ sample: demo.results[0].n > 0, totals: tot.results[0], daily: daily.results, top: top.results, slow: slow.results, low: low.results, provinces: prov.results, shipping: ship.results[0], value: value.results[0], todo: todo.results[0], confirm, confirm_cut: (todo.results[0].to_confirm || 0) > confirm.length, mail_on: mailReady(env), actor, owner: session.owner });
   }
 
   if (path === "/products" && method === "GET") {
@@ -511,7 +513,11 @@ export async function admin(request, env, url) {
     const body = await request.json().catch(() => ({}));
     const { out, bad } = await fields({ ship_class: "standard", note: "", low_stock_at: 1, ...body });
     delete out.colour;   // colour names belong to catalogue colours, never to a new back-office item
-    for (const k of ["name", "category_id", "price_cents", "weight_g", "box_id"]) if (!(k in out)) bad.push(k.replace(/_.*/, ""));
+    for (const k of ["name", "category_id", "price_cents", "box_id"]) if (!(k in out)) bad.push(k.replace(/_.*/, ""));
+    // No weight is asked for (owner, 2026-11-30: "weights will not be added"). The column needs one, so a new item gets the
+    // import's placeholder, 1 g with facts_known {"weight_g":null}: weight unknown, so pickup or local only until someone types a
+    // weight in the item editor (src/catalog.js weightUnknown). A weight sent through the API is still taken as before.
+    if (!("weight_g" in body) && !bad.length) { out.weight_g = 1; out.facts_known = JSON.stringify({ weight_g: null }); }
     if (bad.length) return json({ error: "Check: " + [...new Set(bad)].join(", ") + "." }, 400);
     if (out.category_id === CHARCOAL) charcoalRules(out, {});
     const prefix = { hookahs: 1, bases: 2, bowls: 3, heat: 4, hoses: 5, parts: 6, cologne: 7, misc: 8 }[out.category_id] || 9;

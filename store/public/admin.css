@@ -249,6 +249,8 @@ span.month__b{border-color:transparent}
 .staff__act{display:flex;gap:var(--s-4)}
 .addstaff{display:grid;grid-template-columns:minmax(0,1fr) 9rem auto;gap:var(--s-3);align-items:end;margin-top:var(--s-4)}
 .addstaff .err{grid-column:1 / -1}
+.repin{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);align-items:end;padding:var(--s-3) 0 var(--s-4);border-bottom:1px solid var(--color-line)}
+.repin .err,.repin .sheet__act{grid-column:1 / -1}
 @media (min-width:860px){
   .office{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:var(--s-16);align-items:start}
   .office>.wide{grid-column:1 / -1}
@@ -280,7 +282,7 @@ span.month__b{border-color:transparent}
 .month .meta{min-width:0;text-align:left}
 .sheet .rows.items{border-bottom:0}
 @media (max-width:859px){.sheet__act{flex-direction:column}.sheet__act .btn{flex:none;width:100%}}
-@media (min-width:860px){.rows:has(.tally){max-width:760px}.office .team{max-width:none}.addstaff{max-width:640px}}
+@media (min-width:860px){.rows:has(.tally){max-width:760px}.office .team{max-width:none}.addstaff{max-width:640px}.repin{max-width:640px}}
 /* the item editor: the colours the shop has, as a grid of named swatches. Picked is the bone plate, like the section chips */
 .row--need{grid-template-columns:52px minmax(0,1fr) auto}
 .row--need .row__main{gap:4px}

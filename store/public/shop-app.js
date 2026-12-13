@@ -204,7 +204,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
   function clearView() {
     const d = st.data, q = d.quiet, f = d.focus;
     const note = f ? (f.status === "cancelled" ? `${f.first}'s order ${f.id} was cancelled${f.cancelled_by ? " by " + f.cancelled_by : ""}.` : f.delivered_by ? `${f.delivered_by} handed ${f.id} over at ${time(f.delivered_at)}.` : f.confirmed_by ? `${f.confirmed_by} sent ${f.id} at ${time(f.confirmed_at)}.` : "") : "";
-    const body = `<header class="app__head"><h1 class="app__h app__h--clear">All clear.</h1><p class="app__sub">${note ? esc(note) + " " : ""}${d.delivery_on ? "We text you when an order comes in." : "Delivery orders are off. Turn them on in App settings."}</p></header>
+    const body = `<header class="app__head"><h1 class="app__h app__h--clear">All clear.</h1><p class="app__sub">${note ? esc(note) + " " : ""}${d.delivery_on ? "We text you when an order comes in." : d.me && d.me.owner ? "Delivery orders are off. Turn them on in App settings." : "Delivery orders are off. Ask the owner to turn them on."}</p></header>
       <ul class="quiet"><li><span>Online today</span><b class="num">${q.online_n} ${q.online_n === 1 ? "order" : "orders"}${q.online_n ? ", " + money(q.online_cents) : ""}</b></li>
         <li><span>Sold in the shop</span><b class="num">${q.shop_sold}</b></li>
         <li><span>Going out ${esc(q.next_words || "next")}</span><b class="num">${q.next_n}</b></li></ul>

@@ -86,7 +86,25 @@ for (const [engine, device] of [["chromium", { viewport: { width: 390, height: 8
     await p.click(".more summary"); await p.click('[data-to="orders"]'); await p.waitForSelector("[data-tabs]:not([hidden])");
     t(`${tag} More opens the old orders list, nothing deleted`, await p.locator('[data-tab="orders"][aria-current="page"]').count() === 1);
     await ctx.setExtraHTTPHeaders({});
+    // Today for the owner: the backup link, and "Sample numbers" because the seeded demo orders are in the figures (2026-12-13)
+    await p.locator('[data-tab="home"]').click(); await p.waitForSelector(".hero__fig");
+    t(`${tag} the owner's Today offers the backup and marks the demo's numbers as samples`, await p.locator('a[href="/api/admin/backup"]').count() === 1 && /Sample numbers/.test(await p.locator(".hero").textContent()));   // textContent: the label is set in capitals by CSS
     await ctx.close();
+    // staff on the same phone (2026-12-13): the keep tick is on both sign-in forms because an owner-level person signs in by name
+    // and PIN, but only the owner is kept, so a staff tick is answered out loud; Today's backup link is the owner's (staff get a 403)
+    if (engine === "chromium") {
+      const made = await J("/api/admin/staff", { name: "Rana", pin: "583920" }, ownerApi); t(`${tag} the owner adds a staff member for the check`, made.status === 200 || made.status === 201, JSON.stringify(made.data));
+      const sc = await b.newContext({ ...device }), sp = await sc.newPage(); sp.on("pageerror", e => errs.push(e.message));
+      await sp.goto(B + "/admin", { waitUntil: "networkidle" }); if (await sp.locator("#passcode").count()) await sp.click("[data-gate-swap]");
+      await sp.fill("#staffname", "Rana"); await sp.fill("#pin", "583920");
+      t(`${tag} the staff sign-in shows the keep tick too`, await sp.locator('input[name="keep"]').count() === 1); await sp.check('input[name="keep"]');
+      await sp.click('button[type="submit"]'); await sp.waitForSelector("[data-app]");
+      const said = await sp.waitForFunction(() => { const e = document.querySelector("[data-toast]"); return e && !e.hidden && /Only the owner stays signed in for 30 days\. You'll be signed out after 2 idle hours\./.test(e.textContent); }, null, { timeout: 8000 }).then(() => true, () => false);
+      t(`${tag} staff who tick Keep me signed in are told only the owner is kept`, said, await sp.locator("[data-toast]").innerText().catch(() => ""));
+      await sp.click(".more summary"); await sp.click('[data-to="home"]'); await sp.waitForSelector(".hero__fig");
+      t(`${tag} staff see no Download a backup on Today`, await sp.locator('a[href="/api/admin/backup"]').count() === 0 && !/Download a backup/.test(await sp.locator("#main").innerText()));
+      await sc.close();
+    }
   } catch (e) { t(`${tag} finished the journey`, false, String(e.message).slice(0, 1500)); } finally { await b.close(); }
   t(`${tag} no page errors`, !errs.length, errs.slice(0, 3).join(" | "));
 }

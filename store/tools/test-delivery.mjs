@@ -3,7 +3,7 @@
 import { samplesOn } from "./fixtures/samples-on.mjs";
 import { readFileSync } from "node:fs";
 import { deliveryFee, localDue, localEta, localArea, parsePostal, pack, quote, useBoxes } from "../public/rates-core.js";
-import { toStorefront, weightUnknown, counterRow } from "../src/catalog.js";
+import { toStorefront, weightUnknown, counterRow, knownWeightG } from "../src/catalog.js";
 const B = process.env.BASE || "http://127.0.0.1:4420", MAP = process.env.MAP || "http://127.0.0.1:4499";
 // the made-up sample rows this suite buys, switched back on in its own throwaway database (tools/fixtures/samples-on.mjs)
 await samplesOn(B, ["OSS-8004"]);
@@ -27,7 +27,13 @@ for (const [m, want] of [[0, 1000], [500, 1000], [10000, 1000], [10000.01, 1500]
   ok(!weightUnknown(foilW) && !S["OSS-9302"].weightTbd && S["OSS-9302"].ship === "standard" && S["OSS-9302"].kg === 0.12 && !("weighed" in S["OSS-9302"].details), "weight: foil with the shop's weight ships on 120 g, the mark stays in the back office");
   const qw = q(S["OSS-9302"]); ok(qw.length > 0 && qw.every(o => o.perParcel.every(pp => pp.billableKg >= 0.12)), "weight: foil with a weight gets carrier prices: " + qw.length);
   ok(S["OSS-9104"].ship === "pickup_only" && counterRow(coal), "weight: charcoal with a weight is still pickup or local only, never a carrier");
-  ok(!weightUnknown(hk) && !S["OSS-100001"].weightTbd && S["OSS-100001"].kg === 2.5 && S["OSS-100001"].facts.item_weight_g === 2500, "weight: a typed weight equal to the import's placeholder counts, and is the weight shown"); }
+  ok(!weightUnknown(hk) && !S["OSS-100001"].weightTbd && S["OSS-100001"].kg === 2.5 && S["OSS-100001"].facts.item_weight_g === 2500, "weight: a typed weight equal to the import's placeholder counts, and is the weight shown");
+  // a back-office item added with no weight (2026-12-13): no family, 1 g placeholder, facts say unknown; for sale or not, never a carrier
+  const bo = { ...base, sku: "OSS-8101", name: "Jar", category_id: "misc", family: null, weight_g: 1, details: "{}", facts_known: '{"weight_g":null}' }, boOff = { ...bo, sku: "OSS-8102", stock: 0 };
+  const plain = { ...base, sku: "OSS-8103", name: "Old item", category_id: "misc", family: null, weight_g: 300, details: "{}", facts_known: "{}" };
+  const S2 = Object.fromEntries(toStorefront({ categories: [], boxes, products: [bo, boOff, plain] }).PRODUCTS.map(p => [p.sku, p]));
+  ok(weightUnknown(bo) && counterRow(bo) && knownWeightG(bo) === null && S2["OSS-8101"].ship === "pickup_only" && S2["OSS-8102"].ship === "pickup_only", "weight: a back-office item with no weight is unknown, pickup or local only, sold out or not");
+  ok(!weightUnknown(plain) && knownWeightG(plain) === 300 && S2["OSS-8103"].ship === "standard", "weight: an item with a real weight and no family is unchanged"); }
 for (const [sub, want] of [[0, 1500], [19999, 1500], [20000, 0], [20001, 0]]) ok(localDue(1500, sub) === want, `items of ${sub} cents pay ${want}`);
 // November in Windsor is UTC-5. 2026-11-22 is a Sunday (open 11 to 7); Monday is open 10 to 9.
 for (const [at, want] of [["2026-11-22T15:59:00Z", "this morning"], ["2026-11-22T16:00:00Z", "25 minutes"], ["2026-11-22T23:59:00Z", "25 minutes"], ["2026-11-23T00:00:00Z", "tomorrow morning"], ["2026-11-23T07:00:00Z", "this morning"], ["2026-11-23T15:00:00Z", "25 minutes"], ["2026-11-24T01:59:00Z", "25 minutes"], ["2026-11-24T02:00:00Z", "tomorrow morning"]]) ok(localEta(new Date(at)).includes(want), `at ${at} wanted "${want}", got "${localEta(new Date(at))}"`);
