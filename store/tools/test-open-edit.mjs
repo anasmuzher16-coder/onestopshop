@@ -262,21 +262,14 @@ try {
         ok(!d2.needs.includes("check") && d2.length === "61 inches", `${MODE}: the page's Checked box and Length save`, JSON.stringify(d2.needs));
       } else if (SHOTS) await p.screenshot({ path: join(SHOTS, "hose-editor-390.png") });
       ok(!p.errs.length, `${MODE}: no page errors on a hose`, p.errs.join(" | ")); await c.close(); }
-    { // a foil page at phone width: the Weight field with its g / kg unit, typed and saved through the page
+    { // a foil page at phone width: the editor has no Weight field and never asks for one (owner, 2026-12-13: staff never enter
+      // weights; national shipping will be flat rates). The server still takes a weight sent through the API (checked above).
       const { c, p } = await page(390, 844); await go(p, `/p/${wf2.sku}`);
       await p.waitForFunction(() => /Needs|Everything/.test(document.querySelector("[data-oe-need]")?.textContent || ""), null, { timeout: 8000 });
       await p.locator("[data-oe-open]").click(); const sh = p.locator("dialog[data-oe-sheet][open]"); await sh.waitFor({ timeout: 5000 });
-      const wi = p.locator("#oe-weight"), units = sh.locator("input[name=wunit]"), ub = await sh.locator(".oe__unit label").first().boundingBox(), wb = await wi.boundingBox();
-      ok(await wi.count() === 1 && await p.getAttribute("#oe-weight", "inputmode") === "decimal" && await units.count() === 2 && await sh.locator("input[name=wunit][value=g]").isChecked() && ub.height >= 44 && wb.width > 150, `${MODE}: the Weight field, a number keyboard, g and kg big enough to tap`, JSON.stringify({ ub, wb }));
-      ok(!/Needed before it can ship/.test(await sh.innerText()) && /Weigh the item on its own/.test(await sh.innerText()), `${MODE}: the panel never says a weight is needed (owner 2026-11-30)`);
-      await sh.locator(".oe__unit label", { hasText: "kg" }).click(); await p.fill("#oe-weight", "0.25");
-      await wi.scrollIntoViewIfNeeded(); if (SHOTS) await p.screenshot({ path: join(SHOTS, "foil-weight-390.png") });
-      await Promise.all([p.waitForNavigation({ waitUntil: "domcontentloaded" }), sh.locator('button[data-then="stay"]').click()]);
-      await p.waitForTimeout(800); const d3 = (await req(`/api/open-edit/${wf2.sku}`)).data;
-      ok(d3.weight_g === 250 && !d3.needs.includes("weight"), `${MODE}: 0.25 kg typed on the page saves as 250 g`, JSON.stringify(d3));
-      await p.locator("[data-oe-open]").click(); await sh.waitFor({ timeout: 5000 });
-      ok(await p.inputValue("#oe-weight") === "250" && await sh.locator("input[name=wunit][value=g]").isChecked() && /Weighed/.test(await sh.innerText()), `${MODE}: the panel reopens on the saved weight`);
-      ok(!p.errs.length, `${MODE}: no page errors on the weight`, p.errs.join(" | ")); await c.close(); }
+      ok(await p.locator("#oe-weight").count() === 0 && await sh.locator("input[name=wunit]").count() === 0 && !/Weight|weigh/i.test(await sh.innerText()), `${MODE}: the panel has no weight field and says nothing about weight (owner 2026-12-13)`, (await sh.innerText()).slice(0, 300));
+      if (SHOTS) await p.screenshot({ path: join(SHOTS, "foil-panel-390.png") });
+      ok(!p.errs.length, `${MODE}: no page errors on the foil panel`, p.errs.join(" | ")); await c.close(); }
     // the back office: "items" still asks for the passcode; "all" opens without one
     const { c, p } = await page(1440, 900); await p.goto(B + "/admin", { waitUntil: "domcontentloaded" }); await p.waitForTimeout(1200);
     ok(await p.locator(".pvbar").count() === 1, `${MODE}: the back office shows the banner`);

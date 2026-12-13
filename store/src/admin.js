@@ -142,7 +142,7 @@ export const joinColours = names => names.length < 2 ? names[0] || "" : names.sl
 // What an item on view still needs from the shop before it reads complete: its price, its colours (Ace catalogue items),
 // its shelf count, and a check of its name and length when the catalogue marked it unsure (facts needs_confirm: the shop's
 // own hoses matched to the recording by best guess, 2026-11-27) until the shop ticks it checked in the item editor.
-// Its weight only for an item added in the back office without one (2026-12-13, below); never a catalogue item's.
+// Never its weight (owner, 2026-12-13).
 // Shown as the "Needs info" list in the back office, in the order the list is in.
 export function needsInfo(p) {
   let f = {}, d = {}; try { f = JSON.parse(p.facts_known || "{}") || {}; } catch {} try { d = JSON.parse(p.details || "{}") || {}; } catch {}
@@ -152,12 +152,9 @@ export function needsInfo(p) {
   // never its colours (owner, 2026-11-30: each colour is its own listing; the editor has no colour picker any more)
   return [!(p.price_cents > 0) && "price", ["in_store_uncounted", "special_order"].includes(p.availability) && "stock",
     f.needs_confirm === true && d.checked !== true && "check",
-    "length" in f && !f.length && !(typeof d.length === "string" && d.length) && "length",   // a hose whose length is not known yet
-    !p.family && weightUnknown(p) && "weight"].filter(Boolean);   // a back-office item added with no weight: pickup or local only until it has one
-  // never a catalogue item's weight (owner, 2026-11-30: "weights will not be added"): such an item missing only its weight reads as
-  // done and stays pickup or local only (src/catalog.js weightUnknown). An item the back office added with no weight (no family,
-  // 1 g placeholder, facts weight_g null) is listed for its weight instead, so it is never pickup-only without anyone being told
-  // (breaker, 2026-12-13). There are none of those on live (0 of 98 family-less rows have weight_g <= 1, checked 2026-12-13).
+    "length" in f && !f.length && !(typeof d.length === "string" && d.length) && "length"].filter(Boolean);   // a hose whose length is not known yet
+  // never a weight (owner, 2026-12-13: staff will never enter weights; national shipping will be flat rates, not per-item weight). An item
+  // with no known weight stays pickup or local only (src/catalog.js weightUnknown) until flat-rate shipping is built; nothing is "missing".
 }
 
 // A row that is one colour of a family (an Ace hookah, or one of the shop's own hoses, bowls or hookahs): its colours name that

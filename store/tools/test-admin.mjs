@@ -82,7 +82,7 @@ ok((await call("/products", { method: "POST", body: { name: "", category_id: "mi
 // goes by pickup or local delivery only (never a carrier at 1 g) until someone types a weight in the item editor (2026-12-13)
 { const nw = await call("/products", { method: "POST", body: { name: "No weight jar", category_id: "misc", price_cents: 900, box_id: "XS", ship_class: "standard", stock: 0, active: true } });
   const nr = nw.status === 201 ? (await call("/products")).data.products.find(x => x.sku === nw.data.sku) : null;
-  ok(nr && nr.weight_g === 1 && !nr.weight_known_g && JSON.stringify(nr.needs) === '["weight"]', "a product is added without a weight: the 1 g placeholder, not shown as weighed, and listed on Needs info for its weight: " + nw.status + " " + JSON.stringify(nr && nr.needs));
+  ok(nr && nr.weight_g === 1 && !nr.weight_known_g && !(nr.needs || []).includes("weight"), "a product is added without a weight: the 1 g placeholder, not shown as weighed, and never listed on Needs info for a weight (owner 2026-12-13: staff never enter weights): " + nw.status + " " + JSON.stringify(nr && nr.needs));
   const cm = await import("data:text/javascript;base64," + Buffer.from(await (await fetch(B + "/api/catalog-module?nw=" + Date.now())).text()).toString("base64"));
   const sw = cm.PRODUCTS.find(x => x.sku === nw.data.sku); ok(sw && sw.ship === "pickup_only", "with no weight it is pickup or local only on the store, whatever its shipping type says: " + (sw && sw.ship));
   ok((await call("/products", { method: "POST", body: { name: "Bad weight", category_id: "misc", price_cents: 900, box_id: "XS", weight_g: 0 } })).status === 400, "a weight sent through the API is still checked"); }
