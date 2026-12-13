@@ -255,8 +255,13 @@ All numbers here are owner-vetoable defaults; they live in src/guard.js (and DEC
   the placeholder is unknown, so such an item is pickup or local delivery only (`counterRow`, storefront `ship`, the feed's
   `weight_g: null`) and is never priced for a carrier at 1 g. `knownWeightG` returns null for it. Rows with a real weight,
   or with no weight fact at all, are unchanged. A weight sent through the API is still checked (1 g to 30 kg) and stored.
-- The item editor keeps its optional weight box; typing a weight there still marks it weighed and lets the item ship. The
-  "N g is very light" warning is gone. Existing weights are untouched.
+- Such an item is listed on Needs info for its weight (`needsInfo` returns `weight` when the row has no family and
+  `weightUnknown` is true), so it is never pickup-only without anyone being told; the editor says "Needed before it can ship".
+  Catalogue items (with a family) are still never asked for a weight. Seed data: 0 such rows before a back-office add.
+  On live, 0 of 98 family-less rows have weight_g <= 1 (checked 2026-12-13), so the list does not grow there.
+- The new-product form says under "How it can ship" that the choice applies only once the item has a weight.
+- The item editor keeps its optional weight box and its guard (a bare number under 10 in grams is refused as "very light";
+  typed with its unit it is taken). Typing a weight marks it weighed and lets the item ship. Existing weights are untouched.
 - "Sample numbers" (Today) shows only when the seeded demo orders (S1001 and up, `sample@example.com`) are in the last 30
   days (`GET /summary` `sample`); "Sample orders" (Orders) only when a listed order is one of them.
 

@@ -32,7 +32,18 @@ cookie = (login.r.headers.get("set-cookie") || "").split(";")[0];
 ok((await call("/products/OSS-1001/stock", { method: "POST", body: { delta: 1 }, marker: false })).status === 400, "write without the request marker refused");
 ok((await call("/products/OSS-1001/stock", { method: "POST", body: { delta: 1 }, origin: "https://evil.example" })).status === 403, "write from another site refused");
 
-// numbers
+// numbers. The seeded demo orders (seed/seed.sql, written 2026-11-24) span 35 days up to the day it was written; they age out of
+// the 30-day window, so this suite moves them, in its own throwaway database, to end today (the check itself is unchanged).
+if (process.env.PERSIST) {
+  const { execFileSync } = await import("node:child_process"), { join } = await import("node:path"), WIN = process.platform === "win32";
+  const WRANGLER = process.env.WRANGLER_JS || join(execFileSync(WIN ? "npm.cmd" : "npm", ["root", "-g"], { encoding: "utf8", shell: WIN }).trim(), "wrangler", "bin", "wrangler.js");
+  const sql = cmd => JSON.parse(execFileSync(process.execPath, [WRANGLER, "d1", "execute", "onestopshop", "--local", "--persist-to", process.env.PERSIST, "--json", "--command", cmd], { cwd: new URL("..", import.meta.url), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
+  const days = Math.floor(sql("SELECT julianday('now') - julianday(MAX(created_at)) AS d FROM orders WHERE id GLOB 'S[0-9]*'")[0].d || 0);
+  const at = c => `CASE WHEN ${c} IS NULL THEN NULL ELSE strftime('%Y-%m-%dT%H:%M:%SZ', ${c}, '+${days} days') END`;
+  if (days > 0) sql(`UPDATE orders SET created_at = ${at("created_at")}, updated_at = ${at("updated_at")} WHERE id GLOB 'S[0-9]*'`);
+  // the store may drop a connection while the database file changes under it: wait until it answers again
+  for (let i = 0; i < 40; i++) { try { if ((await fetch(B + "/")).status === 200) break; } catch {} await new Promise(r => setTimeout(r, 250)); }
+}
 const s = (await call("/summary")).data;
 ok(s.totals && s.totals.month_orders > 20 && s.totals.month_cents > 0, "summary has 30-day totals");
 ok(s.daily.reduce((a, d) => a + d.cents, 0) === s.totals.month_cents || s.daily.length > 0, "daily series present");
@@ -71,7 +82,7 @@ ok((await call("/products", { method: "POST", body: { name: "", category_id: "mi
 // goes by pickup or local delivery only (never a carrier at 1 g) until someone types a weight in the item editor (2026-12-13)
 { const nw = await call("/products", { method: "POST", body: { name: "No weight jar", category_id: "misc", price_cents: 900, box_id: "XS", ship_class: "standard", stock: 0, active: true } });
   const nr = nw.status === 201 ? (await call("/products")).data.products.find(x => x.sku === nw.data.sku) : null;
-  ok(nr && nr.weight_g === 1 && !nr.weight_known_g && !(nr.needs || []).includes("weight"), "a product is added without a weight: the 1 g placeholder, never shown as weighed or asked for: " + nw.status + " " + JSON.stringify(nw.data));
+  ok(nr && nr.weight_g === 1 && !nr.weight_known_g && JSON.stringify(nr.needs) === '["weight"]', "a product is added without a weight: the 1 g placeholder, not shown as weighed, and listed on Needs info for its weight: " + nw.status + " " + JSON.stringify(nr && nr.needs));
   const cm = await import("data:text/javascript;base64," + Buffer.from(await (await fetch(B + "/api/catalog-module?nw=" + Date.now())).text()).toString("base64"));
   const sw = cm.PRODUCTS.find(x => x.sku === nw.data.sku); ok(sw && sw.ship === "pickup_only", "with no weight it is pickup or local only on the store, whatever its shipping type says: " + (sw && sw.ship));
   ok((await call("/products", { method: "POST", body: { name: "Bad weight", category_id: "misc", price_cents: 900, box_id: "XS", weight_g: 0 } })).status === 400, "a weight sent through the API is still checked"); }

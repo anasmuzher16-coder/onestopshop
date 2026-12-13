@@ -157,8 +157,10 @@ try {
   await p.fill('dialog[open] input[name="name"]', "Brass mouth tip"); await p.selectOption('dialog[open] select[name="category_id"]', "misc"); await p.fill('dialog[open] input[name="price"]', "12"); await p.selectOption('dialog[open] select[name="box_id"]', "XS"); await p.fill('dialog[open] input[name="stock"]', "6");
   t("the new product form asks for no weight (owner, 2026-11-30)", await p.locator('dialog[open] [name="weight_g"], dialog[open] [name="weight"]').count() === 0);
   await p.locator('dialog[open] button[type="submit"]').tap(); await p.waitForFunction(() => !document.querySelector("dialog[open]"), null, { timeout: 8000 });
-  await p.goto(B + "/shop/misc", { waitUntil: "networkidle" });
-  t("a product added in the back office appears in the store", /Brass mouth tip/.test(await p.locator("#main").innerText()));
+  // misc is now the Home and hosting shelf (public/shelves.js, 2026-12-03): the new item is found in the store's catalogue, then on its own page
+  const added = await p.evaluate(async () => (await import("/api/catalog-module?" + Date.now())).PRODUCTS.find(x => x.name === "Brass mouth tip"));
+  if (added) await p.goto(B + "/p/" + added.sku, { waitUntil: "networkidle" });
+  t("a product added in the back office appears in the store", !!added && /Brass mouth tip/.test(await p.locator("#main").innerText()), JSON.stringify(added && { sku: added.sku, cat: added.cat }));
   t("no sideways scroll", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await ctx.close();
 } finally { await b.close(); }

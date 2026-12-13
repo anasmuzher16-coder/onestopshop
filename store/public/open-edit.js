@@ -15,7 +15,7 @@ const readWeight = (raw, unit) => { const m = String(raw).trim().toLowerCase().r
 const showWeight = g => g >= 1000 ? { v: String(+(g / 1000).toFixed(3)), unit: "kg" } : { v: g ? String(g) : "", unit: "g" };
 const needs = d => (d.needs || []).filter(k => Object.hasOwn(NEED, k));   // a need the panel has no words for is not printed
 const words = l => l.length > 1 ? l.slice(0, -1).join(", ") + " and " + l.at(-1) : l[0] || "";
-// the back office's palette (public/admin.js PALETTE): Clear and Rainbow are drawn by CSS
+// the common hookah colours (the back office's copy was removed 2026-12-13): Clear and Rainbow are drawn by CSS
 const PALETTE = [["Black", "#141414"], ["Silver", "#c3c5c9"], ["Gold", "#c9a24a"], ["Rose gold", "#c48b7f"], ["Red", "#c2262e"], ["Blue", "#2b59c3"], ["Green", "#2e8b57"], ["Purple", "#6c3fa6"], ["Pink", "#e58bb4"], ["White", "#f3f1ea"], ["Clear", ""], ["Rainbow", ""], ["Gunmetal", "#4b5057"], ["Bronze", "#8a5a2b"]];
 const swatch = (name, hex, on, custom) => `<button class="sw" type="button" data-sw data-name="${esc(name)}"${custom && HEX.test(hex) ? ` data-hex="${esc(hex)}"` : ""} aria-pressed="${on}"><i class="sw__dot${name === "Clear" && !custom ? " sw__dot--clear" : name === "Rainbow" && !custom ? " sw__dot--rainbow" : ""}"${HEX.test(hex) ? ` style="background:${hex}"` : ""}></i><span>${esc(name)}</span></button>`;
 const store = { get(k) { try { return JSON.parse(sessionStorage.getItem("oss:oe-" + k)); } catch { return null; } }, set(k, v) { try { v == null ? sessionStorage.removeItem("oss:oe-" + k) : sessionStorage.setItem("oss:oe-" + k, JSON.stringify(v)); } catch {} } };

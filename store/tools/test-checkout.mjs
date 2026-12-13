@@ -281,6 +281,10 @@ ok(madeRow && madeRow.ship_class === "pickup_only" && JSON.parse(madeRow.details
 ok((await post({ ...who, ...to, method: "ship", service: "cp-exp", lines: [{ sku: made.sku, qty: 1 }] })).status === 409, "back-office charcoal cannot be shipped");
 await fetch(B + "/api/admin/products/" + made.sku, { method: "PUT", headers: { "Content-Type": "application/json", "X-OSS-Admin": "1", Cookie: cookie }, body: JSON.stringify({ ship_class: "standard" }) });
 ok((await post({ ...who, ...to, method: "ship", service: "cp-exp", lines: [{ sku: made.sku, qty: 1 }] })).status === 409, "switching it to standard in the back office still cannot ship it");
+// an item added in the back office with no weight (2026-12-13) is pickup or local only: a carrier service is refused as local only
+{ const nw = await (await fetch(B + "/api/admin/products", { method: "POST", headers: { "Content-Type": "application/json", "X-OSS-Admin": "1", Cookie: cookie }, body: JSON.stringify({ name: "Weightless tray", category_id: "misc", price_cents: 2500, box_id: "S", ship_class: "standard", details: {}, stock: 4, active: true }) })).json();
+  const r = await post({ ...who, ...to, method: "ship", service: "cp-exp", lines: [{ sku: nw.sku, qty: 1 }] });
+  ok(!!nw.sku && r.status === 409 && r.data.local_only === true && r.data.sku === nw.sku, "a back-office item with no weight cannot go by a carrier (409 local only): " + r.status + " " + JSON.stringify(r.data)); }
 // a Heat piece saved in the back office stays what it was: never turned into charcoal
 await fetch(B + "/api/admin/products/OSS-4009", { method: "PUT", headers: { "Content-Type": "application/json", "X-OSS-Admin": "1", Cookie: cookie }, body: JSON.stringify({ note: "Hammered copper and steel", details: {} }) });
 const old = (await (await fetch(B + "/api/admin/products", { headers: { Cookie: cookie } })).json()).products.find(p => p.sku === "OSS-4009");

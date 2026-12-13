@@ -190,10 +190,10 @@ function editSheet(p) {
       <label class="field"><span>Kind</span><input class="input" name="kind" value="${esc(d.kind ?? "")}" placeholder="Eau de parfum"></label></div>
       <label class="field" style="margin-top:var(--s-3)"><span>Scent notes</span><input class="input" name="notes" value="${esc(d.notes ?? "")}" maxlength="120" placeholder="Saffron, rose, oud"></label></div>
     <label class="field"><span>Ships in</span><select class="input" name="box_id">${state.boxes.map(b => opt(b.id, `${b.label} (${b.l_cm} x ${b.w_cm} x ${b.h_cm} cm)`, p.box_id)).join("")}</select></label>
-    <label class="field"><span>How it can ship</span><select class="input" name="ship_class">${opt("standard", "Any service", p.ship_class)}${opt("ground_only", "Ground only (cologne, anything flammable)", p.ship_class)}${opt("pickup_only", "Pickup or local delivery only (never shipped)", p.ship_class)}</select></label>
+    <label class="field"><span>How it can ship</span><select class="input" name="ship_class"${isNew ? ' aria-describedby="ship-say"' : ""}>${opt("standard", "Any service", p.ship_class)}${opt("ground_only", "Ground only (cologne, anything flammable)", p.ship_class)}${opt("pickup_only", "Pickup or local delivery only (never shipped)", p.ship_class)}</select></label>
+    ${isNew ? `<p class="fineprint" id="ship-say">Until it has a weight, a new item goes by pickup or local delivery only, whatever is picked here. It then shows on Needs info: type its weight there and this choice applies.</p>` : ""}
     <div class="grid2"><label class="field"><span>Your cost, $ (private)</span><input class="input num" name="cost" inputmode="decimal" value="${dol(p.cost_cents)}" ${state.me.owner ? "" : 'readonly aria-describedby="price-who"'}></label>
       <label class="field"><span>Warn me at</span><input class="input num" name="low_stock_at" inputmode="numeric" value="${esc(p.low_stock_at)}"></label></div>
-    ${isNew ? `<p class="fineprint">A new item goes by pickup or local delivery until it has a weight.</p>` : ""}
     ${isNew ? `<label class="field"><span>How many on the shelf now</span><input class="input num" name="stock" inputmode="numeric" value="0"></label>` : ""}
     <label class="check"><input type="checkbox" name="glass" ${p.glass ? "checked" : ""}> Glass, pack with care</label>
     ${p.sample ? `<p class="fineprint">A made-up sample from the demo, not the shop's stock, so it stays hidden from the store. Add the real item as a new product.</p>` : `<label class="check"><input type="checkbox" name="active" ${p.active ? "checked" : ""}> Show in the store</label>`}
@@ -285,6 +285,7 @@ document.addEventListener("submit", async e => {
   if (f.weight && f.weight.value.trim() !== "") {
     const w = readWeight(f.weight.value, (f.querySelector("input[name=wunit]:checked") || {}).value || "g");
     if (!w || !(w.g >= 1) || w.g > 30000) { err.textContent = "Weight is a number in grams or kilograms, like 250 g or 1.2 kg, up to 30 kg."; f.weight.setAttribute("aria-invalid", "true"); return f.weight.focus(); }
+    if (w.unit === "g" && w.g < 10 && !w.typed) { err.textContent = `${w.g} g is very light. If you meant kilograms, tap kg. If it really is ${w.g} g, type it as ${w.g} g.`; f.weight.setAttribute("aria-invalid", "true"); return f.weight.focus(); }
     if (String(w.g) !== f.weight.dataset.was) body.weight = `${w.n} ${w.unit}`;
   }
   // no colours (owner, 2026-11-30): each colour is its own listing; the editor never shows or sends colours
