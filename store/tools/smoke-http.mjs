@@ -39,6 +39,8 @@ const K4 = new Set(SEED_FILES.filter(f => /\/batch4-colognes2?-/.test(f)).flatMa
 const B5 = new Set(SEED_FILES.filter(f => /\/batch5[bc]?-/.test(f)).flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^INSERT OR IGNORE INTO products .* VALUES \('(OSS-17\d{4})'/gm)].map(m => m[1])));
 // "One stop Batch 6" (batch6-2026-12-03.sql): the shop's bowls (Bowls) and 35 ml pen sprays (Cologne), OSS-18NNNN, Price TBD
 const B6 = new Set(SEED_FILES.filter(f => /\/batch6-/.test(f)).flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^INSERT OR IGNORE INTO products .* VALUES \('(OSS-18\d{4})'/gm)].map(m => m[1])));
+// the Drive upload "One stop everything" (batch7-2026-12-13.sql): bukhoor, incense burners, saucepans and pots, OSS-19NNNN, Misc, Price TBD
+const B7 = new Set(SEED_FILES.filter(f => /\/batch7-/.test(f)).flatMap(f => [...readFileSync(seedPath(f), "utf8").matchAll(/^INSERT OR IGNORE INTO products .* VALUES \('(OSS-19\d{4})'/gm)].map(m => m[1])));
 const BASES = ["hookah-cup-hookah-base", "hookah-tumbler-hookah-base"];
 let n = 0, f = 0;
 const ok = (cond, msg) => { n++; if (!cond) { f++; console.log("FAIL", msg); } };
@@ -108,7 +110,7 @@ const acc = m.PRODUCTS.filter(p => p.acc), accBy = id => acc.filter(p => p.cat =
 // 69 listed charcoal items (OSS-9116 off on 2026-11-29, drop-9116; back on 2026-11-30, restore-9116-2026-11-30.sql: the 38 mm box is real)
 // + 3 Titanium single rolls (Price TBD, allnow)
 // + batch 4's kitchen and serving pieces (B4, Misc, 2026-12-03) + batch 5's home pieces (B5, Misc, 2026-12-03)
-ok(m.PRODUCTS.length === 69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size + CB.size + B4L.size + B5.size + K4.size + B6.size && m.CATEGORIES.length === ref.CATEGORIES.length + 3, `catalogue size ${m.PRODUCTS.length}/${69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size + CB.size + B4L.size + B5.size + K4.size + B6.size}, sections ${m.CATEGORIES.length}`);
+ok(m.PRODUCTS.length === 69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size + CB.size + B4L.size + B5.size + K4.size + B6.size + B7.size && m.CATEGORIES.length === ref.CATEGORIES.length + 3, `catalogue size ${m.PRODUCTS.length}/${69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3.size + B3BOWLS.size + AN.size + ANBOWLS.size + CB.size + B4L.size + B5.size + K4.size + B6.size + B7.size}, sections ${m.CATEGORIES.length}`);
 // "One stop batch 4": every row in Misc, Price TBD, not counted, its own card and cut-out photo (720 px, no 1440), no colour, no internal note
 { const home = m.PRODUCTS.filter(p => /^OSS-16\d{4}$/.test(p.sku) && !K4.has(p.sku));
   ok(B4.size === 86 && MERGED.size === 3 && [...MERGED].every(s => B4.has(s)) && home.length === B4L.size && home.every(p => B4L.has(p.sku) && p.cat === "home" && p.sub && p.state === "tbd" && p.price === null && p.stock === 0 && !p.colour && !p.chip && p.weightTbd && p.facts.stamp === "shelf" && p.facts.photo === "own" && /^home\/[a-z0-9-]+-\d{4}$/.test(p.img) && !p.lw && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts)),
@@ -192,7 +194,7 @@ ok(m.CATEGORIES.map(c => c.short || c.name).join(",") === "Hookahs,Shisha,Charco
 { const { SHELF_TREE } = await import("../public/shelves.js"), bad = m.PRODUCTS.filter(p => p.sub && !SHELF_TREE.find(s => s.id === p.cat)?.subs.some(([k]) => k === p.sub));
   ok(!bad.length, "every sub-shelf an item names is one its shelf has: " + bad.slice(0, 3).map(p => p.sku + "=" + p.cat + "/" + p.sub).join(" "));
   const home = m.PRODUCTS.filter(p => p.cat === "home");
-  ok(home.length === B4L.size + B5.size && home.every(p => p.sub), `Home and hosting holds batch 4 and 5, every piece on a sub-shelf: ${home.length}`);
+  ok(home.length === B4L.size + B5.size + B7.size && home.every(p => p.sub), `Home and hosting holds batch 4, 5 and 7, every piece on a sub-shelf: ${home.length}`);
   const want = [["OSS-110026", "parts", "grommets"], ["OSS-110027", "parts", "hose"], ["OSS-110028", "parts", "hose"], ["OSS-110030", "parts", "screens"]];
   ok(want.every(([s, c, sub]) => { const p = m.PRODUCTS.find(x => x.sku === s); return !p || (p.cat === c && p.sub === sub); }), "the hose parts and the screen sit in Bases and parts"); }
 for (const [from, to] of [["/shop/bases", "/shop/parts?sub=bases"], ["/shop/misc", "/shop/home"], ["/shop/misc/", "/shop/home"], ["/shop/hookahs?kind=small", "/shop/hookahs?sub=travel"], ["/shop/hookahs?kind=full", "/shop/hookahs"]]) { const r = await fetch(B + from, { redirect: "manual" }); ok(r.status === 301 && (r.headers.get("location") || "").endsWith(to), `${from}: 301 to ${to}: ${r.status} ${r.headers.get("location")}`); }
@@ -263,11 +265,17 @@ if (!cardOn) {   // card off: no page the shop draws promises local delivery or 
      b6.every(p => B6.has(p.sku) && (p.cat === "bowls" ? p.sub && /^bowl6\/[a-z0-9-]+-\d{4}$/.test(p.img) : p.cat === "cologne" && /^cologne\/[a-z0-9-]+-\d{4}$/.test(p.img)) && p.state === "tbd" && p.price === null && p.stock === 0 && !p.colour && !p.chip && p.weightTbd && p.ship === "pickup_only" && p.facts.photo === "own" && !p.lw && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts) && !("photo_src" in p.facts)),
     `the ${B6.size} batch-6 bowls and pens are in Bowls and Cologne, Price TBD, not counted, one card each on its own photo, no internal notes: ${b6.length}`);
 }
+// the Drive upload "One stop everything": 22 bukhoor boxes and burners (Home and hosting > Incense and burners) and 6 saucepans and pots (Kitchen), Price TBD
+{ const b7 = m.PRODUCTS.filter(p => /^OSS-19\d{4}$/.test(p.sku));
+  ok(B7.size === 28 && b7.length === B7.size && b7.filter(p => p.sub === "incense").length === 22 && b7.filter(p => p.sub === "kitchen").length === 6 &&
+     b7.every(p => B7.has(p.sku) && p.cat === "home" && /^home7\/[a-z0-9-]+-\d{4}$/.test(p.img) && p.state === "tbd" && p.price === null && p.stock === 0 && !p.colour && !p.chip && p.weightTbd && p.ship === "pickup_only" && p.facts.photo === "own" && !p.lw && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts)),
+    `the ${B7.size} batch-7 items are on Home and hosting (Incense and burners, Kitchen), Price TBD, not counted, one card each on its own photo, no internal notes: ${b7.length}`);
+}
 // (the field-by-field match of the samples against the mockup file went with the samples: none is in the catalogue now)
 for (const [id, a] of Object.entries(ref.BOXES)) { const b = m.BOXES[id]; ok(b && a.l === b.l && a.w === b.w && a.h === b.h && Math.abs(a.tare - b.tare) < 1e-9, "box " + id); }
 // an item on sale whose weight is not known yet (foil; an Ace hookah once priced) is pickup or local delivery until it is (2026-11-24)
 // the LT foil box (OSS-150002, Price TBD, a card of its own, weight unknown) is pickup or local like any single item with no weight (src/catalog.js toStorefront)
-ok(m.PRODUCTS.every(p => (p.cat === "cologne" ? p.ship === (K4.has(p.sku) || B6.has(p.sku) ? "pickup_only" : "ground_only") : p.cat === "charcoal" || (p.weightTbd && p.state === "sale") || p.sku === "OSS-150002" || B4.has(p.sku) || B5.has(p.sku) || B6.has(p.sku) ? p.ship === "pickup_only" : p.ship === "standard") && Number.isInteger(p.stock) && p.stock >= 0), "ship class and stock come through");
+ok(m.PRODUCTS.every(p => (p.cat === "cologne" ? p.ship === (K4.has(p.sku) || B6.has(p.sku) ? "pickup_only" : "ground_only") : p.cat === "charcoal" || (p.weightTbd && p.state === "sale") || p.sku === "OSS-150002" || B4.has(p.sku) || B5.has(p.sku) || B6.has(p.sku) || B7.has(p.sku) ? p.ship === "pickup_only" : p.ship === "standard") && Number.isInteger(p.stock) && p.stock >= 0), "ship class and stock come through");
 
 // more photos of one item (products.img_more, 2026-11-28): every SKU the seed gives extra photos carries them, in order, each
 // served at the main photo's sizes (-s, -m, the 720 and the 1440 -l when lw says so); never on an item without a main photo

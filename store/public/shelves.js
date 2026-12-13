@@ -13,7 +13,7 @@ export const SHELF_TREE = [
   { id: "bowls", from: ["bowls"], name: "Bowls", subs: [["clay", "Classic clay"], ["phunnel", "Phunnel"], ["novelty", "Novelty"], ["egyptian", "Egyptian"], ["glass", "Glass"], ["silicone", "Silicone"], ["hmd", "With heat manager"]] },
   { id: "hoses", from: ["hoses"], name: "Hoses", subs: [["disposable", "Disposable"], ["reusable", "Reusable and washable"], ["ice", "Ice"], ["tips", "Mouth tips"]] },
   { id: "parts", from: ["parts", "bases"], name: "Bases and parts", short: "Parts", tone: "gilt", subs: [["bases", "Bases"], ["grommets", "Grommets"], ["hose", "Hose parts"], ["brushes", "Brushes"], ["screens", "Screens"]] },
-  { id: "home", from: ["misc"], name: "Home and hosting", short: "Hosting", tone: "teal", subs: [["trays", "Serving trays"], ["tea", "Tea and coffee"], ["glass", "Glassware"], ["kitchen", "Kitchen"], ["mirrors", "Mirrors and clocks"], ["art", "Wall art and decor"], ["furniture", "Furniture"]] },
+  { id: "home", from: ["misc"], name: "Home and hosting", short: "Hosting", tone: "teal", subs: [["trays", "Serving trays"], ["tea", "Tea and coffee"], ["glass", "Glassware"], ["kitchen", "Kitchen"], ["incense", "Incense and burners"], ["mirrors", "Mirrors and clocks"], ["art", "Wall art and decor"], ["furniture", "Furniture"]] },
   { id: "cologne", from: ["cologne"], name: "Cologne", subs: [] },
 ];
 export const SHELF_OF = Object.fromEntries(SHELF_TREE.flatMap(s => s.from.map(f => [f, s.id])));   // database section to shelf

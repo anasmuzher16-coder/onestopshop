@@ -12,7 +12,8 @@
   "15": "shop-charcoal",
   "16": "shop-home",
   "17": "shop-home5",
-  "18": "shop-batch6"
+  "18": "shop-batch6",
+  "19": "shop-batch7"
  },
  "next": {
   "10": 297,
@@ -25,7 +26,8 @@
   "15": 3,
   "16": 300,
   "17": 83,
-  "18": 58
+  "18": 58,
+  "19": 29
  },
  "skus": {
   "OSS-100001": {
@@ -8406,6 +8408,202 @@
    "key": "home5-170082",
    "status": "active",
    "assigned": "2026-12-04",
+   "pinned": true
+  },
+  "OSS-190001": {
+   "supplier": "shop-batch7",
+   "key": "b7-190001",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190002": {
+   "supplier": "shop-batch7",
+   "key": "b7-190002",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190003": {
+   "supplier": "shop-batch7",
+   "key": "b7-190003",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190004": {
+   "supplier": "shop-batch7",
+   "key": "b7-190004",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190005": {
+   "supplier": "shop-batch7",
+   "key": "b7-190005",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190006": {
+   "supplier": "shop-batch7",
+   "key": "b7-190006",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190007": {
+   "supplier": "shop-batch7",
+   "key": "b7-190007",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190008": {
+   "supplier": "shop-batch7",
+   "key": "b7-190008",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190009": {
+   "supplier": "shop-batch7",
+   "key": "b7-190009",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190010": {
+   "supplier": "shop-batch7",
+   "key": "b7-190010",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190011": {
+   "supplier": "shop-batch7",
+   "key": "b7-190011",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190012": {
+   "supplier": "shop-batch7",
+   "key": "b7-190012",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190013": {
+   "supplier": "shop-batch7",
+   "key": "b7-190013",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190014": {
+   "supplier": "shop-batch7",
+   "key": "b7-190014",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190015": {
+   "supplier": "shop-batch7",
+   "key": "b7-190015",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190016": {
+   "supplier": "shop-batch7",
+   "key": "b7-190016",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190017": {
+   "supplier": "shop-batch7",
+   "key": "b7-190017",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190018": {
+   "supplier": "shop-batch7",
+   "key": "b7-190018",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190019": {
+   "supplier": "shop-batch7",
+   "key": "b7-190019",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190020": {
+   "supplier": "shop-batch7",
+   "key": "b7-190020",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190021": {
+   "supplier": "shop-batch7",
+   "key": "b7-190021",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190022": {
+   "supplier": "shop-batch7",
+   "key": "b7-190022",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190023": {
+   "supplier": "shop-batch7",
+   "key": "b7-190023",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190024": {
+   "supplier": "shop-batch7",
+   "key": "b7-190024",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190025": {
+   "supplier": "shop-batch7",
+   "key": "b7-190025",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190026": {
+   "supplier": "shop-batch7",
+   "key": "b7-190026",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190027": {
+   "supplier": "shop-batch7",
+   "key": "b7-190027",
+   "status": "active",
+   "assigned": "2026-12-13",
+   "pinned": true
+  },
+  "OSS-190028": {
+   "supplier": "shop-batch7",
+   "key": "b7-190028",
+   "status": "active",
+   "assigned": "2026-12-13",
    "pinned": true
   }
  }

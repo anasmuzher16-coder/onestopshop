@@ -2815,5 +2815,100 @@ class TestBatch6(Base):
         self.assertEqual(snap, {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, updated_at FROM products")})
 
 
+class TestBatch7(Base):
+    """The owner's Drive upload "One stop everything" (2026-12-12): 14 bukhoor boxes and 8 incense burners (Home and hosting >
+    Incense and burners) and 3 saucepans and 3 cooking pots (Kitchen), all in Misc (src_shop_batch7.ITEMS, pinned
+    OSS-190001..190028, block OSS-19NNNN), each its own card on its own photo, Price TBD, not counted, Needs info, no colour word;
+    every one of the upload's 38 photos is a product's photo or the hang tag read for its print. batch7-2026-12-13.sql adds only
+    those rows, after the earlier files, and is safe twice."""
+    LIVE = "batch7-2026-12-13.sql"
+
+    def test_every_photo_accounted_for_and_skus_pinned(self):
+        import src_shop_batch7 as S
+        used = [p for it in S.ITEMS for p in it[5]]
+        self.assertEqual(set(used) | set(S.TAG_ONLY), {f"IMG_{n}" for n in (*range(5043, 5063), 5079, 5081, 5092, 5098, 5111, 5115, 5116, 5117,
+                                                                           5119, 5120, 5122, 5125, 5127, 5130, *range(5132, 5136), *range(5141, 5145))} - {"IMG_5044", "IMG_5049", "IMG_5050", "IMG_5051"})
+        self.assertEqual(len(set(used) | set(S.TAG_ONLY)), 38)
+        self.assertFalse(set(used) & set(S.TAG_ONLY))
+        dup = {p for p in used if used.count(p) > 1}
+        self.assertEqual(dup, S.SHARED)   # only the three pots share their photos (one shot of all three)
+        self.assertTrue(all(it[6] in it[5] for it in S.ITEMS))
+        skus = [it[0] for it in S.ITEMS]
+        self.assertEqual(skus, [f"OSS-19{n:04d}" for n in range(1, 29)])
+        self.assertEqual(([it[2] for it in S.ITEMS].count("incense"), [it[2] for it in S.ITEMS].count("kitchen")), (22, 6))
+        for s in skus:
+            self.assertTrue(self.reg["skus"][s].get("pinned"))
+            self.assertEqual(self.reg["skus"][s]["supplier"], "shop-batch7")
+        colour = re.compile(r"\b(gold(en)?|silver|black|white|red|blue|green|brown|gr[ae]y|copper|bronze|cream|pink|purple|navy|beige|ivory|yellow|orange|amber|olive|teal|terracotta)\b", re.I)
+        self.assertEqual([it[1] for it in S.ITEMS if colour.search(it[1])], [])
+        for it in S.ITEMS:   # no age or ID wording, no health claims; a weight only where the box prints it (40 grm.)
+            self.assertNotRegex(it[1].lower(), r"\b(age|id|19\+|adult|health|healthy|heal|cure|kg|lb|oz)\b")
+            if re.search(r"\d+\s?g\b", it[1]):
+                self.assertIn("40 grm.", it[4], it[0])
+                self.assertEqual(it[7].get("size"), ("40 g", "40 grm."), it[0])
+        shelves = json.loads((C.STORE / "src" / "shelf-map.json").read_text(encoding="utf-8"))
+        for it in S.ITEMS:
+            self.assertEqual(shelves.get(it[0]), ["misc", "home", it[2]], it[0])
+        tree = (C.STORE / "public" / "shelves.js").read_text(encoding="utf-8")
+        self.assertIn('["incense", "Incense and burners"]', tree)
+
+    def test_rows_are_tbd_on_own_photo_without_colour(self):
+        from PIL import Image
+        m = C.load_master("shop-batch7")
+        C.validate_master(m, self.reg)
+        rows = K.desired_rows("shop-batch7", m)
+        self.assertEqual(len(rows), 28)
+        self.assertEqual(len({r["shop"]["sort"] for r in rows}), 28)
+        others = {r["shop"]["sort"] for s in ("shop-home", "shop-home5", "shop-batch6") for r in K.desired_rows(s, C.load_master(s))}
+        self.assertFalse({r["shop"]["sort"] for r in rows} & others)
+        for r in rows:
+            s, f = r["shop"], json.loads(r["sup"]["facts_known"])
+            self.assertEqual(s["category_id"], "misc")
+            self.assertEqual((s["price_cents"], s["stock"], s["active"], s["listed"], s["availability"]), (0, 0, 0, 1, "in_store_uncounted"))
+            self.assertEqual((r["sup"]["supplier_id"], r["sup"]["variant_label"], r["sup"]["swatch_hex"], r["sup"]["img_lw"]), ("shop-batch7", "", None, None))
+            self.assertTrue(r["sup"]["family"].startswith("b7-"))
+            self.assertEqual((f["photo"], f["weight_g"]), ("own", None))
+            self.assertTrue(f["needs_confirm"] and f["confirm_why"])
+            self.assertTrue(r["sup"]["img"].startswith("home7/"))
+            for suf, size in (("", (720, 900)), ("-m", (540, 675)), ("-s", (360, 450))):
+                with Image.open(C.STORE / "public" / "img" / "pc" / (r["sup"]["img"] + suf + ".webp")) as im:
+                    self.assertEqual((im.size, im.mode, im.getpixel((0, 0))[3]), (size, "RGBA", 0))
+            self.assertFalse((C.STORE / "public" / "img" / "pc" / (r["sup"]["img"] + "-l.webp")).exists())
+        vers = json.loads((C.STORE / "src" / "img-versions.json").read_text(encoding="utf-8"))
+        self.assertTrue(all(r["sup"]["img"] in vers for r in rows))
+
+    def test_live_file_matches_and_touches_only_its_rows(self):
+        import live_batch7 as L
+        text = (C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8")
+        keep = lambda t: [l for l in t.splitlines() if not l.startswith("-- master sha256")]
+        self.assertEqual(keep(text), keep(L.sql()))
+        body = chr(10).join(l for l in text.splitlines() if not l.startswith("--"))
+        self.assertNotIn("DELETE", body)
+        self.assertNotIn("availability = 'dropped' WHERE", body)   # no whole-supplier sweep
+        self.assertNotIn("catalog_imports", body)
+        self.assertNotIn("photo_ok", body)
+        self.assertNotRegex(body, r"\bprice_cents\s*=|\bstock\s*=")   # never a price or a stock count
+        self.assertEqual(set(re.findall(r"'(OSS-\d{4,})'", body)), set(L.SKUS))   # the rows it writes: SKU literals
+        import src_shop_batch7 as S   # any other SKU only inside a note ("another colour is OSS-190020"), never a row it writes
+        notes = set(re.findall(r"OSS-\d{4,}", " ".join(it[9] for it in S.ITEMS)))
+        self.assertEqual(set(re.findall(r"OSS-\d{4,}", body)) - set(L.SKUS), notes - set(L.SKUS))
+        seeds = (C.STORE / "tools" / "seed-files.mjs").read_text(encoding="utf-8")
+        self.assertGreater(seeds.index(self.LIVE), seeds.index("photo-ok-n41-2026-12-06.sql"))
+
+    def test_adds_its_rows_and_a_second_run_changes_nothing(self):
+        self.con.executescript("INSERT OR IGNORE INTO categories (id, name, tone, sort, active) VALUES ('misc', 'Misc', 'bone', 9, 1);")
+        self.con.executescript(K.seed_sql("charcoal-foil", C.load_master("charcoal-foil")))
+        before = {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, category_id FROM products")}
+        text = (C.CATALOG / "live" / self.LIVE).read_text(encoding="utf-8")
+        self.con.executescript(text)
+        after = {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, category_id FROM products")}
+        import live_batch7 as L
+        self.assertEqual({s for s in after if before.get(s) != after[s]}, set(L.SKUS))
+        self.assertTrue(all(after[s] == (1, 0, 0, "misc") for s in L.SKUS))   # on view, never a price
+        snap = {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, updated_at FROM products")}
+        self.con.executescript(text)
+        self.assertEqual(snap, {r[0]: r[1:] for r in self.con.execute("SELECT sku, listed, active, price_cents, updated_at FROM products")})
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

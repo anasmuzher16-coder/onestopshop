@@ -230,6 +230,8 @@ export const SEED_FILES = [
   "catalog/live/photo-ok-n40-2026-12-06.sql",      // run twice: proves it is safe twice
   "catalog/live/photo-ok-n41-2026-12-06.sql",      // photo wave N41: 1 items (100262 tray emblem slots see-through), passed by both reviewers; photo_ok = 1, guarded on sku+img
   "catalog/live/photo-ok-n41-2026-12-06.sql",      // run twice: proves it is safe twice
+  "catalog/live/batch7-2026-12-13.sql",           // the owner's Drive upload "One stop everything" (2026-12-12): 14 bukhoor boxes, 8 incense burners, 3 saucepans, 3 pots (Misc), OSS-190001..190028, Price TBD; new rows only
+  "catalog/live/batch7-2026-12-13.sql",           // run twice: proves it is safe twice
 ];
 export const seedPath = f => fileURLToPath(new URL(f, STORE));
 
