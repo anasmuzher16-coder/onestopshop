@@ -281,8 +281,11 @@ export function mountApp({ api, main, onMore, onSignOut }) {
           <label class="switch"><span>Alert my phone about new orders</span><input type="checkbox" name="alerts_on" ${s.alerts_on === "1" ? "checked" : ""}></label>
           <label class="field"><span>Your phone</span><input class="input num" name="owner_phone" type="tel" value="${esc(s.owner_phone)}" placeholder="519-555-0144"></label>
           <label class="field"><span>Shop email for every order</span><input class="input" name="shop_email" type="email" value="${esc(s.shop_email)}"></label>
+          <label class="switch"><span>Morning push: one section to count</span><input type="checkbox" name="count_reminders" ${s.count_reminders === "0" ? "" : "checked"}></label>
+          <label class="field"><span>Store name in pushes</span><input class="input" name="store_location" value="${esc(s.store_location || "Wyandotte")}"></label>
           <label class="field"><span>Orders after this hour hear back next morning</span><input class="input num" name="text_cutoff_hour" inputmode="numeric" value="${esc(s.text_cutoff_hour)}"></label>
-          <p class="hint">${r.push_live ? "New orders ring your phone through the Pushover app until you open them." : "Phone alerts start once the Pushover app is set up. Until then, keep this screen open: it chimes for every new order."}${r.mail_live ? " If an alert can't reach your phone, the shop email gets it." : ""} Texts to customers go from the shop's phone: the app gives you a button for each.</p></fieldset>
+          <p class="hint">${r.push_live ? "New orders ring your phone through the Pushover app until you open them." : "Phone alerts start once the Pushover app is set up. Until then, keep this screen open: it chimes for every new order."}${r.mail_live ? " If an alert can't reach your phone, the shop email gets it." : ""} Texts to customers go from the shop's phone: the app gives you a button for each.</p>
+          <button class="tap tap--line" type="button" data-a="test-push">Send a test push</button><p class="hint" role="status" data-test-push-out></p></fieldset>
         <p class="err" role="alert" data-set-err></p>
         <button class="tap tap--yes" type="submit">Save</button>
       </form>
@@ -305,7 +308,8 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     const body = { delivery_requests: f.delivery_requests.checked ? "1" : "0", alerts_on: f.alerts_on.checked ? "1" : "0", etransfer_email: v("etransfer_email"), delivery_days: days, delivery_window: v("delivery_window"),
       min_order_cents: Number.isFinite(min) ? String(min) : "x", cap_bowls: v("cap_bowls"), owner_phone: v("owner_phone"), shop_email: v("shop_email"), text_cutoff_hour: v("text_cutoff_hour"),
       shisha_delivery: f.shisha_delivery.checked ? "1" : "0", cash_float_cents: v("cash_float") === "" ? "" : (c => Number.isFinite(c) ? String(c) : "x")(Math.round(parseFloat(v("cash_float").replace(/[$,\s]/g, "")) * 100)),
-      legal_name: v("legal_name"), hst_number: v("hst_number").toUpperCase(), pickup_hours: v("pickup_hours"), shop_phone: v("shop_phone") };
+      legal_name: v("legal_name"), hst_number: v("hst_number").toUpperCase(), pickup_hours: v("pickup_hours"), shop_phone: v("shop_phone"),
+      count_reminders: f.count_reminders.checked ? "1" : "0", store_location: v("store_location") };
     const err = f.querySelector("[data-set-err]"); err.textContent = "";
     try { await api("/app/settings", { method: "PUT", body }); strip("Saved.", null, 3); } catch (e) { if (e.message !== "signed out") err.textContent = e.message; }
   }
@@ -368,6 +372,10 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     if (a === "cant-close") { st.cantFor = null; return paint(); }
     if (a === "cant") { el.disabled = true; try { const r = await call(`/orders/${el.dataset.id}/cant`, { why: el.dataset.why, op: key() }); st.cantFor = null; strip(`Kept for the next run, ${r.day}. They get a text.`, null, 5); } catch {} return load(true); }
     if (a === "can") { el.disabled = true; try { await api(`/app/staff/${el.dataset.id}`, { method: "PUT", body: { can_confirm: el.dataset.on === "1" } }); } catch (e) { if (e.message !== "signed out") strip(e.message, null, 5, true); } return settingsView(); }
+    // the owner's test push: sent straight through Pushover; the answer (sent, Pushover's error, or no keys) shows under the button
+    if (a === "test-push") { const out = document.querySelector("[data-test-push-out]"); el.disabled = true; if (out) out.textContent = "Sending...";
+      try { const r = await api("/app/settings/test-push", { method: "POST", body: { op: key() } }); if (out) out.textContent = r.message || "Sent."; } catch (e) { if (out && e.message !== "signed out") out.textContent = e.message; }
+      el.disabled = false; return; }
     if (a === "revoke") { el.disabled = true; try { const r = await api("/app/sessions/revoke-all", { method: "POST", body: { op: key() } }); strip(`Signed out ${r.ended} phone${r.ended === 1 ? "" : "s"}.`, null, 5); } catch (e) { if (e.message !== "signed out") strip(e.message, null, 5, true); } return; }
   }
   // "Text them": the link itself opens Messages (never stopped here); the tap also ticks the text as sent, with Undo

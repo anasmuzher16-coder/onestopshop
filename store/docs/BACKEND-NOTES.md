@@ -229,6 +229,44 @@ All numbers here are owner-vetoable defaults; they live in src/guard.js (and DEC
   the back office lists every send that way, says whether each came from the same place as the first send, and the
   owner picks which to read, so a stranger's newer send cannot pass for the shop's. The owner removes a send from the back office
   (`DELETE /api/admin/intake`, owner only, only `intake/<dated name>.json`, logged as `intake.delete`), which also makes room under 300.
+## Owner pushes: the alerts outbox (src/alerts.js, src/team.js; 2026-12-13, branch pushover-team-alerts)
+- Every push to the owner's phone is an owner row in the `alerts` outbox, sent by Pushover (`PUSHOVER_TOKEN` + `PUSHOVER_USER`,
+  secrets the owner made). So every kind gets the same handling: tried again 1, 5 and 15 minutes later, after 4 tries the shop
+  inbox by email (once mail is on), never pushed once it is over STALE_H (24 hours) old, and held for quiet hours (after the text
+  cut-off or before 9 am it waits until 9 am shop time). The app's `alerts_on` switch ("0") stops them all.
+- One Pushover account per store (owner 2026-12-13). The title is "One Stop Shop " + the `store_location` setting (default
+  "Wyandotte", the account live now). A second store gets its own pair later as `PUSHOVER_TOKEN_<PLACE>` and `PUSHOVER_USER_<PLACE>`
+  (Lauzon: `PUSHOVER_USER_LAUZON`); a Worker whose `store_location` names a place with both set uses them, else the shared pair. No
+  stock is split by store yet.
+- What rings, and when. Only a new delivery order is an emergency (repeats until opened); everything else is normal priority:
+  - `new_order`: a delivery request (unchanged).
+  - `new_pickup`: a pickup request placed (pay at pickup): who, how many items, the total, a link to /admin/o/<id>.
+  - `cancelled_order`: cancelled by staff (who and the reason or note), several requests cleared as junk in one tap (one push), or
+    by the expiry sweep (a request not confirmed within PICKUP_REQUEST_HOURS, a ready order not picked up within the 14-day hold).
+  - `not_collected`: a ready pickup still waiting 3 days after it was made ready, and again 2 days before the hold ends (only for an
+    order the sweep would really let go: unpaid, pay at pickup). First seen inside the last 2 days, only the hold warning goes. A
+    delivery order never gets these.
+  - `low_stock`: an item on sale crossing to its warn level (`low_stock_at`) or to 0 by any stock move (sale, mark ready, count,
+    adjust, gone, Sold one, receive). One push per crossing, never per move; the items one tap crossed share one push. The state
+    (`settings` key `team_low_seen`: the last stock move seen and the items already low) is written by compare-and-set with the push
+    in the same batch, so two looks at once push once. An item that gets low with no stock move (warn level raised, switched on) is
+    noted, not pushed; one back above its level counts again on its next fall. The first look after deploy only notes what is low.
+    Looked at after every back office write and every 10 minutes.
+  - `count_reminder`: each morning from 9:00 to noon shop time (the 10-minute cron), once a day, one section to count with how many
+    items are in it and a link to /admin. Sections are the categories with items on sale; the day picks one (days since 1970
+    modulo how many), so every section comes round in turn. `count_reminders` "0" stops it.
+- No push is written twice: each row carries an op (`new:<id>`, `cancel:<id>`, `ready3:<id>:<ready time>`, `hold2:<id>:<ready time>`,
+  `count:<date>`, `low:<move id>:<skus>`) and is inserted only when no row of its kind has that op, in one statement. An order
+  taken back and made ready again is reminded again (its ready time is in the op). No migration: `alerts.op` already exists.
+- Limits (breaker, 2026-12-13): at most 12 new-pickup pushes and 12 expiry-cancel pushes an hour (junk requests from a few networks
+  could otherwise ring the phone every second and use up the Pushover quota a delivery order needs; the rest are on the app's lists).
+  The first reminder run after deploy only marks the time (`team_nudge_since`), so ready orders already overdue do not all ring at
+  once. A cancel takes back that order's pickup or reminder push still waiting for 9 am.
+- "Send a test push" (App settings, owner only, `POST /api/admin/app/settings/test-push`): one normal push straight through Pushover,
+  not through the outbox, at most one a minute (`team_test_push_at`). It answers sent, Pushover's own error, or "Pushover keys not set".
+- Tests: `npm run test:alerts` (the outbox against the real migrations in node:sqlite, every provider call caught) covers each kind,
+  its dedupe, the crossing rule, the morning rotation and its once-a-day guard.
+
 ## Writes from another site (CSRF)
 - Every admin write needs JSON, the `X-OSS-Admin: 1` header (a custom header a form cannot send), a same-site
   cookie, a matching `Origin` when present, and is refused when the browser marks it `Sec-Fetch-Site` other than

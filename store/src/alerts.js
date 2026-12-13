@@ -40,15 +40,37 @@ export function queueAlert(db, { channel = "sms", audience, recipient = "", kind
 // ---- the provider calls. Each answers { ok } or { ok: false, why, final } (final: trying again cannot help) ----
 const linkOf = body => (String(body).match(/https?:\/\/\S+$/) || [""])[0];
 const textOf = body => String(body).replace(/\s*https?:\/\/\S+$/, "") || String(body);
+// One Pushover account per store (owner 2026-12-13). The push title names the store (settings store_location, default Wyandotte, the
+// account live now on PUSHOVER_TOKEN + PUSHOVER_USER). A second store gets its own pair later as PUSHOVER_TOKEN_<PLACE> and
+// PUSHOVER_USER_<PLACE> (PUSHOVER_USER_LAUZON): when both are set for the location in settings they are used, else the shared pair.
+export const DEFAULT_LOCATION = "Wyandotte";
+export const pushKeys = (env, location) => { const k = String(location || "").toUpperCase().replace(/[^A-Z]/g, "");
+  return k && env["PUSHOVER_TOKEN_" + k] && env["PUSHOVER_USER_" + k] ? { token: env["PUSHOVER_TOKEN_" + k], user: env["PUSHOVER_USER_" + k] } : { token: env.PUSHOVER_TOKEN, user: env.PUSHOVER_USER }; };
+// What each owner push's button says: the order's page, or the back office for stock pushes (src/team.js)
+const URL_TITLE = { low_stock: "Open the back office", count_reminder: "Open the back office" };
 // Pushover (https://pushover.net/api): priority 2 repeats every `retry` seconds until he opens it, for at most `expire` seconds.
-async function sendPush(env, a) {
-  const urgent = a.kind === "new_order", link = linkOf(a.body);
-  const form = new URLSearchParams({ token: env.PUSHOVER_TOKEN, user: env.PUSHOVER_USER, title: "One Stop Shop", message: textOf(a.body),
-    priority: urgent ? "2" : "0", ...(urgent ? { retry: "60", expire: "3600", sound: "persistent" } : {}), ...(link ? { url: link, url_title: "Open the order" } : {}) });
+// Only a new delivery order is urgent; every team push (src/team.js) is normal priority.
+async function sendPush(env, a, location = DEFAULT_LOCATION) {
+  const urgent = a.kind === "new_order", link = linkOf(a.body), keys = pushKeys(env, location);
+  const form = new URLSearchParams({ token: keys.token, user: keys.user, title: `One Stop Shop ${location}`.trim(), message: textOf(a.body),
+    priority: urgent ? "2" : "0", ...(urgent ? { retry: "60", expire: "3600", sound: "persistent" } : {}), ...(link ? { url: link, url_title: URL_TITLE[a.kind] || (a.order_id ? "Open the order" : "Open the back office") } : {}) });
   const r = await fetch("https://api.pushover.net/1/messages.json", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form, signal: AbortSignal.timeout(10000) });
   if (r.ok) return { ok: true };
   const why = (await r.json().catch(() => null))?.errors;
   return { ok: false, why: `Pushover answered ${r.status}${Array.isArray(why) ? ": " + why.join("; ").slice(0, 120) : ""}`, final: r.status >= 400 && r.status < 500 && r.status !== 429 };
+}
+// The owner's "Send a test push" (App settings): one normal-priority push straight through Pushover, never through the outbox,
+// at most one a minute (settings 'team_test_push_at', claimed in one statement so two taps cannot both send). Answers
+// { ok, message } with the words to show: sent, Pushover's own error, "Pushover keys not set", or the wait.
+export const TEST_PUSH_GAP_S = 60;
+export async function testPush(env, actor = "owner") {
+  const db = env.DB, location = (await db.prepare("SELECT value FROM settings WHERE key = 'store_location'").first("value").catch(() => null)) || DEFAULT_LOCATION;
+  const keys = pushKeys(env, location); if (!keys.token || !keys.user) return { ok: false, code: "no_keys", message: "Pushover keys not set." };
+  const claim = await db.prepare(`INSERT INTO settings (key, value, updated_by, updated_at) VALUES ('team_test_push_at', ${NOW}, ?1, ${NOW})
+    ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_by = excluded.updated_by, updated_at = excluded.updated_at WHERE settings.value <= strftime('%Y-%m-%dT%H:%M:%SZ','now','-${TEST_PUSH_GAP_S} seconds')`).bind(String(actor)).run();
+  if (!claim.meta.changes) return { ok: false, code: "wait", message: "A test push went less than a minute ago. Try again in a minute." };
+  let r; try { r = await sendPush(env, { kind: "test", order_id: null, body: `${`One Stop Shop ${location}`.trim()}: test, alerts are working` }, location); } catch (e) { r = { ok: false, why: String(e && e.message || e).slice(0, 200) }; }
+  return r.ok ? { ok: true, message: "Sent. Check the phone." } : { ok: false, code: "pushover", message: r.why };
 }
 async function sendSms(env, to, body) {
   const form = new URLSearchParams({ To: to, From: env.TWILIO_FROM, Body: body });
@@ -58,10 +80,11 @@ async function sendSms(env, to, body) {
 }
 const phoneOk = p => /^\+?\d{10,15}$/.test(String(p || "").replace(/[\s()-]/g, ""));
 const shopInbox = async (env, db) => { const s = await db.prepare("SELECT value FROM settings WHERE key = 'shop_email'").first("value").catch(() => null); return strictAddr(s) ? s : strictAddr(env.OWNER_EMAIL) ? env.OWNER_EMAIL : ""; };
+const HEADING = { new_order: "New order", new_pickup: "New pickup request", cancelled_order: "Order cancelled", not_collected: "Not picked up yet", low_stock: "Low stock", count_reminder: "Today's count" };
 // The owner alert as an email to the shop inbox, through the order emails' own path (kept, retried and shown in the back office).
 function alertMail(env, a, why) {
   const site = env.SITE_NAME || "One Stop Shop", link = linkOf(a.body), text = textOf(a.body);
-  const heading = a.kind === "new_order" ? "New order" : "From the shop app", intro = `${esc(text)}${link ? ` <a href="${esc(link)}">Open the order</a>` : ""}`;
+  const heading = HEADING[a.kind] || "From the shop app", intro = `${esc(text)}${link ? ` <a href="${esc(link)}">${URL_TITLE[a.kind] || (a.order_id ? "Open the order" : "Open the back office")}</a>` : ""}`;
   return { kind: "new_order", subject: `${site}: ${text.slice(0, 90)}`, html: frame(site, heading, intro, [], `Sent by email because ${esc(why)}.`), body: plain(heading, `${text}${link ? " " + link : ""}`, [], `Sent by email because ${why}.`) };
 }
 async function emailFallback(env, db, a, why) {
@@ -91,6 +114,8 @@ export async function flushAlerts(env) {
   try { due = (await db.prepare(`SELECT a.* FROM alerts a WHERE ((a.status = 'waiting' AND a.send_after <= ${NOW}) OR (a.status = 'failed' AND a.detail LIKE 'try %: sending' AND a.send_after <= ${NOW})) AND (${canDo(env)}) ORDER BY a.id LIMIT 50`).all()).results; }
   catch { return { tried: 0 }; }   // a database without migration 0015
   let tried = 0, sent = 0;
+  // the store this Worker's pushes speak for (settings store_location; src/team.js), read once a run
+  const location = due.some(a => a.audience === "owner") ? (await db.prepare("SELECT value FROM settings WHERE key = 'store_location'").first("value").catch(() => null)) || DEFAULT_LOCATION : DEFAULT_LOCATION;
   for (const a of due) {
     const claim = (status, detail, extra = "") => db.prepare(`UPDATE alerts SET status = ?2, detail = ?3${extra} WHERE id = ?1 AND status = ?4 AND COALESCE(detail, '') = ?5 AND send_after = ?6`)
       .bind(a.id, status, detail, a.status, a.detail || "", a.send_after).run().then(r => r.meta.changes > 0);
@@ -123,7 +148,7 @@ export async function flushAlerts(env) {
       console.error(JSON.stringify({ at: "alerts", problem: "gave up", alert: a.id, tries: MAX_TRIES, fallback: fell })); continue; }
     if (!(await claim("failed", `try ${n}: sending`, `, send_after = strftime('%Y-%m-%dT%H:%M:%SZ','now','+${LEASE_MIN} minutes')`))) continue;
     tried++;
-    let r; try { r = way === "push" ? await sendPush(env, a) : await sendSms(env, a.recipient, a.body); } catch (e) { r = { ok: false, why: String(e && e.message || e).slice(0, 200) }; }
+    let r; try { r = way === "push" ? await sendPush(env, a, location) : await sendSms(env, a.recipient, a.body); } catch (e) { r = { ok: false, why: String(e && e.message || e).slice(0, 200) }; }
     if (r.ok) { sent++; await db.prepare(`UPDATE alerts SET status = 'sent', detail = ?2, sent_at = ${NOW} WHERE id = ?1`).bind(a.id, `try ${n}: sent by ${way === "push" ? "Pushover" : "text"}`).run(); continue; }
     if (!r.final && n < MAX_TRIES) {
       await db.prepare(`UPDATE alerts SET status = 'waiting', detail = ?2, send_after = strftime('%Y-%m-%dT%H:%M:%SZ','now','+${RETRY_MIN[n - 1]} minutes') WHERE id = ?1`).bind(a.id, `try ${n}: ${r.why}`).run();
