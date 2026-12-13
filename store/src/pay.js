@@ -10,6 +10,7 @@ import * as rates from "../public/rates-core.js";
 import { pickupCol } from "./split.js";
 import { orderPlaced, newOrder, lowStock, writeEmail, strictAddr } from "./email.js";
 import { pruneGuards, READY_HOLD_DAYS } from "./guard.js";
+import { cancelAlert } from "./team.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 const NOW = "strftime('%Y-%m-%dT%H:%M:%SZ','now')";
@@ -221,7 +222,10 @@ export async function expirePickups(env) {
   const db = env.DB, list = (await db.prepare(`SELECT id, 'pay_at_pickup' AS hold FROM orders WHERE status = 'pending' AND pay_status = 'pay_at_pickup' AND release_op IS NULL AND pay_expires_at IS NOT NULL AND pay_expires_at <= ${NOW} AND ${keep}
     UNION ALL SELECT id, 'ready_unpaid' AS hold FROM orders WHERE status = 'ready' AND pay_status = 'pay_at_pickup' AND release_op IS NULL AND pay_expires_at IS NOT NULL AND COALESCE(ready_at, updated_at) <= strftime('%Y-%m-%dT%H:%M:%SZ','now','-${READY_HOLD_DAYS} days') AND ${keep} LIMIT 50`).all()).results;
   let released = 0;
-  for (const o of list) { try { released += +(await releaseHeld(db, o.id, "expired", o.hold)); } catch (e) { console.error(JSON.stringify({ at: "pickup-expiry", order: o.id, message: String(e && e.message || e) })); } }
+  for (const o of list) { try { const won = await releaseHeld(db, o.id, "expired", o.hold); released += +won;
+    // the owner's phone hears it (src/team.js): a request nobody confirmed in time, or a ready order nobody picked up
+    if (won) await cancelAlert(env, { id: o.id, auto: o.hold }).catch(e => console.error(JSON.stringify({ at: "team-alerts", order: o.id, problem: "expiry push not written", message: String(e && e.message || e) })));
+  } catch (e) { console.error(JSON.stringify({ at: "pickup-expiry", order: o.id, message: String(e && e.message || e) })); } }
   if (released) console.log(JSON.stringify({ at: "pickup-expiry", released }));
   return released;
 }

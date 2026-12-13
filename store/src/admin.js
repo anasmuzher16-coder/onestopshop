@@ -10,6 +10,7 @@ import { sourceOf, TAKEN_SQL, keyedHash, normEmailSql, normEmail, phoneKey } fro
 import { openScope, openActor } from "./preview.js";
 import { appRoute, appReady } from "./shopapp.js";
 import { queueAlert } from "./alerts.js";
+import { cancelAlert, bulkCancelAlert } from "./team.js";
 // The shop's back office: sign-in, shop numbers, stock and orders. Every route here needs the admin cookie,
 // and every write also needs a same-site JSON request, so another website cannot trigger one.
 // Two kinds of sign-in: the owner's passcode (ADMIN_KEY), and named staff with a 6-digit PIN. Every change is
@@ -687,6 +688,7 @@ export async function admin(request, env, url) {
     const now = new Map(res[2].results.map(r => [r.id, r])), cancelled = ids.filter(i => now.get(i)?.cancel_op === op + ":" + i);
     const skipped = ids.filter(i => !cancelled.includes(i)).map(i => ({ id: i, why: !now.has(i) ? "No such order." : now.get(i).status === "cancelled" ? "Already cancelled." : "No longer a request to confirm, or a delivery order only the owner cancels: open it to cancel." }));
     log("bulk_cancel", { actor, asked: ids.length, cancelled: res[1].meta.changes });
+    if (cancelled.length) await bulkCancelAlert(env, { ids: cancelled, by: actor, note: why, op }, url.origin).catch(e => console.error(JSON.stringify({ at: "team-alerts", problem: "bulk cancel push not written", message: String(e && e.message || e) })));
     return json({ ok: true, cancelled, skipped });
   }
   if ((m = path.match(/^\/orders\/([A-Z0-9]{3,12})$/)) && method === "GET") {
@@ -744,6 +746,8 @@ export async function admin(request, env, url) {
     // a delivery customer hears it by text (the outbox, src/alerts.js), with the money owed back if they had paid
     if (app && o.ship_service === "Local delivery" && o.pay_method === "at_pickup") await queueAlert(db, { audience: "customer", recipient: o.phone || "", kind: "cancelled", order_id: m[1], op, actor,
       body: `One Stop Shop: sorry ${String(o.name || "").split(" ")[0]}, we had to cancel order ${m[1]}.${owed ? ` We send your $${(owed / 100).toFixed(2)} back by e-transfer.` : " Nothing was charged."} Questions? Call 519-255-2222.` }).run();
+    // the owner's phone hears who cancelled it and why (src/team.js), once per order
+    await cancelAlert(env, { id: m[1], by: actor, reason, note }, url.origin).catch(e => console.error(JSON.stringify({ at: "team-alerts", order: m[1], problem: "cancel push not written", message: String(e && e.message || e) })));
     // a card payment is not given back by cancelling: the sheet keeps the refund button until it is refunded; any other money in is owed back
     return json({ ok: true, status: "cancelled", restocked: res[1].meta.changes, refund_owed: (o.pay_method === "card" && ["paid", "part_refunded"].includes(o.pay_status)) || owed > 0, ...(owed ? { refund_owed_cents: owed } : {}) });
   }

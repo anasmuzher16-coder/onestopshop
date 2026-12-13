@@ -13,6 +13,7 @@ import { placeOrder, orderStatus, ordersOff } from "./checkout.js";
 import { webhook, payStatus, sweep, cardReady } from "./pay.js";
 import { deliveryWays } from "./shopapp.js";
 import { flushAlerts, flushSoon } from "./alerts.js";
+import { teamSweep, lowStockWatch } from "./team.js";
 import { deliveryRoute } from "./delivery.js";
 import { retryEmails, mailReady } from "./email.js";
 import { nightly } from "./backup.js";
@@ -234,8 +235,11 @@ export default {
     if (env.LIVE === "1") await env.DB.prepare("INSERT INTO settings (key, value, updated_by, updated_at) VALUES ('cron_live_at', strftime('%Y-%m-%dT%H:%M:%SZ','now'), 'cron', strftime('%Y-%m-%dT%H:%M:%SZ','now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at").run().catch(e => console.error(JSON.stringify({ at: "cron", problem: "could not stamp cron_live_at", message: String(e && e.message || e) })));
     else if (await env.DB.prepare("SELECT 1 AS y FROM settings WHERE key = 'cron_live_at' AND value >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-30 minutes')").first("y").catch(() => null)) { console.log(JSON.stringify({ at: "cron", skipped: "the live Worker runs the crons", cron: event.cron })); return; }
     if (event.cron === "*/10 * * * *") {   // every 10 minutes: unpaid orders checked with Stripe (stock it put back shows in the shop at once), and order emails the mail service refused sent again
-      ctx.waitUntil(sweep(env).then(r => { console.log(JSON.stringify({ at: "pay-sweep", ...r })); if (r.paid || r.released) dropCatalog(ctx); }));
-      ctx.waitUntil(flushAlerts(env).catch(e => console.error(JSON.stringify({ at: "alerts", message: String(e && e.message || e) }))));   // the owner app's outbox (dry run until Twilio)
+      const swept = sweep(env).then(r => { console.log(JSON.stringify({ at: "pay-sweep", ...r })); if (r.paid || r.released) dropCatalog(ctx); });
+      // the team pushes (src/team.js): pickups not collected, the morning count, low stock. The outbox is flushed after both, so a
+      // push either wrote (an expiry's cancel push included) goes out on this run, not the next
+      const team = teamSweep(env).then(r => { if (r && (r.nudged || r.count || r.low)) console.log(JSON.stringify({ at: "team-alerts", ...r })); });
+      ctx.waitUntil(Promise.allSettled([swept, team]).then(() => flushAlerts(env)).catch(e => console.error(JSON.stringify({ at: "alerts", message: String(e && e.message || e) }))));   // the owner app's outbox
       ctx.waitUntil(retryEmails(env).then(r => { if (r.tried) console.log(JSON.stringify({ at: "email-retry", ...r })); }).catch(e => console.error(JSON.stringify({ at: "email-retry", message: String(e && e.message || e) }))));
       return;
     }
@@ -353,7 +357,7 @@ async function route(request, env, ctx) {
         return new Response(request.method === "HEAD" ? null : v.feed.body, { headers: head });
       }
       if (path === "/api/admin/loyalty") return await loyaltyAdmin(request, env, url, async (r, e) => { const s = await signedIn(r, e); return s?.owner ? s : openScope(e) === "all" ? { actor: s ? `${await openActor(e, r)} (${s.actor})` : await openActor(e, r) } : null; });   // the points program is the owner's setting, never staff
-      if (path.startsWith("/api/admin/")) { const r = await admin(request, env, url); if (path.startsWith("/api/admin/app/") && r.ok) ctx.waitUntil(request.method === "GET" ? flushAlerts(env) : flushSoon(env)); if (request.method !== "GET" && r.ok) { await dropCatalog(ctx); ctx.waitUntil(stockAlerts(env, url.origin)); } return r; } // a change in the back office shows in the shop at once; anything back in stock emails whoever asked
+      if (path.startsWith("/api/admin/")) { const r = await admin(request, env, url); if (path.startsWith("/api/admin/app/") && r.ok) ctx.waitUntil(request.method === "GET" ? flushAlerts(env) : flushSoon(env)); if (request.method !== "GET" && r.ok) { await dropCatalog(ctx); ctx.waitUntil(stockAlerts(env, url.origin)); ctx.waitUntil(lowStockWatch(env, url.origin).then(() => flushAlerts(env)).catch(e => console.error(JSON.stringify({ at: "team-alerts", message: String(e && e.message || e) })))); } return r; }   // low stock: one push per crossing, the items one tap crossed in one push (src/team.js) // a change in the back office shows in the shop at once; anything back in stock emails whoever asked
       // the preview's open edit from an item's page (src/preview.js): a 404 unless PREVIEW_OPEN_EDIT is set; a save shows in the shop at once, as a back office one does.
       // No back-in-stock emails are sent from an open save (breaker, 2026-11-27: a stranger would choose the name in their subject line).
       if (path.startsWith("/api/open-edit/") && openScope(env)) { const r = await openEdit(request, env, url, new Set((await shopCatalog(env, ctx)).products.map(p => p.sku))); if (request.method !== "GET" && r.ok) await dropCatalog(ctx); return r; }

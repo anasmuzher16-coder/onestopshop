@@ -17,6 +17,7 @@ import { nameOk, phoneOk, callable, ORDER_CAPS, PICKUP_CAPS, SHOP_BRAKE_PER_MIN,
 import { mailReady } from "./email.js";
 import { deliveryWays, newRequestAlerts, local as shopLocal, dayWords, shopNow } from "./shopapp.js";
 import { flushAlerts } from "./alerts.js";
+import { newPickupAlert } from "./team.js";
 import { splitReady, pickupCol } from "./split.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
@@ -305,6 +306,10 @@ export async function placeOrder(request, env, url) {
   // A pay-at-the-counter pickup is a request: nothing is taken or held now. The shop takes the stock when it marks it ready.
   if (pay === "at_pickup" || deliv) {
     await receipt(env, id, "at_pickup");
+    // a pickup request: a normal push to the owner's phone (src/team.js), sent after the answer like the delivery alert below
+    if (!deliv) { try { if (await newPickupAlert(env, { id, name, total_cents: total, units: lines.reduce((t, l) => t + l.qty, 0) }, url.origin)) {
+      const go = flushAlerts(env).catch(e => console.error(JSON.stringify({ at: "alerts", order: id, message: String(e && e.message || e) }))); if (typeof env.waitUntil === "function") env.waitUntil(go); else await go; } }
+      catch (e) { console.error(JSON.stringify({ at: "checkout", order: id, problem: "pickup alert not written", message: String(e && e.message || e) })); } }
     if (deliv) { try { await newRequestAlerts(env, { id, name, phone, address: JSON.stringify(address), total_cents: total, pay_choice: pay }, url.origin);
       // the alert goes out after the answer (a slow push service never holds up the customer's Place order)
       const go = flushAlerts(env).catch(e => console.error(JSON.stringify({ at: "alerts", order: id, message: String(e && e.message || e) }))); if (typeof env.waitUntil === "function") env.waitUntil(go); else await go; } catch (e) { console.error(JSON.stringify({ at: "checkout", order: id, problem: "alerts not written", message: String(e && e.message || e) })); } }   // says plainly: wait for our "ready" email before coming in (kept, not sent, while mail is off)

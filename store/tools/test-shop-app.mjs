@@ -161,7 +161,9 @@ const day = (await order(id)).deliver_on;
   ok(can.status === 200 && can.data.refund_owed === true && can.data.refund_owed_cents === c.data.order.total_cents, "cancelling a paid e-transfer order records the refund owed", can.t.slice(0, 200));
   const h = await A("/app/home", { cookie: O }); ok(h.data.refunds.some(x => x.id === cid && x.refund_owed_cents === c.data.order.total_cents), "the money card lists the refund owed");
   ok((await A(`/app/orders/${cid}/refund-sent`, { method: "POST", cookie: O, body: { op: op() } })).status === 200 && !(await A("/app/home", { cookie: O })).data.refunds.some(x => x.id === cid), "ticked as sent back, it leaves the card");
-  ok((await A("/app/settings", { cookie: O })).data.outbox.some(a => a.order_id === cid && /cancel order/.test(a.body) && /back by e-transfer/.test(a.body)), "the customer's cancel text says the money comes back"); }
+  ok((await A("/app/settings", { cookie: O })).data.outbox.some(a => a.order_id === cid && /cancel order/.test(a.body) && /back by e-transfer/.test(a.body)), "the customer's cancel text says the money comes back");
+  const cp = (await A("/app/settings", { cookie: O })).data.outbox.filter(a => a.order_id === cid && a.audience === "owner" && a.kind === "cancelled_order");
+  ok(cp.length === 1 && new RegExp(`^Order ${cid} cancelled by The owner: the customer asked`).test(cp[0].body), "the owner's phone gets one push saying who cancelled it and why", JSON.stringify(cp)); }
 
 // something missing: send the rest, the total is redone
 { await A("/products/OSS-3003/count", { method: "POST", cookie: O, body: { counted: 10, seen: await stockOf("OSS-3003") } });
@@ -176,7 +178,19 @@ const day = (await order(id)).deliver_on;
 { const cat = await (await fetch(B + "/api/catalog")).json(), bowl = (cat.PRODUCTS || cat.products || []).find(p => p.sku === "OSS-3003");
   ok(bowl && bowl.stock === 3 && await stockOf("OSS-3003") >= 9, "a bowl with 9+ on the count shows 3 online", JSON.stringify(bowl && bowl.stock));
   const four = await req("/api/orders", { method: "POST", body: { method: "pickup", pay: "at_pickup", lines: [{ sku: "OSS-3003", qty: 4 }], name: "Cap Test", email: "cap@example.com", phone: "519-555-0100" }, headers: { "CF-Connecting-IP": "10.77.3.1" } });
-  ok(four.status === 409 && four.data.stock === 3, "checkout sells at most 3 bowls", four.t.slice(0, 160)); }
+  ok(four.status === 409 && four.data.stock === 3, "checkout sells at most 3 bowls", four.t.slice(0, 160));
+  // a pickup request rings the owner's phone as a normal push (src/team.js new_pickup): who, how many items, the total, its link
+  const two = await req("/api/orders", { method: "POST", body: { method: "pickup", pay: "at_pickup", lines: [{ sku: "OSS-3003", qty: 2 }], name: "Pick Up Test", email: "pick@example.com", phone: "519-555-0101" }, headers: { "CF-Connecting-IP": "10.77.3.2" } });
+  const pid = two.data && two.data.order && two.data.order.id, outbox = (await A("/app/settings", { cookie: O })).data.outbox, push = outbox.find(a => a.order_id === pid && a.audience === "owner" && a.kind === "new_pickup");
+  ok(two.status === 201 && push && /^New pickup request: Pick Up Test, 2 items, \$\d+\.\d\d, pays at pickup\. https?:\/\/\S+\/admin\/o\/[A-Z0-9]+$/.test(push.body) && push.status !== "sent", "a pickup request writes the owner's pickup push (not sent: no Pushover here)", JSON.stringify([two.status, push, outbox.map(a => [a.kind, a.order_id])]).slice(0, 400)); }
+
+// "Send a test push" (App settings): the owner only; with no Pushover keys here it says so and sends nothing
+{ const st = await A("/app/settings/test-push", { method: "POST", cookie: S, body: { op: op() } });
+  ok(st.status === 403, "plain staff cannot send a test push", st.t.slice(0, 160));
+  const ow = await A("/app/settings/test-push", { method: "POST", cookie: O, body: { op: op() } });
+  ok(ow.status === 409 && ow.data.error === "Pushover keys not set.", "the owner's test push without keys answers 'Pushover keys not set.'", ow.t.slice(0, 160));
+  const nomark = await req("/api/admin/app/settings/test-push", { method: "POST", cookie: O });
+  ok(nomark.status >= 400 && nomark.status !== 409, "without the request marker and JSON it is refused before it runs", String(nomark.status)); }
 
 // Sold one, and Gone
 { const t = await A("/app/tiles", { cookie: S }); ok(t.status === 200 && Array.isArray(t.data.tiles) && t.data.tiles.length > 0 && t.data.tiles.length <= 6, "Sold one opens on up to 6 tiles");

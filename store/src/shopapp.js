@@ -12,7 +12,7 @@
 // No delivery order ever cancels itself (src/pay.js), and a cancel with money in always records what is owed back (src/admin.js).
 import * as rates from "../public/rates-core.js";
 import { splitReady, pickupCol, counterCol } from "./split.js";
-import { queueAlert, UNDO_S, smsReady, pushReady, optOut } from "./alerts.js";
+import { queueAlert, UNDO_S, smsReady, pushReady, optOut, testPush } from "./alerts.js";
 import { mailReady } from "./email.js";
 import { strictAddr } from "./email.js";
 import { IMG_VERSIONS } from "./catalog.js";
@@ -53,7 +53,10 @@ export const APP_DEFAULTS = { delivery_requests: "0", etransfer_email: "", deliv
   //                     other than the printed one, replaces 519-255-2222 on every page (src/worker.js counterFacts, public/app.js ownNumber;
   //                     roadmap 1.9; emails and texts still print the built-in one). pickup_hours is a record only: the site's hours come
   //                     from one table (public/rates-core.js SHOP_HOURS) until a structured hours setting exists
-  delivery_drivers: "", cash_float_cents: "", etransfer_autodeposit: "", shisha_delivery: "0", legal_name: "", hst_number: "", till_cash: "", orders_backup: "", pickup_hours: "", shop_phone: "" };
+  delivery_drivers: "", cash_float_cents: "", etransfer_autodeposit: "", shisha_delivery: "0", legal_name: "", hst_number: "", till_cash: "", orders_backup: "", pickup_hours: "", shop_phone: "",
+  // team pushes (src/team.js, owner 2026-12-13): one Pushover account per store. store_location names the store in the push title
+  // ("One Stop Shop Wyandotte"); a second store later gets its own keys (alerts.js pushKeys). count_reminders "0" stops the morning count push
+  store_location: "Wyandotte", count_reminders: "1" };
 export const phoneish = v => /^\+?[\d\s().-]{10,20}$/.test(v) && v.replace(/\D/g, "").length >= 10;
 export const VALID = {
   delivery_requests: v => v === "0" || v === "1", alerts_on: v => v === "0" || v === "1",
@@ -73,6 +76,7 @@ export const VALID = {
   orders_backup: v => v === "" || v === "none" || /^[\p{L}\p{M}][\p{L}\p{M} .'-]{0,29}$/u.test(v),
   pickup_hours: v => v === "" || /^[\p{L}\p{N} :.,;-]{3,120}$/u.test(v),
   shop_phone: v => v === "" || phoneish(v),
+  store_location: v => /^[\p{L}][\p{L} .'-]{1,29}$/u.test(v), count_reminders: v => v === "0" || v === "1",
 };
 export async function appSettings(db) {
   const rows = (await db.prepare(`SELECT key, value FROM settings WHERE key IN (${Object.keys(APP_DEFAULTS).map(() => "?").join(",")})`).bind(...Object.keys(APP_DEFAULTS)).all()).results;
@@ -114,7 +118,7 @@ export function nextRun(settings, date) {
 }
 export const dayWords = (date, today) => date === today ? "today" : date === addDays(today, 1) ? "tomorrow" : "on " + new Date(date + "T12:00:00Z").toLocaleDateString("en-CA", { weekday: "long", timeZone: "UTC" });
 // Quiet hours for texts to the owner: after the cut-off, or before 9 am, a text waits until 9 am shop time.
-function quietUntil(settings, now) {
+export function quietUntil(settings, now) {
   const l = local(now), cut = +settings.text_cutoff_hour || 19;
   if (l.hour >= 9 && l.hour < cut) return null;
   const day = l.hour >= cut ? addDays(l.date, 1) : l.date;
@@ -427,6 +431,13 @@ export async function appRoute(c) {
       audit("settings." + k, "settings", { value: settings[k] }, { value: v })]));
     onCache = { at: 0, v: null };
     return json({ ok: true, settings: await appSettings(db) });
+  }
+  // "Send a test push" (owner only; admin() already checked same site, JSON and the request marker): straight through Pushover
+  if (path === "/settings/test-push" && method === "POST") {
+    if (!session.owner) return json({ error: "Only the owner can send a test push." }, 403);
+    const r = await testPush(env, actor);
+    await audit("alerts.test_push", "settings", null, { ok: r.ok, code: r.code || "sent" }).run();
+    return r.ok ? json({ ok: true, message: r.message }) : json({ error: r.message, code: r.code }, r.code === "wait" ? 429 : r.code === "no_keys" ? 409 : 502);
   }
   if ((m = path.match(/^\/staff\/(\d{1,9})$/)) && method === "PUT") {
     if (!session.owner) return json({ error: "Only the owner can change who does what." }, 403);
