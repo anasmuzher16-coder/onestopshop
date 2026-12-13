@@ -314,7 +314,6 @@ span.month__b{border-color:transparent}
 .info__nums .fineprint{margin-top:4px}
 .info .sheet__top .h2{text-wrap:balance}
 .info [data-saved] b{color:var(--color-strong)}
-/* the item editor's weight: a number, and its unit as two segments (g, kg); typing "1.2 kg" works too */
 
 .keep{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center;min-height:44px;color:var(--color-text)}
 .keep .fineprint{flex-basis:100%;padding-left:30px}

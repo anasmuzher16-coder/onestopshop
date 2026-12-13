@@ -237,7 +237,6 @@ document.addEventListener("change", async e => {
 // what is typed or picked is sent; a field left alone stays as it is, and nothing is ever filled in for them.
 const needCount = () => state.products.filter(p => p.needs).length;
 const NEED = { price: "price", stock: "shelf count", check: "a check of its name", length: "its length" };   // never a weight (owner, 2026-12-13)
-const isCoal = p => p.category_id === "charcoal" || /^charcoal-/.test(p.family || "") || pj(p.details).charcoal === true;
 const needWords = n => { const w = n.map(k => NEED[k]); return w.length > 1 ? w.slice(0, -1).join(", ") + " and " + w.at(-1) : w[0]; };
 function needRow(p) {
   const c = catOf(p.category_id);

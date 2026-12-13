@@ -1,7 +1,7 @@
 import { orderShipped, pickupReady, writeEmail, resendEmail, mailReady } from "./email.js";
 import { snapshot } from "./backup.js";
 import { pickupCol } from "./split.js";
-import { CHARCOAL, weightUnknown, knownWeightG, weightGrams, isCharcoalRow } from "./catalog.js";
+import { CHARCOAL, knownWeightG, weightGrams, isCharcoalRow } from "./catalog.js";
 import { adminPay, lowNote } from "./pay.js";
 import { sameSecret, hashPin, checkPin, pinProblem, cleanName } from "./staff.js";
 import { report, reportCsv, monthOf } from "./report.js";
@@ -192,8 +192,8 @@ async function itemInfo(db, sku, request, session, path, parsed) {
       length = text(typeof body.length === "string" ? body.length.replace(/\s+/g, " ") : body.length, 30);
       if (!lf) bad.push("length (only for items that have one)"); else if (!length || !/^[\p{L}\p{N} .,'"/-]{1,30}$/u.test(length)) bad.push("length (up to 30 letters and numbers, like 60.5 inches)");
     }
-    // its weight, as the shop types it ("250 g", "1.2 kg"), for every item: whole grams in products.weight_g, the weight rates and
-    // checkout read, so typing it is what makes the weight known for shipping (src/catalog.js weightUnknown). Staff may set it.
+    // a weight sent through the API ("250 g", "1.2 kg"): whole grams in products.weight_g, the weight rates and checkout read. No screen
+    // asks for one any more (owner, 2026-12-13: staff never enter weights; flat-rate shipping later); the API still takes and checks it.
     let grams = null;
     if ("weight" in body) { grams = weightGrams(body.weight); if (grams === null) bad.push("weight (like 250 g or 1.2 kg, from 1 g up to 30 kg)"); }
     // "Gone / can't find it" (owner, 2026-12-03: it replaces typing $9,999 or REMOVE): the shelf has none, so the count goes to 0,
@@ -523,8 +523,8 @@ export async function admin(request, env, url) {
     delete out.colour;   // colour names belong to catalogue colours, never to a new back-office item
     for (const k of ["name", "category_id", "price_cents", "box_id"]) if (!(k in out)) bad.push(k.replace(/_.*/, ""));
     // No weight is asked for (owner, 2026-11-30: "weights will not be added"). The column needs one, so a new item gets the
-    // import's placeholder, 1 g with facts_known {"weight_g":null}: weight unknown, so pickup or local only until someone types a
-    // weight in the item editor (src/catalog.js weightUnknown). A weight sent through the API is still taken as before.
+    // import's placeholder, 1 g with facts_known {"weight_g":null}: weight unknown, so pickup or local only (src/catalog.js
+    // weightUnknown) until flat-rate shipping is built (owner, 2026-12-13: staff never enter weights). A weight sent through the API is still taken as before.
     if (!("weight_g" in body) && !bad.length) { out.weight_g = 1; out.facts_known = JSON.stringify({ weight_g: null }); }
     if (bad.length) return json({ error: "Check: " + [...new Set(bad)].join(", ") + "." }, 400);
     if (out.category_id === CHARCOAL) charcoalRules(out, {});

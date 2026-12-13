@@ -67,7 +67,7 @@ try {
     if (LIVE) {
       const line = card.locator(".card__hidden");
       t(`${tag}: the card says "Not on the public site: photo not approved"`, await line.count() === 1 && (await line.innerText()).trim() === "Not on the public site: photo not approved", await card.innerText().catch(() => "no card"));
-      t(`${tag}: and its sticker says Soon`, /Soon/.test(await card.locator(".sticker").innerText().catch(() => "")));
+      t(`${tag}: and its sticker says Soon`, /Soon/i.test(await card.locator(".sticker").textContent().catch(() => "")));
     } else t(`${tag}: the preview shows nothing hidden (everything is public there)`, await p.locator(".card__hidden").count() === 0);
     t(`${tag}: no sideways scroll on the shelf`, await noSideScroll(p));
     await shot(p, `labels-card-${engine}-${w}`);
@@ -76,7 +76,7 @@ try {
     await p.locator("[data-oe-bar]").waitFor({ timeout: 10000 }).catch(() => {});
     if (LIVE) t(`${tag}: the item page says why it is not public`, (await p.locator(".pdp__hidden").innerText().catch(() => "")).trim() === "Not on the public site: photo not approved" && await p.locator("[data-add]").count() === 0 && /Coming soon/.test(await p.locator(".pdp__info").innerText()));
     else t(`${tag}: on the preview it is on sale as usual`, await p.locator("[data-add]").count() >= 1);
-    t(`${tag}: the editor bar says Staff edit`, (await p.locator(".oe-bar__k").innerText().catch(() => "")) === "Staff edit");
+    t(`${tag}: the editor bar says Staff edit`, (await p.locator(".oe-bar__k").textContent().catch(() => "")) === "Staff edit");
     await shot(p, `pdp-staff-${engine}-${w}`);
     if (first || w === 1440) {
       await p.locator("[data-oe-open]").click(); const sheet = p.locator("dialog[data-oe-sheet][open]"); await sheet.waitFor({ timeout: 8000 });
