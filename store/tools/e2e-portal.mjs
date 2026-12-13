@@ -83,7 +83,7 @@ try {
       t(`${tag}: the price is the owner's: shown, not typed`, await p.getAttribute("#oe-price", "readonly") !== null && /Prices are set by the owner\./.test(await sheet.innerText()));
       await p.locator("#oe-price").scrollIntoViewIfNeeded(); await shot(p, `editor-staff-${engine}-${w}`);
       // a count saves under his name and the page comes back in the staff view
-      await p.fill("#oe-stock", "7");
+      await p.fill("#oe-stock", String((+(await p.inputValue("#oe-stock")) || 0) + 1));   // a new number each run (they share one database)
       await Promise.all([p.waitForNavigation({ waitUntil: "domcontentloaded" }), sheet.locator('button[data-then="stay"]').click()]);
       await p.waitForSelector("[data-oe-bar]", { timeout: 10000 }).catch(() => {});
       t(`${tag}: a count saves from the staff view`, /Saved/.test(await p.locator("[data-oe-said]").innerText().catch(() => "")) && await p.locator('[data-staff-bar][data-view="staff"]').count() === 1);
