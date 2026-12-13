@@ -35,8 +35,8 @@ RULE = "rule 2026-12-12 (owner: list the new Drive photos on the preview, unpric
 BOX = "named from the print on the box, letter for letter; check the name"
 PLAIN = "no maker or name is printed: the name only describes what the shop's photo shows; check the name"
 BURNER = PLAIN + " (sold as an incense burner: check it is one)"
-TAG = ("the hang tag (IMG_5130) reads 16-18-20CM and EAN 5903313892568, with a three-pan drawing: the size here is matched to the "
-       "sticker price order (largest the dearest), not measured; check the size and whether the pans sell singly")
+TAG = ("the hang tag (IMG_5130) reads 16-18-20CM and EAN 5903313892568, with a three-pan drawing: the set comes in three sizes but no "
+       "size is printed on a pan, so the name carries none; check each pan's size and whether the pans sell singly")
 POT = ("no maker printed; three pots of one design in three colours, each with its own $9.99 sticker, so each is its own listing; "
        "check they are sold singly and the same size")
 G40 = {"size": ("40 g", "40 grm.")}
@@ -96,13 +96,13 @@ ITEMS = [
     ("OSS-190022", "Hourglass Incense Burner with Perforated Lid", "incense", None, "nothing printed",
      ["IMG_5122"], "IMG_5122", {}, True, f"{BURNER}; shown with its perforated lid off; another colour is OSS-190021"),
     # cookware on the marble table
-    ("OSS-190023", "Speckled Saucepan with Pour Spout, 20 cm", "kitchen", None, "hang tag: 16-18-20CM, EAN 5903313892568 (IMG_5130); $17.99 sticker",
-     ["IMG_5135", "IMG_5132"], "IMG_5135", {"size": ("20 cm", "16-18-20CM")}, False,
+    ("OSS-190023", "Speckled Saucepan with Pour Spout", "kitchen", None, "hang tag: 16-18-20CM, EAN 5903313892568 (IMG_5130); $17.99 sticker",
+     ["IMG_5135", "IMG_5132"], "IMG_5135", {}, False,
      f"{PLAIN}; {TAG}; IMG_5132 shows the same $17.99 pan"),
-    ("OSS-190024", "Speckled Saucepan with Pour Spout, 18 cm", "kitchen", None, "hang tag: 16-18-20CM, EAN 5903313892568 (IMG_5130); $16.99 sticker",
-     ["IMG_5133"], "IMG_5133", {"size": ("18 cm", "16-18-20CM")}, False, f"{PLAIN}; {TAG}"),
-    ("OSS-190025", "Speckled Saucepan with Pour Spout, 16 cm", "kitchen", None, "hang tag: 16-18-20CM, EAN 5903313892568 (IMG_5130); $14.99 sticker",
-     ["IMG_5134"], "IMG_5134", {"size": ("16 cm", "16-18-20CM")}, False, f"{PLAIN}; {TAG}"),
+    ("OSS-190024", "Speckled Saucepan with Pour Spout", "kitchen", None, "hang tag: 16-18-20CM, EAN 5903313892568 (IMG_5130); $16.99 sticker",
+     ["IMG_5133"], "IMG_5133", {}, False, f"{PLAIN}; {TAG}"),
+    ("OSS-190025", "Speckled Saucepan with Pour Spout", "kitchen", None, "hang tag: 16-18-20CM, EAN 5903313892568 (IMG_5130); $14.99 sticker",
+     ["IMG_5134"], "IMG_5134", {}, False, f"{PLAIN}; {TAG}"),
     ("OSS-190026", "Cooking Pot with Glass Lid", "kitchen", None, "nothing printed; $9.99 sticker",
      ["IMG_5141", "IMG_5142", "IMG_5143", "IMG_5144"], "IMG_5141", {}, True, f"{PLAIN}; {POT}; the left pot of the three"),
     ("OSS-190027", "Cooking Pot with Glass Lid", "kitchen", None, "nothing printed",

@@ -34,12 +34,13 @@ HEADER = f"""-- The owner's Drive upload "One stop everything" (2026-12-12 night
 -- Exactly the lines `catalog.py seed --supplier shop-batch7` writes for these SKUs (store/tools/catalog/live_batch7.py;
 -- test_catalog.py TestBatch7 checks they still match); no whole-supplier sweep, no import row, no other row touched.
 -- Never writes price_cents or stock. Safe to run twice (INSERT OR IGNORE; the UPDATE changes a row only where a supplier column
--- differs). Run after every earlier file (after kettle-merge-0049-0050-2026-12-08.sql). Needs store/public/img/pc/home7/*.webp,
+-- differs). Run after every earlier file (seed-files.mjs runs it after photo-ok-n41). Needs store/public/img/pc/home7/*.webp,
 -- store/src/img-versions.json, store/src/shelf-map.json and store/public/shelves.js deployed with the same commit.
 -- Rollback (name: batch7-rollback). First check nothing has been sold or priced:
 --   SELECT COUNT(*) FROM order_items WHERE sku BETWEEN '{FIRST}' AND '{LAST}';
 --   SELECT COUNT(*) FROM products WHERE supplier_id = 'shop-batch7' AND price_cents > 0;
--- if either is not 0, do not delete: UPDATE products SET listed = 0, active = 0 WHERE supplier_id = 'shop-batch7'.
+--   SELECT COUNT(*) FROM stock_moves WHERE sku BETWEEN '{FIRST}' AND '{LAST}';
+-- if any is not 0, do not delete: UPDATE products SET listed = 0, active = 0 WHERE supplier_id = 'shop-batch7'.
 -- Otherwise: DELETE FROM product_photos WHERE sku BETWEEN '{FIRST}' AND '{LAST}';
 --   DELETE FROM favourites WHERE sku BETWEEN '{FIRST}' AND '{LAST}'; DELETE FROM stock_alerts WHERE sku BETWEEN '{FIRST}' AND '{LAST}';
 --   DELETE FROM stock_moves WHERE sku BETWEEN '{FIRST}' AND '{LAST}';

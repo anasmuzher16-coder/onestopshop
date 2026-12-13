@@ -11,7 +11,7 @@
    "id": "shop-batch7-2026-12-13",
    "kind": "shop photos",
    "file": "Google Drive upload 'One stop everything' (38 photos: IMG_5043..IMG_5144, HEIC)",
-   "sha256": "b9896665c6cc83027520765c1b44cc547f38b239505b96620027316cf3d56bc0",
+   "sha256": "63bd02771cc4cb4dcb55aa84e370d53fa23cab7b6ad7b7375493064661736a6f",
    "products": 28,
    "edition": "Shop photos, Google Drive upload 'One stop everything', 2026-12-12",
    "received": "2026-12-12"
@@ -1753,7 +1753,7 @@
    "sub": "kitchen",
    "glass": false,
    "name": {
-    "v": "Speckled Saucepan with Pour Spout, 20 cm",
+    "v": "Speckled Saucepan with Pour Spout",
     "src": "photo:IMG_5135 (hang tag: 16-18-20CM, EAN 5903313892568 (IMG_5130); $17.99 sticker); rule 2026-12-12 (owner: list the new Drive photos on the preview, unpriced; facts only from the print on the product or box)"
    },
    "supplier_ref": {
@@ -1769,28 +1769,24 @@
      "v": null,
      "src": null
     },
-    "size": {
-     "v": "20 cm",
-     "src": "photo:IMG_5135 (print: 16-18-20CM)"
-    },
     "weight_g": {
      "v": null,
      "src": null
     }
    },
    "flags": [
-    "NEEDS SHOP: no maker or name is printed: the name only describes what the shop's photo shows; check the name; the hang tag (IMG_5130) reads 16-18-20CM and EAN 5903313892568, with a three-pan drawing: the size here is matched to the sticker price order (largest the dearest), not measured; check the size and whether the pans sell singly; IMG_5132 shows the same $17.99 pan"
+    "NEEDS SHOP: no maker or name is printed: the name only describes what the shop's photo shows; check the name; the hang tag (IMG_5130) reads 16-18-20CM and EAN 5903313892568, with a three-pan drawing: the set comes in three sizes but no size is printed on a pan, so the name carries none; check each pan's size and whether the pans sell singly; IMG_5132 shows the same $17.99 pan"
    ],
    "variants": [
     {
      "sku": "OSS-190023",
      "key": "b7-190023",
      "confirm": {
-      "v": "no maker or name is printed: the name only describes what the shop's photo shows; check the name; the hang tag (IMG_5130) reads 16-18-20CM and EAN 5903313892568, with a three-pan drawing: the size here is matched to the sticker price order (largest the dearest), not measured; check the size and whether the pans sell singly; IMG_5132 shows the same $17.99 pan",
+      "v": "no maker or name is printed: the name only describes what the shop's photo shows; check the name; the hang tag (IMG_5130) reads 16-18-20CM and EAN 5903313892568, with a three-pan drawing: the set comes in three sizes but no size is printed on a pan, so the name carries none; check each pan's size and whether the pans sell singly; IMG_5132 shows the same $17.99 pan",
       "src": "rule 2026-12-12 (owner: list the new Drive photos on the preview, unpriced; facts only from the print on the product or box)"
      },
      "photo": {
-      "img": "home7/speckled-saucepan-with-pour-spout-20-cm-0023",
+      "img": "home7/speckled-saucepan-with-pour-spout-0023",
       "status": "ready",
       "large": false,
       "src": "photo:IMG_5135 (the shop's own photo from 'One stop everything', 2026-12-12, cut out)"
@@ -1835,7 +1831,7 @@
    "sub": "kitchen",
    "glass": false,
    "name": {
-    "v": "Speckled Saucepan with Pour Spout, 18 cm",
+    "v": "Speckled Saucepan with Pour Spout",
     "src": "photo:IMG_5133 (hang tag: 16-18-20CM, EAN 5903313892568 (IMG_5130); $16.99 sticker); rule 2026-12-12 (owner: list the new Drive photos on the preview, unpriced; facts only from the print on the product or box)"
    },
    "supplier_ref": {
@@ -1850,28 +1846,24 @@
      "v": null,
      "src": null
     },
-    "size": {
-     "v": "18 cm",
-     "src": "photo:IMG_5133 (print: 16-18-20CM)"
-    },
     "weight_g": {
      "v": null,
      "src": null
     }
    },
    "flags": [
-    "NEEDS SHOP: no maker or name is printed: the name only describes what the shop's photo shows; check the name; the hang tag (IMG_5130) reads 16-18-20CM and EAN 5903313892568, with a three-pan drawing: the size here is matched to the sticker price order (largest the dearest), not measured; check the size and whether the pans sell singly"
+    "NEEDS SHOP: no maker or name is printed: the name only describes what the shop's photo shows; check the name; the hang tag (IMG_5130) reads 16-18-20CM and EAN 5903313892568, with a three-pan drawing: the set comes in three sizes but no size is printed on a pan, so the name carries none; check each pan's size and whether the pans sell singly"
    ],
    "variants": [
     {
      "sku": "OSS-190024",
      "key": "b7-190024",
      "confirm": {
-      "v": "no maker or name is printed: the name only describes what the shop's photo shows; check the name; the hang tag (IMG_5130) reads 16-18-20CM and EAN 5903313892568, with a three-pan drawing: the size here is matched to the sticker price order (largest the dearest), not measured; check the size and whether the pans sell singly",
+      "v": "no maker or name is printed: the name only describes what the shop's photo shows; check the name; the hang tag (IMG_5130) reads 16-18-20CM and EAN 5903313892568, with a three-pan drawing: the set comes in three sizes but no size is printed on a pan, so the name carries none; check each pan's size and whether the pans sell singly",
       "src": "rule 2026-12-12 (owner: list the new Drive photos on the preview, unpriced; facts only from the print on the product or box)"
      },
      "photo": {
-      "img": "home7/speckled-saucepan-with-pour-spout-18-cm-0024",
+      "img": "home7/speckled-saucepan-with-pour-spout-0024",
       "status": "ready",
       "large": false,
       "src": "photo:IMG_5133 (the shop's own photo from 'One stop everything', 2026-12-12, cut out)"
@@ -1916,7 +1908,7 @@
    "sub": "kitchen",
    "glass": false,
    "name": {
-    "v": "Speckled Saucepan with Pour Spout, 16 cm",
+    "v": "Speckled Saucepan with Pour Spout",
     "src": "photo:IMG_5134 (hang tag: 16-18-20CM, EAN 5903313892568 (IMG_5130); $14.99 sticker); rule 2026-12-12 (owner: list the new Drive photos on the preview, unpriced; facts only from the print on the product or box)"
    },
    "supplier_ref": {
@@ -1931,28 +1923,24 @@
      "v": null,
      "src": null
     },
-    "size": {
-     "v": "16 cm",
-     "src": "photo:IMG_5134 (print: 16-18-20CM)"
-    },
     "weight_g": {
      "v": null,
      "src": null
     }
    },
    "flags": [
-    "NEEDS SHOP: no maker or name is printed: the name only describes what the shop's photo shows; check the name; the hang tag (IMG_5130) reads 16-18-20CM and EAN 5903313892568, with a three-pan drawing: the size here is matched to the sticker price order (largest the dearest), not measured; check the size and whether the pans sell singly"
+    "NEEDS SHOP: no maker or name is printed: the name only describes what the shop's photo shows; check the name; the hang tag (IMG_5130) reads 16-18-20CM and EAN 5903313892568, with a three-pan drawing: the set comes in three sizes but no size is printed on a pan, so the name carries none; check each pan's size and whether the pans sell singly"
    ],
    "variants": [
     {
      "sku": "OSS-190025",
      "key": "b7-190025",
      "confirm": {
-      "v": "no maker or name is printed: the name only describes what the shop's photo shows; check the name; the hang tag (IMG_5130) reads 16-18-20CM and EAN 5903313892568, with a three-pan drawing: the size here is matched to the sticker price order (largest the dearest), not measured; check the size and whether the pans sell singly",
+      "v": "no maker or name is printed: the name only describes what the shop's photo shows; check the name; the hang tag (IMG_5130) reads 16-18-20CM and EAN 5903313892568, with a three-pan drawing: the set comes in three sizes but no size is printed on a pan, so the name carries none; check each pan's size and whether the pans sell singly",
       "src": "rule 2026-12-12 (owner: list the new Drive photos on the preview, unpriced; facts only from the print on the product or box)"
      },
      "photo": {
-      "img": "home7/speckled-saucepan-with-pour-spout-16-cm-0025",
+      "img": "home7/speckled-saucepan-with-pour-spout-0025",
       "status": "ready",
       "large": false,
       "src": "photo:IMG_5134 (the shop's own photo from 'One stop everything', 2026-12-12, cut out)"
