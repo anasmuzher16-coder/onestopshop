@@ -6,7 +6,8 @@ import { SHELF_OF, MOVED_SHELVES } from "../public/shelves.js";
 import { seoFor, liveHere, robots, sitemap, view, SSR_STYLE, originProblem, setReady } from "./seo.js";
 import { heroPicks } from "../public/picks.js";
 import { admin, photo, signedIn, shopDevice, openEdit } from "./admin.js";
-import { openScope, openActor, previewHead, PREVIEW_SCRIPT, PREVIEW_BANNER, withPreview } from "./preview.js";
+import { openScope, openActor, previewHead, PREVIEW_SCRIPT, PREVIEW_BANNER, withPreview, staffHead, staffBar } from "./preview.js";
+import { portalView, portalRoute } from "./portal.js";
 import { accountRoute, stockAlerts, restockReminders, scrubCodes } from "./account.js";
 import { loyaltyAdmin } from "./loyalty.js";
 import { placeOrder, orderStatus, ordersOff } from "./checkout.js";
@@ -121,8 +122,13 @@ function asksHow(request, env, url, cat) {
 }
 // The footer's one line about how orders reach people, by the same truth (index.html holds the plain fallback).
 const reachLine = cat => pickupOnly() ? "Pickup at our Windsor counter, paid in the shop." : shipsNow(cat) ? "From Windsor across Canada, except Quebec for&nbsp;now." : "Pickup and local delivery in Windsor.";
+// Answers that differ by who is asking (the staff portal, src/portal.js): never stored by any cache, never indexed, and marked as
+// varying by cookie, so a staff copy can never be served to a customer (2026-12-13 plan, risks).
+const PRIVATE = { "Cache-Control": "private, no-store", Vary: "Cookie", "X-Robots-Tag": "noindex, nofollow" };
 async function page(request, env, url, ctx) {
-  const cat = await shopCatalog(env, ctx);
+  // a signed-in person (staff or owner): the bar, and in the staff view every item. Everyone else (no session) gets the public page.
+  const pv = await portalView(request, env);
+  const cat = await shopCatalog(env, ctx, !!pv?.internal);
   const site = env.SITE_NAME || "One Stop Shop";
   const d = describe(url.pathname, cat, site);
   if (!d) { const to = await retiredTo(env, url.pathname, cat); if (to) { const moved = to.startsWith("/p/");   // a merged duplicate (302, held only while its keeper shows) or a retired section item (301)
@@ -141,7 +147,9 @@ async function page(request, env, url, ctx) {
     ...(img.w ? [`<meta property="og:image:width" content="${img.w}">`, `<meta property="og:image:height" content="${img.h}">`] : []), `<meta property="og:image:alt" content="${esc(img.alt)}">`,
     `<meta name="twitter:card" content="summary_large_image">`, ...seo.head.map(facts.swap), SSR_STYLE];
   if (url.pathname === "/") { const hero = heroFirst(cat); if (hero) extra.push(heroPreload(hero)); }   // the picture the first screen is waiting for
-  const open = openScope(env); if (open) extra.push(previewHead(open), PREVIEW_SCRIPT);   // the preview's open edit (src/preview.js): off, nothing of it is in the page
+  const open = openScope(env); if (open) extra.push(previewHead(open));   // the preview's open edit (src/preview.js): off, nothing of it is in the page
+  if (pv) extra.push(staffHead(pv, { css: !open }));   // the staff portal (src/portal.js): only with a live session
+  if (open || pv) extra.push(PREVIEW_SCRIPT);
   // local delivery switched on with card off (roadmap 1.4): the footer says pickup and local delivery, as every page does
   const ask = !!d && asksHow(request, env, url, cat), reach = !cardReady(env) && ways.on ? "Pickup and local delivery in Windsor." : reachLine(cat);
   const out = new HTMLRewriter()
@@ -159,9 +167,9 @@ async function page(request, env, url, ctx) {
     .on("[data-account-link]", { element(e) { if (!mailReady(env)) e.setAttribute("hidden", ""); } })
     .on("title", { element(e) { e.setInnerContent(meta.title); } })
     .on('meta[name="description"]', { element(e) { e.setAttribute("content", meta.desc); } })
-    .on('meta[name="robots"]', { element(e) { if (live && meta.index) e.remove(); else e.setAttribute("content", "noindex, nofollow"); } })
+    .on('meta[name="robots"]', { element(e) { if (live && meta.index && !pv) e.remove(); else e.setAttribute("content", "noindex, nofollow"); } })
     .on("head", { element(e) { e.append(extra.join("\n") + "\n", { html: true }); } })
-    .on("body", { element(e) { if (open) e.prepend(PREVIEW_BANNER, { html: true }); } })
+    .on("body", { element(e) { if (open || pv) e.prepend((open ? PREVIEW_BANNER : "") + (pv ? staffBar(pv) : ""), { html: true }); } })
     .on("main#main", { element(e) { if (seo.body) e.setInnerContent(facts.swap(seo.body), { html: true }); } })
     .on("noscript", { text(t) { if (facts.phone && /519-255-2222|15192552222/.test(t.text)) t.replace(facts.swap(t.text), { html: true }); } })   // the content in the HTML; the page replaces it when it draws
     .transform(shell);
@@ -171,6 +179,7 @@ async function page(request, env, url, ctx) {
   headers.set("Cache-Control", "no-cache");
   if (url.pathname.startsWith("/account") || url.pathname.startsWith("/order/")) headers.set("Referrer-Policy", "no-referrer");   // sign-in, unsubscribe and order-status links never leak onward
   if (!(live && meta.index)) headers.set("X-Robots-Tag", "noindex, nofollow"); else headers.delete("X-Robots-Tag");   // the shell came from the static files: a live, indexable page must never carry a copied noindex
+  if (pv) for (const [k, v] of Object.entries(PRIVATE)) headers.set(k, v);   // a signed-in person's page, in either view
   // the page's oss-ask handed back as it came, its year renewed: Safari keeps a cookie written by script for 7 days only
   { const k = askCookie(request); if (k) headers.append("Set-Cookie", `oss-ask=${k}; Path=/; Max-Age=31536000; SameSite=Lax${url.protocol === "https:" ? "; Secure" : ""}`); }
   return new Response(out.body, { status: d ? 200 : 404, headers });
@@ -340,8 +349,11 @@ async function route(request, env, ctx) {
         if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
         // Always checked with the shop (so a back-office change shows on the next page), but the check is one small
         // round trip answered from memory: an unchanged catalogue is "304, use the copy you have".
-        const body = catalogModule(await shopCatalog(env, ctx));
-        const tag = `"c${fnv(body)}-${body.length}"`, head = { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-cache", ETag: tag, "X-Content-Type-Options": "nosniff" };
+        // the staff view's module (src/portal.js: a live session AND oss_view=staff) has its own tag ("s...", never "c...") and is never
+        // stored, so a browser's or a cache's public copy and the staff one can never stand in for each other
+        const internal = !!(await portalView(request, env))?.internal;
+        const body = catalogModule(await shopCatalog(env, ctx, internal));
+        const tag = `"${internal ? "s" : "c"}${fnv(body)}-${body.length}"`, head = { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-cache", ETag: tag, "X-Content-Type-Options": "nosniff", ...(internal ? PRIVATE : {}) };
         if (matches(request, tag)) return new Response(null, { status: 304, headers: head });
         return new Response(body, { headers: head });
       }
@@ -361,6 +373,14 @@ async function route(request, env, ctx) {
       // the preview's open edit from an item's page (src/preview.js): a 404 unless PREVIEW_OPEN_EDIT is set; a save shows in the shop at once, as a back office one does.
       // No back-in-stock emails are sent from an open save (breaker, 2026-11-27: a stranger would choose the name in their subject line).
       if (path.startsWith("/api/open-edit/") && openScope(env)) { const r = await openEdit(request, env, url, new Set((await shopCatalog(env, ctx)).products.map(p => p.sku))); if (request.method !== "GET" && r.ok) await dropCatalog(ctx); return r; }
+      // the staff portal (src/portal.js): the view switch, and the item editor with the signed-in person's own rights. A save shows in the
+      // shop at once and tells whoever asked to hear about stock, as a back office save does.
+      if (path === "/api/portal/view" || path.startsWith("/api/item-edit/")) {
+        const internalSkus = path.startsWith("/api/item-edit/") ? new Set((await shopCatalog(env, ctx, catalogScope(env, true) === "staff")).products.map(p => p.sku)) : null;
+        const r = await portalRoute(request, env, url, internalSkus);
+        if (internalSkus && request.method !== "GET" && r.ok) { await dropCatalog(ctx); ctx.waitUntil(stockAlerts(env, url.origin)); ctx.waitUntil(lowStockWatch(env, url.origin).then(() => flushAlerts(env)).catch(e => console.error(JSON.stringify({ at: "team-alerts", message: String(e && e.message || e) })))); }
+        return r;
+      }
       if (path.startsWith("/api/account/")) return await accountRoute(request, env, url);
       if (path === "/api/orders") { if (request.method !== "POST") return json({ error: "Method not allowed" }, 405); const r = await placeOrder(request, env, url); if (r.ok) dropCatalog(ctx); return r; }
       if (path === "/api/order-status") return await orderStatus(request, env, url);   // the customer's own status link (checkout.js)
@@ -369,8 +389,15 @@ async function route(request, env, ctx) {
       if (path === "/api/pay/status") return await payStatus(request, env, url);
       const ph = path.match(/^\/api\/photo\/(OSS-\d{4,6})$/); if (ph && (request.method === "GET" || request.method === "HEAD")) { if (!photoRefOk(request.headers.get("Referer"), url, env)) return new Response("Forbidden", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
         // theonestopshop.ca serves the shop's own upload only for an item it shows (priced and photo approved, src/catalog.js liveShown)
-        if (catalogScope(env) === "priced" && !(await shopCatalog(env, ctx)).products.some(p => p.sku === ph[1])) return new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
-        const r = await photo(env, ph[1]); return request.method === "HEAD" ? new Response(null, r) : r; }   // link-preview crawlers often ask HEAD first
+        // the staff view (src/portal.js) also sees the photo of an item theonestopshop.ca does not show yet; that answer is private
+        let staffOnly = false;
+        if (catalogScope(env) === "priced" && !(await shopCatalog(env, ctx)).products.some(p => p.sku === ph[1])) {
+          staffOnly = !!(await portalView(request, env))?.internal && (await shopCatalog(env, ctx, true)).products.some(p => p.sku === ph[1]);
+          if (!staffOnly) return new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+        }
+        let r = await photo(env, ph[1]);
+        if (staffOnly) { r = new Response(r.body, r); for (const [k, v] of Object.entries(PRIVATE)) r.headers.set(k, v); }
+        return request.method === "HEAD" ? new Response(null, r) : r; }   // link-preview crawlers often ask HEAD first
       // the shop's questionnaire (2026-11-25): a private link, one page; each Send is kept as its own file in the backups bucket
       if (path === "/api/intake/" + INTAKE) return await intakeSave(request, env);
       if (path === "/intake/" + INTAKE) {

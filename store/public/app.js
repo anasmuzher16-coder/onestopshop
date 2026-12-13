@@ -357,7 +357,7 @@ let runs = 0;
 // (cardKey: sale state, price, stock); anything else, and any card that was not kept, is drawn the usual way. Only the last shelf
 // left for a piece is kept, and only Back or Forward to that same address takes it.
 let kept = null, reuse = null, keptBack = false;   // kept: { path, search, sig, nodes?, cards: Map sku -> { el, key } }; reuse: the map one render may take cards from
-const cardKey = p => `${p.state}|${p.price}|${p.stock}`;
+const cardKey = p => `${p.state}|${p.price}|${p.stock}|${p.hidden || ""}`;
 // what a shelf shows, as one string: a held page is put back only if every card on it would be drawn the same today
 const shelfSig = cat => (cat ? SHELF.filter(p => p.cat === cat) : SHELF).map(p => p.sku + "|" + cardKey(p)).join(",");
 // KEEP THE SHELF ALIVE (roadmap 1.8, polish AUDIT.md item 18). Back still rebuilt everything around the kept cards (band, chips, filters),
@@ -513,6 +513,10 @@ function drawThrough(sku) {
 // that all began "Zanobia Herbal Molasses" wrapped two or three lines and hid what makes each one different). Product pages,
 // titles and search keep the full name.
 const shishaName = p => { const m = p.cat === "shisha" && /^(.+?) Herbal Molasses (.+), (\d+ ?g)$/.exec(p.name || ""); return m ? { flavour: m[2], line: `${m[1]} herbal molasses, ${m[3]}` } : null; };
+// The staff view (src/portal.js): an item theonestopshop.ca does not show yet carries hidden (src/catalog.js hiddenWhy). It is drawn
+// "Soon" (the server already made it unsellable) and says why it is not on the public site. Customers never get the field.
+const HIDDEN_WHY = { photo: "photo not approved", price: "no price yet", removed: "marked Remove" };
+const hiddenLine = (p, cls) => p.hidden ? `<p class="${cls}" data-hidden="${esc(p.hidden)}">Not on the public site: ${HIDDEN_WHY[p.hidden] || "hidden"}</p>` : "";
 function cardHTML(p, i = 9) {
   const tone = toneOf(p), sh = shishaName(p);
   return `
@@ -521,7 +525,7 @@ function cardHTML(p, i = 9) {
       <div class="tile ${fullTile(pictured(p)) ? "tile--photo" : ""}">${colourShot(p, { small: true, eager: i < 2 })}${sticker(p)}</div>
       <h3 class="card__name">${sh ? `${esc(sh.flavour)}<span class="sr">, ${escN(sh.line)}</span>` : escN(p.name)}</h3>${sh ? `<p class="card__maker" aria-hidden="true">${escN(sh.line)}</p>` : ""}
     </a>
-    ${cardMeta(p)}${localOnly(p) && !PICKUP_ONLY ? `<p class="card__pick">Pickup or local delivery only</p>` : ""}
+    ${hiddenLine(p, "card__hidden")}${cardMeta(p)}${localOnly(p) && !PICKUP_ONLY ? `<p class="card__pick">Pickup or local delivery only</p>` : ""}
   </article>`;
 }
 
@@ -842,7 +846,7 @@ function viewProduct(sku) {
     <div data-stage="${p.sku}" class="pdp__tile tile ${fullTile(pictured(gp)) ? "tile--photo" : ""}"${gn > 1 ? ` data-gal="${gi}"` : ""}>${colourShot(gp, { eager: true, alt: gi ? `${photoAlt(p)}, photo ${gi + 1} of ${gn}` : photoAlt(p) })}${sticker(p, { big: true })}${galleryHtml(p, gi)}</div>
     <div class="pdp__info">
       <p class="crumb"><a href="/shop/${p.cat}">${c.name}</a></p>
-      <h1 class="pdp__name${p.name.length > 30 ? " pdp__name--long" : ""}">${escN(p.name)}</h1>
+      <h1 class="pdp__name${p.name.length > 30 ? " pdp__name--long" : ""}">${escN(p.name)}</h1>${hiddenLine(p, "pdp__hidden")}
       ${p.family ? (stemSet(p) ? `<p class="pdp__note">Stem set, no base.</p>` : "") : (p.note || p.facts?.size || p.height) && !(!p.height && p.name.toLowerCase().includes(String(p.note || p.facts?.size).toLowerCase().replace(/\.$/, ""))) ? `<p class="pdp__note">${escN(p.note || p.facts?.size || "")}${p.height ? `${p.note || p.facts?.size ? ". " : ""}Stands ${p.height}&nbsp;cm.` : /[.!?]$/.test(p.note || p.facts?.size || ".") ? "" : "."}</p>` : ""}
       ${p.details?.description ? `<p class="pdp__desc">${escN(p.details.description)}</p>` : ""}
       ${chips}

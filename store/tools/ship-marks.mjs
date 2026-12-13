@@ -8,7 +8,9 @@ import { isAbsolute, join, resolve } from "node:path";
 
 // The suites a live deploy needs green on its SHA: the server walk, production's catalogue rules, the owner app, the owner's settings
 // (and the open preview's lock on them), the go-live switches, the owner app and a purchase in a real browser. Add to this list, never take away (never weaken a gate).
-export const REQUIRED = ["smoke-http", "test-live-scope+live", "test-shop-app", "test-owner-settings", "test-owner-settings+openall", "test-owner-settings+openitems", "test-golive", "e2e-shop-app", "e2e-buying", "test-orders-off"];
+export const REQUIRED = ["smoke-http", "test-live-scope+live", "test-shop-app", "test-owner-settings", "test-owner-settings+openall", "test-owner-settings+openitems", "test-golive", "e2e-shop-app", "e2e-buying", "test-orders-off",
+  // the staff portal (2026-12-13): customers always get the public answers, staff get their own view with their own rights
+  "test-portal", "test-portal+live", "e2e-portal", "e2e-portal+live"];
 
 export const git = (repo, args) => { const r = spawnSync("git", args, { cwd: repo, encoding: "utf8" }); return { ok: r.status === 0, out: (r.stdout || "").trim(), err: (r.stderr || "").trim() }; };
 export function marksDir(repo) {

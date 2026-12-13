@@ -22,7 +22,7 @@ const STORE = fileURLToPath(new URL("../", import.meta.url)), WORK = join(proces
 const GOLD = join(WORK, "gold"), STATE = join(WORK, "state"), OUT = process.env.CI_OUT || join(STORE, ".ci", "out"), WIN = process.platform === "win32";
 const GH = process.env.GITHUB_ACTIONS === "true";   // on GitHub's machines (the laptop runs every suite as before)
 // suites that take the store's base URL with a trailing slash, and those that take an output folder argument (as suites.ps1)
-const SLASH = new Set(["e2e", "phone-audit", "whitebox", "fx-robust"]), NOARG = new Set(["smoke-http", "phone-audit", "test-ace", "test-account", "test-payments", "test-pay-card", "test-emails", "test-golive", "whitebox", "fx-robust", "ci-warm", "e2e-gallery", "test-live-scope", "test-shop-app", "test-owner-settings", "test-orders-off"]);
+const SLASH = new Set(["e2e", "phone-audit", "whitebox", "fx-robust"]), NOARG = new Set(["smoke-http", "phone-audit", "test-ace", "test-account", "test-payments", "test-pay-card", "test-emails", "test-golive", "whitebox", "fx-robust", "ci-warm", "e2e-gallery", "test-live-scope", "test-shop-app", "test-owner-settings", "test-orders-off", "test-portal"]);
 // On GitHub, e2e-flow runs without its screenshot folder (the folder only feeds its screenshots; every check runs either way).
 // A full-page screenshot resizes the page while the checkout's page-change animation (a view transition, app.js
 // document.startViewTransition) is still running on these slow machines; Chrome aborts the transition ("Transition was aborted
@@ -35,7 +35,7 @@ const MAIL_VARS = ["RESEND_API_KEY:re_test_local", "EMAIL_FROM:One Stop Shop <or
 // "+openitems" or "+openall" (test-open-edit+openitems): the store gets the preview's open edit switch, PREVIEW_OPEN_EDIT=items or all
 // (src/preview.js), and the suite EXPECT_OPEN=items or all. Without either the switch is off, as on every deployed store by default.
 // production sets PIN_PEPPER; these suites run with one too, so the peppered PIN path is tested (they hash test PINs with it)
-const PEPPERED = new Set(["test-owner-settings"]), TEST_PEPPER = "local-test-pepper";
+const PEPPERED = new Set(["test-owner-settings", "test-portal", "e2e-portal"]), TEST_PEPPER = "local-test-pepper";
 const OPEN = flags => flags.includes("openall") ? "all" : flags.includes("openitems") ? "items" : null;
 // "+priced": the store shows priced items only (CATALOG_SCOPE, production's catalogue). "+live": production's settings in full
 // (wrangler.jsonc env live: LIVE=1, priced, its own address), as theonestopshop.ca runs. The suite gets EXPECT_SCOPE=priced.

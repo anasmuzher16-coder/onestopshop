@@ -279,12 +279,16 @@ function ownColours(d, p) {
   const own = String(d.colour || p.variant_label || "").split(/,| and /).map(s => s.replace(/\s+/g, " ").trim()).filter(s => /^[\p{L}][\p{L} &/'-]{0,23}$/u.test(s));
   return [...new Set(own)].slice(0, 4);
 }
-export async function openEdit(request, env, url, onShop) {
-  if (!openScope(env)) return json({ error: "Not found" }, 404);
-  const m = url.pathname.match(/^\/api\/open-edit\/(OSS-\d{4,6})$/), method = request.method, db = env.DB;
+// who (2026-12-13 portal, src/portal.js): a real signed-in session, for /api/item-edit/<sku> from the storefront's staff view. Then the
+// save runs with that person's own rights (staff: stock and details; a price change is the owner's, and a kept phone past its 12 fresh
+// hours is asked for the PIN again), is logged under their own name, and the open switch plays no part. Without who, the preview's open
+// path is exactly as it was.
+export async function openEdit(request, env, url, onShop, who = null) {
+  if (!who && !openScope(env)) return json({ error: "Not found" }, 404);
+  const m = url.pathname.match(who ? /^\/api\/item-edit\/(OSS-\d{4,6})$/ : /^\/api\/open-edit\/(OSS-\d{4,6})$/), method = request.method, db = env.DB;
   if (!m) return json({ error: "Not found" }, 404);
   if (method !== "GET" && method !== "PUT") return json({ error: "Method not allowed" }, 405);
-  if (method === "PUT") {
+  if (method === "PUT") {   // the same guards on both paths (src/portal.js checks them again before it gets here)
     const site = request.headers.get("Sec-Fetch-Site"); if (site && site !== "same-origin") return json({ error: "Wrong origin." }, 403);
     if (!(request.headers.get("Content-Type") || "").startsWith("application/json")) return json({ error: "Send JSON." }, 415);
     if (request.headers.get("X-OSS-Admin") !== "1") return json({ error: "Missing request marker." }, 400);
@@ -306,6 +310,7 @@ export async function openEdit(request, env, url, onShop) {
   // an item a shopper can open but nobody may edit here: the page is told so (a 200, so the page logs no failed request); a save is refused
   if (!onView) return method === "GET" && p ? json({ sku: p.sku, editable: false }) : json({ error: "No such item." }, 404);
   if (method === "PUT") {
+    if (who) return await itemInfo(db, p.sku, request, who, "/item-edit/" + p.sku, parsed);   // the person's own rights and name
     // always logged as the open visitor; someone signed in on this browser is named beside it (they act with the open rights, not their own)
     const s = await signedIn(request, env), tag = await openActor(env, request), session = { actor: s ? `${tag} (${s.actor})` : tag, staff_id: null, owner: true };
     return await itemInfo(db, p.sku, request, session, "/open-edit/" + p.sku, parsed);
@@ -319,7 +324,9 @@ export async function openEdit(request, env, url, onShop) {
   const hex = d.colour_hex && typeof d.colour_hex === "object" ? d.colour_hex : {};
   return json({ sku: p.sku, editable: true, name: p.name, price_cents: p.price_cents > 0 ? p.price_cents : null, stock: p.stock, counted: p.availability === "counted", on_sale: p.active === 1 && p.price_cents > 0,
     colours: ownColours(d, p).map(n => Object.hasOwn(hex, n) && /^#[0-9a-f]{6}$/i.test(hex[n]) ? { name: n, hex: hex[n] } : { name: n }),
-    hookah_row: /^(ace|hookah)-/.test(String(p.family || "")), family_row: FAMILY_ROW.test(String(p.family || "")), needs, weight_g: knownWeightG(p), ...(isCharcoalRow(p) || d.charcoal === true ? { charcoal: true } : {}), ...(hasLen ? { length: curLen || "", has_length: true } : {}), ...(needs.includes("check") ? { check: true } : {}), next: next ? next.sku : null, left, scope: openScope(env) });
+    hookah_row: /^(ace|hookah)-/.test(String(p.family || "")), family_row: FAMILY_ROW.test(String(p.family || "")), needs, weight_g: knownWeightG(p), ...(isCharcoalRow(p) || d.charcoal === true ? { charcoal: true } : {}), ...(hasLen ? { length: curLen || "", has_length: true } : {}), ...(needs.includes("check") ? { check: true } : {}), next: next ? next.sku : null, left, scope: who ? "staff" : openScope(env),
+    // the staff view: whose rights these are, so the editor can show the price as the owner's and ask for the right PIN again
+    ...(who ? { staff: true, owner: !!who.owner, actor: who.actor, long: !!who.long } : {}) });
 }
 // why an unsure item needs its name and length checked (back office only; the storefront never sees facts_known's notes)
 const checkWhy = s => { try { const w = (JSON.parse(s || "{}") || {}).confirm_why; return typeof w === "string" ? w.slice(0, 300) : ""; } catch { return ""; } };

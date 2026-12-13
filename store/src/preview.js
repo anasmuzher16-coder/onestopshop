@@ -26,3 +26,12 @@ export function withPreview(env, res, { script = false } = {}) {
     .on("body", { element(e) { e.prepend(PREVIEW_BANNER, { html: true }); } })
     .transform(res);
 }
+// The staff portal's additions to a storefront page (src/portal.js, 2026-12-13): only for a request with a live back office session.
+// Meta for the page's script (which view, whether this person sets prices, the name), the editor's styles (once: the open preview
+// may already have linked them), and the bar at the very top (in the flow, like the preview banner, so it never covers anything).
+const escH = s => String(s ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+export const staffHead = (pv, { css = true } = {}) => `<meta name="oss-staff" content="${pv.view === "staff" ? "staff" : "customer"}"><meta name="oss-staff-owner" content="${pv.session.owner ? "1" : "0"}"><meta name="oss-staff-who" content="${escH(pv.name)}">${css ? `<link rel="stylesheet" href="/open-edit.css">` : ""}`;
+export const staffBar = pv => { const on = pv.view === "staff";
+  return `<div class="stbar" role="region" aria-label="Staff" data-staff-bar data-view="${on ? "staff" : "customer"}"><p class="stbar__who">Signed in as <b>${escH(pv.name)}</b><span class="stbar__say"> &middot; ${on ? "Every item, hidden ones marked" : "What customers see"}</span></p>`
+    + `<div class="stbar__seg" role="group" aria-label="View the shop as"><button class="stbar__btn" type="button" data-staff-view="staff" aria-pressed="${on}">Staff view</button><button class="stbar__btn" type="button" data-staff-view="customer" aria-pressed="${!on}">Customer view</button></div>`
+    + `<a class="stbar__admin" href="/admin">Back office</a><p class="stbar__err" role="alert" data-staff-err hidden></p></div>`; };

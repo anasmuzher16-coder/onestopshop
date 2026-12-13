@@ -4,7 +4,12 @@
 // The item page gets an "Edit this item" bar under its name, and a sheet with the back office item editor's own fields: name,
 // shelf count, weight and price (no colours: owner, 2026-11-30, each colour is its own listing). Save goes through the same server save as the back office
 // (src/admin.js itemInfo), then the page reloads in place to show the new price and stock.
+// The staff portal (src/portal.js, 2026-12-13): with a live back office session the page also carries oss-staff ("staff" or
+// "customer"), and the bar at the top switches between them. In the staff view this editor saves through /api/item-edit with the
+// person's own rights (a price is the owner's; a kept phone is asked for the PIN again); otherwise it is the preview's open edit as before.
 const SCOPE = document.querySelector('meta[name="oss-open-edit"]')?.content;
+const STAFF = document.querySelector('meta[name="oss-staff"]')?.content || null, INTERNAL = STAFF === "staff";
+const API = INTERNAL ? "/api/item-edit/" : "/api/open-edit/";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const HEX = /^#[0-9a-f]{6}$/i, SKU = /^OSS-\d{4,6}$/;
@@ -24,7 +29,7 @@ const store = { get(k) { try { return JSON.parse(sessionStorage.getItem("oss:oe-
 const cache = new Map(), known = new Map();
 function load(sku, fresh = false) {
   if (!fresh && cache.has(sku)) return cache.get(sku);
-  const p = fetch("/api/open-edit/" + sku, { credentials: "same-origin", headers: { Accept: "application/json" } }).then(r => r.ok ? r.json() : null).catch(() => null).then(d => { if (d) known.set(sku, d); else cache.delete(sku); return d; });   // a failed request is tried again on the next draw
+  const p = fetch(API + sku, { credentials: "same-origin", headers: { Accept: "application/json" } }).then(r => r.ok ? r.json() : null).catch(() => null).then(d => { if (d) known.set(sku, d); else cache.delete(sku); return d; });   // a failed request is tried again on the next draw
   cache.set(sku, p); return p;
 }
 
@@ -48,10 +53,10 @@ async function ensureBar() {
   had?.remove();
   const bar = document.createElement("div");
   bar.className = "oe-bar"; bar.dataset.oeBar = sku;
-  bar.innerHTML = `<p class="oe-bar__k">Shop edit</p><p class="oe-bar__need" data-oe-need></p>
+  bar.innerHTML = `<p class="oe-bar__k">${INTERNAL ? "Staff edit" : "Shop edit"}</p><p class="oe-bar__need" data-oe-need></p>
     <div class="oe-bar__row"><button class="btn oe-bar__edit" type="button" data-oe-open>Edit this item</button><a class="oe-bar__next" data-oe-next hidden href="/shop">Next item that needs info</a></div>
     <p class="oe-bar__said" role="status" data-oe-said></p>`;
-  name.after(bar);
+  ($(".pdp .pdp__hidden") || name).after(bar);   // under the name, and under the staff view's "Not on the public site" line when there is one
   const saved = store.get("saved"); if (saved && typeof saved.msg === "string") { $("[data-oe-said]", bar).textContent = saved.sku === sku ? saved.msg : `Previous item ${saved.sku}: ${saved.msg}`; store.set("saved", null); }   // after "Save and next" it names the item it was for
   const d = await load(sku); if (!bar.isConnected) return;
   if (!d) { $("[data-oe-need]", bar).textContent = "Could not load this item. Tap Edit this item to try again."; return; }   // the bar stays (no redraw), the button tries again
@@ -80,12 +85,13 @@ async function openSheet(sku) {
     <div class="oe__nums">
       <div><label class="field__label" for="oe-stock">Stock, on the shelf</label><input class="field num" id="oe-stock" name="stock" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" enterkeyhint="next" value="${d.counted ? esc(d.stock) : ""}" data-seen="${esc(d.stock)}" data-was="${d.counted ? esc(d.stock) : ""}" aria-describedby="oe-stock-say">
         <p class="oe__help" id="oe-stock-say">${d.counted ? "Counted. Type a new count to change it." : "Not counted yet. Type what is on the shelf, 0 if none."}</p></div>
-      <div><label class="field__label" for="oe-price">Price, $ CAD</label><input class="field num" id="oe-price" name="price" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${d.price_cents ? (d.price_cents / 100).toFixed(2) : ""}" aria-describedby="oe-price-say">
-        <p class="oe__help" id="oe-price-say">${d.price_cents ? "In dollars, like 24.99." : "In dollars, like 24.99. A price puts it on sale in place of Price TBD."}</p></div></div>
+      <div><label class="field__label" for="oe-price">Price, $ CAD</label><input class="field num" id="oe-price" name="price" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${d.price_cents ? (d.price_cents / 100).toFixed(2) : ""}"${priceLocked(d) ? ` readonly aria-readonly="true" data-locked` : ""} aria-describedby="oe-price-say">
+        <p class="oe__help" id="oe-price-say">${priceLocked(d) ? "Prices are set by the owner." : d.price_cents ? "In dollars, like 24.99." : "In dollars, like 24.99. A price puts it on sale in place of Price TBD."}</p></div></div>
+    <div class="oe__reauth" data-oe-reauth hidden></div>
     <p class="field__err" role="alert" data-oe-err hidden></p>
     <div class="sheet__row oe__act"><button class="btn" type="submit" data-then="stay">Save</button>${d.next ? `<button class="btn btn--ghost" type="submit" data-then="next">Save and next item</button>` : ""}</div>
     <div class="sheet__row oe__gone"><button class="btn btn--ghost" type="submit" data-then="gone" data-oe-gone>Gone / can't find it</button><p class="oe__help">Not in the shop any more? Tap this instead of typing 9999 or REMOVE. The count goes to 0 and it is logged.</p></div></form>`;
-  const f = $("[data-oe-form]", sheet); f.dataset.next = d.next || ""; f.dataset.priceWas = d.price_cents || ""; f.dataset.nameWas = d.name; f.dataset.lengthWas = d.length || "";
+  const f = $("[data-oe-form]", sheet); f.dataset.next = d.next || ""; f.dataset.actor = d.actor || ""; f.dataset.priceWas = d.price_cents || ""; f.dataset.nameWas = d.name; f.dataset.lengthWas = d.length || "";
   count(f);
   if (!sheet.open) sheet.showModal();
 }
@@ -126,7 +132,7 @@ document.addEventListener("submit", async e => {
   fail(f, ""); $$("[aria-invalid]", f).forEach(i => i.removeAttribute("aria-invalid"));
   if (then === "gone") {   // "Gone / can't find it" (owner, 2026-12-03): the count goes to 0 on the server, logged as gone; nothing else is sent
     const b = e.submitter; f.dataset.busy = "1"; b.disabled = true; b.textContent = "Saving...";
-    try { const r = await fetch("/api/open-edit/" + sku, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-OSS-Admin": "1" }, body: JSON.stringify({ gone: true }) }), d = await r.json().catch(() => ({}));
+    try { const r = await fetch(API + sku, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-OSS-Admin": "1" }, body: JSON.stringify({ gone: true }) }), d = await r.json().catch(() => ({}));
       if (!r.ok) { f.dataset.busy = ""; b.disabled = false; b.textContent = "Gone / can't find it"; return fail(f, d.error || "That did not save. Try again."); }
       store.set("saved", { sku, msg: "Marked gone. The count is 0." }); if (f.dataset.next) { store.set("open", f.dataset.next); location.assign("/p/" + f.dataset.next); } else location.reload(); }
     catch { f.dataset.busy = ""; b.disabled = false; b.textContent = "Gone / can't find it"; fail(f, "No answer from the site. Try again."); }
@@ -147,7 +153,7 @@ document.addEventListener("submit", async e => {
   }
   // no colours here (owner, 2026-11-30): each colour is its own listing, so the panel never shows or sends colours
   if (stock !== "" && stock !== f.stock.dataset.was) { if (!/^\d{1,5}$/.test(stock)) return fail(f, "Stock is a whole number, like 4. Type 0 if there are none.", f.stock); body.stock = { counted: +stock, seen: +f.stock.dataset.seen }; }
-  if (price !== "") {
+  if (price !== "" && !f.price.hasAttribute("data-locked")) {   // a price the owner sets is shown, never sent by staff
     if (!/^\d{1,5}(\.\d{1,2})?$/.test(price) || !(+price > 0) || +price > 50000) return fail(f, "Enter the price in dollars, like 24.99.", f.price);
     const c = Math.round(+price * 100); if (String(c) !== f.dataset.priceWas) body.price_cents = c;
   }
@@ -157,8 +163,9 @@ document.addEventListener("submit", async e => {
   const was = label ? label.textContent : ""; if (label) label.textContent = "Saving...";
   const unlock = () => { f.dataset.busy = ""; btns.forEach(b => b.disabled = false); if (label) label.textContent = was; };   // a failed save: his typed values stay as they are
   try {
-    const r = await fetch("/api/open-edit/" + sku, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-OSS-Admin": "1" }, body: JSON.stringify(body) });
+    const r = await fetch(API + sku, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-OSS-Admin": "1" }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
+    if (!r.ok && INTERNAL && r.status === 401) { unlock(); if (d.reauth) return askAgain(f, e.submitter, d.error); return fail(f, "You are signed out. Sign in again in the back office, then come back to this page."); }
     if (!r.ok) {
       if (d.changed) { f.stock.dataset.seen = d.stock; f.stock.dataset.was = ""; f.stock.value = ""; $("#oe-stock-say", f).textContent = `On record now: ${d.stock}. Count again.`; }
       unlock(); return fail(f, d.error || "That did not save. Try again.", d.changed ? f.stock : null);
@@ -170,7 +177,46 @@ document.addEventListener("submit", async e => {
 
 // back to a page the browser kept frozen mid-save (iOS Back after "Save and next"): load it fresh, never a stuck "Saving..."
 addEventListener("pageshow", e => { if (e.persisted && document.querySelector("[data-oe-form][data-busy='1']")) location.reload(); });
-if (SCOPE) {
+// ---------- the staff portal ----------
+// staff never type a price unless they are the owner (the server refuses it either way: 403)
+function priceLocked(d) { return !!(d && d.staff && !d.owner); }
+// A phone kept signed in for 30 days asks for the PIN (or the owner's passcode) again before a price change, after 12 hours. Signing in
+// again here keeps the phone signed in, then the same save is sent again.
+function askAgain(f, submitter, msg) {
+  const box = $("[data-oe-reauth]", f), actor = f.dataset.actor || "", owner = !actor || actor === "owner", name = actor.replace(/\s+#\d+$/, "");
+  box.innerHTML = `<p class="oe__help oe__help--strong">${esc(msg || "Type your PIN again to change a price.")}</p>
+    <label class="field__label" for="oe-pin">${owner ? "Owner passcode" : `PIN for ${esc(name)}`}</label>
+    <div class="oe__w"><input class="field num" id="oe-pin" type="password" ${owner ? "" : `inputmode="numeric" maxlength="6" pattern="[0-9]*"`} autocomplete="current-password">
+    <button class="btn" type="button" data-oe-reauth-go>Confirm</button></div>`;
+  box.hidden = false; box.dataset.then = submitter?.dataset.then || "stay"; $("#oe-pin", box).focus();
+}
+async function reauth(f) {
+  const box = $("[data-oe-reauth]", f), pin = $("#oe-pin", box), go = $("[data-oe-reauth-go]", box), actor = f.dataset.actor || "", owner = !actor || actor === "owner";
+  if (!pin.value) return fail(f, owner ? "Type the owner passcode." : "Type your PIN.", pin);
+  go.disabled = true;
+  try {
+    const r = await fetch("/api/admin/login", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-OSS-Admin": "1" }, body: JSON.stringify(owner ? { passcode: pin.value, keep: true } : { name: actor.replace(/\s+#\d+$/, ""), pin: pin.value, keep: true }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { go.disabled = false; pin.value = ""; return fail(f, d.error || "That did not match. Try again.", pin); }
+    box.hidden = true; box.innerHTML = ""; fail(f, "");
+    f.requestSubmit($(`button[type=submit][data-then="${box.dataset.then || "stay"}"]`, f) || undefined);
+  } catch { go.disabled = false; fail(f, "No answer from the site. Try again."); }
+}
+document.addEventListener("click", e => { const g = e.target.closest("[data-oe-reauth-go]"); if (g) { const f = g.closest("[data-oe-form]"); if (f) reauth(f); } });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "oe-pin") { e.preventDefault(); const f = e.target.closest("[data-oe-form]"); if (f) reauth(f); } });
+// the bar's switch: Staff view or Customer view, then the page again in the view picked
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-staff-view]"); if (!b || b.getAttribute("aria-pressed") === "true" || b.disabled) return;
+  const bar = b.closest("[data-staff-bar]"), err = bar && $("[data-staff-err]", bar); $$("[data-staff-view]", bar || document).forEach(x => x.disabled = true);
+  const say = m => { if (err) { err.textContent = m; err.hidden = !m; } $$("[data-staff-view]", bar || document).forEach(x => x.disabled = false); };
+  try {
+    const r = await fetch("/api/portal/view", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-OSS-Admin": "1" }, body: JSON.stringify({ view: b.dataset.staffView }) });
+    if (r.status === 401) return say("You are signed out. Sign in again in the back office.");
+    if (!r.ok) return say("That did not switch. Try again.");
+    location.reload();
+  } catch { say("No answer from the site. Try again."); }
+});
+if (SCOPE || INTERNAL) {
   const main = $("#main");
   if (main) { new MutationObserver(() => { ensureBar(); }).observe(main, { childList: true, subtree: true }); ensureBar(); }
 }

@@ -124,51 +124,67 @@ const KEY0 = "https://catalogue.internal/v2", FRESH = 20e3, USABLE = 600e3;
 // Applied where the catalogue is read (shopCatalog, and checkout's own read), so pages, search, the feed, the sitemap, page
 // titles and 404s, and what can be ordered all agree. The scope is part of the cache key, so one copy never serves the other.
 const RETIRED_NAME = /^\s*remove\s*$/i;
-export const catalogScope = env => env && env.CATALOG_SCOPE === "priced" ? "priced" : "all";
+// The staff view (src/portal.js, 2026-12-13 portal plan): a signed-in person who switched the storefront to "Staff view" sees every item
+// this database holds, including the ones theonestopshop.ca leaves out, each marked with why (hidden: price, photo or removed) so the
+// page can say "Not on the public site". It is its own scope ("staff"), with its own cache entry, and only ever read by a request that
+// carries both a real back office session and the oss_view=staff cookie. Where the public scope is already everything (the workers.dev
+// preview) the staff view reads that same copy: nothing there is hidden from the public, so there is nothing to mark.
+// Checkout, the feed, the sitemap and robots.txt never ask for it (they call with internal unset).
+export const catalogScope = (env, internal = false) => env && env.CATALOG_SCOPE === "priced" ? (internal ? "staff" : "priced") : "all";
 // Photo approval (owner 2026-12-03, migration 0014): theonestopshop.ca also needs the item's photo approved (photo_ok = 1, set only by
 // the photo pipeline's dated SQL). A price typed on the preview puts nothing on theonestopshop.ca until its photo passes.
 export const liveShown = p => p.price_cents > 0 && p.photo_ok === 1 && !RETIRED_NAME.test(String(p.name || ""));
-export function scopeCatalog(env, cat) {
-  if (catalogScope(env) !== "priced") return cat;
+// why theonestopshop.ca leaves an item out, first reason first (null: it is shown there)
+export const hiddenWhy = p => RETIRED_NAME.test(String(p.name || "")) ? "removed" : !(p.price_cents > 0) ? "price" : p.photo_ok !== 1 ? "photo" : null;
+export function scopeCatalog(env, cat, internal = false) {
+  const scope = catalogScope(env, internal);
+  if (scope === "all") return cat;
+  if (scope === "staff") return { ...cat, products: cat.products.map(p => { const h = hiddenWhy(p); return h ? { ...p, hidden: h } : p; }) };
   return { ...cat, products: cat.products.filter(liveShown) };
 }
 const keyOf = scope => KEY0 + (scope === "all" ? "" : "/" + scope);
-let KEY = KEY0;
-let mem = null, refreshing = null, dbRef = null;
+// One copy per scope in this worker's memory (a live Worker answers customers and, for signed-in staff, the staff view), so one
+// scope's copy never answers for the other.
+const mems = new Map();   // scope -> { mem, refreshing }
+const slot = scope => { let s = mems.get(scope); if (!s) mems.set(scope, s = { mem: null, refreshing: null }); return s; };
+let dbRef = null;
 const version = async () => { try { const r = await dbRef.prepare("SELECT (SELECT MAX(id) FROM audit_log) AS a, (SELECT MAX(id) FROM stock_moves) AS m").first(); return `${r?.a ?? 0}-${r?.m ?? 0}`; } catch { return null; } };   // null: not known (a database blip), never read as "changed"
-async function refill(env, ver) {
-  dbRef = env.DB; KEY = keyOf(catalogScope(env)); if (ver === undefined) ver = await version();
-  const cat = scopeCatalog(env, shelve(await loadCatalog(env.DB))); mem = { at: Date.now(), cat, ver };
-  try { await caches.default.put(KEY, new Response(JSON.stringify(cat), { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=86400", "X-At": String(mem.at), "X-Ver": ver } })); } catch {}
+async function refill(env, ver, internal) {
+  dbRef = env.DB; const scope = catalogScope(env, internal), key = keyOf(scope), s = slot(scope); if (ver === undefined) ver = await version();
+  const cat = scopeCatalog(env, shelve(await loadCatalog(env.DB)), internal); s.mem = { at: Date.now(), cat, ver };
+  try { await caches.default.put(key, new Response(JSON.stringify(cat), { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=86400", "X-At": String(s.mem.at), "X-Ver": ver } })); } catch {}
   return cat;
 }
-export async function shopCatalog(env, ctx) {
-  dbRef = env.DB; KEY = keyOf(catalogScope(env)); const now = Date.now(), ver = await version();
-  if (mem && ver !== null && mem.ver !== ver) { mem = null; return refill(env, ver); }   // changed since this copy was read: the database, now
-  if (mem && now - mem.at < FRESH) return mem.cat;
-  if (mem && now - mem.at < USABLE) { // serve what we have, refresh behind it
-    if (!refreshing) { refreshing = refill(env, ver).catch(() => {}).finally(() => { refreshing = null; }); if (ctx) ctx.waitUntil(refreshing); }
-    return mem.cat;
+// internal: the staff view's copy (src/portal.js portalView decides; never a customer's request)
+export async function shopCatalog(env, ctx, internal = false) {
+  dbRef = env.DB; internal = !!internal && catalogScope(env, true) === "staff";
+  const scope = catalogScope(env, internal), key = keyOf(scope), s = slot(scope), now = Date.now(), ver = await version();
+  if (s.mem && ver !== null && s.mem.ver !== ver) { s.mem = null; return refill(env, ver, internal); }   // changed since this copy was read: the database, now
+  if (s.mem && now - s.mem.at < FRESH) return s.mem.cat;
+  if (s.mem && now - s.mem.at < USABLE) { // serve what we have, refresh behind it
+    if (!s.refreshing) { s.refreshing = refill(env, ver, internal).catch(() => {}).finally(() => { s.refreshing = null; }); if (ctx) ctx.waitUntil(s.refreshing); }
+    return s.mem.cat;
   }
   // a worker that has just started: the data centre's copy (kept a day) answers at once, however old, and a fresh one
   // is fetched behind it. Only the very first visitor to a data centre ever waits on the database.
   try {
-    const hit = await caches.default.match(KEY);
+    const hit = await caches.default.match(key);
     if (hit) {
       const cat = await hit.json(), at = +hit.headers.get("X-At") || 0, hv = hit.headers.get("X-Ver") || "0";
-      if (ver !== null && hv !== ver) return refill(env, ver);   // the data centre's copy is older than the last change
-      mem = { at, cat, ver };
-      if (now - at >= FRESH && !refreshing) { refreshing = refill(env, ver).catch(() => {}).finally(() => { refreshing = null; }); if (ctx) ctx.waitUntil(refreshing); }
+      if (ver !== null && hv !== ver) return refill(env, ver, internal);   // the data centre's copy is older than the last change
+      s.mem = { at, cat, ver };
+      if (now - at >= FRESH && !s.refreshing) { s.refreshing = refill(env, ver, internal).catch(() => {}).finally(() => { s.refreshing = null; }); if (ctx) ctx.waitUntil(s.refreshing); }
       return cat;
     }
   } catch {}
-  return refill(env, ver);
+  return refill(env, ver, internal);
 }
 // Returns a promise a caller may await (the item editors do, so the very next page is fresh); the work is kept alive either way.
+// Every scope's copy goes: the public one and the staff view's.
 export function dropCatalog(ctx) {
-  mem = null;
+  for (const s of mems.values()) s.mem = null;
   try {
-    const d = caches.default.delete(KEY).catch(() => {});
+    const d = Promise.all(["all", "priced", "staff"].map(sc => caches.default.delete(keyOf(sc)).catch(() => {})));
     if (ctx) ctx.waitUntil(d); return d;
   } catch { return Promise.resolve(); }
 }
@@ -191,7 +207,9 @@ export function toStorefront(cat) {
     if (isCharcoalRow(p)) details.charcoal = true;   // also an item from the charcoal list, wherever the back office puts it
     const coal = !!details.charcoal; delete details.photo_rights; delete details.photo_rejected; delete details.source_lines; delete details.photo_src;   // shop-only notes stay in the back office (photo_src: the web page a photo came from)
     if ("photo" in details && !PUBLIC_PHOTO.includes(details.photo)) delete details.photo;   // only the photo states a page shows; any other note on a photo stays in the back office
-    const sale = sellable(p), facts = p.family ? shownFacts(p) : {};
+    // an item the staff view shows but theonestopshop.ca does not (p.hidden, staff scope only) is drawn "Soon" and can never go in the
+    // cart there: checkout reads the public catalogue, so it would be refused anyway
+    const sale = sellable(p) && !p.hidden, facts = p.family ? shownFacts(p) : {};
     // a length the shop typed in the item editor (details.length, a shop column) replaces the catalogue's; the check tick stays in the back office
     if ("length" in facts && typeof details.length === "string" && details.length) facts.length = details.length;
     delete details.length; delete details.checked;
@@ -203,7 +221,7 @@ export function toStorefront(cat) {
     const more = morePhotos(p);   // read once: it parses img_more and checks every file
     delete details.colour; delete details.colours; delete details.colour_hex;   // never shown (owner, 2026-11-30)
     if (facts && typeof facts === "object") { delete facts.shown_in; delete facts.colour_confirmed; delete facts.photo_hex; }
-    return { sku: p.sku, name: p.name, cat: p.category_id, ...(p.sub ? { sub: p.sub } : {}),
+    return { sku: p.sku, name: p.name, cat: p.category_id, ...(p.sub ? { sub: p.sub } : {}), ...(p.hidden ? { hidden: p.hidden } : {}),
       // "sale": can go in the cart. "soon": priced and on view, not switched on yet. "tbd": waiting for the shop's price.
       state: sale ? "sale" : p.price_cents > 0 ? "soon" : "tbd",
       price: p.price_cents > 0 ? p.price_cents / 100 : null,
