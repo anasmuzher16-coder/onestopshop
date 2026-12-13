@@ -26,7 +26,8 @@ export function portalView(request, env) {
   if (seen.has(request)) return seen.get(request);
   const p = (async () => {
     if (!adminCookie(request)) return null;
-    const s = await signedIn(request, env).catch(() => null);   // a database blip fails safe: the public view
+    // touch: false: browsing the storefront is not back office activity, so it never keeps a sign-in from its 2-hour idle end
+    const s = await signedIn(request, env, { touch: false }).catch(() => null);   // a database blip fails safe: the public view
     if (!s) return null;
     const view = viewCookie(request) === "staff" ? "staff" : "customer";
     return { session: s, view, internal: view === "staff", name: staffName(s.actor) };
@@ -73,6 +74,7 @@ export async function portalRoute(request, env, url, internalSkus) {
     if (method === "PUT") { const bad = writeGuard(request, url); if (bad) return bad; }
     const s = adminCookie(request) ? await signedIn(request, env) : null;
     if (!s) return json({ error: "Sign in first.", signin: "/admin" }, 401);
+    if (!internalSkus) return json({ error: "Sign in first.", signin: "/admin" }, 401);
     return openEdit(request, env, url, internalSkus, s);
   }
   return json({ error: "Not found" }, 404);

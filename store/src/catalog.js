@@ -125,7 +125,8 @@ const KEY0 = "https://catalogue.internal/v2", FRESH = 20e3, USABLE = 600e3;
 // titles and 404s, and what can be ordered all agree. The scope is part of the cache key, so one copy never serves the other.
 const RETIRED_NAME = /^\s*remove\s*$/i;
 // The staff view (src/portal.js, 2026-12-13 portal plan): a signed-in person who switched the storefront to "Staff view" sees every item
-// this database holds, including the ones theonestopshop.ca leaves out, each marked with why (hidden: price, photo or removed) so the
+// on view (what loadCatalog reads: switched on, or listed and not dropped, in an open section, ticked Ace pages), including the ones
+// theonestopshop.ca leaves out, each marked with why (hidden: price, photo or removed) so the
 // page can say "Not on the public site". It is its own scope ("staff"), with its own cache entry, and only ever read by a request that
 // carries both a real back office session and the oss_view=staff cookie. Where the public scope is already everything (the workers.dev
 // preview) the staff view reads that same copy: nothing there is hidden from the public, so there is nothing to mark.

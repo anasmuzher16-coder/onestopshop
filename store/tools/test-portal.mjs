@@ -182,7 +182,9 @@ if (LIVE) {
   const m = await mod(STAFF(SC)), t = m.P.find(p => p.sku === target);
   ok(t && t.hidden === "photo" && t.state === "soon" && t.stock === 0, "live staff view: a priced item with no approved photo is drawn Soon, never for sale", JSON.stringify(t && { h: t.hidden, s: t.state, n: t.stock }));
   const o = await req("/api/orders", { method: "POST", cookie: STAFF(SC), from: nextIp(), body: { name: "Portal Test", email: `portal-${Date.now()}@example.com`, phone: "519-555-0100", pay: "at_pickup", method: "pickup", lines: [{ sku: target, qty: 1 }] } });
-  ok(o.status >= 400 && o.status < 500, "live: a hidden item cannot be ordered, even from the staff view", o.status + " " + o.t);
+  // checkout reads the public catalogue, where the item does not exist ("no longer sold"); the staff catalogue would have answered
+  // "not on sale yet" (not_for_sale), so this tells the two apart (breaker 2026-12-13)
+  ok(o.status === 409 && o.data?.sku === target && /no longer sold/.test(o.data?.error || "") && !o.data?.not_for_sale, "live: a hidden item cannot be ordered, even from the staff view: checkout never sees it", o.status + " " + o.t);
   void pick;
 }
 

@@ -376,7 +376,8 @@ async function route(request, env, ctx) {
       // the staff portal (src/portal.js): the view switch, and the item editor with the signed-in person's own rights. A save shows in the
       // shop at once and tells whoever asked to hear about stock, as a back office save does.
       if (path === "/api/portal/view" || path.startsWith("/api/item-edit/")) {
-        const internalSkus = path.startsWith("/api/item-edit/") ? new Set((await shopCatalog(env, ctx, catalogScope(env, true) === "staff")).products.map(p => p.sku)) : null;
+        // the staff catalogue is read only for someone signed in (breaker 2026-12-13: an anonymous request must not cost a catalogue read)
+        const internalSkus = path.startsWith("/api/item-edit/") && await portalView(request, env) ? new Set((await shopCatalog(env, ctx, catalogScope(env, true) === "staff")).products.map(p => p.sku)) : null;
         const r = await portalRoute(request, env, url, internalSkus);
         if (internalSkus && request.method !== "GET" && r.ok) { await dropCatalog(ctx); ctx.waitUntil(stockAlerts(env, url.origin)); ctx.waitUntil(lowStockWatch(env, url.origin).then(() => flushAlerts(env)).catch(e => console.error(JSON.stringify({ at: "team-alerts", message: String(e && e.message || e) })))); }
         return r;

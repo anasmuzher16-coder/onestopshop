@@ -22,7 +22,7 @@ const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, 
 const sha = async s => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
 const cookieToken = request => ((request.headers.get("Cookie") || "").match(/(?:^|;\s*)oss_admin=([a-f0-9]{64})/) || [])[1];
 const NOW = "strftime('%Y-%m-%dT%H:%M:%SZ','now')";
-export async function signedIn(request, env) {
+export async function signedIn(request, env, { touch = true } = {}) {
   // each sign-in is its own random token, kept only as a hash. It ends after 12 hours, after 2 hours left alone,
   // on sign-out, and (for staff) the moment the owner removes that person.
   const t = cookieToken(request); if (!t) return null;
@@ -33,7 +33,7 @@ export async function signedIn(request, env) {
   const s = await env.DB.prepare(`SELECT s.actor, s.staff_id, s.last_seen, st.active${app ? `, s.long, s.fresh_until > ${NOW} AS fresh, st.role, st.can_confirm` : ""} FROM sessions s LEFT JOIN staff st ON st.id = s.staff_id
     WHERE s.token_hash = ? AND s.expires_at > ${NOW} AND (${app ? "s.long = 1 OR " : ""}s.last_seen IS NULL OR s.last_seen > strftime('%Y-%m-%dT%H:%M:%SZ','now','-2 hours'))`).bind(h).first();
   if (!s || (s.staff_id !== null && s.active !== 1)) return null;
-  if (!s.last_seen || Date.parse(s.last_seen) < Date.now() - 5 * 60e3) await env.DB.prepare(`UPDATE sessions SET last_seen = ${NOW} WHERE token_hash = ?`).bind(h).run();
+  if (touch && (!s.last_seen || Date.parse(s.last_seen) < Date.now() - 5 * 60e3)) await env.DB.prepare(`UPDATE sessions SET last_seen = ${NOW} WHERE token_hash = ?`).bind(h).run();
   return { actor: s.actor, staff_id: s.staff_id, owner: s.staff_id === null || s.role === "owner", can_confirm: s.can_confirm === 1, long: s.long === 1, fresh: s.long !== 1 || s.fresh === 1 };
 }
 const LOCKED = "Too many wrong tries. Wait 15 minutes and try again.";
