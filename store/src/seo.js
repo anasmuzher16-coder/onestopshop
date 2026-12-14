@@ -4,7 +4,7 @@
 // One switch turns it on. While LIVE is not "1" every page says noindex and there is no sitemap. Once LIVE is "1",
 // the pages on the shop's own address (SITE_ORIGIN, e.g. https://onestopshopwindsor.ca) are indexable; the same pages
 // reached any other way (the workers.dev demo address) keep noindex and point their canonical at SITE_ORIGIN.
-import { sellable, counterRow, counterPayRow, pickupOnly, pickupOnlyNow, localNow, toStorefront, IMG_VERSIONS } from "./catalog.js";
+import { sellable, counterRow, paidAtCounter, pickupOnly, pickupOnlyNow, localNow, toStorefront, IMG_VERSIONS } from "./catalog.js";
 import { SHOP_HOURS, DEAL_CAT, DEAL_WORDS } from "../public/rates-core.js";
 import { shopBand } from "../public/band.js";
 import { shelfOf } from "../public/picks.js";
@@ -102,7 +102,7 @@ export function productLd(origin, p, site, canonical) {
     availability: "https://schema.org/" + (p.stock > 0 ? "InStock" : "OutOfStock"),   // the shop's own count, never assumed
     // schema.org names no local courier (its DeliveryMethod list is LockerDelivery, OnSitePickup, ParcelService): with local delivery
     // open, the offer no longer claims pickup only, and names no carrier it does not use (breaker, 2026-12-13)
-    ...((counterRow(p) || localNow()) && !counterPayRow(p) && !pickupOnlyNow() ? {} : { availableDeliveryMethod: counterRow(p) || counterPayRow(p) || pickupOnly() ? "https://schema.org/OnSitePickup" : ["https://schema.org/OnSitePickup", "https://schema.org/ParcelService"] }),
+    ...((counterRow(p) || localNow()) && !paidAtCounter(p) && !pickupOnlyNow() ? {} : { availableDeliveryMethod: counterRow(p) || paidAtCounter(p) || pickupOnly() ? "https://schema.org/OnSitePickup" : ["https://schema.org/OnSitePickup", "https://schema.org/ParcelService"] }),
     availableAtOrFrom: storeRef(origin, site), seller: storeRef(origin, site) };
   return o;
 }
@@ -149,7 +149,7 @@ export function seoFor({ env, url, cat, meta, site }) {
     out.head.push(...(pl ? [ld(pl)] : []), ld(crumbsLd([...home, ...(c ? [[c.name, `${origin}/shop/${c.id}`]] : []), [p.name, canon]])));
     const src = photoUrl("", p), desc = describeText(p);
     out.body = `<article class="ssr">${crumbNav([["Home", "/"], ...(c ? [[c.name, `/shop/${c.id}`]] : []), [p.name, `/p/${p.sku}`]])}<h1>${esc(p.name)}</h1>${src ? `<img src="${esc(src)}" alt="${esc(p.name)}" width="720" height="900" loading="lazy" decoding="async">` : ""}`
-      + `${desc ? `<p>${esc(desc)}</p>` : ""}<p>${esc(priceWords(p))}</p>${sellable(p) ? `<p>${counterPayRow(p) || pickupOnlyNow() ? "Pickup in Windsor, paid in the shop." : counterRow(p) ? "Pickup in Windsor or local delivery near Windsor. Not shipped." : localNow() ? "Pickup in Windsor or local delivery near Windsor." : "Shipped across Canada except Quebec, or free pickup in Windsor."}</p>` : `<p>Ask the counter: <a href="tel:+15192552222">519-255-2222</a>.</p>`}</article>`;
+      + `${desc ? `<p>${esc(desc)}</p>` : ""}<p>${esc(priceWords(p))}</p>${sellable(p) ? `<p>${paidAtCounter(p) || pickupOnlyNow() ? "Pickup in Windsor, paid in the shop." : counterRow(p) ? "Pickup in Windsor or local delivery near Windsor. Not shipped." : localNow() ? "Pickup in Windsor or local delivery near Windsor." : "Shipped across Canada except Quebec, or free pickup in Windsor."}</p>` : `<p>Ask the counter: <a href="tel:+15192552222">519-255-2222</a>.</p>`}</article>`;
   }
   return out;
 }

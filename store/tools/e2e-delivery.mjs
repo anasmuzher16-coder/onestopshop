@@ -140,6 +140,9 @@ for (const [engine, w, h, mobile] of [["chromium", 390, 844, true], ["webkit", 3
       await later.close(); }
     await p.goto(B + "/shipping", { waitUntil: "networkidle" });
     { const words = await p.locator("#main").innerText(); t(`${tag} shipping page: store manager, final sale, no pay at door`, /talk to the store manager/.test(words) && /All sales are final/.test(words) && !/send a photo|\bcash\b|at the door/i.test(words)); }
+    // card on, shipping is quoted at checkout from the postal code: the page never claims flat rates for it and never prices by
+    // weight or box (breaker, 2026-12-14; owner: nobody weighs items)
+    if (CARD) { const words = await p.locator("#main").innerText(); t(`${tag} card on: the shipping page says shipping is worked out at checkout from the postal code, no flat-rate claim, no weight words`, /Shipping is worked out at checkout from your postal code/.test(words) && !/flat rate/i.test(words) && !/packed weight|box size|\bweigh/i.test(words), words.slice(0, 400)); }
     await p.goto(B + "/terms", { waitUntil: "networkidle" });
     { const words = await p.locator("#main").innerText(); t(`${tag} terms: draft marker, final sale, store manager`, /for the shop to review/i.test(words) && /All sales are final/.test(words) && /talk to the store manager/.test(words) && !/take a photo|within 14 days for a refund|\bcash\b/i.test(words)); }
     { const terms = await p.locator("#main").innerText(); await p.goto(B + "/shipping", { waitUntil: "networkidle" }); const words = terms + " " + await p.locator("#main").innerText();

@@ -10,7 +10,6 @@
 const SCOPE = document.querySelector('meta[name="oss-open-edit"]')?.content;
 const STAFF = document.querySelector('meta[name="oss-staff"]')?.content || null, INTERNAL = STAFF === "staff";
 const API = INTERNAL ? "/api/item-edit/" : "/api/open-edit/";
-const WHO = STAFF ? document.querySelector('meta[name="oss-staff-who"]')?.content || "" : "";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const HEX = /^#[0-9a-f]{6}$/i, SKU = /^OSS-\d{4,6}$/;
@@ -50,7 +49,7 @@ const showName = v => String(v || "").replace(/(\d) (mm|cm|m|in|kg|g|ml|oz|L|ft|
 // The staff view says what an item hidden from theonestopshop.ca is waiting on, so "filled in" never reads as "live"
 // (design review, 2026-12-13). The reason is the one the page drew (app.js hiddenLine, data-hidden).
 // One line, one pattern for all three (design review, 2026-12-13); the Hidden tag on the photo says the rest.
-const WAIT = { photo: "Waiting on: photo approval (owner)", price: "Waiting on: a price (owner)", removed: "Waiting on: owner (marked Remove)" };
+const WAIT = { photo: "Waiting on: photo approval (owner)", price: "Waiting on: a price (owner)", removed: "Waiting on: owner, marked for removal" };
 function needLine(d) {
   const why = INTERNAL ? $(".pdp[data-hidden]")?.dataset.hidden : null, wait = why ? WAIT[why] || "" : "";
   const n = needs(d).filter(k => !(why === "price" && k === "price"));   // the price it waits on is said once, as the owner's
@@ -86,7 +85,7 @@ async function openSheet(sku) {
   const d = await load(sku, true); if (!d || !d.editable) return;
   if (!sheet) makeSheet();
   sheet.innerHTML = `<form class="sheet__form oe__form" data-oe-form="${esc(d.sku)}" novalidate>
-    <div class="oe__top"><div><p class="oe__meta">${WHO ? `Signed in as <b>${esc(WHO)}</b> &middot; ` : ""}${esc(d.sku)}${needs(d).length ? ` &middot; needs ${esc(words(needs(d).map(k => NEED[k])))}` : ""}</p><h2 class="sheet__h" id="oe-h">Edit this item</h2></div><button class="oe__x" type="button" data-oe-close>Close</button></div>
+    <div class="oe__top"><div><p class="oe__meta"><span class="nowrap">${esc(d.sku)}</span></p><h2 class="sheet__h" id="oe-h">Edit this item</h2></div><button class="oe__x" type="button" data-oe-close>Close</button></div>
     <p class="sheet__p">Fill in what you know and leave the rest. Only what you change is saved.</p>
     <label class="field__label" for="oe-name">Name</label>
     <textarea class="field field--text oe__name" id="oe-name" name="name" rows="1" maxlength="80" autocomplete="off" spellcheck="false" enterkeyhint="next" required>${esc(showName(d.name))}</textarea>
@@ -97,7 +96,7 @@ async function openSheet(sku) {
     <p class="oe__help">Tick it once the name and length are right. It cannot be unticked here.</p>` : ""}
     <div class="oe__nums">
       <div><label class="field__label" for="oe-stock">Stock, on the shelf</label><input class="field num" id="oe-stock" name="stock" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" enterkeyhint="next" value="${d.counted ? esc(d.stock) : ""}" data-seen="${esc(d.stock)}" data-was="${d.counted ? esc(d.stock) : ""}" aria-describedby="oe-stock-say">
-        <p class="oe__help" id="oe-stock-say">${d.counted ? "Counted. Type a new count to change it." : "Not counted yet. Type what is on the shelf, 0 if none."}</p></div>
+        <p class="oe__help" id="oe-stock-say">${d.counted ? "Counted. Type a new count." : "Not counted yet. Type what is on the shelf, 0 if none."}</p></div>
       <div><label class="field__label" for="oe-price">Price, $ CAD</label><input class="field num" id="oe-price" name="price" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${d.price_cents ? (d.price_cents / 100).toFixed(2) : ""}"${priceLocked(d) ? ` readonly aria-readonly="true" data-locked` : ""} aria-describedby="oe-price-say">
         <p class="oe__help" id="oe-price-say">${priceLocked(d) ? "Prices are set by the owner." : d.price_cents ? "In dollars, like 24.99." : "In dollars, like 24.99. A price puts it on sale in place of Price TBD."}</p></div></div>
     <div class="oe__reauth" data-oe-reauth hidden></div>
@@ -108,6 +107,7 @@ async function openSheet(sku) {
   count(f);
   if (!sheet.open) sheet.showModal();
   grow($("#oe-name", sheet));
+  $("#oe-name", sheet).focus({ preventScroll: true });   // the first field, never Close (design review, 2026-12-14)
 }
 const picked = f => $$("[data-sw][aria-pressed=true]", f).map(b => b.dataset.hex ? { name: b.dataset.name, hex: b.dataset.hex } : { name: b.dataset.name });
 function count(f) { const n = picked(f).length, o = $("[data-oe-count]", f); if (o) o.textContent = n ? `${n} picked` : "none picked"; }

@@ -37,7 +37,8 @@ export const setPickupOnly = v => { pickupOnly = !!v; };
 const plural = (n, one, many) => `<span class="num">${n}</span> ${n === 1 ? one : many}`;
 export function bandNote(c, list) {
   if (!c) return plural(list.length, "piece", "pieces");
-  const local = list.length && list.every(localOnly) ? (pickupOnly ? ".<br>Pickup only." : ".<br>Pickup or local delivery only.") : "";
+  // design review, 2026-12-14: the line says where, and charcoal (never shipped by any carrier) never says "for now" about delivery
+  const local = list.length && list.every(localOnly) ? (pickupOnly ? ".<br>Pickup only, at our Windsor counter for now." : c && c.id === "charcoal" ? ".<br>Pickup or local delivery only." : ".<br>Pickup or local delivery, for now.") : "";
   if (c.id === "charcoal") {   // its own section since 2026-11-24: boxes and the single rolls cut from them
     const rolls = list.filter(p => p.details?.box_sku).length, boxes = list.length - rolls;
     return [boxes ? plural(boxes, "box of charcoal", "boxes of charcoal") : "", rolls ? plural(rolls, "single roll", "single rolls") : ""].filter(Boolean).join(" and ") + local;

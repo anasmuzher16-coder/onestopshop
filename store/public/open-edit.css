@@ -65,7 +65,7 @@
 .stbar p{margin:0}
 .stbar__who{position:relative;flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* a long name is cut with an ellipsis; the view it is in ("· Staff") always stays whole beside it (design review, 2026-12-13) */
-.stbar__who b{display:inline-block;max-width:calc(100% - 5.4em);overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.stbar__who b{display:inline-block;max-width:calc(100% - 6.4em);overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
 .stbar__mode{margin-left:.3em}
 .stbar__who b{font-weight:600;color:var(--bone)}
 .stbar__seg{display:grid;grid-template-columns:1fr 1fr;flex:0 0 auto;width:22rem;border:1px solid var(--coal-3);border-radius:var(--radius);overflow:hidden}
@@ -85,6 +85,14 @@
 /* on a phone the row keeps his name whole: "Signed in as" is still read out, the name alone is shown */
 /* a phone: the view word is a size smaller and keeps its room, so "· Customer" is never cut, whatever the name */
 @media (max-width:479px){.stbar__mode{font-size:12px}.stbar__who b{max-width:calc(100% - 68px)}}
+/* design review and breaker, 2026-12-14: the switch sits centred in the row; from 480 to 1023 the name gives way before "Signed in
+   as" or "· Customer" does (the name ends in an ellipsis, the view word stays whole); under 440 the switch says the view, so the
+   row drops "· Staff" and the name has the room (Sam is never "Sa…") */
+.stbar__seg{align-self:center}
+@media (max-width:1023px){.stbar__seg{width:auto}.stbar__btn{min-width:7rem}.stbar__who b{max-width:calc(100% - 11.8em)}}
+@media (max-width:599px){.stbar__btn{min-width:88px}}
+@media (max-width:479px){.stbar__who b{max-width:calc(100% - 68px)}}
+@media (max-width:439px){.stbar__mode{display:none}.stbar__who b{max-width:100%}}
 @media (max-width:479px){.stbar__as{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.stbar__who{font-size:13px}}
 
 /* the staff view's line on an item theonestopshop.ca does not show yet (public/app.js hiddenLine) */
@@ -111,3 +119,11 @@
 .oe__meta b{font-weight:600;color:var(--bone)}
 /* the editor's name: grows to the whole name, never cut off; two rows where field-sizing is not supported */
 .oe .oe__name{display:block;width:100%;min-height:48px;height:auto;padding-block:11px;resize:none;field-sizing:content;overflow:hidden;overflow-wrap:break-word;line-height:1.35;box-sizing:border-box}
+/* design review, 2026-12-14: one Edit button on a phone (the bottom bar's, when it has one); a link scrolled to clears that bar;
+   the editor's hints and lead wrap without a lone last word; an item number never splits */
+@media (max-width:959px){
+  body:has(.dock [data-oe-open]) .oe-bar__edit{display:none}
+  html:has([data-oe-bar]){scroll-padding-bottom:calc(var(--bar-h,64px) + env(safe-area-inset-bottom) + 8px)}
+}
+.oe .oe__help,.oe .sheet__p,.oe .field__err,.oe-bar p{text-wrap:pretty}
+.nowrap{white-space:nowrap}

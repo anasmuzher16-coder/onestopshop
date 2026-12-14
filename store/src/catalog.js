@@ -142,7 +142,7 @@ export function scopeCatalog(env, cat, internal = false) {
   // the shop's Remove marker is a status, never a title (design review, 2026-12-13): the item shows as "Unnamed item OSS-1234"
   // and its tag says the rest. The back office and the editor still read the name as typed.
   const named = p => RETIRED_NAME.test(String(p.name || "")) ? { ...p, name: `Unnamed item ${p.sku}` } : p;
-  if (scope === "all") return cat.products.some(p => RETIRED_NAME.test(String(p.name || ""))) ? { ...cat, products: cat.products.map(named) } : cat;
+  if (scope === "all") return cat;   // the open preview shows names as typed (breaker, 2026-12-14): the rename is the staff view's only
   if (scope === "staff") return { ...cat, products: cat.products.map(p => { const h = hiddenWhy(p); return h ? { ...named(p), hidden: h } : p; }) };
   return { ...cat, products: cat.products.filter(liveShown) };
 }
@@ -265,10 +265,13 @@ export const setCardOn = v => { cardOn = !!v; };
 export const pickupOnly = () => !cardOn;
 // Local delivery by e-transfer or cash (src/shopapp.js deliveryWays .on), set per page by the worker. Card off with it on, orders
 // are pickup or local delivery, never shipped: what a page says about itself, and its offer data, say so (breaker, 2026-12-13).
-let deliverOn = false;
-export const setDeliverOn = v => { deliverOn = !!v; };
+let deliverOn = false, shishaGoes = false;
+export const setDeliverOn = (v, shisha) => { deliverOn = !!v; shishaGoes = !!v && !!shisha; };
 export const pickupOnlyNow = () => !cardOn && !deliverOn;   // every order is a pickup paid at the counter
 export const localNow = () => !cardOn && deliverOn;          // pickup or local delivery, nothing shipped
+// paid at the counter on this page: shisha while card payment for it waits, unless local delivery is on and the owner lets shisha
+// go by it (shisha_delivery = 1), as public/app.js counterPay reads it (breaker, 2026-12-14)
+export const paidAtCounter = p => counterPayRow(p) && !(localNow() && shishaGoes);
 // Shipping by carrier is promised only when it can be ordered: card on and something that ships is on sale and in stock.
 export const shipsNow = cat => cardOn && cat.products.some(p => sellable(p) && p.stock > 0 && !counterRow(p) && !counterPayRow(p));
 export const counterRow = p => { if (!p) return false; if (p.ship_class === "pickup_only" || isCharcoalRow(p) || weightUnknown(p)) return true; try { return !!JSON.parse(p.details || "{}").charcoal; } catch { return false; } };
