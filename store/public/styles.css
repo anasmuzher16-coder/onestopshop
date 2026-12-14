@@ -1326,4 +1326,4 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 .hero__p .hero__tel{display:inline-block;padding:12px 0;margin:-12px 0}
 @media (max-width:959px){.hero__p:has(.hero__tel){margin-bottom:var(--s-6)}}
 /* round 8: a paused cart's line can be removed (a 44px target beside the quantity) */
-.qty--fixed .line__x{display:inline-flex;align-items:center;min-height:44px;margin-left:var(--s-4)}
+.qty--fixed .line__x{display:inline-flex;align-items:center;width:auto;height:auto;min-height:44px;padding:0 var(--s-2);margin-left:var(--s-4);background:none;box-shadow:none;font-size:inherit}   /* not the 44px square of .qty button (design review, round 8) */
