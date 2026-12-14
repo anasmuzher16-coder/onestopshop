@@ -1150,7 +1150,7 @@ function viewShipping() {
     <p>We deliver ${esc(runDays())}, ${esc(RUN.window || "4 to 8 pm")}, from our Windsor counter to addresses within 25 km by road. It costs $10 up to 10 km and $15 up to 25 km, per order, plus tax, and it is free on orders with $200 or more in items before tax. Checkout shows your exact price from your street address.</p>
     <p>Orders in by ${cutWords()} are confirmed the same day and go out on the next delivery day. Later orders are confirmed the next morning. You pay ${payHow()}. Our text has the details.</p>
     <h2 class="h3">What we deliver</h2>
-    <p>${SHISHA_DELIVERS ? "Everything on the site can come by local delivery." : "Everything on the site can come by local delivery, except shisha: it is picked up and paid in the shop. An order with shisha in it can still have everything else delivered."} We do not ship by carrier yet.</p>
+    <p>${SHISHA_DELIVERS ? "Everything on the site can come by local delivery." : "Everything on the site can come by local delivery, except shisha: it is picked up and paid in the shop. An order with shisha in it can still have everything else delivered."} We do not ship by carrier yet: shipping across Canada is coming, at flat rates.</p>
     ${pickup}
     ${returns}
   </section>`; }
