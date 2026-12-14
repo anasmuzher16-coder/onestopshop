@@ -55,11 +55,12 @@ try {
     t(`${tag}: both switches are big enough to tap`, btns.length === 2 && btns.every(([bw, bh]) => bh >= 44 && bw >= 88), JSON.stringify(btns));
     t(`${tag}: nothing scrolls sideways`, await noSideScroll(p));
     t(`${tag}: the bar is no taller than it needs to be`, bb && bb.height <= (w < 480 ? 120 : 64), JSON.stringify(bb));
-    if (first || w >= 834) await shot(p, `bar-customer-${engine}-${w}`);
+    await shot(p, `bar-customer-${engine}-${w}`);
     // the switch
     await Promise.all([p.waitForNavigation({ waitUntil: "domcontentloaded" }), p.locator('[data-staff-view="staff"]').click()]);
     await p.waitForSelector("body[data-route]", { state: "attached" }); await p.waitForTimeout(500);
     t(`${tag}: Staff view is on after the switch`, await p.locator('[data-staff-bar][data-view="staff"]').count() === 1 && await p.locator('[data-staff-view="staff"][aria-pressed="true"]').count() === 1);
+    await shot(p, `bar-staff-${engine}-${w}`);
     // a shelf: the hidden item's card says why it is not on the public site
     await go(p, `/shop/${pick.cat}`);
     const card = p.locator(`.card:has(a[href="/p/${pick.sku}"])`);
@@ -78,16 +79,17 @@ try {
     else t(`${tag}: on the preview it is on sale as usual`, await p.locator("[data-add]").count() >= 1);
     t(`${tag}: the editor bar says Staff edit`, (await p.locator(".oe-bar__k").textContent().catch(() => "")) === "Staff edit");
     await shot(p, `pdp-staff-${engine}-${w}`);
-    if (first || w === 1440) {
+    {
       await p.locator("[data-oe-open]").click(); const sheet = p.locator("dialog[data-oe-sheet][open]"); await sheet.waitFor({ timeout: 8000 });
       t(`${tag}: the price is the owner's: shown, not typed`, await p.getAttribute("#oe-price", "readonly") !== null && /Prices are set by the owner\./.test(await sheet.innerText()));
       await p.locator("#oe-price").scrollIntoViewIfNeeded(); await shot(p, `editor-staff-${engine}-${w}`);
+      if (!(first || w === 1440)) { await sheet.locator("[data-oe-close]").click(); } else {
       // a count saves under his name and the page comes back in the staff view
       await p.fill("#oe-stock", String((+(await p.inputValue("#oe-stock")) || 0) + 1));   // a new number each run (they share one database)
       await Promise.all([p.waitForNavigation({ waitUntil: "domcontentloaded" }), sheet.locator('button[data-then="stay"]').click()]);
       await p.waitForSelector("[data-oe-bar]", { timeout: 10000 }).catch(() => {});
       t(`${tag}: a count saves from the staff view`, /Saved/.test(await p.locator("[data-oe-said]").innerText().catch(() => "")) && await p.locator('[data-staff-bar][data-view="staff"]').count() === 1);
-    }
+    } }
     // an unpriced item opens in the staff view (on theonestopshop.ca a customer gets a 404 for it)
     if (tbd) { await go(p, `/p/${tbd.sku}`); t(`${tag}: an unpriced item opens in the staff view`, await p.locator(".pdp__name").count() === 1 && (!LIVE || /no price yet/.test(await p.locator(".pdp__hidden").innerText().catch(() => "")))); if (first) await shot(p, `pdp-unpriced-${engine}-${w}`); }
     // back to Customer view: exactly what customers see
@@ -105,5 +107,21 @@ try {
     const p = await ctx.newPage(); await go(p, LIVE ? "/" : `/p/${pick.sku}`);
     t("a customer with oss_view=staff alone: no bar, no editor, no labels", await p.locator("[data-staff-bar], [data-oe-bar], .card__hidden, .pdp__hidden").count() === 0 && !(await p.evaluate(() => [...document.scripts].some(s => /open-edit/.test(s.src)))));
     await ctx.close(); }
+  // the shipping copy under the weight ruling (owner, 2026-12-13: nobody weighs items; shipping across Canada comes at flat rates), as a
+  // customer sees it: first with every order a pickup (no card, no delivery), then with local delivery requests on
+  const OLD = /pack weight is being confirmed|packed weight is known|Weight TBD/;
+  const copyShots = async mode => { for (const [engine, w, h, scale] of [["webkit", 390, 844, 2], ["chromium", 1440, 900, 1]]) {
+    const ctx = await browsers[engine].newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, reducedMotion: "reduce" }), p = await ctx.newPage();
+    await go(p, "/shipping"); const txt = await p.locator("#main").innerText();
+    t(`${engine} ${w} ${mode}: the shipping page promises no weight, says flat rates`, !OLD.test(txt) && /flat rates/.test(txt), txt.slice(0, 300));
+    await shot(p, `copy-shipping-${mode}-${engine}-${w}`);
+    if (mode === "delivery") { const P = await mod(), x = P.find(q => q.weightTbd && q.state === "sale" && !(q.details && q.details.charcoal));
+      if (x) { await go(p, `/p/${x.sku}`); const line = p.locator(".dline__sub").first(); await line.scrollIntoViewIfNeeded().catch(() => {}); const lt = await p.locator(".pdp__info").innerText();
+        t(`${engine} ${w}: an item with no weight says pickup or local for now, flat-rate shipping coming`, !OLD.test(lt) && /flat rates/.test(lt), lt.slice(0, 300)); await shot(p, `copy-pdp-${engine}-${w}`); }
+      else console.log(`note: no weightless item on sale in this scope (${S}) to capture`); }
+    await ctx.close(); } };
+  await copyShots("pickup");
+  await J("/api/admin/app/settings", { method: "PUT", body: { delivery_requests: "1", etransfer_email: "pay@shop.test" }, cookie: OC });
+  await copyShots("delivery");
 } finally { for (const b of Object.values(browsers)) await b.close(); }
 console.log(f ? `FAIL ${f} of ${n} checks` : `PASS ${n} checks`); process.exit(f ? 1 : 0);

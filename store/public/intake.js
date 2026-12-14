@@ -14,7 +14,7 @@ const fams = new Map();
 for (const p of PRODUCTS) if (p.cat === "hookahs" && p.family) { if (!fams.has(p.family)) fams.set(p.family, []); fams.get(p.family).push(p); }
 const famList = [...fams.values()].map(v => ({ lead: v.find(p => p.lead) || v[0], all: v })).map(f => ({ ...f, name: f.lead.name, inShop: f.all.some(ticked) })).sort(byName);
 const inShop = famList.filter(f => f.inShop), fromBook = famList.filter(f => !f.inShop);
-const foil = PRODUCTS.filter(p => p.cat === "heat" && /foil/i.test(p.name)).sort(byName);
+// no foil weights asked (owner, 2026-12-13: staff never enter weights; flat-rate shipping later)
 const coal = PRODUCTS.filter(p => p.cat === "charcoal").sort(byName);
 
 // small builders; every control has a stable id and name
@@ -46,9 +46,8 @@ const build = () => [
     ${text("other-stock", "Everything else you want on the site: bowls, hoses, parts, tongs, cologne and anything else", { area: true, rows: 6, hint: "One per line: name, price, how many you have. Example: Kaloud-style bowl, $25, 4. Or text shelf photos to Jamal instead." })}`),
   sec(4, "Stock", `${pick("stock", "Every item starts at 10 on the site. Is that OK for now?", ["Yes, 10 is fine for now", "No, we will send real counts", "We sent shelf photos to Jamal"])}
     ${text("stock-note", "Counts or notes", { area: true, rows: 3 })}`),
-  sec(5, "Foil pack weights", `<p class="sec__lead">Roughly what each pack weighs, so foil can be shipped. A kitchen scale is fine.</p><div class="items items--flat">${foil.map(p => `<label class="money" for="fw-${p.sku}"><span class="money__n">${esc(p.name)}</span><span class="money__in"><input id="fw-${p.sku}" name="fw-${p.sku}" type="text" inputmode="numeric" placeholder="0" autocomplete="off"><span aria-hidden="true">g</span></span></label>`).join("")}</div>`),
-  sec(6, "Quick-light charcoal", `<p class="sec__lead">Tick the boxes that light with a lighter (quick-light). Customers filter for it.</p><div class="opts opts--list">${coal.map(p => check("ql-" + p.sku, esc(p.name))).join("")}</div>`),
-  sec(7, "Quick checks", [
+  sec(5, "Quick-light charcoal", `<p class="sec__lead">Tick the boxes that light with a lighter (quick-light). Customers filter for it.</p><div class="opts opts--list">${coal.map(p => check("ql-" + p.sku, esc(p.name))).join("")}</div>`),
+  sec(6, "Quick checks", [
     pick("sultana", "Sultana charcoal tablets: your list says 120, every box online says 100. Which do you have?", ["100 tablets", "120 tablets", "Both"]),
     pick("zanobia-foil", "Zanobia foil: your list says 27 sheets, the pack says 30.", ["30 sheets", "27 sheets", "Not sure"]),
     pick("cocomax", "Coco Max: your list says 108 half cubes, the box online is 72.", ["108 half cubes", "72", "Not sure"]),
@@ -62,11 +61,11 @@ const build = () => [
     pick("p16", "Is the page 16 hookah (EGY-XME3) in stock?", ["Yes", "No", "Not sure"]),
     text("p33", "What is the mark on page 33 of the Ace catalogue?"),
   ].join("")),
-  sec(8, "Business details", `${text("legal", "Legal business name", { ac: "organization" })}${text("hst", "HST number", { ph: "123456789 RT0001" })}${text("phone", "Shop phone, as you want it shown", { type: "tel", ac: "tel" })}${text("hours", "Hours, as you want them shown", { area: true, rows: 3, ph: "Mon to Sat 10 to 9, Sun 11 to 7" })}${text("order-email", "Email for new-order notifications", { type: "email", ac: "email" })}`,
+  sec(7, "Business details", `${text("legal", "Legal business name", { ac: "organization" })}${text("hst", "HST number", { ph: "123456789 RT0001" })}${text("phone", "Shop phone, as you want it shown", { type: "tel", ac: "tel" })}${text("hours", "Hours, as you want them shown", { area: true, rows: 3, ph: "Mon to Sat 10 to 9, Sun 11 to 7" })}${text("order-email", "Email for new-order notifications", { type: "email", ac: "email" })}`,
     "For receipts and the site's legal pages."),
-  sec(9, "Canada Post", `${pick("cp", "A Canada Post business account (free) gets cheaper rates and printable labels.", ["We have one", "We made one", "Not yet"], { hint: "Sign up here if you don't have one: <a class=\"link\" href=\"https://www.canadapost-postescanada.ca/cpc/en/small-business.page\" target=\"_blank\" rel=\"noopener\">canadapost-postescanada.ca/cpc/en/small-business.page</a>" })}`),
-  sec(10, "Google listing", `${check("google", "We added you (Dijji) as a manager on the shop's Google Business Profile")}`),
-  sec(11, "Back office logins", `${text("logins", "How many back office logins would you like?", { mode: "numeric", ph: "e.g. 3" })}`),
+  sec(8, "Canada Post", `${pick("cp", "A Canada Post business account (free) gets cheaper rates and printable labels.", ["We have one", "We made one", "Not yet"], { hint: "Sign up here if you don't have one: <a class=\"link\" href=\"https://www.canadapost-postescanada.ca/cpc/en/small-business.page\" target=\"_blank\" rel=\"noopener\">canadapost-postescanada.ca/cpc/en/small-business.page</a>" })}`),
+  sec(9, "Google listing", `${check("google", "We added you (Dijji) as a manager on the shop's Google Business Profile")}`),
+  sec(10, "Back office logins", `${text("logins", "How many back office logins would you like?", { mode: "numeric", ph: "e.g. 3" })}`),
   `<section class="send"><div class="q"><label class="q__l" for="who">Your name</label><input id="who" name="who" type="text" autocomplete="name"></div>
     ${text("anything", "Anything else we should know?", { area: true, rows: 3 })}
     <button class="btn btn--wide" type="submit" id="send">Send to Dijji</button><p class="send__msg" id="msg" role="status"></p></section>`,

@@ -774,7 +774,7 @@ const dealStrip = () => `<aside class="deal" aria-label="${DEAL_WORDS.row}"><div
 // While card payment is off every item is a pickup, so charcoal gets the same pickup line as everything else (deliveryLine) and
 // this note, which would imply other items ship today, is not drawn (design review, 2026-11-27).
 const counterLine = p => p.weightTbd && !isCharcoal(p)
-  ? `<div class="dline dline--fixed dline--above" role="note"><span class="dline__msg">Pickup or local delivery for now</span><span class="dline__sub">Shipping TBD: the pack weight is being confirmed. Free pickup at ${SHOP_STREET}, or local delivery from $10 near Windsor.</span></div>`
+  ? `<div class="dline dline--fixed dline--above" role="note"><span class="dline__msg">Pickup or local delivery for now</span><span class="dline__sub">Shipping across Canada is coming, at flat rates. Free pickup at ${SHOP_STREET}, or local delivery from $10 near Windsor.</span></div>`
   : `<div class="dline dline--fixed dline--above" role="note"><span class="dline__msg">Pickup or local delivery only</span><span class="dline__sub">Never shipped by Canada Post. Free pickup at ${SHOP_STREET}, or local delivery from $10 near Windsor.</span></div>`;
 // a hose's length as the shop says it; one not known yet says so, never a guess
 const lengthRow = p => `<div><dt>Length</dt><dd>${p.facts.length ? escN(p.facts.length) : `<span class="tbd">To confirm</span>`}</dd></div>`;
@@ -791,8 +791,7 @@ function counterSpec(p) {
           ${rolls.map(r => `<div><dt>One roll</dt><dd><a class="link" href="/p/${r.sku}">Single roll</a>, ${whole(r.price)}</dd></div>`).join("")}
           ${p.facts && "length" in p.facts ? lengthRow(p) : (isCharcoal(p) || p.weightTbd) && (sizeOf(p) || !PICKUP_ONLY) ? `<div><dt>Size</dt><dd>${sizeOf(p) ? escN(sizeOf(p)) : TBD("")}</dd></div>` : ""}
           ${p.facts && "count" in p.facts && (p.facts.count || !PICKUP_ONLY) ? `<div><dt>${isCharcoal(p) ? "Pieces" : "Sheets"}</dt><dd>${p.facts.count ? `<span class="num">${p.facts.count}</span>` : TBD("")}</dd></div>` : ""}
-          ${p.weightTbd && !PICKUP_ONLY ? `<div><dt>Weight</dt><dd>${TBD("")}</dd></div>` : ""}
-          <div><dt>Getting it</dt><dd>${PICKUP_ONLY ? "Pickup at the counter, paid in the shop" : p.weightTbd && !isCharcoal(p) ? `Pickup or local delivery. ${TBD("Shipping")}` : "Pickup or local delivery only"}</dd></div>
+          <div><dt>Getting it</dt><dd>${PICKUP_ONLY ? "Pickup at the counter, paid in the shop" : p.weightTbd && !isCharcoal(p) ? "Pickup or local delivery for now. Shipping across Canada is coming, at flat rates." : "Pickup or local delivery only"}</dd></div>
           ${!p.img && !p.photo ? `<div><dt>Photo</dt><dd>${box && box.img ? "Shows the box this roll comes from." : "Photo coming soon"}</dd></div>` : ""}
         </dl>
       </section>`;
@@ -1139,7 +1138,7 @@ function viewShipping() {
     <h2 class="h3">When card payment opens</h2>
     <p>Local delivery will come from our Windsor counter, priced by road distance: $10 up to 10 km and $15 up to 25 km, per order, plus tax, and free on orders with $200 or more in items before tax. Delivery times will be estimates, and local delivery will be paid by card when you order.</p>
     <p>Shipping will go across Canada except Quebec, for now: the site is in English only, and we will ship there once it is also in French. Its price will be worked out from the packed weight and box size of your order and the carrier\u2019s rate to your postal code, and shown before you pay. Hookahs will ship taken apart, with the glass base double boxed.</p>
-    <p>Charcoal will never be shipped by Canada Post or any carrier: it stays pickup or local delivery only. Other items ship once their packed weight is known.</p>
+    <p>Charcoal will never be shipped by Canada Post or any carrier: it stays pickup or local delivery only. Some other items are pickup or local delivery for now, until shipping at flat rates opens.</p>
   </section>`;
   // Local delivery paid by e-transfer or cash, every order confirmed by hand (roadmap 1.4): one promise, no carrier, nothing paid on the site
   if (LOCAL_ONLY) { const r = runNow();
@@ -1168,7 +1167,7 @@ function viewShipping() {
     <h2 class="h3">How glass is packed</h2>
     <p>Hookahs ship taken apart. The glass base is double boxed. If anything arrives broken, bring it into the store and talk to the store manager.</p>
     <h2 class="h3">What we ship</h2>
-    <p>Everything in the shop except charcoal, once its packed weight is known: until then an item says it is pickup or local delivery for now. Charcoal goes by pickup or local delivery only: it is never sent by Canada Post.</p>
+    <p>Everything in the shop except charcoal. Some items are pickup or local delivery for now, and their page says so: shipping for those is coming, at flat rates. Charcoal goes by pickup or local delivery only: it is never sent by Canada Post.</p>
     ${pickup}
     ${returns}
   </section>`;
