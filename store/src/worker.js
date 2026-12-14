@@ -52,7 +52,7 @@ function describe(path, cat, site, paused = false) {
     const list = cat.products.filter(p => p.category_id === c.id), n = new Set(list.map(p => p.sku)).size, counter = n && list.every(counterRow);
     // nothing on the shelf yet (the samples came off, 2026-11-24): the page says the stock is on its way, and is kept out
     // of search results and the sitemap until it holds something (a page with no products is thin content)
-    if (!n) return { title: `${c.name} | ${site}`, desc: `${c.name}: coming soon to our site. Call 519-255-2222 to ask what is on the shelf today.`, index: false };
+    if (!n) return { title: `${c.name} | ${site}`, desc: paused ? `${c.name}: coming soon to our site. ${PAUSED_SAY}` : `${c.name}: coming soon to our site. Call 519-255-2222 to ask what is on the shelf today.`, index: false };   // orders paused: say so here too (round 8 suite)
     // nothing in this section can be bought yet: say what stage it is at, never "in stock"
     if (paused) return { title: `${c.name} | ${site}`, desc: `${n} ${c.id === CHARCOAL ? "kinds of hookah charcoal" : c.id === "heat" ? "foil and heat items" : c.name.toLowerCase()} at our Windsor counter. ${PAUSED_SAY}`, index: true };   // online orders paused: the counter only (breaker, round 6)
     if (n && !list.some(sellable)) return { title: `${c.name} | ${site}`, desc: list.some(p => p.price_cents > 0) ? `${n} ${c.name.toLowerCase()} coming soon to our Windsor counter.` : `${n} ${c.name.toLowerCase()} in the shop at our Windsor counter. Shop prices are on the way.`, index: true };

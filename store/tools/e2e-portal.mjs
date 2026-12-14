@@ -277,7 +277,7 @@ try {
   // priced; each says orders are paused and to come to the counter (breaker, 2026-12-14). Home, Everything, an item and Pickup & delivery,
   // in pickup and in delivery mode, at 390 and 1440.
   // (tools/ordersoff-pages.mjs: home, Everything, a section, an item, the set, a cart and the shipping page, every common width; card mode in e2e-delivery)
-  const ordersOff = mode => ordersOffPages({ pw, B, mode, sql, t, shots: SHOTS, launch: async e => browsers[e] ||= await pw[e].launch() });
+  const ordersOff = mode => ordersOffPages({ pw, B, mode, sql, t, shots: SHOTS, launch: async e => browsers[e] ||= await pw[e].launch(), needEmpty: LIVE });
   await ordersOff("pickup");
   await J("/api/admin/app/settings", { method: "PUT", body: { delivery_requests: "1", etransfer_email: "pay@shop.test" }, cookie: OC });
   if (shipper) {   // the settings change clears deliveryWays' 30 s memory (src/shopapp.js)

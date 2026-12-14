@@ -20,13 +20,13 @@ export function sqlFor(B, PERSIST) {
   return async cmd => { execFileSync(process.execPath, [WRANGLER, "d1", "execute", "onestopshop", "--local", "--persist-to", PERSIST, "--json", "--command", cmd], { cwd: STORE, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }); await settle(); };
 }
 
-export async function ordersOffPages({ pw, B, mode, sql, t, shots, launch }) {
+export async function ordersOffPages({ pw, B, mode, sql, t, shots, launch, needEmpty = false }) {   // needEmpty: the live-scope run, whose data has empty sections (the preview scope shows every section's items)
   await sql(`INSERT OR REPLACE INTO settings (key, value) VALUES ('orders_online', '0')`);
   const M = await import("data:text/javascript;base64," + Buffer.from(await (await fetch(B + "/api/catalog-module", { headers: { Connection: "close" } })).text()).toString("base64")), P = M.PRODUCTS;
   const emptyCat = (M.CATEGORIES || []).find(c => !P.some(q => q.cat === c.id));   // a section with nothing on the site yet, if the shop has one
   const item = P.find(q => q.state === "sale" && q.stock > 0 && !q.family && q.cat !== "shisha") || P.find(q => q.state === "sale" && q.stock > 0);
   t(`orders off ${mode}: an item on sale to look at`, !!item);
-  t(`orders off ${mode}: a section with nothing on the site, to check its band (seed one if this data has none)`, !!emptyCat, (M.CATEGORIES || []).map(c => c.id).join(","));
+  if (needEmpty || emptyCat) t(`orders off ${mode}: a section with nothing on the site, to check its band (seed one if this data has none)`, !!emptyCat, (M.CATEGORIES || []).map(c => c.id).join(","));
   if (!item) { await sql(`DELETE FROM settings WHERE key = 'orders_online'`); return; }
   const pages = [["/", "home"], ["/shop", "shop"], [`/shop/${item.cat}`, "section"], ...(emptyCat ? [[`/shop/${emptyCat.id}`, "empty"]] : []), [`/p/${item.sku}`, "pdp"], ["/set", "set"], ["/cart", "cart"], ["/checkout", "checkout"], ["/account", "account"], ["/shipping", "shipping"], ["/terms", "terms"], ["/privacy", "privacy"]];
   // signed in, with a Kept item and a past order (round 7): the account page's own answers, stood in for so no email code is needed
