@@ -7,6 +7,9 @@ import { join } from "node:path";
 const B = (process.env.BASE || "http://127.0.0.1:4420").replace(/\/$/, ""), PRICED = process.env.EXPECT_SCOPE === "priced";
 let n = 0, f = 0; const ok = (c, msg) => { n++; if (!c) { f++; console.log("FAIL", msg); } };
 if (!process.env.PERSIST) { console.log("FAIL test-live-scope needs PERSIST"); process.exit(1); }
+// round 8: the 9999 marker price never reaches the live site, whatever the data (the pure rule; tools/test-remove-marker.mjs has the rest)
+{ const { liveShown, hiddenWhy } = await import("../src/catalog.js"); const q = { name: "Starbuzz bowl", price_cents: 999900, photo_ok: 1 };
+  ok(!liveShown(q) && hiddenWhy(q) === "removed", "a $9,999 marker price is never shown on theonestopshop.ca and reads as removed"); }
 const WRANGLER = process.env.WRANGLER_JS || join(execFileSync(process.platform === "win32" ? "npm.cmd" : "npm", ["root", "-g"], { encoding: "utf8", shell: process.platform === "win32" }).trim(), "wrangler", "bin", "wrangler.js");
 const sql0 = cmd => JSON.parse(execFileSync(process.execPath, [WRANGLER, "d1", "execute", "onestopshop", "--local", "--persist-to", process.env.PERSIST, "--json", "--command", cmd], { cwd: fileURLToPath(new URL("..", import.meta.url)), encoding: "utf8" }))[0].results;
 // writing the local database from another process makes the local store drop its open connections once (ECONNRESET on the next

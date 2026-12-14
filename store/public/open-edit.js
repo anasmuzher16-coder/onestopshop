@@ -113,7 +113,7 @@ const picked = f => $$("[data-sw][aria-pressed=true]", f).map(b => b.dataset.hex
 function count(f) { const n = picked(f).length, o = $("[data-oe-count]", f); if (o) o.textContent = n ? `${n} picked` : "none picked"; }
 // A field's error sits under that field, in place of its helper line (design review, 2026-12-14); an error with no field (a save that
 // failed) sits above the buttons. An empty message puts every helper line back.
-const fail = (f, msg, input) => { if (input) $$("button[type=submit]", f).forEach(b => { b.classList.add("oe-wait", "oe-rest"); b.blur(); });   // a field to fix first: Save rests, dimmed, until a field changes (round 7)
+const fail = (f, msg, input) => { if (input) $$("button[type=submit]:not([data-oe-gone])", f).forEach(b => { b.classList.add("oe-wait", "oe-rest"); b.blur(); });   // a field to fix first: Save rests, dimmed, until a field changes (round 7)
    const e = $("[data-oe-err]", f), at = input && f.querySelector("#" + (input.getAttribute("aria-describedby") || "").split(" ")[0]);
   if (!msg) $$("[data-say]", f).forEach(h => { h.textContent = h.dataset.say; h.removeAttribute("data-say"); h.classList.remove("field__err", "oe__help--err"); h.removeAttribute("role"); });
   if (msg && at) { if (!at.hasAttribute("data-say")) at.dataset.say = at.textContent; at.textContent = msg; at.classList.add("field__err", "oe__help--err"); at.setAttribute("role", "alert"); e.textContent = ""; e.hidden = true; }

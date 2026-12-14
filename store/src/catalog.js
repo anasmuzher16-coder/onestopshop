@@ -134,10 +134,12 @@ const RETIRED_NAME = /^\s*remove\s*$/i;
 export const catalogScope = (env, internal = false) => env && env.CATALOG_SCOPE === "priced" ? (internal ? "staff" : "priced") : "all";
 // Photo approval (owner 2026-12-03, migration 0014): theonestopshop.ca also needs the item's photo approved (photo_ok = 1, set only by
 // the photo pipeline's dated SQL). A price typed on the preview puts nothing on theonestopshop.ca until its photo passes.
-export const liveShown = p => p.price_cents > 0 && p.photo_ok === 1 && !RETIRED_NAME.test(String(p.name || ""));
+// the 9999 marker price (999900 cents) is the shop's old "remove" habit: never public at $9,999 (round 8; six bowls went live that way on 2026-12-03)
+export const REMOVE_MARK_CENTS = 999900;
+export const liveShown = p => p.price_cents > 0 && p.price_cents !== REMOVE_MARK_CENTS && p.photo_ok === 1 && !RETIRED_NAME.test(String(p.name || ""));
 // why theonestopshop.ca leaves an item out, first reason first (null: it is shown there)
 // the shop marks an item for removal by its name (REMOVE) or by the 9999 marker price (round 7): both read as removal, never as a price
-export const hiddenWhy = p => RETIRED_NAME.test(String(p.name || "")) || p.price_cents === 999900 ? "removed" : !(p.price_cents > 0) ? "price" : p.photo_ok !== 1 ? "photo" : null;
+export const hiddenWhy = p => RETIRED_NAME.test(String(p.name || "")) || p.price_cents === REMOVE_MARK_CENTS ? "removed" : !(p.price_cents > 0) ? "price" : p.photo_ok !== 1 ? "photo" : null;
 export function scopeCatalog(env, cat, internal = false) {
   const scope = catalogScope(env, internal);
   // the shop's Remove marker is a status, never a title (design review, 2026-12-13): the item shows as "Unnamed item OSS-1234"

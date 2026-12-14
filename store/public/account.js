@@ -72,7 +72,7 @@ function usualLabel(o) {
       ${o ? `<h2 class="label__h" id="usual-h">Your last order, ${esc(day(o.created_at))}</h2>
         <ul class="label__items">${items.map(i => `<li><span class="num">${i.qty}</span> <span>${esc(i.name)}</span>${bySku[i.sku] && bySku[i.sku].stock !== 0 ? "" : ` <span class="label__gone">${bySku[i.sku] ? "sold out" : "no longer sold online"}</span>`}</li>`).join("")}</ul>
         <p class="label__total"><span>Total</span> <b class="num">${money(o.total_cents)}</b></p>
-        ${ORDERS_OFF ? CALL : can.length ? `<button class="btn btn--wide" type="button" data-again="${esc(o.id)}">${gone ? `Add the ${can.length} ${can.length === 1 ? "item" : "items"} still in stock` : "Buy again"}</button>` : `<p class="label__p">Everything in it has sold out. <a class="link" href="/shop">See what is on the counter</a>.</p>`}`
+        ${ORDERS_OFF && can.length ? CALL : can.length ? `<button class="btn btn--wide" type="button" data-again="${esc(o.id)}">${gone ? `Add the ${can.length} ${can.length === 1 ? "item" : "items"} still in stock` : "Buy again"}</button>` : `<p class="label__p">Everything in it has sold out. <a class="link" href="/shop">See what is on the counter</a>.</p>`}`
       : `<h2 class="label__h" id="usual-h">Nothing here yet</h2><p class="label__p">Your first order lands on this label${ORDERS_OFF ? "." : ", ready to buy again in one tap."}</p><a class="btn btn--wide" href="/shop/charcoal">Shop charcoal</a>`}
       ${l ? `<div class="label__pts" aria-label="Points">${punches(l, true)}${pointsWords(l)}<p class="label__fine">${l.points_per_dollar === 1 ? "1 point" : `${l.points_per_dollar} points`} for every dollar of items. Points never expire.</p></div>` : ""}
     </div>
@@ -117,7 +117,7 @@ function orderRow(o) {
     <div class="ord__what"><ul class="ord__items">${o.items.map(i => `<li><b class="num">${i.qty} &times;</b> ${esc(i.name)}${i.pickup ? (o.counter_outcome === "back" ? ", not collected" : ", at the counter") : ""}</li>`).join("")}</ul>
       <p class="ord__meta"><span class="ord__status${DONE.has(o.status) ? " is-done" : ""}">${WORD[o.status] || esc(o.status)}</span> <span class="num">${esc(o.id)}</span> <span class="num">${n} ${n === 1 ? "item" : "items"}</span>${o.points && o.points.earn && L() ? ` <span class="num">${o.points.earn} pts</span>` : ""}</p></div>
     <p class="ord__total num">${money(o.total_cents + (o.counter_outcome === "paid" || (!["cancelled", "refunded"].includes(o.status) && o.counter_outcome !== "back") ? o.counter_cents || 0 : 0))}</p>
-    ${ORDERS_OFF ? `<a class="link ord__again" href="tel:+15192552222">Call the counter</a>` : can ? `<button class="btn btn--ghost ord__again" type="button" data-again="${esc(o.id)}">Buy again</button>` : `<span class="ord__again ord__none">Sold out</span>`}
+    ${ORDERS_OFF && can ? `<a class="link ord__again" href="tel:+15192552222">Call the counter</a>` : can ? `<button class="btn btn--ghost ord__again" type="button" data-again="${esc(o.id)}">Buy again</button>` : `<span class="ord__again ord__none">Sold out</span>`}
   </li>`;
 }
 function savedList(skus, alerts) {
@@ -164,7 +164,7 @@ function accountBody() {
     <section class="acct__sec" aria-labelledby="al-h"><h2 class="h3" id="al-h">Back-in-stock emails</h2>${alertList(m.alerts)}</section>
     <section class="acct__sec" aria-labelledby="rm-h"><h2 class="h3" id="rm-h">Charcoal reminder</h2>
       <p class="acct__p">An email when it is time to restock, if you want one. Off unless you turn it on.</p>${reminderBox(m.reminder)}</section>
-    <section class="acct__sec" aria-labelledby="dt-h"><h2 class="h3" id="dt-h">Your details</h2><p class="acct__p">Filled in for you at checkout.</p>${detailsForm(c)}</section>
+    <section class="acct__sec" aria-labelledby="dt-h"><h2 class="h3" id="dt-h">Your details</h2>${ORDERS_OFF ? "" : `<p class="acct__p">Filled in for you at checkout.</p>`}${detailsForm(c)}</section>
     <section class="acct__sec" aria-labelledby="out-h"><h2 class="h3" id="out-h">Signing in</h2>
       <p class="acct__row"><button class="btn btn--ghost" type="button" data-sign-out>Sign out</button><button class="link" type="button" data-sign-out-all>Sign out on every device</button></p>
       <details class="acct__del"><summary>Delete my account</summary>

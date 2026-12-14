@@ -10,7 +10,7 @@ import { join } from "node:path";
 const WIN = process.platform === "win32", STORE = fileURLToPath(new URL("..", import.meta.url));
 const BAN = /order online|flat.rate|Next delivery|Free pickup|Your order is a request|We deliver |Local delivery from|Add to cart|Add the set|picked up and paid|Pickup only, at our Windsor|Request pickup|same or next day|ready the same|packed weight|Weight TBD|pack weight is being confirmed|online order(?!s are paused)|pickup request|Buy again/i;
 // the small print (terms, privacy) still sets out the rules for when orders open again; it only may not say orders are taken now
-const BAN_DOCS = /order online|for now we sell for pickup|online orders are picked up|Add to cart|Buy again/i;
+const BAN_DOCS = /order online|for now we sell for pickup|online orders are picked up|Add to cart|Buy again|local delivery and shipping|shipping within Canada|We deliver|every order is picked up|send a pickup request|Before you send/i;
 export const WIDTHS = [["webkit", 375, 812, 2], ["webkit", 390, 844, 2], ["webkit", 393, 852, 2], ["webkit", 402, 874, 2], ["webkit", 430, 932, 2], ["webkit", 440, 956, 2], ["chromium", 834, 1112, 1], ["chromium", 1440, 900, 1]];
 
 // sets the switch straight in the local database the store runs on (PERSIST, as tools/ci-suites.mjs passes it)
@@ -26,6 +26,7 @@ export async function ordersOffPages({ pw, B, mode, sql, t, shots, launch }) {
   const emptyCat = (M.CATEGORIES || []).find(c => !P.some(q => q.cat === c.id));   // a section with nothing on the site yet, if the shop has one
   const item = P.find(q => q.state === "sale" && q.stock > 0 && !q.family && q.cat !== "shisha") || P.find(q => q.state === "sale" && q.stock > 0);
   t(`orders off ${mode}: an item on sale to look at`, !!item);
+  t(`orders off ${mode}: a section with nothing on the site, to check its band (seed one if this data has none)`, !!emptyCat, (M.CATEGORIES || []).map(c => c.id).join(","));
   if (!item) { await sql(`DELETE FROM settings WHERE key = 'orders_online'`); return; }
   const pages = [["/", "home"], ["/shop", "shop"], [`/shop/${item.cat}`, "section"], ...(emptyCat ? [[`/shop/${emptyCat.id}`, "empty"]] : []), [`/p/${item.sku}`, "pdp"], ["/set", "set"], ["/cart", "cart"], ["/checkout", "checkout"], ["/account", "account"], ["/shipping", "shipping"], ["/terms", "terms"], ["/privacy", "privacy"]];
   // signed in, with a Kept item and a past order (round 7): the account page's own answers, stood in for so no email code is needed
@@ -38,8 +39,8 @@ export async function ordersOffPages({ pw, B, mode, sql, t, shots, launch }) {
       for (const [path, name] of pages) {
         if (name === "account") { await p.route("**/api/account/me", r => r.fulfill({ contentType: "application/json", body: JSON.stringify(ME) })); await p.route("**/api/account/orders", r => r.fulfill({ contentType: "application/json", body: JSON.stringify(ORDERS) })); }
         await p.goto(B + path, { waitUntil: "domcontentloaded" }); await p.waitForSelector("body[data-route]", { state: "attached" }); await p.waitForTimeout(600);
+        if (name === "account") t(`orders off ${mode} ${w}px: the account drew its Kept list before its text is read`, await p.waitForSelector(".saved__i", { timeout: 8000 }).then(() => true, () => false));   // the account draws after its answers come in; fail loudly if it never does
         const txt = await p.locator("#main").innerText() + "\n" + await p.locator(".dock").innerText().catch(() => "") + "\n" + await p.locator("footer").innerText().catch(() => "");
-        if (name === "account") await p.waitForSelector(".saved__i", { timeout: 8000 }).catch(() => {});
         const md = await p.locator('meta[name="description"]').getAttribute("content").catch(() => "") || "";
         const docs = name === "terms" || name === "privacy", ban = docs ? BAN_DOCS : BAN;
         t(`${tag} ${path}: the page knows orders are off`, await p.locator('meta[name="oss-orders"][content="off"]').count() === 1);
@@ -48,7 +49,7 @@ export async function ordersOffPages({ pw, B, mode, sql, t, shots, launch }) {
         if (!docs && name !== "checkout" && name !== "account") t(`${tag} ${path}: its description says orders are paused`, /paused/i.test(md), md);
         if (docs) t(`${tag} ${path}: the small print says online orders are paused`, /Online orders are paused/.test(txt), txt.slice(0, 300));
         if (name === "account") t(`${tag}: the account shows the Kept item and the past order, each with the counter's number instead of a cart button`, await p.locator(".saved__i").count() >= 1 && await p.locator(".ord").count() >= 1 && await p.locator('.saved__i a[href^="tel:"]').count() >= 1 && await p.locator('.ord a[href^="tel:"]').count() >= 1, txt.slice(0, 300));
-        if (name === "cart") t(`${tag}: the paused cart shows each quantity, with no steppers`, await p.locator(".qty--fixed").count() >= 1 && /pieces? in your cart/.test(txt), txt.slice(0, 200));
+        if (name === "cart") t(`${tag}: the paused cart shows each quantity, with no steppers and a Remove on each line`, await p.locator(".qty--fixed").count() >= 1 && await p.locator(".qty--fixed [data-remove]").count() >= 1 && /pieces? in your cart/.test(txt), txt.slice(0, 200));
         // the paused line is in the first screen, above the bottom bar on a phone
         const fold = await p.evaluate(() => { const dock = document.querySelector(".dock"), dr = dock && dock.offsetParent !== null ? dock.getBoundingClientRect() : null, limit = dr && dr.top < innerHeight ? dr.top : innerHeight;
           const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!/Online orders are paused/.test(n.textContent)) continue; const el = n.parentElement; if (!el || el.closest("footer") || !el.offsetParent) continue; const r = el.getBoundingClientRect(); if (r.top >= 0 && r.bottom <= limit) return { ok: true }; }
