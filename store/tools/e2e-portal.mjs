@@ -115,7 +115,7 @@ try {
     t(`${tag}: the editor bar says Staff edit`, (await p.locator(".oe-bar__k").textContent().catch(() => "")) === "Staff edit");
     await shot(p, `pdp-staff-${engine}-${w}`);
     {
-      await p.locator("[data-oe-open]").click(); const sheet = p.locator("dialog[data-oe-sheet][open]"); await sheet.waitFor({ timeout: 8000 });
+      await p.locator("[data-oe-bar] [data-oe-open]").click(); const sheet = p.locator("dialog[data-oe-sheet][open]"); await sheet.waitFor({ timeout: 8000 });
       t(`${tag}: the price is the owner's: shown, not typed`, await p.getAttribute("#oe-price", "readonly") !== null && /Prices are set by the owner\./.test(await sheet.innerText()));
       t(`${tag}: the editor says who is signed in`, /Signed in as Sam/.test(await sheet.locator(".oe__meta").innerText().catch(() => "")));
       t(`${tag}: the whole name shows in its field`, await p.evaluate(() => { const e = document.querySelector("#oe-name"); return e.tagName === "TEXTAREA" && e.scrollHeight <= e.clientHeight + 2 && e.value.length > 0; }));
@@ -160,7 +160,7 @@ try {
   { const ctx = await browsers.webkit.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: "reduce" }), p = await ctx.newPage();
     await ctx.request.post(B + "/api/admin/login", { headers: { "Content-Type": "application/json", "X-OSS-Admin": "1", "CF-Connecting-IP": "10.94.3.1" }, data: { name: "Sam", pin: PIN } });
     await ctx.addCookies([{ name: "oss_view", value: "staff", url: B }]);
-    await go(p, `/p/${nm.sku}`); await p.locator("[data-oe-open]").first().click(); await p.locator("dialog[data-oe-sheet][open]").waitFor({ timeout: 8000 });
+    await go(p, `/p/${nm.sku}`); await p.locator("[data-oe-bar] [data-oe-open]").click(); await p.locator("dialog[data-oe-sheet][open]").waitFor({ timeout: 8000 });
     const shown = await p.inputValue("#oe-name");
     t("the editor shows the name with a no-break space between number and unit", /27\u00a0mm/.test(shown), JSON.stringify(shown));
     await p.focus("#oe-name"); await p.keyboard.press("End"); await p.keyboard.press("Enter");
