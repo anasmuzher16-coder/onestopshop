@@ -40,7 +40,7 @@ export const setPickupOnly = v => { pickupOnly = !!v; };
 // first screen, with the counter's number, and offers no pickup or delivery (breaker, round 6).
 let ordersOff = typeof document !== "undefined" && document.querySelector('meta[name="oss-orders"]')?.content === "off";
 export const setOrdersOff = v => { ordersOff = !!v; };
-export const PAUSED_BAND = `.<br>Online orders are paused. <a class="paused__tel nowrap" href="tel:+15192552222">Call 519-255-2222</a> or come in.`;
+export const PAUSED_BAND = `.<br><b>Online orders are paused.</b> <a class="paused__tel nowrap" href="tel:+15192552222">Call 519-255-2222</a> or come in.`;
 // The band's line under a section name, from the section's own items, counted: Heat says how many are charcoal and how
 // many foil; Hookahs counts hookahs, Shisha flavours; the pickup line only when every item in the section is pickup or local.
 const plural = (n, one, many) => `<span class="num">${n}</span> ${n === 1 ? one : many}`;
@@ -66,6 +66,6 @@ export function shopBand(c, list) {
   return `
   <section class="shophead" data-tone="${esc(c ? c.tone : "bone")}" ${c ? `data-cat="${esc(c.id)}"` : `data-fx="all"`}>
     <h1 class="shophead__h">${c ? esc(c.name) : "Everything"}</h1>
-    <p class="shophead__n">${empty ? soonBand() : bandNote(c, list)}</p>
+    <p class="shophead__n">${empty ? (ordersOff ? "Not on our site yet" + PAUSED_BAND : soonBand()) : bandNote(c, list)}</p>
   </section>`;
 }

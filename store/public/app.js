@@ -8,7 +8,7 @@ import { shelfOf, ticked, hookahsListed, heroPicks, cutOut, byTurns, distinct } 
 import * as find from "./find.js";
 import * as finder from "./search.js";
 import { subsOf } from "./shelves.js";
-import { shopBand, soonBand, openLine, nowInWindsor, h12, DAYS, PAUSED_BAND } from "./band.js";   // the section band, the same markup the Worker writes into the HTML
+import { shopBand, soonBand, openLine, nowInWindsor, h12, DAYS } from "./band.js";   // the section band, the same markup the Worker writes into the HTML
 
 // ---------- state (everything read from storage is validated) ----------
 const bySku = Object.assign(Object.create(null), Object.fromEntries(PRODUCTS.map(p => [p.sku, p])));   // no inherited keys: "constructor" in a saved cart or an address is not a product
@@ -29,7 +29,7 @@ const CARD_ON = !ORDERS_OFF && document.querySelector('meta[name="oss-pay"]')?.c
 // Orders off, on a page that sells (item, set, cart; breaker, round 6): the paused line first, then a call button and the shop's door.
 // Nothing is offered: no cart button, no pickup promise, no delivery. pausedTop is the line in the first screen of an item page.
 const pausedTop = () => `<p class="paused" role="note" data-orders-off><b>Online orders are paused.</b> To buy, call the counter or come in.</p>`;
-const pausedBuy = () => `<a class="btn btn--wide btn--call" href="tel:+15192552222" data-orders-call>Call the counter, <span class="nowrap">519-255-2222</span></a><p class="paused__in">Or come in to the shop at ${SHOP_STREET}, Windsor.</p>`;
+const pausedBuy = () => `<a class="btn btn--wide btn--call" href="tel:+15192552222" data-orders-call>Call the counter,<span class="nowrap">&nbsp;519-255-2222</span></a><p class="paused__in">Or come in to the shop at ${SHOP_STREET}, Windsor.</p>`;
 const pausedLine = () => `<p class="lead" data-orders-off><b>Online orders are paused for now.</b> Call the counter or come in to the shop to buy.</p><a class="btn btn--wide btn--call" href="tel:+15192552222">Call 519-255-2222</a>`;
 // Local delivery paid by e-transfer before delivery or cash at the door (2026-12-03, the owner app): the Worker writes which ways are
 // open into meta oss-deliver ("etransfer,cash;19", "cash;19" or "off"), the same switch checkout.js reads. With card off and these on,
@@ -142,7 +142,7 @@ function fitCart(cart) {
     const p = bySku[l.sku], max = stockFor(p);
     if (!forSale(p)) { news.push(p.state === "tbd" ? `${p.name} has no shop price yet, so we took it out of your cart.` : `${p.name} is not on sale yet, so we took it out of your cart.`); continue; }
     if (!max) { news.push(`${p.name} has sold out, so we took it out of your cart.`); continue; }
-    if (l.qty > max) news.push(stockShort(p, max) || max < LINE_MAX || !PICKUP_ONLY ? `We only have ${max} of ${p.name}, so your cart now has ${max}.` : `A pickup request takes up to ${max} of one item, so your cart now has ${max} of ${p.name}. Call 519-255-2222 for more.`);
+    if (l.qty > max) news.push(ORDERS_OFF || stockShort(p, max) || max < LINE_MAX || !PICKUP_ONLY ? `We only have ${max} of ${p.name}, so your cart now has ${max}.` : `A pickup request takes up to ${max} of one item, so your cart now has ${max} of ${p.name}. Call 519-255-2222 for more.`);
     kept.push({ sku: l.sku, qty: Math.min(max, l.qty) });
   }
   return { kept, news };
@@ -182,7 +182,7 @@ const SAY = {
   groundOne: "Ships by ground across Canada, except Quebec for now.",
   shisha: "Paid in the shop, pickup only.",
   pickup: "Free pickup at our Windsor counter: order online, pay when you pick it up.",   // card payment off: no delivery, no shipping
-  paused: `Online orders are paused for now. Come in to our Windsor counter, or call <a class="link tel nowrap" href="tel:+15192552222">519-255-2222</a>.`,   // the owner paused online orders (src/worker.js describe)
+  paused: `<b>Online orders are paused.</b> Call <a class="link tel nowrap hero__tel" href="tel:+15192552222">519-255-2222</a> or come in to our Windsor counter.`,   // the owner paused online orders (src/worker.js describe)
 };
 // Shipping by carrier is promised only when it can really be ordered: card payment on AND something that ships is on sale and in
 // stock (the Worker's footer and page descriptions follow the same rule, src/worker.js). Read at draw time.
@@ -305,6 +305,7 @@ function addToCart(sku) {
 }
 const mixedCart = () => { const k = state.cart.map(x => localOnly(bySku[x.sku])); return k.includes(true) && k.includes(false); };
 function setQty(sku, qty) {
+  if (ORDERS_OFF) return;   // orders paused: the cart is shown, not changed (round 7)
   const p = bySku[sku]; state.cart = cleanCart(state.cart.map(l => l.sku === sku ? { ...l, qty: p ? Math.min(stockFor(p), qty) : qty } : l)); saveCart(); render();
 }
 const bestFor = p => cpQuote([{ product: p, qty: 1 }])[0] || null;
@@ -940,16 +941,16 @@ function setWhy() {
 // screen at every width, so the number shows once (design review, 2026-11-27).
 function viewSet() {
   const picks = setPicks();
-  if (!setReady()) return `
+  if (!setReady()) return `${ORDERS_OFF ? pausedTop() : ""}
   <section class="shophead" data-tone="ruby" data-fx="set">
     <h1 class="shophead__h">Build a set</h1>
-    <p class="shophead__n">The counter puts a set together with you${ORDERS_OFF ? PAUSED_BAND : "."}</p>
+    <p class="shophead__n">The counter puts a set together with you.</p>
   </section>
   ${soonShelf({ tone: "ruby", obj: "set", title: "Sets are put together at the counter for now.", lead: `A set is a hookah, a bowl and a hose that go together. ${setWhy()}` })}`;
-  return `
+  return `${ORDERS_OFF ? pausedTop() : ""}
   <section class="shophead" data-tone="ruby" data-fx="set">
     <h1 class="shophead__h">Build a set</h1>
-    <p class="shophead__n">Three picks, plus charcoal if you want it${ORDERS_OFF ? PAUSED_BAND : "."}</p>
+    <p class="shophead__n">Three picks, plus charcoal if you want it.</p>
   </section>
   <div class="set">
     <div class="set__steps">${SLOTS.map(([slot, cat, label], i) => `
@@ -1088,8 +1089,8 @@ const dropOpt = lines => { const c = lines.filter(l => localOnly(l.product)), n 
 const cartLine = (p, qty, atCounter, apart) => `
       <li class="line" data-tone="${toneOf(p)}">
         <a class="line__tile tile ${fullTile(pictured(p)) ? "tile--photo" : ""}" href="/p/${p.sku}" aria-label="${esc(p.name)}">${colourShot(p, { small: true, use: "thumb" })}</a>
-        <div class="line__body"><a class="line__name" href="/p/${p.sku}">${esc(p.name)}</a><p class="line__meta num">${p.sku}${PICKUP_ONLY || ORDERS_OFF ? "" : ` &middot; ${counterPay(p) ? (apart ? "" : `<b class="line__pick">Pickup only, paid in the shop</b>`) : localOnly(p) ? `<b class="line__pick">${atCounter ? "Pickup with this order" : "Pickup or local delivery only"}</b>` : "Ships across Canada"}`}${stockShort(p, qty) ? ` &middot; only ${stockFor(p)} in stock` : qty >= LINE_MAX && PICKUP_ONLY ? ` &middot; ${LINE_MAX} is the most for one online order` : ""}</p>
-          <div class="qty"><button type="button" aria-label="One less ${esc(p.name)}" data-qty="${p.sku}" data-n="${qty - 1}">&minus;</button><span class="num" aria-live="polite">${qty}</span><button type="button" aria-label="One more ${esc(p.name)}" data-qty="${p.sku}" data-n="${qty + 1}" ${qty >= stockFor(p) ? "disabled" : ""}>+</button></div></div>
+        <div class="line__body"><a class="line__name" href="/p/${p.sku}">${esc(p.name)}</a><p class="line__meta num">${p.sku}${PICKUP_ONLY || ORDERS_OFF ? "" : ` &middot; ${counterPay(p) ? (apart ? "" : `<b class="line__pick">Pickup only, paid in the shop</b>`) : localOnly(p) ? `<b class="line__pick">${atCounter ? "Pickup with this order" : "Pickup or local delivery only"}</b>` : "Ships across Canada"}`}${stockShort(p, qty) ? ` &middot; only ${stockFor(p)} in stock` : qty >= LINE_MAX && PICKUP_ONLY && !ORDERS_OFF ? ` &middot; ${LINE_MAX} is the most for one online order` : ""}</p>
+          ${ORDERS_OFF ? `<p class="qty qty--fixed num">Quantity ${qty}</p>` : `<div class="qty"><button type="button" aria-label="One less ${esc(p.name)}" data-qty="${p.sku}" data-n="${qty - 1}">&minus;</button><span class="num" aria-live="polite">${qty}</span><button type="button" aria-label="One more ${esc(p.name)}" data-qty="${p.sku}" data-n="${qty + 1}" ${qty >= stockFor(p) ? "disabled" : ""}>+</button></div>`}</div>
         <p class="line__price num">${money(p.price * qty)}</p>
       </li>`;
 function viewCart() {
@@ -1097,7 +1098,7 @@ function viewCart() {
   if (!lines.length) return `${band("cart", "gilt", "Your cart", "Nothing in it yet.")}<section class="empty">${news}<p class="lead">${(() => { const on = CATEGORIES.filter(c => liveCat(c.id).length).slice(0, 3).map(c => `<a class="link" href="/shop/${c.id}">${esc(c.name.toLowerCase())}</a>`); return on.length ? `Start with the ${on.length > 1 ? on.slice(0, -1).join(", ") + " or the " + on.at(-1) : on[0]}.` : `See <a class="link" href="/shop">everything on the shelf</a>.`; })()}</p></section>`;
   // orders paused (breaker, round 6): what is in the cart, then the paused line and the counter; no pickup, delivery or packing
   if (ORDERS_OFF) { const n = lines.reduce((a, l) => a + l.qty, 0);
-    return `${band("cart", "gilt", "Your cart", `<span class="num">${n}</span> ${n === 1 ? "piece" : "pieces"} saved`)}<section class="cart">${news}${pausedTop()}<ul class="lines">${lines.map(({ product: p, qty }) => cartLine(p, qty, true, false)).join("")}</ul><div class="cart__sum">${pausedBuy()}</div></section>`; }
+    return `${band("cart", "gilt", "Your cart", `<span class="num">${n}</span> ${n === 1 ? "piece" : "pieces"} in your cart`)}<section class="cart">${news}${pausedTop()}<ul class="lines">${lines.map(({ product: p, qty }) => cartLine(p, qty, true, false)).join("")}</ul><div class="cart__sum">${pausedBuy()}</div></section>`; }
   const was = shipChoice(lines); if (state.ship === "local" && !was.canLocal && !was.checking) { state.ship = null; store.set("ship", null); }   // the cart is where a new way of sending it is shown and chosen
   const { parcels, opts, canLocal, checking, localFee, status, pickup, local, chosen, counter, mixed, mix } = shipChoice(lines), apart = mix && !pickup && (local || checking || canLocal), sent = apart ? sentLines(lines) : lines, held = apart ? heldLines(lines) : [], sub = sent.reduce((a, l) => a + l.product.price * l.qty, 0), dealC = cartDeal(sent), paid = sub - dealC / 100;
   const shishaIn = counterPayIn(lines).length > 0, atCounter = (shishaIn && !mix) || PICKUP_ONLY, overUnits = (PICKUP_ONLY || LOCAL_ONLY) && cartCount() > PICKUP_UNITS, ready = !overUnits && (pickup || local || !!chosen), inShop = pickup && (!CARD_ON || atCounter), otherWay = carried(lines) ? "You can still ship it or pick it up free." : "You can still pick it up free.";
@@ -1166,7 +1167,7 @@ function viewShipping() {
   if (ORDERS_OFF) return `
   ${band("shipping", "cobalt", "Buying from us", "Online orders are paused for now.")}
   <section class="reading">
-    <p class="lead" data-orders-off>To buy, call the counter or come in.</p><a class="btn btn--wide btn--call" href="tel:+15192552222">Call <span class="nowrap">519-255-2222</span></a>
+    <p class="lead" data-orders-off>To buy, call the counter or come in.</p><a class="btn btn--wide btn--call" href="tel:+15192552222">Call<span class="nowrap">&nbsp;519-255-2222</span></a>
     <h2 class="h3">In the shop</h2>
     <p>${SHOP_ADDRESS}. ${directions()}.</p>
     ${returns}
@@ -1258,12 +1259,12 @@ function syncChrome() {
   const sc = ra === "cart" && lines.length ? shipChoice(lines) : null, ship = sc && sc.chosen, dockSub = (sc && sc.mix && !sc.pickup ? paidCents(sentLines(lines)) : paidCents(lines)) / 100, canPay = !!sc && !(PICKUP_ONLY && cartCount() > PICKUP_UNITS) && (sc.pickup || sc.local || !!ship);
   dock.classList.toggle("dock--buy", !!prod || ra === "set" || (ra === "cart" && lines.length > 0));
   dock.innerHTML = prod
-    ? `<a class="dock__side" href="/shop/${prod.cat}" data-back>Back</a>${ORDERS_OFF && forSale(prod) && !isSold(prod) ? `<a class="dock__buy dock__buy--call" href="tel:+15192552222">Call the counter</a>` : state.cart.some(l => l.sku === prod.sku)
+    ? `<a class="dock__side" href="/shop/${prod.cat}" data-back>Back</a>${ORDERS_OFF && forSale(prod) && !isSold(prod) ? `<a class="dock__buy" href="tel:+15192552222">Call the counter</a>` : state.cart.some(l => l.sku === prod.sku)
         ? `<a class="dock__buy" href="/cart">In your cart. View cart</a>` : !forSale(prod) ? (STAFF_VIEW ? `<button class="dock__buy" type="button" data-oe-open data-oe-sku="${prod.sku}">Edit this item</button>` : `<a class="dock__buy dock__buy--call" href="tel:+15192552222">Ask the counter</a>`) : isSold(prod) ? `<a class="dock__buy dock__buy--off" href="/shop/${prod.cat}">Sold out. See what is left</a>` : `<button class="dock__buy" type="button" data-add="${prod.sku}">Add to cart <span class="num">${whole(prod.price)}</span></button>`}<a class="dock__side dock__cart" href="/cart">Cart ${count}</a>`
     : ra === "set"
-    ? `<a class="dock__side" href="/shop">Shop</a>${ORDERS_OFF ? `<a class="dock__buy dock__buy--call" href="tel:+15192552222">Call the counter</a>` : setPicks().some(Boolean) ? `<button class="dock__buy" type="button" data-add-set>Add the set <span class="num">${whole(setPicks().filter(Boolean).reduce((a, p) => a + p.price, 0))}</span></button>` : `<a class="dock__buy dock__buy--off" href="/shop">See what is in stock</a>`}<a class="dock__side dock__cart" href="/cart">Cart ${count}</a>`
+    ? `<a class="dock__side" href="/shop">Shop</a>${ORDERS_OFF ? `<a class="dock__buy" href="tel:+15192552222">Call the counter</a>` : setPicks().some(Boolean) ? `<button class="dock__buy" type="button" data-add-set>Add the set <span class="num">${whole(setPicks().filter(Boolean).reduce((a, p) => a + p.price, 0))}</span></button>` : `<a class="dock__buy dock__buy--off" href="/shop">See what is in stock</a>`}<a class="dock__side dock__cart" href="/cart">Cart ${count}</a>`
     : ra === "cart" && lines.length
-    ? `<a class="dock__side" href="/shop">Shop</a>${canPay && !ORDERS_OFF ? `<a class="dock__buy" href="/checkout">${sc.pickup && (!CARD_ON || counterPayIn(lines).length) ? "Request pickup" : "Check out"} <span class="num">${money(dockSub + (ship ? ship.total : sc && sc.local ? sc.localFee || 0 : 0))}</span></a>` : ORDERS_OFF ? `<a class="dock__buy dock__buy--ask" href="tel:+15192552222">Call the counter</a>` : sc && sc.counter ? `<button class="dock__buy dock__buy--ask" type="button" data-pickup-jump>Choose how you get it</button>` : sc && sc.checking ? `<span class="dock__buy dock__buy--off">Checking delivery</span>` : `<button class="dock__buy" type="button" data-open-postal>${state.dest ? "Change postal code" : "Add postal code for shipping"}</button>`}<span class="dock__side dock__cart"><span class="dock__w">Cart </span>${count}</span>`
+    ? `<a class="dock__side" href="/shop">Shop</a>${canPay && !ORDERS_OFF ? `<a class="dock__buy" href="/checkout">${sc.pickup && (!CARD_ON || counterPayIn(lines).length) ? "Request pickup" : "Check out"} <span class="num">${money(dockSub + (ship ? ship.total : sc && sc.local ? sc.localFee || 0 : 0))}</span></a>` : ORDERS_OFF ? `<a class="dock__buy" href="tel:+15192552222">Call the counter</a>` : sc && sc.counter ? `<button class="dock__buy dock__buy--ask" type="button" data-pickup-jump>Choose how you get it</button>` : sc && sc.checking ? `<span class="dock__buy dock__buy--off">Checking delivery</span>` : `<button class="dock__buy" type="button" data-open-postal>${state.dest ? "Change postal code" : "Add postal code for shipping"}</button>`}<span class="dock__side dock__cart"><span class="dock__w">Cart </span>${count}</span>`
     : `<a href="/" ${h === "#/" ? 'aria-current="page"' : ""}>Home</a><a href="/shop" ${here(h.startsWith("#/shop"), h === "#/shop")}>Shop</a><a href="/search" ${h === "#/search" ? 'aria-current="page"' : ""}>Search</a><a href="/cart" ${h === "#/cart" ? 'aria-current="page"' : ""}>Cart ${count}</a>`;
   syncDelivery();
 }
@@ -1904,7 +1905,7 @@ const doc = (title, lead, parts, tag = DRAFT) => `${band("docs", "bone", title, 
 // Privacy: checked line by line against the code on 2026-11-26 (research and sources: inventory-2026-11-24-next/PRIVACY-RESEARCH-2026-11-26.md).
 // Change this page whenever what the shop collects, keeps or shares changes. No draft tag: the owner asked for it to go.
 const viewPrivacy = () => doc("Privacy", "What we collect, why, who else handles it, and how to ask about it. Updated November 27, 2026.", [
-  ["Who we are", [`One Stop Shop, 760 Wyandotte St E, Windsor, ON N9A 3J4. This page covers our online shop: this website, the emails it sends and the orders placed on it. ${PICKUP_ONLY ? "For now we sell for pickup in Windsor, paid at the counter. Local delivery and shipping within Canada, except Quebec, open once we take card payment online." : "We sell for pickup in Windsor, local delivery and shipping within Canada, except Quebec for now."} We follow Canada's privacy law for businesses (PIPEDA) and Canada's anti-spam law (CASL).`]],
+  ["Who we are", [`One Stop Shop, 760 Wyandotte St E, Windsor, ON N9A 3J4. This page covers our online shop: this website, the emails it sends and the orders placed on it. ${ORDERS_OFF ? "Online orders are paused for now: call 519-255-2222 or come in to the shop to buy. " : ""}${PICKUP_ONLY && !ORDERS_OFF ? "For now we sell for pickup in Windsor, paid at the counter. Local delivery and shipping within Canada, except Quebec, open once we take card payment online." : "We sell for pickup in Windsor, local delivery and shipping within Canada, except Quebec for now."} We follow Canada's privacy law for businesses (PIPEDA) and Canada's anti-spam law (CASL).`]],
   ["What we collect and why", [
     `When you order: your name, your email, your phone number (${MAIL_ON ? "needed for local delivery so the driver can reach you, otherwise up to you" : "needed for local delivery so the driver can reach you, and for now for pickup requests, so we can call or text you when your order is ready"}), the delivery address if we deliver or ship it, and any note you add. We also keep what you bought, what you paid and how you chose to get it. We use these to fill your order, ${MAIL_ON ? "email" : "call or text"} you about it and answer your questions.`,
     "When you pay by card: you type your card details on Stripe's payment page, not ours. We never see or store your card number. Stripe tells us only whether the payment went through.",
@@ -1962,7 +1963,7 @@ const viewPrivacy = () => doc("Privacy", "What we collect, why, who else handles
 const viewTerms = () => doc("Terms of sale", "The plain rules for buying from us online.", [
   ["Who you are buying from", [`One Stop Shop, 760 Wyandotte St E, Windsor, ON N9A 3J4. Call 519-255-2222. Legal business name ${LEGAL.name ? esc(LEGAL.name) : TBD("")}. HST number ${LEGAL.hst ? esc(LEGAL.hst) : TBD("")}.`]],
   ["Prices and tax", [`Prices are in Canadian dollars. ${LOCAL_ONLY ? "Tax is added at checkout. For now every order is picked up or delivered in Windsor, so Ontario's 13% HST applies. Before you send your order, checkout shows each item's price, delivery, the tax and the total, and you can go back and change anything. Nothing is paid on the site: you pay " + payHow() + ", or at the counter for pickup." : PICKUP_ONLY ? "Tax is added at checkout. For now every order is picked up at our Windsor counter, so Ontario's 13% HST applies. Before you send a pickup request, checkout shows each item's price, the tax and the total, and you can go back and change anything. You pay at the counter when you pick it up." : "Tax is added at checkout, based on the province the order ships to. Before you pay, checkout shows each item's price, delivery or shipping, tax and the total, and you can go back and change anything."} ${MAIL_ON ? "We email you a copy of your order." : "The confirmation page shows your order number and what you asked for."}`]],
-  ...(PICKUP_ONLY ? [["For now", ["Online orders are picked up at 760 Wyandotte St E and paid at the counter. Local delivery and shipping open once we take card payment online; the rules for them are below."]]] : []),
+  ...(ORDERS_OFF ? [["For now", ["Online orders are paused. Call 519-255-2222 or come in to the shop at 760 Wyandotte St E to buy. The rules below apply once online orders open again."]]] : PICKUP_ONLY ? [["For now", ["Online orders are picked up at 760 Wyandotte St E and paid at the counter. Local delivery and shipping open once we take card payment online; the rules for them are below."]]] : []),
   ...(LOCAL_ONLY ? [["Local delivery", [`We deliver ${esc(runDays())}, ${esc(RUN.window || "4 to 8 pm")}, within 25 km by road of our Windsor shop: $10 up to 10 km and $15 from there to 25 km, per order, plus tax. Orders with $200 or more in items before tax deliver free. ${esc(localWhen())} Your order is a request until we text you to confirm it, with the day it comes. Orders in by ${cutWords()} are confirmed the same day; later ones the next morning. You pay ${payHow()}.${SHISHA_DELIVERS ? "" : " Shisha is not delivered: it is picked up and paid in the shop."}`]],
     ["Shipping", ["We do not ship by carrier yet. When we do, this page will say so before you order."]]] : []),
   ...(LOCAL_ONLY ? [] : [[PICKUP_ONLY ? "Shipping, once card payment opens" : "Shipping", ["We ship within Canada, except to Quebec for now: the site is in English only, and we will ship there once it is also in French. Anyone can pick up in Windsor. The price at checkout is the price you pay for shipping. Delivery times are the carrier's estimates. Cologne ships by ground only."]],

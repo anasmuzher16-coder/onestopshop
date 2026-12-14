@@ -1321,3 +1321,7 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 .dline__msg,.dline__sub,.lead,.note,.reading p,.reading li{text-wrap:pretty}
 .steps{margin:0 0 var(--s-4);padding-left:1.4em;display:grid;gap:var(--s-2)}
 .steps li{padding-left:.2em}
+/* round 7, orders paused: the cart shows its quantity, not steppers; home's call is a 44px target and clears the bottom bar */
+.qty--fixed{margin:var(--s-2) 0 0;font-size:var(--t-14);color:var(--color-muted)}
+.hero__p .hero__tel{display:inline-block;padding:12px 0;margin:-12px 0}
+@media (max-width:959px){.hero__p:has(.hero__tel){margin-bottom:var(--s-6)}}

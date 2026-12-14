@@ -17,6 +17,9 @@ const DONE = new Set(["shipped", "collected"]);
 // The shop's mail connected or not (meta oss-mail, src/email.js mailReady; 2026-11-27). Off, no sign-in code or back-in-stock
 // email can arrive, so the page never offers either: sign-in says it opens once email is connected, and no "Email me" button shows.
 const MAIL_ON = document.querySelector('meta[name="oss-mail"]')?.content === "on";
+// online orders paused (meta oss-orders "off"; breaker, round 7): nothing here puts anything in the cart; the counter takes the order
+const ORDERS_OFF = document.querySelector('meta[name="oss-orders"]')?.content === "off";
+const CALL = `<a class="btn btn--wide btn--call" href="tel:+15192552222">Call the counter,<span class="nowrap">&nbsp;519-255-2222</span></a><p class="label__p">Online orders are paused. Call or come in to buy.</p>`;
 
 // ---------- talking to the shop ----------
 let me = null, meWait = null, orders = null;
@@ -69,8 +72,8 @@ function usualLabel(o) {
       ${o ? `<h2 class="label__h" id="usual-h">Your last order, ${esc(day(o.created_at))}</h2>
         <ul class="label__items">${items.map(i => `<li><span class="num">${i.qty}</span> <span>${esc(i.name)}</span>${bySku[i.sku] && bySku[i.sku].stock !== 0 ? "" : ` <span class="label__gone">${bySku[i.sku] ? "sold out" : "no longer sold online"}</span>`}</li>`).join("")}</ul>
         <p class="label__total"><span>Total</span> <b class="num">${money(o.total_cents)}</b></p>
-        ${can.length ? `<button class="btn btn--wide" type="button" data-again="${esc(o.id)}">${gone ? `Add the ${can.length} ${can.length === 1 ? "item" : "items"} still in stock` : "Buy again"}</button>` : `<p class="label__p">Everything in it has sold out. <a class="link" href="/shop">See what is on the counter</a>.</p>`}`
-      : `<h2 class="label__h" id="usual-h">Nothing here yet</h2><p class="label__p">Your first order lands on this label, ready to buy again in one tap.</p><a class="btn btn--wide" href="/shop/charcoal">Shop charcoal</a>`}
+        ${ORDERS_OFF ? CALL : can.length ? `<button class="btn btn--wide" type="button" data-again="${esc(o.id)}">${gone ? `Add the ${can.length} ${can.length === 1 ? "item" : "items"} still in stock` : "Buy again"}</button>` : `<p class="label__p">Everything in it has sold out. <a class="link" href="/shop">See what is on the counter</a>.</p>`}`
+      : `<h2 class="label__h" id="usual-h">Nothing here yet</h2><p class="label__p">Your first order lands on this label${ORDERS_OFF ? "." : ", ready to buy again in one tap."}</p><a class="btn btn--wide" href="/shop/charcoal">Shop charcoal</a>`}
       ${l ? `<div class="label__pts" aria-label="Points">${punches(l, true)}${pointsWords(l)}<p class="label__fine">${l.points_per_dollar === 1 ? "1 point" : `${l.points_per_dollar} points`} for every dollar of items. Points never expire.</p></div>` : ""}
     </div>
   </article>`;
@@ -114,15 +117,15 @@ function orderRow(o) {
     <div class="ord__what"><ul class="ord__items">${o.items.map(i => `<li><b class="num">${i.qty} &times;</b> ${esc(i.name)}${i.pickup ? (o.counter_outcome === "back" ? ", not collected" : ", at the counter") : ""}</li>`).join("")}</ul>
       <p class="ord__meta"><span class="ord__status${DONE.has(o.status) ? " is-done" : ""}">${WORD[o.status] || esc(o.status)}</span> <span class="num">${esc(o.id)}</span> <span class="num">${n} ${n === 1 ? "item" : "items"}</span>${o.points && o.points.earn && L() ? ` <span class="num">${o.points.earn} pts</span>` : ""}</p></div>
     <p class="ord__total num">${money(o.total_cents + (o.counter_outcome === "paid" || (!["cancelled", "refunded"].includes(o.status) && o.counter_outcome !== "back") ? o.counter_cents || 0 : 0))}</p>
-    ${can ? `<button class="btn btn--ghost ord__again" type="button" data-again="${esc(o.id)}">Buy again</button>` : `<span class="ord__again ord__none">Sold out</span>`}
+    ${ORDERS_OFF ? `<a class="link ord__again" href="tel:+15192552222">Call the counter</a>` : can ? `<button class="btn btn--ghost ord__again" type="button" data-again="${esc(o.id)}">Buy again</button>` : `<span class="ord__again ord__none">Sold out</span>`}
   </li>`;
 }
 function savedList(skus, alerts) {
   const list = skus.map(s => bySku[s]).filter(Boolean);
   if (!list.length) return `<p class="acct__empty">Nothing kept yet. Tap <b>Keep</b> on any product to find it here.</p>`;
   return `<ul class="saved">${list.map(p => `<li class="saved__i"><a class="saved__name" href="/p/${p.sku}">${esc(p.name)}</a><span class="saved__price num">${money(Math.round(p.price * 100))}</span>
-    ${p.stock === 0 ? `<span class="saved__st">${alerts.includes(p.sku) ? "Sold out. We will email you" : "Sold out"}</span>` : `<button class="link" type="button" data-add-one="${p.sku}">Add to cart</button>`}
-    <button class="link saved__x" type="button" data-unsave="${p.sku}" aria-label="Remove ${esc(p.name)} from saved">Remove</button></li>`).join("")}</ul>`;
+    ${p.stock === 0 ? `<span class="saved__st">${alerts.includes(p.sku) ? "Sold out. We will email you" : "Sold out"}</span>` : ORDERS_OFF ? `<a class="link" href="tel:+15192552222">Call the counter</a>` : `<button class="link" type="button" data-add-one="${p.sku}">Add to cart</button>`}
+    <button class="link saved__x" type="button" data-unsave="${p.sku}" aria-label="Remove ${esc(p.name)} from your Kept list">Remove</button></li>`).join("")}</ul>`;
 }
 function alertList(skus) {
   const list = skus.map(s => bySku[s]).filter(Boolean);
@@ -199,6 +202,7 @@ async function signedInNow(d) {
 
 // ---------- buy again: into the cart app.js keeps, then the cart ----------
 function buyAgain(id) {
+  if (ORDERS_OFF) return;
   const o = (orders || []).find(x => x.id === id); if (!o) return;
   let cart = []; try { cart = JSON.parse(localStorage.getItem("oss:cart")) || []; } catch {}
   if (!Array.isArray(cart)) cart = [];
@@ -247,6 +251,7 @@ document.addEventListener("submit", async e => {
 });
 document.addEventListener("click", async e => {
   const t = e.target.closest("button, a"); if (!t) return;
+  if (ORDERS_OFF && t.matches("[data-again], [data-add-one]")) return;   // nothing goes in the cart while orders are paused
   if (t.matches("[data-again]")) { buyAgain(t.dataset.again); return; }
   if (t.matches("[data-resend]")) { sess.set("code-to", null); const email = sess.get("sign-in-email"); const r = await call("/code", { email }); if (!r.ok) { sess.set("code-to", email); err(r.data.error); return; } sess.set("code-to", email); drawAccount().then(() => err("A new code is on its way. The old one no longer works.")); return; }
   if (t.matches("[data-other-email]")) { sess.set("code-to", null); sess.set("sign-in-email", null); sess.set("link", null); drawAccount(); return; }
@@ -277,7 +282,7 @@ function keepWords(b) { const on = b.getAttribute("aria-pressed") === "true"; b.
 // ---------- pieces on other pages ----------
 function productKeep(sku) {
   const p = bySku[sku], info = $(".pdp__info"); if (!p || !info || $(".keep", info)) return;
-  const at = $(".pdp__info > .btn", info) || $(".pdp__info > .soldline", info); if (!at) return;
+  const b = $(".pdp__info > .btn", info), at = (b && b.nextElementSibling?.matches(".paused__in") ? b.nextElementSibling : b) || $(".pdp__info > .soldline", info); if (!at) return;   // after the call and come-in lines, never between them (round 7)
   const fav = signedIn() && me.favourites.includes(sku), al = signedIn() && me.alerts.includes(sku);
   at.insertAdjacentHTML("afterend", `<div class="keep"><button class="keep__b" type="button" data-keep="fav" data-sku="${sku}" aria-pressed="${fav}"></button>${p.stock === 0 && p.state === "sale" && MAIL_ON ? `<button class="keep__b" type="button" data-keep="alert" data-sku="${sku}" aria-pressed="${al}"></button>` : ""}</div>`);
   $$(".keep [data-keep]", info).forEach(keepWords);
