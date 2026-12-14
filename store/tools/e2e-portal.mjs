@@ -74,6 +74,8 @@ try {
     await p.waitForSelector("body[data-route]", { state: "attached" }); await p.waitForTimeout(500);
     t(`${tag}: Staff view is on after the switch`, await p.locator('[data-staff-bar][data-view="staff"]').count() === 1 && await p.locator('[data-staff-view="staff"][aria-pressed="true"]').count() === 1);
     await shot(p, `bar-staff-${engine}-${w}`);
+    if (LIVE) { const out = await p.evaluate(() => [...document.querySelectorAll(".hero .piece")].filter(e => e.offsetParent).map(e => { const t = e.querySelector(".sticker--hidden"); if (!t) return null; const a = t.getBoundingClientRect(), b = e.getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1 && a.left >= 0 && a.right <= innerWidth ? null : [Math.round(a.left), Math.round(a.right), Math.round(b.left), Math.round(b.right)]; }).filter(Boolean));
+      t(`${tag}: every hidden tag in the hero sits whole inside its slab`, !out.length, JSON.stringify(out)); }
     // a shelf: the hidden item's card says why it is not on the public site
     await go(p, `/shop/${pick.cat}`);
     const card = p.locator(`.card:has(a[href="/p/${pick.sku}"])`);
