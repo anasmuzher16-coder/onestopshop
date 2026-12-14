@@ -59,7 +59,7 @@ try {
     const bar = p.locator("[data-staff-bar]"), bb = await bar.boundingBox(), top = await p.locator(".top").boundingBox();
     t(`${tag}: the bar is at the very top, above the header`, bb && top && bb.y === 0 && bb.y + bb.height <= top.y + 0.5, JSON.stringify({ bb, top }));
     // on a phone the one-row bar shows the name alone; "Signed in as" stays in the text that is read out (design review, 2026-12-13)
-    t(`${tag}: customer view by default, his name shown`, await bar.getAttribute("data-view") === "customer" && (w < 480 ? /^Sam/.test((await bar.locator(".stbar__who").innerText()).trim()) && /Signed in as Sam/.test(await bar.locator(".stbar__who").textContent()) : /Signed in as Sam/.test(await bar.innerText())) && await p.locator('[data-staff-view="customer"][aria-pressed="true"]').count() === 1);
+    t(`${tag}: customer view by default, his name shown`, await bar.getAttribute("data-view") === "customer" && (w < 480 ? await bar.locator(".stbar__who b").isVisible() && (await bar.locator(".stbar__who b").innerText()).trim() === "Sam" && await bar.locator(".stbar__as").evaluate(e => e.getBoundingClientRect().width <= 1) && /Signed in as Sam/.test(await bar.locator(".stbar__who").textContent()) : /Signed in as Sam/.test(await bar.innerText())) && await p.locator('[data-staff-view="customer"][aria-pressed="true"]').count() === 1);
     const btns = await p.locator("[data-staff-view]").evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(); return [r.width, r.height]; }));
     t(`${tag}: both switches are big enough to tap`, btns.length === 2 && btns.every(([bw, bh]) => bh >= 44 && bw >= 88), JSON.stringify(btns));
     t(`${tag}: nothing scrolls sideways`, await noSideScroll(p));
