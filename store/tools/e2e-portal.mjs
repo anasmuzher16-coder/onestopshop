@@ -63,7 +63,7 @@ try {
     // a shelf: the hidden item's card says why it is not on the public site
     await go(p, `/shop/${pick.cat}`);
     const card = p.locator(`.card:has(a[href="/p/${pick.sku}"])`);
-    await card.first().waitFor({ state: "attached", timeout: 15000 }).catch(() => {}); await card.first().scrollIntoViewIfNeeded().catch(() => {}); await p.waitForTimeout(400);
+    await card.first().waitFor({ state: "attached", timeout: 15000 }).catch(() => {}); await card.first().evaluate(e => e.scrollIntoView({ block: "center" })).catch(() => {}); await p.waitForTimeout(400);   // the whole card, its line included, in the capture
     if (LIVE) {
       const line = card.locator(".card__hidden");
       t(`${tag}: the card says "Not on the public site: photo not approved"`, await line.count() === 1 && (await line.innerText()).trim() === "Not on the public site: photo not approved", await card.innerText().catch(() => "no card"));
