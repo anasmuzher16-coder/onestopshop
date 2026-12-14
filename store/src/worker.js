@@ -1,6 +1,6 @@
 // One Stop Shop store Worker. Answers the page routes (each with its own title, description and a real 404),
 // serves the catalogue from the database, and passes every other request to the static files.
-import { shopCatalog, dropCatalog, catalogModule, catalogScope, counterRow, counterPayRow, setShishaCard, setCardOn, pickupOnly, shipsNow, sellable, weightUnknown, groupedFamily, CHARCOAL, isCharcoalRow, PUBLIC_PHOTO } from "./catalog.js";
+import { shopCatalog, dropCatalog, catalogModule, catalogScope, counterRow, counterPayRow, setShishaCard, setCardOn, setDeliverOn, pickupOnly, pickupOnlyNow, localNow, shipsNow, sellable, weightUnknown, groupedFamily, CHARCOAL, isCharcoalRow, PUBLIC_PHOTO } from "./catalog.js";
 import { setPickupOnly } from "../public/band.js";
 import { SHELF_OF, MOVED_SHELVES } from "../public/shelves.js";
 import { seoFor, liveHere, robots, sitemap, view, SSR_STYLE, originProblem, setReady } from "./seo.js";
@@ -36,7 +36,8 @@ function describe(path, cat, site) {
   const [a, b, extra] = path.split("/").filter(Boolean);
   // the home line follows the hero (owner, 2026-11-26): shipping is promised only once something that can ship is on sale
   // and every promise follows the card switch (breaker, 2026-11-27): card payment off, every order is a pickup paid at the counter
-  const ships = shipsNow(cat), counterOnly = pickupOnly();
+  // card off: pickup only, or pickup and local delivery when that is on (breaker, 2026-12-13: it said "paid in the shop" while delivery was open)
+  const ships = shipsNow(cat), counterOnly = pickupOnlyNow(), local = localNow();
   const base = ships ? { title: `${site} | Hookahs and accessories, Windsor, shipped across Canada`, desc: "Hookahs, charcoal, shisha and foil from our Windsor counter. Pickup, local delivery, and shipping across Canada except Quebec, for now.", index: true }
     : counterOnly ? { title: `${site} | Hookahs and accessories, Windsor`, desc: "Hookahs, charcoal, shisha and foil from our Windsor counter. Free pickup in Windsor: order online, pay when you pick it up.", index: true }   // public/app.js SAY.pickup
     : { title: `${site} | Hookahs and accessories, Windsor`, desc: "Hookahs, charcoal, shisha and foil from our Windsor counter. Free pickup in Windsor, or local delivery near Windsor from $10.", index: true };   // the home page's own line (public/app.js SAY.local)
@@ -53,12 +54,13 @@ function describe(path, cat, site) {
     if (n && !list.some(sellable)) return { title: `${c.name} | ${site}`, desc: list.some(p => p.price_cents > 0) ? `${n} ${c.name.toLowerCase()} coming soon to our Windsor counter.` : `${n} ${c.name.toLowerCase()} in the shop at our Windsor counter. Shop prices are on the way.`, index: true };
     if (n && list.every(counterPayRow)) return { title: `${c.name} | ${site}`, desc: `${n} ${c.name.toLowerCase()} at our Windsor counter. Pickup, paid in the shop.`, index: true };   // shisha while card payment for it waits on approval
     if (counterOnly) return { title: `${c.name} | ${site}`, desc: `${n} ${c.id === CHARCOAL ? "kinds of hookah charcoal" : c.id === "heat" ? "foil and heat items" : c.name.toLowerCase()} at our Windsor counter. Pickup in Windsor, paid in the shop.`, index: true };
+    if (local && !counter) return { title: `${c.name} | ${site}`, desc: `${n} ${c.id === "heat" ? "foil and heat items" : c.name.toLowerCase()} at our Windsor counter. Pickup in Windsor or local delivery near Windsor.`, index: true };
     return { title: `${c.name} | ${site}`, desc: counter ?`${n} ${c.id === CHARCOAL ? "kinds of hookah charcoal" : c.id === "heat" ? "foil and heat items" : c.name.toLowerCase()} at our Windsor counter. Pickup or local delivery only.` : `${n} ${c.id === "heat" ? "foil and heat items" : c.name.toLowerCase()} at our Windsor counter, shipped across Canada except Quebec, for now.`, index: true };   // never "in stock": the count includes sold-out items
   }
   if (a === "p") {
     const p = cat.products.find(x => x.sku === b); if (!p) return null;
     const said = sellable(p) ? money(p.price_cents) : p.price_cents > 0 ? `${money(p.price_cents)}, coming soon` : "Price TBD";   // no shop price yet: nothing else stands in for it
-    return { title: `${p.name} | ${site}`, desc: `${(() => { try { const d = JSON.parse(p.details || "{}").description; return d ? d + " " : p.note ? p.note + ". " : ""; } catch { return p.note ? p.note + ". " : ""; } })()}${said}.${!sellable(p) ? "" : counterPayRow(p) || counterOnly ? " Pickup in Windsor, paid in the shop." : counterRow(p) ? " Pickup in Windsor or local delivery near Windsor. Not shipped." : " Shipped across Canada except Quebec, or free pickup in Windsor."}`, index: true, product: p };
+    return { title: `${p.name} | ${site}`, desc: `${(() => { try { const d = JSON.parse(p.details || "{}").description; return d ? d + " " : p.note ? p.note + ". " : ""; } catch { return p.note ? p.note + ". " : ""; } })()}${said}.${!sellable(p) ? "" : counterPayRow(p) || counterOnly ? " Pickup in Windsor, paid in the shop." : counterRow(p) ? " Pickup in Windsor or local delivery near Windsor. Not shipped." : local ? " Pickup in Windsor or local delivery near Windsor." : " Shipped across Canada except Quebec, or free pickup in Windsor."}`, index: true, product: p };
   }
   if (a === "order") return b && /^W[A-Z0-9]{6}$/.test(b) ? { ...base, title: `Order ${b} | ${site}`, index: false } : null;
   if (b) return null;
@@ -129,6 +131,8 @@ async function page(request, env, url, ctx) {
   // a signed-in person (staff or owner): the bar, and in the staff view every item. Everyone else (no session) gets the public page.
   const pv = await portalView(request, env);
   const cat = await shopCatalog(env, ctx, !!pv?.internal);
+  const ways = await deliveryWays(env), facts = counterFacts(ways);
+  setDeliverOn(ways.on); setPickupOnly(!cardReady(env) && !ways.on);   // what this page says about delivery (describe, seo.js) and the band's pickup line (public/band.js)
   const site = env.SITE_NAME || "One Stop Shop";
   const d = describe(url.pathname, cat, site);
   if (!d) { const to = await retiredTo(env, url.pathname, cat); if (to) { const moved = to.startsWith("/p/");   // a merged duplicate (302, held only while its keeper shows) or a retired section item (301)
@@ -136,8 +140,6 @@ async function page(request, env, url, ctx) {
   const meta = d || { title: `Page not found | ${site}`, desc: "That page does not exist.", index: false, missing: true };
   // indexable only when the shop is live AND this is its own address (SITE_ORIGIN); the workers.dev copy stays noindex
   const live = liveHere(env, url); if (env.LIVE === "1" && originProblem(env)) console.error(JSON.stringify({ at: "seo", problem: originProblem(env) }));
-  const ways = await deliveryWays(env), facts = counterFacts(ways);
-  setPickupOnly(!cardReady(env) && !ways.on);   // the band's pickup line (public/band.js), the same switch as the page's PICKUP_ONLY
   const seo = seoFor({ env, url, cat, meta, site }), canonical = seo.canonical, img = seo.share;
   const shell = await env.ASSETS.fetch(new URL("/index.html", url));
   const extra = [`<link rel="canonical" href="${esc(canonical)}">`, `<meta name="oss-pay" content="${cardReady(env) ? "card" : "off"}">`, await deliverMeta(env), `<meta name="oss-mail" content="${mailReady(env) ? "on" : "off"}">`, `<meta name="oss-req-hours" content="${pickupRequestHours(env)}">`, `<meta name="oss-shisha-card" content="${env.STRIPE_TOBACCO_OK === "1" ? "1" : "0"}">`,

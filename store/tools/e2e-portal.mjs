@@ -39,6 +39,11 @@ const sam = await J("/api/admin/login", { method: "POST", body: { name: "Sam", p
 const PS = (await import("data:text/javascript;base64," + Buffer.from(await (await fetch(B + "/api/catalog-module", { headers: { Connection: "close", Cookie: `${SAM}; oss_view=staff` } })).text()).toString("base64"))).PRODUCTS;
 const tbd = PS.find(p => p.state === "tbd" && !p.family && !p.hidden?.startsWith("rem") && p.cat === pick.cat) || PS.find(p => p.state === "tbd" && !p.family && p.hidden !== "removed");
 t("an unpriced item to show", !!tbd);
+// an item whose stored name has a double space and a no-break space (as pasted from a supplier): the editor must not send it back
+const nm = P0.find(p => p.state === "sale" && !p.family && p.img && ![pick.sku, gone.sku].includes(p.sku) && p.cat !== pick.cat) || P0.find(p => p.state === "sale" && !p.family && ![pick.sku, gone.sku].includes(p.sku));
+await sql(`UPDATE products SET name = 'Spaced  Name' || char(160) || 'Test 27 mm' WHERE sku = '${nm.sku}'; INSERT INTO audit_log (actor, action, target) VALUES ('test', 'name', '${nm.sku}')`);
+// a long staff name, for the phone bar
+const LONG = "Mohammed Al-Hassan", LPIN = "583014"; { const r = await J("/api/admin/staff", { method: "POST", body: { name: LONG, pin: LPIN }, cookie: OC, ip: "10.94.1.4" }); t("a staff member with a long name is added", r.status === 201, r.tx); }
 
 const go = async (p, path) => { await p.goto(B + path, { waitUntil: "domcontentloaded" }); await p.waitForSelector("body[data-route]", { state: "attached" }); await p.waitForTimeout(600); };
 const shot = async (p, name) => { if (SHOTS) await p.screenshot({ path: join(SHOTS, name + ".png") }); };
@@ -75,14 +80,21 @@ try {
     t(`${tag}: Staff view is on after the switch`, await p.locator('[data-staff-bar][data-view="staff"]').count() === 1 && await p.locator('[data-staff-view="staff"][aria-pressed="true"]').count() === 1);
     await shot(p, `bar-staff-${engine}-${w}`);
     if (LIVE) { const out = await p.evaluate(() => [...document.querySelectorAll(".hero .piece")].filter(e => e.offsetParent).map(e => { const t = e.querySelector(".sticker--hidden"); if (!t) return null; const a = t.getBoundingClientRect(), b = e.getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1 && a.left >= 0 && a.right <= innerWidth ? null : [Math.round(a.left), Math.round(a.right), Math.round(b.left), Math.round(b.right)]; }).filter(Boolean));
-      t(`${tag}: every hidden tag in the hero sits whole inside its slab`, !out.length, JSON.stringify(out)); }
+      t(`${tag}: every hidden tag in the hero sits whole inside its slab`, !out.length, JSON.stringify(out));
+      // no orphan wraps: each part of a tag is one line; narrow, the two lines are "Hidden" and the rest, with no dot
+      const parts = await p.evaluate(() => [...document.querySelectorAll(".hero .piece .sticker--hidden")].filter(e => e.offsetParent).map(e => { const k = e.querySelector(".sticker__k"), v = e.querySelector(".sticker__v"), lh = x => parseFloat(getComputedStyle(x).fontSize) * 1.7, d = e.querySelector(".sticker__dot");
+        return { k: k.getBoundingClientRect().height <= lh(k), v: v.getBoundingClientRect().height <= lh(v), stacked: getComputedStyle(e).flexDirection === "column", dot: !!d && getComputedStyle(d).display !== "none", t: e.textContent }; }));
+      t(`${tag}: hero tags never wrap mid-part; stacked ones drop the dot`, parts.length > 0 && parts.every(x => x.k && x.v && (!x.stacked || !x.dot)), JSON.stringify(parts));
+      if (w >= 960) { const clash = await p.evaluate(() => { const wd = document.querySelector(".hero__word:not(.hero__word--comma)").getBoundingClientRect(); return [...document.querySelectorAll(".hero .piece .sticker--hidden")].filter(e => e.offsetParent).map(e => e.getBoundingClientRect()).filter(r => r.bottom > wd.top + 2).map(r => Math.round(r.bottom)); });
+        t(`${tag}: wide, the hero's hidden tags sit clear of the headline letters`, !clash.length, JSON.stringify(clash)); } }
     // a shelf: the hidden item's card says why it is not on the public site
     await go(p, `/shop/${pick.cat}`);
     const card = p.locator(`.card:has(a[href="/p/${pick.sku}"])`);
     await card.first().waitFor({ state: "attached", timeout: 15000 }).catch(() => {}); await card.first().evaluate(e => e.scrollIntoView({ block: "center" })).catch(() => {}); await p.waitForTimeout(400);   // the whole card, its line included, in the capture
     if (LIVE) {
       const line = card.locator(".card__hidden");
-      t(`${tag}: the card says "Not on the public site: photo not approved"`, await line.count() === 1 && (await line.innerText()).trim() === "Not on the public site: photo not approved", await card.innerText().catch(() => "no card"));
+      t(`${tag}: the card's one short reason line says "Photo not approved"`, await line.count() === 1 && (await line.innerText()).trim() === "Photo not approved", await card.innerText().catch(() => "no card"));
+      t(`${tag}: no per-card pickup line, no square bullets on the shelf`, await p.locator(".grid .card__pick").count() === 0 && await p.evaluate(() => [...document.querySelectorAll(".grid .card *")].every(e => { const b = getComputedStyle(e, "::before"); return !(b.content !== "none" && b.content !== "normal" && b.backgroundColor !== "rgba(0, 0, 0, 0)" && parseFloat(b.width) > 0 && parseFloat(b.width) < 12); })));
       t(`${tag}: and its tag says Hidden · and the price`, /^Hidden ·\s*\$\d/.test((await card.locator(".sticker").textContent().catch(() => "")).trim()), await card.locator(".sticker").textContent().catch(() => ""));
       const tag2 = await card.locator(".sticker").evaluate(e => { const s = getComputedStyle(e), k = getComputedStyle(e.querySelector(".sticker__k")); return { bg: s.backgroundColor, fs: parseFloat(k.fontSize) }; }).catch(() => null);
       t(`${tag}: the tag is solid and its words at least 12px`, tag2 && tag2.bg !== "rgba(0, 0, 0, 0)" && tag2.bg !== "transparent" && tag2.fs >= 12, JSON.stringify(tag2));
@@ -93,11 +105,12 @@ try {
     await go(p, `/p/${pick.sku}`);
     await p.locator("[data-oe-bar]").waitFor({ timeout: 10000 }).catch(() => {});
     if (LIVE) { const info = await p.locator(".pdp__info").innerText();
-      t(`${tag}: the item page says why it is not public`, (await p.locator(".pdp__hidden").innerText().catch(() => "")).trim() === "Not on the public site: photo not approved" && await p.locator("[data-add]").count() === 0, info.slice(0, 300));
-      t(`${tag}: in the staff view it never says "Coming soon", and the price row says why it is hidden`, !/Coming soon|coming soon/.test(info) && /\$[\d.]+ \(hidden: photo not approved\)/.test(info), info);
+      t(`${tag}: the item page is marked hidden (photo) and cannot be bought`, await p.locator('.pdp[data-hidden="photo"]').count() === 1 && await p.locator("[data-add]").count() === 0, info.slice(0, 300));
+      t(`${tag}: each fact once: no reason line under the name, no "Coming soon", the price row is the price alone`, await p.locator(".pdp__hidden").count() === 0 && !/Coming soon|coming soon|hidden:|Not on the public site/i.test(info) && /Price\s+\$[\d.]+\s*\n/.test(info + "\n"), info);
       await p.waitForFunction(() => /\S/.test(document.querySelector("[data-oe-need]")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
       const need = await p.locator("[data-oe-need]").textContent().catch(() => "");
-      t(`${tag}: the editor bar says what it waits on, never "Everything is filled in"`, /Waiting on: photo approval \(owner\)\./.test(need) && !/Everything is filled in/.test(need), need); }
+      t(`${tag}: the editor bar says what it waits on, never "Everything is filled in"`, /Waiting on: photo approval \(owner\)$/.test(need.trim()) && !/Everything is filled in|Info complete/.test(need), need);
+      if (w < 960) t(`${tag}: on a phone the bottom bar's main button edits the item`, (await p.locator(".dock .dock__buy").textContent().catch(() => "")).trim() === "Edit this item" && await p.locator(".dock [data-oe-open]").count() === 1); }
     else t(`${tag}: on the preview it is on sale as usual`, await p.locator("[data-add]").count() >= 1);
     t(`${tag}: the editor bar says Staff edit`, (await p.locator(".oe-bar__k").textContent().catch(() => "")) === "Staff edit");
     await shot(p, `pdp-staff-${engine}-${w}`);
@@ -115,19 +128,23 @@ try {
       t(`${tag}: a count saves from the staff view`, /Saved/.test(await p.locator("[data-oe-said]").innerText().catch(() => "")) && await p.locator('[data-staff-bar][data-view="staff"]').count() === 1);
     } }
     // an unpriced item opens in the staff view (on theonestopshop.ca a customer gets a 404 for it)
-    if (tbd) { await go(p, `/p/${tbd.sku}`); t(`${tag}: an unpriced item opens in the staff view`, await p.locator(".pdp__name").count() === 1 && (!LIVE || /no price yet/.test(await p.locator(".pdp__hidden").innerText().catch(() => ""))));
+    if (tbd) { await go(p, `/p/${tbd.sku}`); t(`${tag}: an unpriced item opens in the staff view`, await p.locator(".pdp__name").count() === 1 && (!LIVE || await p.locator('.pdp[data-hidden="price"]').count() === 1));
+      if (LIVE) { await p.waitForFunction(() => /\S/.test(document.querySelector("[data-oe-need]")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
+        const need = (await p.locator("[data-oe-need]").textContent().catch(() => "")).trim();
+        t(`${tag}: the unpriced item's box says "Waiting on: a price (owner)" once`, /Waiting on: a price \(owner\)$/.test(need) && (need.match(/price/g) || []).length === 1, need); }
       if (LIVE) { t(`${tag}: its tag says Hidden · No price`, /^Hidden ·\s*No price$/.test((await p.locator(".pdp__tile .sticker").textContent().catch(() => "")).trim())); await shot(p, `pdp-noprice-${engine}-${w}`);
         await go(p, `/shop/${tbd.cat}`); const c = p.locator(`.card:has(a[href="/p/${tbd.sku}"])`); await c.first().waitFor({ state: "attached", timeout: 15000 }).catch(() => {}); await c.first().evaluate(e => e.scrollIntoView({ block: "center" })).catch(() => {}); await p.waitForTimeout(400);
-        t(`${tag}: the unpriced card says Hidden · No price`, /^Hidden ·\s*No price$/.test((await c.locator(".sticker").textContent().catch(() => "")).trim()) && /no price yet/.test(await c.locator(".card__hidden").innerText().catch(() => "")));
+        t(`${tag}: the unpriced card says Hidden · No price`, /^Hidden ·\s*No price$/.test((await c.locator(".sticker").textContent().catch(() => "")).trim()) && (await c.locator(".card__hidden").innerText().catch(() => "")).trim() === "No price yet");
         await shot(p, `labels-noprice-card-${engine}-${w}`); } }
     // the one marked Remove: its card and page say so
     if (LIVE) { await go(p, `/shop/${gone.cat}`); const c = p.locator(`.card:has(a[href="/p/${gone.sku}"])`); await c.first().waitFor({ state: "attached", timeout: 15000 }).catch(() => {}); await c.first().evaluate(e => e.scrollIntoView({ block: "center" })).catch(() => {}); await p.waitForTimeout(400);
-      t(`${tag}: the Remove card says Hidden · Remove`, /^Hidden ·\s*Remove$/.test((await c.locator(".sticker").textContent().catch(() => "")).trim()) && /marked Remove/.test(await c.locator(".card__hidden").innerText().catch(() => "")), await c.innerText().catch(() => "no card"));
+      t(`${tag}: the Remove card says Hidden · Remove`, /^Hidden ·\s*Remove$/.test((await c.locator(".sticker").textContent().catch(() => "")).trim()) && (await c.locator(".card__hidden").innerText().catch(() => "")).trim() === "Marked Remove" && (await c.locator(".card__name").innerText().catch(() => "")).trim() === `Unnamed item ${gone.sku}`, await c.innerText().catch(() => "no card"));
       await shot(p, `labels-remove-card-${engine}-${w}`);
       await go(p, `/p/${gone.sku}`); await p.locator("[data-oe-bar]").waitFor({ timeout: 10000 }).catch(() => {});
       await p.waitForFunction(() => /\S/.test(document.querySelector("[data-oe-need]")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
       const info = await p.locator(".pdp__info").innerText();
-      t(`${tag}: the Remove page says so, and its price row says why it is hidden`, /Marked Remove, so it stays off the public site\./.test(info) && /\(hidden: marked Remove\)/.test(info) && !/Coming soon/.test(info), info.slice(0, 400));
+      const need = (await p.locator("[data-oe-need]").textContent().catch(() => "")).trim();
+      t(`${tag}: the Remove page: a real title, never REMOVE, and one line "Waiting on: owner (marked Remove)"`, (await p.locator(".pdp__name").innerText()).trim() === `Unnamed item ${gone.sku}` && !/\bREMOVE\b/.test(info) && /Waiting on: owner \(marked Remove\)$/.test(need) && !/Coming soon|hidden:/.test(info), need + " | " + info.slice(0, 300));
       await shot(p, `pdp-remove-${engine}-${w}`); }
     // back to Customer view: exactly what customers see
     await go(p, "/");
@@ -139,6 +156,28 @@ try {
     t(`${tag}: no page errors`, !errs.length, errs.join(" | "));
     await ctx.close();
   }
+  // the editor: an untouched name is never sent (read the way the server reads it), and Enter in the name goes to the next field
+  { const ctx = await browsers.webkit.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: "reduce" }), p = await ctx.newPage();
+    await ctx.request.post(B + "/api/admin/login", { headers: { "Content-Type": "application/json", "X-OSS-Admin": "1", "CF-Connecting-IP": "10.94.3.1" }, data: { name: "Sam", pin: PIN } });
+    await ctx.addCookies([{ name: "oss_view", value: "staff", url: B }]);
+    await go(p, `/p/${nm.sku}`); await p.locator("[data-oe-open]").first().click(); await p.locator("dialog[data-oe-sheet][open]").waitFor({ timeout: 8000 });
+    const shown = await p.inputValue("#oe-name");
+    t("the editor shows the name with a no-break space between number and unit", /27\u00a0mm/.test(shown), JSON.stringify(shown));
+    await p.focus("#oe-name"); await p.keyboard.press("End"); await p.keyboard.press("Enter");
+    t("Enter in the name moves to the next field and adds no line break", await p.evaluate(() => document.activeElement?.id !== "oe-name" && /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || "")) && !/\n/.test(await p.inputValue("#oe-name")), await p.evaluate(() => document.activeElement?.id));
+    let sent = null; p.on("request", r => { if (/\/api\/(item|open)-edit\//.test(r.url()) && r.method() !== "GET") sent = r.postData(); });
+    await p.fill("#oe-stock", String((+(await p.inputValue("#oe-stock")) || 0) + 1));
+    await Promise.all([p.waitForNavigation({ waitUntil: "domcontentloaded" }), p.locator('dialog[data-oe-sheet] button[data-then="stay"]').click()]);
+    t("a count saved from an item with a double-spaced, no-break-spaced name does not send the name", !!sent && !/"name"/.test(sent), sent);
+    await ctx.close(); }
+  // the phone bar with a long name: the name is cut gracefully, the view it is in stays whole
+  { const ctx = await browsers.webkit.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, reducedMotion: "reduce" }), p = await ctx.newPage();
+    await ctx.request.post(B + "/api/admin/login", { headers: { "Content-Type": "application/json", "X-OSS-Admin": "1", "CF-Connecting-IP": "10.94.3.2" }, data: { name: LONG, pin: LPIN } });
+    await go(p, "/");
+    const m = await p.evaluate(() => { const r = q => document.querySelector(q)?.getBoundingClientRect(), b = r(".stbar__who b"), mo = r(".stbar__mode"), seg = r(".stbar__seg"), ad = r(".stbar__admin"), bar = r("[data-staff-bar]"); return { name: Math.round(b.width), mode: document.querySelector(".stbar__mode")?.textContent.trim(), modeW: Math.round(mo.width), modeR: Math.round(mo.right), segL: Math.round(seg.left), adH: Math.round(ad.height), barH: Math.round(bar.height) }; });
+    t("long name at 375: name cut but readable, mode whole beside it, one row, Back office 44px", m.name >= 24 && m.mode === "· Customer" && m.modeW > 40 && m.modeR <= m.segL && m.adH >= 44 && m.barH <= 56, JSON.stringify(m));
+    await shot(p, "bar-longname-webkit-375");
+    await ctx.close(); }
   // a customer (no session) never sees the bar or the editor, whatever the view cookie says
   { const b = browsers.webkit, ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx.addCookies([{ name: "oss_view", value: "staff", url: B }]);
     const p = await ctx.newPage(); await go(p, LIVE ? "/" : `/p/${pick.sku}`);
@@ -146,11 +185,16 @@ try {
     await ctx.close(); }
   // the shipping copy under the weight ruling (owner, 2026-12-13: nobody weighs items; shipping across Canada comes at flat rates), as a
   // customer sees it: first with every order a pickup (no card, no delivery), then with local delivery requests on
-  const OLD = /pack weight is being confirmed|packed weight is known|Weight TBD/;
+  const OLD = /pack weight is being confirmed|packed weight|Weight TBD/i;
+  // every mode the shipping page has (orders off, pickup only, local delivery, card on): no "packed weight" in any of its words. Card
+  // on needs the Stripe keys this suite does not get, so its words are read from the page's source; the other three are seen below.
+  { const src = readFileSync(new URL("../public/app.js", import.meta.url), "utf8"), page = src.slice(src.indexOf("function viewShipping"), src.indexOf("// ---------- chrome, sheet, router"));
+    t("the shipping page's words, in every mode, never price shipping by packed weight or box size", page.length > 2000 && !/packed weight|box size/i.test(page) && /flat rates/.test(page), page.length); }
   const copyShots = async mode => { for (const [engine, w, h, scale] of RUNS.filter(([e, w]) => !(e === "chromium" && w === 390))) {
     const ctx = await browsers[engine].newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, reducedMotion: "reduce" }), p = await ctx.newPage();
     await go(p, "/shipping"); const txt = await p.locator("#main").innerText();
-    t(`${engine} ${w} ${mode}: the page heading is Pickup & delivery`, (await p.locator(".shophead__h").first().textContent().catch(() => "")).trim() === "Pickup & delivery");
+    t(`${engine} ${w} ${mode}: the page heading is Pickup & delivery, its section heading Pickup`, (await p.locator(".shophead__h").first().textContent().catch(() => "")).trim() === "Pickup & delivery" && (await p.locator(".reading h2").allTextContents()).includes("Pickup"));
+    if (mode === "pickup") t(`${engine} ${w}: pickup only, the page never says local delivery is open now`, !/Local delivery from \$10|Charcoal[^.]*: it stays pickup or local delivery/.test(txt), txt.slice(0, 600));
     t(`${engine} ${w} ${mode}: the shipping page promises no weight, says flat rates`, !OLD.test(txt) && /flat rates/.test(txt), txt.slice(0, 300));
     await shot(p, `copy-shipping-${mode}-${engine}-${w}`);
     // charcoal's band: "Pickup only." while every order is a pickup, "Pickup or local delivery only." once local delivery is on
@@ -164,8 +208,23 @@ try {
         await p.locator(".pdp__price").scrollIntoViewIfNeeded().catch(() => {}); await shot(p, `copy-pdp-${engine}-${w}`); }
       else console.log(`note: no weightless item on sale in this scope (${S}) to capture`); }
     await ctx.close(); } };
+  // what the server writes about an item (its description, the page text and its offer data), in the mode the shop is in
+  const P1 = await mod(), shipper = P1.find(q => q.state === "sale" && !q.weightTbd && q.ship !== "pickup_only" && !(q.details && (q.details.charcoal || q.details.tobacco)) && q.cat !== "shisha");
+  const served = async sku => { const h = await (await fetch(B + `/p/${sku}`, { headers: { Connection: "close" } })).text(); return { desc: (h.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "", ld: (h.match(/"availableDeliveryMethod":(\[[^\]]*\]|"[^"]*")/) || [])[1] || "", body: h }; };
+  if (shipper) { const a = await served(shipper.sku);
+    t("pickup only: the server says pickup, paid in the shop, and the offer is pickup only", /Pickup in Windsor, paid in the shop/.test(a.desc) && /OnSitePickup/.test(a.ld) && !/ParcelService/.test(a.ld), a.desc + " | " + a.ld); }
+  else console.log(`note: no shippable item on sale in this scope (${S}) for the server's words`);
   await copyShots("pickup");
+  // online orders off: the page still never prices by weight
+  await sql(`INSERT OR REPLACE INTO settings (key, value) VALUES ('orders_online', '0')`);
+  { const ctx = await browsers.webkit.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: "reduce" }), p = await ctx.newPage();
+    await go(p, "/shipping"); const txt = await p.locator("#main").innerText();
+    t("orders off: the shipping page promises no weight", !OLD.test(txt) && txt.length > 200, txt.slice(0, 300)); await shot(p, "copy-shipping-ordersoff-webkit-390"); await ctx.close(); }
+  await sql(`DELETE FROM settings WHERE key = 'orders_online'`);
   await J("/api/admin/app/settings", { method: "PUT", body: { delivery_requests: "1", etransfer_email: "pay@shop.test" }, cookie: OC });
+  if (shipper) {   // the settings change clears deliveryWays' 30 s memory (src/shopapp.js)
+    const a = await served(shipper.sku);
+    t("delivery on: the description, the page text and the offer say pickup or local delivery, never shipped, never pickup only", /Pickup in Windsor or local delivery near Windsor\./.test(a.desc) && !/Shipped across Canada|paid in the shop/.test(a.desc) && !/ParcelService|OnSitePickup"$/.test(a.ld) && !/Shipped across Canada/.test(a.body.replace(/<script[\s\S]*?<\/script>/g, "")), a.desc + " | " + a.ld); }
   await copyShots("delivery");
 } finally { for (const b of Object.values(browsers)) await b.close(); }
 console.log(f ? `FAIL ${f} of ${n} checks` : `PASS ${n} checks`); process.exit(f ? 1 : 0);

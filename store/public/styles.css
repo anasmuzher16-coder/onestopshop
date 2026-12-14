@@ -220,7 +220,7 @@ body:not([data-route]) .foot{visibility:hidden}
 .shophead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:var(--s-4);padding:var(--s-8) var(--gutter) var(--s-5);background:var(--tile);color:var(--color-on-tile);overflow:hidden}
 .shophead__h{font:400 var(--t-d3)/.86 var(--font-display);margin:0;padding-top:.08em}
 .shophead__ar{margin:0;font-size:var(--t-d3);line-height:1}
-.shophead__n{flex-basis:100%;margin:var(--s-2) 0 0;font-size:var(--t-14);font-weight:500}
+.shophead__n{flex-basis:100%;margin:var(--s-2) 0 0;font-size:var(--t-14);font-weight:500;text-wrap:balance}
 .reading .shophead__ar{color:var(--gilt);font-size:var(--t-d1);text-align:left}
 .chips{position:sticky;top:52px;z-index:10;display:flex;gap:var(--s-2);padding:var(--s-3) var(--gutter);overflow-x:auto;scrollbar-width:none;background:var(--color-bg);border-bottom:1px solid var(--color-line)}
 .chips::-webkit-scrollbar{display:none}
@@ -803,7 +803,7 @@ html.pour-still.pour-mist body::before{background-image:url(img/mist-still.webp)
 /* On a phone a long title leaves no room beside it, so the object sits whole under the end of the title: those bands
    keep room for it, and the line under the title stops short of it. Decided in CSS so nothing moves when effects load. */
 @media (max-width:520px){
-  .shophead[data-cat="parts"],.shophead[data-fx="set"],.shophead[data-fx="gifts"],.shophead[data-fx="docs"],.shophead[data-fx="missing"],.shophead[data-fx="all"],.shophead[data-fx="cart"]{padding-bottom:calc(var(--s-5) + 26px)}
+  .shophead[data-cat="parts"],.shophead[data-fx="shipping"],.shophead[data-fx="set"],.shophead[data-fx="gifts"],.shophead[data-fx="docs"],.shophead[data-fx="missing"],.shophead[data-fx="all"],.shophead[data-fx="cart"]{padding-bottom:calc(var(--s-5) + 26px)}
   .shophead[data-fx] .shophead__n,.shophead[data-cat="parts"] .shophead__n,.shophead[data-cat="heat"] .shophead__n{max-width:calc(100% - 132px)}   /* Heat names charcoal and foil: the line stops short of the burner */
   .shophead[data-fx="set"] .shophead__n{max-width:calc(100% - 180px)}   /* the open box's left flap reaches further in than the other objects (design review, 2026-11-27) */
   .shophead[data-fx]{min-height:124px}
@@ -943,7 +943,7 @@ html.restoring .grid--shop :is(.card,.cardrun){content-visibility:visible}
 .pdp__tile .shot__tag{left:var(--s-4);bottom:var(--s-4)}
 .line__tile .shot__tag,.pick__opt .shot__tag,.cat .shot__tag,.gift .shot__tag{display:none}
 .card__pick,.line__pick{margin:2px 0 0;font:600 var(--t-12)/1.4 var(--font-ui);color:var(--color-strong);letter-spacing:.02em}
-.card__pick::before,.line__pick::before{content:"";display:inline-block;width:.5em;height:.5em;margin-right:.45em;vertical-align:.08em;background:currentColor}
+.line__pick::before{content:"";display:inline-block;width:.5em;height:.5em;margin-right:.45em;vertical-align:.08em;background:currentColor}
 .line__pick{display:inline;margin:0}
 .dline--fixed{grid-template-columns:minmax(0,1fr);cursor:default} .dline--3 .dline__act{grid-row:1 / span 3}
 .dline--fixed .dline__sub{color:var(--color-text)}

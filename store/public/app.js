@@ -36,6 +36,7 @@ const SHISHA_DELIVERS = LOCAL_ONLY && DELIVER.shisha;   // card off, local deliv
 // the business name and HST number the owner gave at sign-up (meta oss-legal "name|hst"); blank shows a TBD mark, never nothing
 const LEGAL = (c => { const [name = "", hst = ""] = String(c || "").split("|"); return { name: name.trim(), hst: hst.trim() }; })(document.querySelector('meta[name="oss-legal"]')?.content);
 const PICKUP_ONLY = !CARD_ON && !LOCAL_ONLY;
+const STAFF_VIEW = document.querySelector('meta[name="oss-staff"]')?.content === "staff";   // src/portal.js: signed in, Staff view
 // The delivery days and window the owner set (meta oss-run "1,2,3,4,5,6|4 to 8 pm"). While orders are confirmed by hand, every page
 // says the same promise, worked out at draw time in Windsor time (rates-core.js nextDelivery): "Next delivery: tomorrow 4 to 8 pm.
 // Order by 7 pm today." Null outside that mode, where the old same-day estimate (localEta) still speaks for card orders.
@@ -332,7 +333,7 @@ function shot(p, { small = false, eager = false, use = small ? "card" : "pdp", c
 function sticker(p, { big = false } = {}) {
   const n = parseInt(p.sku.slice(-3), 10), r = ((n * 37) % 23) - 13; // -13..+9 degrees, fixed per product
   // the staff view: an item theonestopshop.ca does not show says so on its own tag, in the price sticker's place (design review, 2026-12-13)
-  if (p.hidden) return `<span class="sticker sticker--tbd sticker--hidden ${big ? "sticker--big" : ""}" style="--r:${r}deg"><span class="sticker__k">Hidden &middot;</span><span class="sticker__v">${p.hidden === "removed" ? "Remove" : p.price ? whole(p.price) : "No price"}</span></span>`;
+  if (p.hidden) return `<span class="sticker sticker--tbd sticker--hidden ${big ? "sticker--big" : ""}" style="--r:${r}deg"><span class="sticker__k">Hidden<span class="sticker__dot"> &middot;</span></span><span class="sticker__v">${p.hidden === "removed" ? "Remove" : p.price ? whole(p.price) : "No price"}</span></span>`;
   if (p.state === "tbd") return `<span class="sticker sticker--tbd ${big ? "sticker--big" : ""}" style="--r:${r}deg"><span class="sticker__k">Price</span><span class="sticker__v">TBD</span></span>`;   // the price gun's own words until the shop sets its price
   if (p.state === "soon") return `<span class="sticker sticker--tbd ${big ? "sticker--big" : ""}" style="--r:${r}deg"><span class="sticker__k">Soon</span><span class="sticker__v">${whole(p.price)}</span></span>`;
   return `<span class="sticker ${big ? "sticker--big" : ""} ${isSold(p) ? "sticker--sold" : ""}" style="--r:${r}deg"><span class="sticker__v">${isSold(p) ? "Sold out" : whole(p.price)}</span></span>`;
@@ -517,9 +518,10 @@ function drawThrough(sku) {
 const shishaName = p => { const m = p.cat === "shisha" && /^(.+?) Herbal Molasses (.+), (\d+ ?g)$/.exec(p.name || ""); return m ? { flavour: m[2], line: `${m[1]} herbal molasses, ${m[3]}` } : null; };
 // The staff view (src/portal.js): an item theonestopshop.ca does not show yet carries hidden (src/catalog.js hiddenWhy). It is drawn
 // "Soon" (the server already made it unsellable) and says why it is not on the public site. Customers never get the field.
-const HIDDEN_WHY = { photo: "photo not approved", price: "no price yet", removed: "marked Remove" };
-const hiddenLine = (p, cls) => p.hidden ? `<p class="${cls}" data-hidden="${esc(p.hidden)}">Not on the public site: ${HIDDEN_WHY[p.hidden] || "hidden"}</p>` : "";
-const hiddenPrice = p => `${p.price ? whole(p.price) : "No price"} (hidden: ${HIDDEN_WHY[p.hidden] || "not on the public site"})`;
+// Each fact once (design review, 2026-12-13): the tag says Hidden; a card adds one short reason line; the item page says what it
+// waits on once, in its staff edit box (open-edit.js), and its price row is the price alone.
+const HIDDEN_WHY = { photo: "Photo not approved", price: "No price yet", removed: "Marked Remove" };
+const hiddenLine = (p, cls) => p.hidden ? `<p class="${cls}" data-hidden="${esc(p.hidden)}">${HIDDEN_WHY[p.hidden] || "Not on the public site"}</p>` : "";
 function cardHTML(p, i = 9) {
   const tone = toneOf(p), sh = shishaName(p);
   return `
@@ -528,7 +530,7 @@ function cardHTML(p, i = 9) {
       <div class="tile ${fullTile(pictured(p)) ? "tile--photo" : ""}">${colourShot(p, { small: true, eager: i < 2 })}${sticker(p)}</div>
       <h3 class="card__name">${sh ? `${esc(sh.flavour)}<span class="sr">, ${escN(sh.line)}</span>` : escN(p.name)}</h3>${sh ? `<p class="card__maker" aria-hidden="true">${escN(sh.line)}</p>` : ""}
     </a>
-    ${hiddenLine(p, "card__hidden")}${cardMeta(p)}${localOnly(p) && !PICKUP_ONLY ? `<p class="card__pick">Pickup or local delivery only</p>` : ""}
+    ${hiddenLine(p, "card__hidden")}${cardMeta(p)}
   </article>`;
 }
 
@@ -796,7 +798,7 @@ function counterSpec(p) {
           ${rolls.map(r => `<div><dt>One roll</dt><dd><a class="link" href="/p/${r.sku}">Single roll</a>, ${whole(r.price)}</dd></div>`).join("")}
           ${p.facts && "length" in p.facts ? lengthRow(p) : (isCharcoal(p) || p.weightTbd) && (sizeOf(p) || !PICKUP_ONLY) ? `<div><dt>Size</dt><dd>${sizeOf(p) ? escN(sizeOf(p)) : TBD("")}</dd></div>` : ""}
           ${p.facts && "count" in p.facts && (p.facts.count || !PICKUP_ONLY) ? `<div><dt>${isCharcoal(p) ? "Pieces" : "Sheets"}</dt><dd>${p.facts.count ? `<span class="num">${p.facts.count}</span>` : TBD("")}</dd></div>` : ""}
-          <div><dt>Getting it</dt><dd>${PICKUP_ONLY ? "Pickup at the counter, paid in the shop" : p.weightTbd && !isCharcoal(p) ? "Pickup or local delivery for now. Shipping across Canada is coming, at flat rates." : "Pickup or local delivery only"}</dd></div>
+          <div><dt>Getting it</dt><dd>${PICKUP_ONLY ? "Pickup at the counter, paid in the shop" : p.weightTbd && !isCharcoal(p) ? "Pickup or local delivery for now" : "Pickup or local delivery only"}</dd></div>
           ${!p.img && !p.photo ? `<div><dt>Photo</dt><dd>${box && box.img ? "Shows the box this roll comes from." : "Photo coming soon"}</dd></div>` : ""}
         </dl>
       </section>`;
@@ -810,7 +812,7 @@ function factsSpec(p, fam) {
   return `<section class="spec" aria-labelledby="spec-h">
         <h2 class="h3" id="spec-h">Details</h2>
         <dl class="spec__list">
-          ${p.hidden ? `<div><dt>Price</dt><dd><span class="num">${hiddenPrice(p)}</span></dd></div>` : p.state === "tbd" ? "" : `<div><dt>Price</dt><dd><span class="num">${whole(p.price)}</span>, coming soon</dd></div>`}
+          ${p.hidden ? (p.price ? `<div><dt>Price</dt><dd><span class="num">${whole(p.price)}</span></dd></div>` : "") : p.state === "tbd" ? "" : `<div><dt>Price</dt><dd><span class="num">${whole(p.price)}</span>, coming soon</dd></div>`}
           ${p.family ? `${base ? `<div><dt>Base</dt><dd>${base}</dd></div>` : ""}
           ${f.height_cm ? `<div><dt>Height</dt><dd><span class="num">${f.height_cm}&nbsp;cm</span></dd></div>` : ""}
           ${aceItem(p) && f.item_weight_g > 0 ? `<div><dt>Weight</dt><dd><span class="num">${f.item_weight_g < 1000 ? `${Math.round(f.item_weight_g)}&nbsp;g` : `${+(f.item_weight_g / 1000).toFixed(2)}&nbsp;kg`}</span></dd></div>` : ""}
@@ -846,11 +848,11 @@ function viewProduct(sku) {
   const sold = isSold(p);
   const gi = galIndex(p), gn = photosOf(p).length, gp = photosOf(p)[gi];   // the photo shown (more photos of one item: products.img_more)
   return `
-  <article class="pdp" data-tone="${toneOf(p)}" data-cat="${p.cat}">
+  <article class="pdp" data-tone="${toneOf(p)}" data-cat="${p.cat}"${p.hidden ? ` data-hidden="${esc(p.hidden)}"` : ""}>
     <div data-stage="${p.sku}" class="pdp__tile tile ${fullTile(pictured(gp)) ? "tile--photo" : ""}"${gn > 1 ? ` data-gal="${gi}"` : ""}>${colourShot(gp, { eager: true, alt: gi ? `${photoAlt(p)}, photo ${gi + 1} of ${gn}` : photoAlt(p) })}${sticker(p, { big: true })}${galleryHtml(p, gi)}</div>
     <div class="pdp__info">
       <p class="crumb"><a href="/shop/${p.cat}">${c.name}</a></p>
-      <h1 class="pdp__name${p.name.length > 30 ? " pdp__name--long" : ""}">${escN(p.name)}</h1>${hiddenLine(p, "pdp__hidden")}
+      <h1 class="pdp__name${p.name.length > 30 ? " pdp__name--long" : ""}">${escN(p.name)}</h1>
       ${p.family ? (stemSet(p) ? `<p class="pdp__note">Stem set, no base.</p>` : "") : (p.note || p.facts?.size || p.height) && !(!p.height && p.name.toLowerCase().includes(String(p.note || p.facts?.size).toLowerCase().replace(/\.$/, ""))) ? `<p class="pdp__note">${escN(p.note || p.facts?.size || "")}${p.height ? `${p.note || p.facts?.size ? ". " : ""}Stands ${p.height}&nbsp;cm.` : /[.!?]$/.test(p.note || p.facts?.size || ".") ? "" : "."}</p>` : ""}
       ${p.details?.description ? `<p class="pdp__desc">${escN(p.details.description)}</p>` : ""}
       ${chips}
@@ -1129,7 +1131,7 @@ function viewCart() {
 }
 
 function viewShipping() {
-  const pickup = `<h2 class="h3">Pick up</h2>
+  const pickup = `<h2 class="h3">Pickup</h2>
     <p>Order online and pick up for free at ${SHOP_ADDRESS}. ${PICKUP_ONLY ? `Your order is a request: we check the shelf and ${TELL} when it is ready, usually the same or the next day. Please wait for ${TOLD} before you come in, because nothing is set aside until then. You pay at the counter, and we hold it for 14 days from ${MAIL_ON ? "the email" : "our call"}. A request we have not confirmed within ${REQ_SPAN} closes by itself.` : `We ${TELL} when it is ready and hold it for 14 days.`} ${directions()} or call <a class="link" href="tel:+15192552222">519-255-2222</a>.</p>`;
   const returns = `<h2 class="h3">Returns</h2>
     <p>All sales are final, except faulty, wrong, damaged or undelivered items. If something ${PICKUP_ONLY ? "is faulty" : "arrives broken"} or is not what you ordered, call 519-255-2222 or bring it into the store and talk to the store manager: we repair, replace or refund it. <a class="link" href="/terms">Terms of sale</a>.</p>`;
@@ -1143,8 +1145,8 @@ function viewShipping() {
     ${returns}
     <h2 class="h3">When card payment opens</h2>
     <p>Local delivery will come from our Windsor counter, priced by road distance: $10 up to 10 km and $15 up to 25 km, per order, plus tax, and free on orders with $200 or more in items before tax. Delivery times will be estimates, and local delivery will be paid by card when you order.</p>
-    <p>Shipping will go across Canada except Quebec, for now: the site is in English only, and we will ship there once it is also in French. Its price will be worked out from the packed weight and box size of your order and the carrier\u2019s rate to your postal code, and shown before you pay. Hookahs will ship taken apart, with the glass base double boxed.</p>
-    <p>Charcoal will never be shipped by Canada Post or any carrier: it stays pickup or local delivery only. Some other items are pickup or local delivery for now, until shipping at flat rates opens.</p>
+    <p>Shipping will go across Canada except Quebec, for now: the site is in English only, and we will ship there once it is also in French. It will be charged at flat rates, shown before you pay. Hookahs will ship taken apart, with the glass base double boxed.</p>
+    <p>Charcoal will never be shipped by Canada Post or any carrier: once delivery opens, it is pickup or local delivery only. A few other items will be pickup or local delivery until flat-rate shipping opens.</p>
   </section>`;
   // Local delivery paid by e-transfer or cash, every order confirmed by hand (roadmap 1.4): one promise, no carrier, nothing paid on the site
   if (LOCAL_ONLY) { const r = runNow();
@@ -1168,7 +1170,7 @@ function viewShipping() {
     <p>We deliver from our Windsor counter, priced by road distance: $10 up to 10 km and $15 up to 25 km, per order, plus tax. Orders with $200 or more in items before tax deliver free. Anything in the shop can come by local delivery. Enter your postal code and we show your exact price, or tell you if you are past our delivery area.</p>
     <p>While the shop is open, it arrives in about 25 minutes to 1 hour. After closing, it arrives the next morning. These are estimates, not set times. Local delivery is paid by card when you order.</p>
     <h2 class="h3">What it costs</h2>
-    <p>Shipping is worked out from the packed weight and box size of your order and the carrier\u2019s rate to your postal code. You see the cost on the product page and in the cart before you pay.</p>
+    <p>Shipping is charged at flat rates. You see the cost on the product page and in the cart before you pay.</p>
     <p><button class="btn btn--ghost" type="button" data-open-postal>${state.dest ? "Estimating to " + esc(state.dest.full) + ". Change" : "Enter my postal code"}</button></p>
     <h2 class="h3">How glass is packed</h2>
     <p>Hookahs ship taken apart. The glass base is double boxed. If anything arrives broken, bring it into the store and talk to the store manager.</p>
@@ -1219,7 +1221,7 @@ function syncChrome() {
   dock.classList.toggle("dock--buy", !!prod || ra === "set" || (ra === "cart" && lines.length > 0));
   dock.innerHTML = prod
     ? `<a class="dock__side" href="/shop/${prod.cat}" data-back>Back</a>${state.cart.some(l => l.sku === prod.sku)
-        ? `<a class="dock__buy" href="/cart">In your cart. View cart</a>` : !forSale(prod) ? `<a class="dock__buy dock__buy--call" href="tel:+15192552222">Ask the counter</a>` : isSold(prod) ? `<a class="dock__buy dock__buy--off" href="/shop/${prod.cat}">Sold out. See what is left</a>` : `<button class="dock__buy" type="button" data-add="${prod.sku}">Add to cart <span class="num">${whole(prod.price)}</span></button>`}<a class="dock__side dock__cart" href="/cart">Cart ${count}</a>`
+        ? `<a class="dock__buy" href="/cart">In your cart. View cart</a>` : !forSale(prod) ? (STAFF_VIEW ? `<button class="dock__buy" type="button" data-oe-open data-oe-sku="${prod.sku}">Edit this item</button>` : `<a class="dock__buy dock__buy--call" href="tel:+15192552222">Ask the counter</a>`) : isSold(prod) ? `<a class="dock__buy dock__buy--off" href="/shop/${prod.cat}">Sold out. See what is left</a>` : `<button class="dock__buy" type="button" data-add="${prod.sku}">Add to cart <span class="num">${whole(prod.price)}</span></button>`}<a class="dock__side dock__cart" href="/cart">Cart ${count}</a>`
     : ra === "set"
     ? `<a class="dock__side" href="/shop">Shop</a>${setPicks().some(Boolean) ? `<button class="dock__buy" type="button" data-add-set>Add the set <span class="num">${whole(setPicks().filter(Boolean).reduce((a, p) => a + p.price, 0))}</span></button>` : `<a class="dock__buy dock__buy--off" href="/shop">See what is in stock</a>`}<a class="dock__side dock__cart" href="/cart">Cart ${count}</a>`
     : ra === "cart" && lines.length

@@ -39,15 +39,23 @@ function makeSheet() {
   return sheet;
 }
 
+// A name read the way the server reads it (src/admin.js cleanItemName, copied: this file cannot import the Worker's), after the
+// no-break spaces the editor shows between a number and its unit become plain spaces again. So an untouched name is never sent.
+const cleanItemName = v => typeof v !== "string" ? v : v.replace(/[\t\r\n\u2028\u2029\u000b\u000c\u0085]+/g, " ").replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c]/g, "").replace(/[­ᅟᅠ᠎​-‍⁠-⁯ㅤ﻿￹-￻\u{e0000}-\u{e007f}]/gu, "").replace(/ {2,}/g, " ").trim();
+const cleanName = v => cleanItemName(String(v || "").replace(/\u00a0/g, " "));
+// shown with a no-break space between a number and its unit (27 mm), so a unit never starts a line in the box
+const showName = v => String(v || "").replace(/(\d) (mm|cm|m|in|kg|g|ml|oz|L|ft|inches|inch|pcs|pieces|sheets|tablets)\b/g, "$1\u00a0$2");
+
 // ---------- the bar under the item's name ----------
 // The staff view says what an item hidden from theonestopshop.ca is waiting on, so "filled in" never reads as "live"
 // (design review, 2026-12-13). The reason is the one the page drew (app.js hiddenLine, data-hidden).
-const WAIT = { photo: "Waiting on: photo approval (owner).", price: "Waiting on: a price (owner).", removed: "Marked Remove, so it stays off the public site." };
+// One line, one pattern for all three (design review, 2026-12-13); the Hidden tag on the photo says the rest.
+const WAIT = { photo: "Waiting on: photo approval (owner)", price: "Waiting on: a price (owner)", removed: "Waiting on: owner (marked Remove)" };
 function needLine(d) {
-  const why = INTERNAL ? $(".pdp .pdp__hidden")?.dataset.hidden : null, wait = why ? WAIT[why] || "" : "";
+  const why = INTERNAL ? $(".pdp[data-hidden]")?.dataset.hidden : null, wait = why ? WAIT[why] || "" : "";
   const n = needs(d).filter(k => !(why === "price" && k === "price"));   // the price it waits on is said once, as the owner's
   if (n.length) return `Needs ${words(n.map(k => NEED[k]))}.${wait ? " " + wait : ""}`;
-  return why ? `Info complete. ${wait}`.trim() : "Everything is filled in.";
+  return wait || "Everything is filled in.";
 }
 const shownSku = () => { const s = $(".pdp [data-stage]")?.dataset.stage; return SKU.test(s || "") ? s : null; };
 async function ensureBar() {
@@ -62,7 +70,7 @@ async function ensureBar() {
   bar.innerHTML = `<p class="oe-bar__k">${INTERNAL ? "Staff edit" : "Shop edit"}</p><p class="oe-bar__need" data-oe-need></p>
     <div class="oe-bar__row"><button class="btn oe-bar__edit" type="button" data-oe-open>Edit this item</button><a class="oe-bar__next" data-oe-next hidden href="/shop">Next item that needs info</a></div>
     <p class="oe-bar__said" role="status" data-oe-said></p>`;
-  ($(".pdp .pdp__hidden") || name).after(bar);   // under the name, and under the staff view's "Not on the public site" line when there is one
+  name.after(bar);   // under the name
   const saved = store.get("saved"); if (saved && typeof saved.msg === "string") { $("[data-oe-said]", bar).textContent = saved.sku === sku ? saved.msg : `Previous item ${saved.sku}: ${saved.msg}`; store.set("saved", null); }   // after "Save and next" it names the item it was for
   const d = await load(sku); if (!bar.isConnected) return;
   if (!d) { $("[data-oe-need]", bar).textContent = "Could not load this item. Tap Edit this item to try again."; return; }   // the bar stays (no redraw), the button tries again
@@ -81,7 +89,7 @@ async function openSheet(sku) {
     <div class="oe__top"><div><p class="oe__meta">${WHO ? `Signed in as <b>${esc(WHO)}</b> &middot; ` : ""}${esc(d.sku)}${needs(d).length ? ` &middot; needs ${esc(words(needs(d).map(k => NEED[k])))}` : ""}</p><h2 class="sheet__h" id="oe-h">Edit this item</h2></div><button class="oe__x" type="button" data-oe-close>Close</button></div>
     <p class="sheet__p">Fill in what you know and leave the rest. Only what you change is saved.</p>
     <label class="field__label" for="oe-name">Name</label>
-    <textarea class="field field--text oe__name" id="oe-name" name="name" rows="2" maxlength="80" autocomplete="off" spellcheck="false" enterkeyhint="next" required>${esc(d.name)}</textarea>
+    <textarea class="field field--text oe__name" id="oe-name" name="name" rows="1" maxlength="80" autocomplete="off" spellcheck="false" enterkeyhint="next" required>${esc(showName(d.name))}</textarea>
     ${d.has_length ? `<label class="field__label" for="oe-length">Length</label>
     <input class="field field--text" id="oe-length" name="length" value="${esc(d.length)}" maxlength="30" autocomplete="off" placeholder="60.5 inches" aria-describedby="oe-length-say">
     <p class="oe__help" id="oe-length-say">Up to 30 letters and numbers, like 60.5 inches.</p>` : ""}
@@ -99,6 +107,7 @@ async function openSheet(sku) {
   const f = $("[data-oe-form]", sheet); f.dataset.next = d.next || ""; f.dataset.actor = d.actor || ""; f.dataset.priceWas = d.price_cents || ""; f.dataset.nameWas = d.name; f.dataset.lengthWas = d.length || "";
   count(f);
   if (!sheet.open) sheet.showModal();
+  grow($("#oe-name", sheet));
 }
 const picked = f => $$("[data-sw][aria-pressed=true]", f).map(b => b.dataset.hex ? { name: b.dataset.name, hex: b.dataset.hex } : { name: b.dataset.name });
 function count(f) { const n = picked(f).length, o = $("[data-oe-count]", f); if (o) o.textContent = n ? `${n} picked` : "none picked"; }
@@ -113,7 +122,7 @@ function addColour(f) {
 
 document.addEventListener("click", e => {
   const t = e.target;
-  if (t.closest("[data-oe-open]")) { const s = t.closest("[data-oe-bar]")?.dataset.oeBar; if (s) openSheet(s); return; }
+  if (t.closest("[data-oe-open]")) { const s = t.closest("[data-oe-bar]")?.dataset.oeBar || t.closest("[data-oe-open]").dataset.oeSku; if (s && SKU.test(s)) openSheet(s); return; }   // the bar's button, or the phone's bottom bar in the staff view
   if (!sheet || !sheet.contains(t)) return;
   const f = $("[data-oe-form]", sheet); let el;
   if (t.closest("[data-oe-close]")) return sheet.close();
@@ -121,7 +130,11 @@ document.addEventListener("click", e => {
   if ((el = t.closest("[data-oe-addcol]"))) { const box = $("[data-oe-newcol]", f), open = box.hidden; box.hidden = !open; el.setAttribute("aria-expanded", String(open)); if (open) f.newcol.focus(); return; }
   if (t.closest("[data-oe-addgo]")) return addColour(f);
 });
-document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "oe-name" && sheet?.contains(e.target)) { e.preventDefault(); return; } });   // a name is one line, even in its two-line box
+// Enter in the name goes to the next field, as its keyboard key says (enterkeyhint="next"); a name is one line
+document.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing && e.target.id === "oe-name" && sheet?.contains(e.target)) { e.preventDefault(); const f = e.target.form, next = [...f.elements].find((x, i, a) => i > a.indexOf(e.target) && /^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName) && x.type !== "hidden" && !x.readOnly && !x.disabled); next?.focus(); } });
+// the name's box grows with it where field-sizing is not supported (Safari before 18.4)
+const grow = el => { if (CSS.supports?.("field-sizing", "content")) return; el.style.height = "auto"; el.style.height = el.scrollHeight + 2 + "px"; };
+document.addEventListener("input", e => { if (e.target.id === "oe-name") grow(e.target); });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.name === "newcol" && sheet?.contains(e.target)) { e.preventDefault(); addColour(e.target.form); } });
 document.addEventListener("submit", async e => {
   const f = e.target.closest("[data-oe-form]"); if (!f) return; e.preventDefault();
@@ -136,9 +149,9 @@ document.addEventListener("submit", async e => {
     catch { f.dataset.busy = ""; b.disabled = false; b.textContent = "Gone / can't find it"; fail(f, "No answer from the site. Try again."); }
     return;
   }
-  const body = {}, name = f.name.value.replace(/\s+/g, " ").trim(), stock = f.stock.value.trim(), price = f.price.value.trim().replace(/^\$\s*/, "").replace(/,/g, "");
+  const body = {}, name = cleanName(f.name.value), stock = f.stock.value.trim(), price = f.price.value.trim().replace(/^\$\s*/, "").replace(/,/g, "");
   if (!name) return fail(f, "Give it a name.", f.name);
-  if (name !== f.dataset.nameWas) body.name = name;
+  if (name !== cleanName(f.dataset.nameWas)) body.name = name;   // sent only when changed, read the way the server reads it (src/admin.js cleanItemName)
   const lenIn = $("#oe-length", f), tick = $("#oe-checked", f);
   if (lenIn) { const len = lenIn.value.replace(/\s+/g, " ").trim(); if (len !== f.dataset.lengthWas) { if (!/^[\p{L}\p{N} .,'"\/-]{1,30}$/u.test(len)) return fail(f, "Length is up to 30 letters and numbers, like 60.5 inches.", lenIn); body.length = len; } }
   if (tick?.checked) body.checked = true;
