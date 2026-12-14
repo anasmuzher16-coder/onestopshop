@@ -36,13 +36,18 @@ const localOnly = p => !!p && (p.ship === "pickup_only" || !!(p.details && p.det
 // only" like its product page (design review, 2026-12-13: the band said "Pickup only." while delivery was open).
 let pickupOnly = typeof document !== "undefined" && document.querySelector('meta[name="oss-pay"]')?.content !== "card" && (document.querySelector('meta[name="oss-deliver"]')?.content || "off").split(";")[0] === "off";
 export const setPickupOnly = v => { pickupOnly = !!v; };
+// Online orders paused (meta oss-orders "off", the owner's switch; src/worker.js sets it per request): every band says so in the
+// first screen, with the counter's number, and offers no pickup or delivery (breaker, round 6).
+let ordersOff = typeof document !== "undefined" && document.querySelector('meta[name="oss-orders"]')?.content === "off";
+export const setOrdersOff = v => { ordersOff = !!v; };
+export const PAUSED_BAND = `.<br>Online orders are paused. <a class="paused__tel nowrap" href="tel:+15192552222">Call 519-255-2222</a> or come in.`;
 // The band's line under a section name, from the section's own items, counted: Heat says how many are charcoal and how
 // many foil; Hookahs counts hookahs, Shisha flavours; the pickup line only when every item in the section is pickup or local.
 const plural = (n, one, many) => `<span class="num">${n}</span> ${n === 1 ? one : many}`;
 export function bandNote(c, list) {
-  if (!c) return plural(list.length, "piece", "pieces");
+  if (!c) return plural(list.length, "piece", "pieces") + (ordersOff ? PAUSED_BAND : "");
   // design review, 2026-12-14: the line says where, and charcoal (never shipped by any carrier) never says "for now" about delivery
-  const local = list.length && list.every(localOnly) ? (pickupOnly ? ".<br>Pickup only, at our Windsor counter for now." : c && c.id === "charcoal" ? ".<br>Pickup or local delivery only." : ".<br>Pickup or local delivery, for now.") : "";
+  const local = ordersOff ? PAUSED_BAND : list.length && list.every(localOnly) ? (pickupOnly ? ".<br>Pickup only, at our Windsor counter for now." : c && c.id === "charcoal" ? ".<br>Pickup or local delivery only." : ".<br>Pickup or local delivery, for now.") : "";
   if (c.id === "charcoal") {   // its own section since 2026-11-24: boxes and the single rolls cut from them
     const rolls = list.filter(p => p.details?.box_sku).length, boxes = list.length - rolls;
     return [boxes ? plural(boxes, "box of charcoal", "boxes of charcoal") : "", rolls ? plural(rolls, "single roll", "single rolls") : ""].filter(Boolean).join(" and ") + local;

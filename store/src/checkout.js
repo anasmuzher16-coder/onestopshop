@@ -253,7 +253,7 @@ export async function placeOrder(request, env, url) {
     if (dest.prov === "QC") return json({ error: "We do not ship to Quebec yet: the site is in English only for now. Pickup in Windsor is free.", field: "postal", quebec: true }, 409);
     if (rates.fuelOn().stale) console.error(JSON.stringify({ at: "checkout", problem: "Canada Post fuel rate is out of date: add this week's row to FUEL_WEEKS in rates-core.js", using: rates.fuelOn().week }));
     const parcels = rates.pack(lines), opts = rates.quote(dest, parcels);
-    if (!opts.length) return json({ error: "One of these boxes is over the carrier's 30 kg limit. Call the counter and we will quote it by hand." }, 409);
+    if (!opts.length) return json({ error: "One box is too big for the carrier. Call the counter and we will sort it out." }, 409);
     const chosen = opts.find(o => o.id === body.service);
     if (!chosen) return json({ error: "That shipping service is not available for this cart. Pick another.", field: "service" }, 409);
     shipping = cents(chosen.total); service = chosen.service; province = dest.prov;

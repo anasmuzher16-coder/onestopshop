@@ -117,7 +117,7 @@ if (hsku) {
   ok(s.status === 200 && /data-staff-bar data-view="staff"/.test(s.t) && /<meta name="oss-staff" content="staff">/.test(s.t) && s.h("cache-control") === "private, no-store" && /noindex/.test(s.h("x-robots-tag")) && /content="noindex, nofollow"/.test(s.t), "staff view: the unpriced item's page opens, private and noindex, with the bar", [s.status, s.h("cache-control")].join(" "));
   ok(sv.status === (LIVE ? 404 : 200), "customer view while signed in: the same answer a customer gets", sv.status);
 }
-{ const h = await req("/", { cookie: STAFF(SC) }); ok(/Every item, hidden ones marked/.test(h.t) && /aria-pressed="true">Staff<span class="stbar__v"> view<\/span>/.test(h.t), "staff view: the bar says so"); }
+{ const h = await req("/", { cookie: STAFF(SC) }); ok(/Every item, hidden ones marked/.test(h.t) && /aria-pressed="true">Staff<\/button>/.test(h.t), "staff view: the bar says so"); }
 
 // ---------- /api/item-edit ----------
 const E = (sku, o = {}) => req("/api/item-edit/" + sku, { cookie: STAFF(SC), ...o });

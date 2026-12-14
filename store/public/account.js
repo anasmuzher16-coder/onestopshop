@@ -119,7 +119,7 @@ function orderRow(o) {
 }
 function savedList(skus, alerts) {
   const list = skus.map(s => bySku[s]).filter(Boolean);
-  if (!list.length) return `<p class="acct__empty">Nothing saved yet. Tap <b>Save</b> on any product to keep it here.</p>`;
+  if (!list.length) return `<p class="acct__empty">Nothing kept yet. Tap <b>Keep</b> on any product to find it here.</p>`;
   return `<ul class="saved">${list.map(p => `<li class="saved__i"><a class="saved__name" href="/p/${p.sku}">${esc(p.name)}</a><span class="saved__price num">${money(Math.round(p.price * 100))}</span>
     ${p.stock === 0 ? `<span class="saved__st">${alerts.includes(p.sku) ? "Sold out. We will email you" : "Sold out"}</span>` : `<button class="link" type="button" data-add-one="${p.sku}">Add to cart</button>`}
     <button class="link saved__x" type="button" data-unsave="${p.sku}" aria-label="Remove ${esc(p.name)} from saved">Remove</button></li>`).join("")}</ul>`;
@@ -272,7 +272,7 @@ document.addEventListener("click", async e => {
   }
 });
 document.addEventListener("change", e => { if (e.target.matches("[data-use-reward]")) { choice.reward = e.target.checked; sess.set("use-reward", choice.reward); dispatchEvent(new Event("oss:totals")); } });
-function keepWords(b) { const on = b.getAttribute("aria-pressed") === "true"; b.textContent = b.dataset.keep === "alert" ? (on ? "We will email you when it is back" : "Email me when it is back") : (on ? "Saved" : "Save"); }
+function keepWords(b) { const on = b.getAttribute("aria-pressed") === "true"; b.textContent = b.dataset.keep === "alert" ? (on ? "We will email you when it is back" : "Email me when it is back") : (on ? "Kept" : "Keep"); }   // "Keep", not "Save": the staff editor has its own Save button on the same page (design review, round 6)
 
 // ---------- pieces on other pages ----------
 function productKeep(sku) {

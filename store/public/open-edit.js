@@ -49,7 +49,7 @@ const showName = v => String(v || "").replace(/(\d) (mm|cm|m|in|kg|g|ml|oz|L|ft|
 // The staff view says what an item hidden from theonestopshop.ca is waiting on, so "filled in" never reads as "live"
 // (design review, 2026-12-13). The reason is the one the page drew (app.js hiddenLine, data-hidden).
 // One line, one pattern for all three (design review, 2026-12-13); the Hidden tag on the photo says the rest.
-const WAIT = { photo: "Waiting on: photo approval (owner)", price: "Waiting on: a price (owner)", removed: "Waiting on: owner to confirm removal" };
+const WAIT = { photo: "Waiting on the owner: photo approval", price: "Waiting on the owner: a price", removed: "Waiting on the owner: confirm removal" };   // one pattern for all three (design review, round 6)
 function needLine(d) {
   const why = INTERNAL ? $(".pdp[data-hidden]")?.dataset.hidden : null, wait = why ? WAIT[why] || "" : "";
   const n = needs(d).filter(k => !(why === "price" && k === "price"));   // the price it waits on is said once, as the owner's
@@ -66,7 +66,7 @@ async function ensureBar() {
   had?.remove();
   const bar = document.createElement("div");
   bar.className = "oe-bar"; bar.dataset.oeBar = sku;
-  bar.innerHTML = `<p class="oe-bar__k">${INTERNAL ? "Staff edit" : "Shop edit"}</p><p class="oe-bar__need" data-oe-need></p>
+  bar.innerHTML = `<p class="oe-bar__k">${INTERNAL ? "Staff" : "Shop edit"}</p><p class="oe-bar__need" data-oe-need></p>
     <div class="oe-bar__row"><button class="btn oe-bar__edit" type="button" data-oe-open>Edit this item</button><a class="oe-bar__next" data-oe-next hidden href="/shop">Next item that needs info</a></div>
     <p class="oe-bar__said" role="status" data-oe-said></p>`;
   name.after(bar);   // under the name

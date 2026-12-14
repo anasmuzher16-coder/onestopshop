@@ -2,6 +2,7 @@
 // map service. Changes local sample data. node store/tools/e2e-delivery.mjs [screenshotDir]
 import { samplesOn } from "./fixtures/samples-on.mjs";
 import { createRequire } from "node:module"; import { readFileSync } from "node:fs";
+import { ordersOffPages, sqlFor } from "./ordersoff-pages.mjs";
 const pw = createRequire(process.env.PW_FROM || "C:/dev/puckempire-arena/package.json")("playwright");
 const B = process.env.BASE || "http://127.0.0.1:4420", shots = process.argv[2], KEY = readFileSync(new URL("../.dev.vars", import.meta.url), "utf8").match(/ADMIN_KEY=(.+)/)[1].trim();
 // the made-up sample rows this suite buys, switched back on in its own throwaway database (tools/fixtures/samples-on.mjs)
@@ -231,4 +232,8 @@ if (CARD) for (const [engine, w, h] of [["webkit", 375, 812], ["webkit", 390, 84
     await ctx.close();
   } catch (e) { t(`${tag} card captures`, false, String(e.message).slice(0, 300)); } finally { await b.close(); }
 }
+// card on and online orders paused (breaker, round 6): the same pages and checks as pickup and delivery mode (tools/e2e-portal.mjs)
+if (CARD) { if (!process.env.PERSIST) t("card orders off: needs PERSIST, as tools/ci-suites.mjs passes it", false);
+  else { const open = {}; try { await ordersOffPages({ pw, B: B.replace(/\/$/, ""), mode: "card", sql: sqlFor(B.replace(/\/$/, ""), process.env.PERSIST), t, shots, launch: async e => open[e] ||= await pw[e].launch() }); }
+    catch (e) { t("card orders off: finished", false, String(e.message).slice(0, 300)); } finally { for (const b of Object.values(open)) await b.close(); } } }
 console.log(f ? `FAIL ${f}/${n}` : `PASS ${n}/${n}`); process.exit(f ? 1 : 0);

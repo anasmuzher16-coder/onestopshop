@@ -1310,3 +1310,14 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 @media (max-width:520px){.shophead[data-cat="charcoal"] .shophead__n{max-width:min(28ch,calc(100% - 132px))}}
 @media (min-width:960px){.dline__act{max-width:none;white-space:nowrap}}   /* "Add your postal code" on one line, wide */
 .nowrap{white-space:nowrap}
+/* Online orders paused (meta oss-orders "off"; breaker, round 6): the line in the first screen of an item page, and the call that replaces the cart button */
+.paused{margin:0;padding:var(--s-3) var(--gutter);background:var(--color-strong);color:var(--color-bg);font-size:var(--t-16);line-height:1.4;text-wrap:pretty}
+.paused b{font-weight:700}
+.cart > .paused{padding:0 0 var(--s-5);background:none;color:inherit}
+.paused__in{margin:var(--s-3) 0 0;font-size:var(--t-14);color:var(--color-muted);text-wrap:pretty}
+.shophead__n .paused__tel{display:inline-block;padding:12px 0;margin:-12px 0;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;font-weight:600}
+/* round 6: no orphan on the item page's delivery box: the action stays whole, and lines break where they read best */
+.dline__act{white-space:nowrap}
+.dline__msg,.dline__sub,.lead,.note,.reading p,.reading li{text-wrap:pretty}
+.steps{margin:0 0 var(--s-4);padding-left:1.4em;display:grid;gap:var(--s-2)}
+.steps li{padding-left:.2em}
