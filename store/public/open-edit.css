@@ -83,6 +83,8 @@
 @media (min-width:1024px){.stbar__mode{display:none}}
 @media (max-width:599px){.stbar{gap:var(--s-1) 4px;padding-inline:12px;font-size:13px}.stbar__admin{font-size:13px}.stbar__v{display:none}.stbar__seg{width:auto}.stbar__btn{min-width:88px;padding:0 10px;font-size:13px}}
 /* on a phone the row keeps his name whole: "Signed in as" is still read out, the name alone is shown */
+/* a phone: the view word is a size smaller and keeps its room, so "· Customer" is never cut, whatever the name */
+@media (max-width:479px){.stbar__mode{font-size:12px}.stbar__who b{max-width:calc(100% - 68px)}}
 @media (max-width:479px){.stbar__as{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.stbar__who{font-size:13px}}
 
 /* the staff view's line on an item theonestopshop.ca does not show yet (public/app.js hiddenLine) */

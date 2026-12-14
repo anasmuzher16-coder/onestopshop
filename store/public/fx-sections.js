@@ -48,8 +48,10 @@ function fit(layer, o) {
   const note = o.classList.contains("fx-obj--clear") && band.querySelector(".shophead__n");
   if (note && beside >= 64) { const nr = document.createRange(); nr.selectNodeContents(note); const N = nr.getBoundingClientRect();
     if (N.width && N.right > box.left + box.width * .14 && N.top < box.bottom) { const h = Math.floor(Math.min(beside, N.top - L.top - 8)); if (h >= 64) { o.style.cssText = `height:${h}px;top:4px;translate:none`; return; } } }
-  if (beside >= size) return;
-  if (beside >= Math.max(72, size * .6)) { o.style.height = Math.floor(beside) + "px"; return; } // still big enough to read beside the title
+  // the Pickup & delivery band keeps a clear gap between its two-line title and the box (design review, 2026-12-13)
+  const room = beside - (band.dataset.fx === "shipping" ? 32 : 0);
+  if (room >= size) return;
+  if (room >= Math.max(72, size * .6)) { o.style.height = Math.floor(room) + "px"; return; } // still big enough to read beside the title
   // the title's box, not its tall line box; a title with no tails (g, j, p, q, y) leaves a little more room under it
   const foot = Math.min(T.bottom, h1.getBoundingClientRect().bottom) - (/[gjpqy,]/.test(h1.textContent) ? 0 : 10);
   const under = L.bottom - foot - 4, fitIn = Math.floor(Math.min(size, under)), s = Math.max(44, fitIn);   // under a two-line title it takes the room there is down to 44 px (Heat at 390 overlapped its title by 11 px at the old 56 px floor)

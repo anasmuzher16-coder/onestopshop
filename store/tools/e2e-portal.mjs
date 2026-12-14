@@ -174,8 +174,8 @@ try {
   { const ctx = await browsers.webkit.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, reducedMotion: "reduce" }), p = await ctx.newPage();
     await ctx.request.post(B + "/api/admin/login", { headers: { "Content-Type": "application/json", "X-OSS-Admin": "1", "CF-Connecting-IP": "10.94.3.2" }, data: { name: LONG, pin: LPIN } });
     await go(p, "/");
-    const m = await p.evaluate(() => { const r = q => document.querySelector(q)?.getBoundingClientRect(), b = r(".stbar__who b"), mo = r(".stbar__mode"), seg = r(".stbar__seg"), ad = r(".stbar__admin"), bar = r("[data-staff-bar]"); return { name: Math.round(b.width), mode: document.querySelector(".stbar__mode")?.textContent.trim(), modeW: Math.round(mo.width), modeR: Math.round(mo.right), segL: Math.round(seg.left), adH: Math.round(ad.height), barH: Math.round(bar.height) }; });
-    t("long name at 375: name cut but readable, mode whole beside it, one row, Back office 44px", m.name >= 24 && m.mode === "· Customer" && m.modeW > 40 && m.modeR <= m.segL && m.adH >= 44 && m.barH <= 56, JSON.stringify(m));
+    const m = await p.evaluate(() => { const r = q => document.querySelector(q)?.getBoundingClientRect(), b = r(".stbar__who b"), mo = r(".stbar__mode"), seg = r(".stbar__seg"), ad = r(".stbar__admin"), bar = r("[data-staff-bar]"); return { name: Math.round(b.width), mode: document.querySelector(".stbar__mode")?.textContent.trim(), modeW: Math.round(mo.width), modeR: Math.round(mo.right), whoR: Math.round(r(".stbar__who").right), modeCut: (() => { const e = document.querySelector(".stbar__mode"), w = document.querySelector(".stbar__who"); return e.getBoundingClientRect().right > w.getBoundingClientRect().right + 0.5; })(), segL: Math.round(seg.left), adH: Math.round(ad.height), barH: Math.round(bar.height) }; });
+    t("long name at 375: name cut but readable, mode whole beside it, one row, Back office 44px", m.name >= 24 && m.mode === "· Customer" && m.modeW > 40 && !m.modeCut && m.modeR <= m.segL && m.adH >= 44 && m.barH <= 56, JSON.stringify(m));
     await shot(p, "bar-longname-webkit-375");
     await ctx.close(); }
   // a customer (no session) never sees the bar or the editor, whatever the view cookie says
@@ -196,6 +196,10 @@ try {
     t(`${engine} ${w} ${mode}: the page heading is Pickup & delivery, its section heading Pickup`, (await p.locator(".shophead__h").first().textContent().catch(() => "")).trim() === "Pickup & delivery" && (await p.locator(".reading h2").allTextContents()).includes("Pickup"));
     if (mode === "pickup") t(`${engine} ${w}: pickup only, the page never says local delivery is open now`, !/Local delivery from \$10|Charcoal[^.]*: it stays pickup or local delivery/.test(txt), txt.slice(0, 600));
     t(`${engine} ${w} ${mode}: the shipping page promises no weight, says flat rates`, !OLD.test(txt) && /flat rates/.test(txt), txt.slice(0, 300));
+    await p.waitForSelector('.shophead[data-fx="shipping"] .fx-obj', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300);
+    const gap = await p.evaluate(() => { const o = document.querySelector('.shophead[data-fx="shipping"] .fx-obj'), h = document.querySelector(".shophead__h"); if (!o) return null; const r = document.createRange(); r.selectNodeContents(h); const B = o.getBoundingClientRect();
+      const g = [...r.getClientRects()].filter(L => L.width > 4 && B.top < L.bottom - 4 && B.bottom > L.top + 4).map(L => B.left - L.right); return g.length ? Math.round(Math.min(...g)) : 999; });
+    t(`${engine} ${w} ${mode}: the box keeps clear of the title`, gap === null || gap >= 24, gap);
     await shot(p, `copy-shipping-${mode}-${engine}-${w}`);
     // charcoal's band: "Pickup only." while every order is a pickup, "Pickup or local delivery only." once local delivery is on
     await go(p, "/shop/charcoal"); const band = (await p.locator(".shophead__n").first().innerText().catch(() => "")).replace(/\s+/g, " ");
