@@ -331,6 +331,8 @@ function shot(p, { small = false, eager = false, use = small ? "card" : "pdp", c
 // ---------- THE STICKER (device): the delivered price, slapped on the product ----------
 function sticker(p, { big = false } = {}) {
   const n = parseInt(p.sku.slice(-3), 10), r = ((n * 37) % 23) - 13; // -13..+9 degrees, fixed per product
+  // the staff view: an item theonestopshop.ca does not show says so on its own tag, in the price sticker's place (design review, 2026-12-13)
+  if (p.hidden) return `<span class="sticker sticker--tbd sticker--hidden ${big ? "sticker--big" : ""}" style="--r:${r}deg"><span class="sticker__k">Hidden &middot;</span><span class="sticker__v">${p.hidden === "removed" ? "Remove" : p.price ? whole(p.price) : "No price"}</span></span>`;
   if (p.state === "tbd") return `<span class="sticker sticker--tbd ${big ? "sticker--big" : ""}" style="--r:${r}deg"><span class="sticker__k">Price</span><span class="sticker__v">TBD</span></span>`;   // the price gun's own words until the shop sets its price
   if (p.state === "soon") return `<span class="sticker sticker--tbd ${big ? "sticker--big" : ""}" style="--r:${r}deg"><span class="sticker__k">Soon</span><span class="sticker__v">${whole(p.price)}</span></span>`;
   return `<span class="sticker ${big ? "sticker--big" : ""} ${isSold(p) ? "sticker--sold" : ""}" style="--r:${r}deg"><span class="sticker__v">${isSold(p) ? "Sold out" : whole(p.price)}</span></span>`;
@@ -517,6 +519,7 @@ const shishaName = p => { const m = p.cat === "shisha" && /^(.+?) Herbal Molasse
 // "Soon" (the server already made it unsellable) and says why it is not on the public site. Customers never get the field.
 const HIDDEN_WHY = { photo: "photo not approved", price: "no price yet", removed: "marked Remove" };
 const hiddenLine = (p, cls) => p.hidden ? `<p class="${cls}" data-hidden="${esc(p.hidden)}">Not on the public site: ${HIDDEN_WHY[p.hidden] || "hidden"}</p>` : "";
+const hiddenPrice = p => `${p.price ? whole(p.price) : "No price"} (hidden: ${HIDDEN_WHY[p.hidden] || "not on the public site"})`;
 function cardHTML(p, i = 9) {
   const tone = toneOf(p), sh = shishaName(p);
   return `
@@ -773,9 +776,11 @@ const dealStrip = () => `<aside class="deal" aria-label="${DEAL_WORDS.row}"><div
 // The rule sits above the button, so nobody adds it to the cart before reading how it is bought.
 // While card payment is off every item is a pickup, so charcoal gets the same pickup line as everything else (deliveryLine) and
 // this note, which would imply other items ship today, is not drawn (design review, 2026-11-27).
-const counterLine = p => p.weightTbd && !isCharcoal(p)
-  ? `<div class="dline dline--fixed dline--above" role="note"><span class="dline__msg">Pickup or local delivery for now</span><span class="dline__sub">Shipping across Canada is coming, at flat rates. Free pickup at ${SHOP_STREET}, or local delivery from $10 near Windsor.</span></div>`
-  : `<div class="dline dline--fixed dline--above" role="note"><span class="dline__msg">Pickup or local delivery only</span><span class="dline__sub">Never shipped by Canada Post. Free pickup at ${SHOP_STREET}, or local delivery from $10 near Windsor.</span></div>`;
+// An item that will ship once flat-rate shipping opens (weight not known, not charcoal) says so as the second line of the one
+// delivery panel under the price, never as a separate note above it (design review, 2026-12-13: the fact was said three times).
+const shipsLater = p => !!p.weightTbd && !isCharcoal(p);
+const SHIP_LATER = "Shipping across Canada is coming, at flat rates.";
+const counterLine = p => `<div class="dline dline--fixed dline--above" role="note"><span class="dline__msg">Pickup or local delivery only</span><span class="dline__sub">Never shipped by Canada Post. Free pickup at ${SHOP_STREET}, or local delivery from $10 near Windsor.</span></div>`;
 // a hose's length as the shop says it; one not known yet says so, never a guess
 const lengthRow = p => `<div><dt>Length</dt><dd>${p.facts.length ? escN(p.facts.length) : `<span class="tbd">To confirm</span>`}</dd></div>`;
 // a charcoal box's size and count, read from the shop's own line; a size the list leaves blank says so
@@ -805,7 +810,7 @@ function factsSpec(p, fam) {
   return `<section class="spec" aria-labelledby="spec-h">
         <h2 class="h3" id="spec-h">Details</h2>
         <dl class="spec__list">
-          ${p.state === "tbd" ? "" : `<div><dt>Price</dt><dd><span class="num">${whole(p.price)}</span>, coming soon</dd></div>`}
+          ${p.hidden ? `<div><dt>Price</dt><dd><span class="num">${hiddenPrice(p)}</span></dd></div>` : p.state === "tbd" ? "" : `<div><dt>Price</dt><dd><span class="num">${whole(p.price)}</span>, coming soon</dd></div>`}
           ${p.family ? `${base ? `<div><dt>Base</dt><dd>${base}</dd></div>` : ""}
           ${f.height_cm ? `<div><dt>Height</dt><dd><span class="num">${f.height_cm}&nbsp;cm</span></dd></div>` : ""}
           ${aceItem(p) && f.item_weight_g > 0 ? `<div><dt>Weight</dt><dd><span class="num">${f.item_weight_g < 1000 ? `${Math.round(f.item_weight_g)}&nbsp;g` : `${+(f.item_weight_g / 1000).toFixed(2)}&nbsp;kg`}</span></dd></div>` : ""}
@@ -850,12 +855,12 @@ function viewProduct(sku) {
       ${p.details?.description ? `<p class="pdp__desc">${escN(p.details.description)}</p>` : ""}
       ${chips}
       ${p.details && p.details.notes ? `<p class="pdp__notes"><span>Notes</span> ${esc(p.details.notes)}</p>` : ""}
-      ${localOnly(p) && !PICKUP_ONLY ? counterLine(p) : ""}
-      ${!sale ? `${p.state === "tbd" ? `<p class="pdp__avail">Price TBD. ${catItem(p) ? "In the shop now. " : ""}The shop sets the price and confirms stock.</p>` : `<p class="soldline">Coming soon.</p>`}<a class="btn btn--ghost btn--call btn--ask" href="tel:+15192552222">Ask the counter, 519-255-2222</a>`
+      ${localOnly(p) && !PICKUP_ONLY && !shipsLater(p) ? counterLine(p) : ""}
+      ${!sale ? `${p.hidden ? "" : p.state === "tbd" ? `<p class="pdp__avail">Price TBD. ${catItem(p) ? "In the shop now. " : ""}The shop sets the price and confirms stock.</p>` : `<p class="soldline">Coming soon.</p>`}<a class="btn btn--ghost btn--call btn--ask" href="tel:+15192552222">Ask the counter, 519-255-2222</a>`
         : sold ? `<p class="soldline">${p.dark ? "This one has sold. Each resin stem is poured once." : "Sold out for now."}</p><a class="btn btn--ghost btn--call" href="tel:+15192552222">Call the counter</a>`
         : `<p class="pdp__price num">${whole(p.price)}</p>${p.cat === DEAL_CAT && DEAL_WORDS.head ? `<p class="pdp__deal"><span class="sticker deal__tag deal__tag--s" style="--r:-3deg" aria-hidden="true"><span class="deal__hd">Deal</span><span class="deal__k">on cologne</span></span><span class="pdp__dealh">Buy${N}1, get the${N}2nd 50%${N}off.</span> <span class="pdp__dealh">Or buy${N}2, get the${N}3rd${N}free.</span> <span class="pdp__dealsub">It comes off the cheaper bottles in your cart, whichever way saves you more. <a class="link" href="/shop/${DEAL_CAT}">Shop all${N}cologne</a></span></p>` : ""}${multibuyOf(p.sku) ? hoseDeal(multibuyOf(p.sku)) : ""}${inCart ? `<a class="btn btn--wide" href="/cart">In your cart. View cart</a>` : `<button class="btn btn--wide" type="button" data-add="${p.sku}">Add to cart</button>`}`}
       ${sale ? deliveryLine(p, opts) : ""}
-      ${!sale ? factsSpec(p, fam) : counterPay(p) || PICKUP_ONLY ? "" : `<section class="ways" aria-labelledby="ways-h">
+      ${!sale ? factsSpec(p, fam) : counterPay(p) || PICKUP_ONLY || (localOnly(p) && !state.dest) ? "" : `<section class="ways" aria-labelledby="ways-h">
         <h2 class="h3" id="ways-h">${LOCAL_ONLY ? "Delivery and pickup" : "Delivery, shipping and pickup"}</h2>
         ${opts.length || (state.dest && (localOnly(p) || LOCAL_ONLY)) ? `<p class="ways__to">To ${esc(state.dest.full)}${state.dest.city ? ", " + esc(state.dest.city) : ""}. <button class="link" type="button" data-open-postal>Change</button></p>
         <table class="ledger"><thead><tr><th scope="col">Service</th><th scope="col">Arrives</th><th scope="col" class="r">Cost</th></tr></thead>
@@ -997,12 +1002,13 @@ function deliveryLine(p, opts) {
   // another item, with shisha already in the cart: the whole order is a pickup, so say that before anyone counts on shipping
   if (counterPayIn(cartLines()).length && !LOCAL_ONLY) return `<p class="dline dline--fixed"><span class="dline__msg">Your order is a pickup while it has shisha</span><span class="dline__sub">Shisha is pickup only and paid in the shop, so the whole order is picked up in Windsor</span></p>`;
   let s = deliveryNow(deliverWith(p));
-  if (localOnly(p) && (s.key === "far" || s.key === "ship" || s.key === "down")) s = { msg: "This one goes by local delivery or pickup", sub: "Canada Post does not carry it. Pickup is free", act: "Change" };
+  if (localOnly(p) && (s.key === "far" || s.key === "ship" || s.key === "down")) s = { msg: "This one goes by local delivery or pickup", sub: shipsLater(p) ? "Pickup is free" : "Canada Post does not carry it. Pickup is free", act: "Change" };
   else if (toQuebec()) s = { msg: "We do not ship to Quebec yet", sub: "The site is in English only for now. Pickup in Windsor is free", act: "Change" };
   else if (!LOCAL_ONLY && state.dest && !opts.length && (s.key === "far" || s.key === "ship" || s.key === "down")) s = { msg: `We cannot price shipping to ${state.dest.full} here`, sub: "Call 519-255-2222, or pickup is free", act: "Change" };
   // while orders are confirmed by hand, the one delivery promise sits under the price, the same words as the cart, checkout and Shipping page
   if (LOCAL_ONLY && !s.sub && s.key !== "far" && runNow()) s = { ...s, sub: runNow().line.replace(/\.$/, "") };
-  return `<button class="dline" type="button" data-open-postal><span class="dline__msg">${esc(s.msg)}</span>${s.sub ? `<span class="dline__sub">${esc(s.sub)}</span>` : ""}<span class="dline__act">${esc(s.act)}</span></button>`;
+  const later = shipsLater(p) ? `<span class="dline__sub">${SHIP_LATER}</span>` : "";
+  return `<button class="dline${later && s.sub ? " dline--3" : ""}" type="button" data-open-postal><span class="dline__msg">${esc(s.msg)}</span>${later}${s.sub ? `<span class="dline__sub">${esc(s.sub)}</span>` : ""}<span class="dline__act">${esc(s.act)}</span></button>`;
 }
 function syncDelivery() {
   const box = $("[data-delivery-strip]"), btn = $(".dstrip__btn", box), on = route().replace(/^#\/?/, "").split("/")[0], answered = !!state.reach || (!!state.dest && (state.dest.complete || !localArea(state.dest))),
@@ -1130,7 +1136,7 @@ function viewShipping() {
   // While card payment is off, every order is a pickup (breaker and design review, 2026-11-27): pickup and returns come first, and
   // delivery and shipping are described as what opens with card payment, in the future tense, with no postal-code tool.
   if (PICKUP_ONLY) return `
-  ${band("shipping", "cobalt", "Shipping", "Pickup at our Windsor counter, for now.")}
+  ${band("shipping", "cobalt", "Pickup &amp; delivery", "Pickup at our Windsor counter, for now.")}
   <section class="reading">
     <p class="lead"><b>For now, online orders are picked up and paid at our Windsor counter.</b> Local delivery and shipping open once we take card payment online.</p>
     ${pickup}
@@ -1143,7 +1149,7 @@ function viewShipping() {
   // Local delivery paid by e-transfer or cash, every order confirmed by hand (roadmap 1.4): one promise, no carrier, nothing paid on the site
   if (LOCAL_ONLY) { const r = runNow();
     return `
-  ${band("shipping", "cobalt", "Shipping", "Pickup and local delivery in Windsor, for now.")}
+  ${band("shipping", "cobalt", "Pickup &amp; delivery", "Pickup and local delivery in Windsor, for now.")}
   <section class="reading">
     <p class="lead" data-run-line><b>${r ? esc(r.line) : "Local delivery is paused for now."}</b> Nothing is paid when you order: we check the shelf, then text you to confirm.</p>
     <h2 class="h3">Local delivery</h2>
@@ -1155,7 +1161,7 @@ function viewShipping() {
     ${returns}
   </section>`; }
   return `
-  ${band("shipping", "cobalt", "Shipping", !shipsNow() ? "Pickup and local delivery in Windsor, for now." :"From Windsor across Canada, except Quebec for now.")}
+  ${band("shipping", "cobalt", shipsNow() ? "Shipping" : "Pickup &amp; delivery", !shipsNow() ? "Pickup and local delivery in Windsor, for now." :"From Windsor across Canada, except Quebec for now.")}
   <section class="reading">
     <p class="lead">We pack every order at the counter in Windsor and ship across Canada except Quebec, for now: the site is in English only, and we will ship there once it is also in French. Pickup in Windsor is open to everyone.</p>
     <h2 class="h3">Local delivery</h2>

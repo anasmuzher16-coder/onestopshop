@@ -73,7 +73,7 @@ for (const [what, c] of forged) {
 
 // ---------- signed in, customer view (the default): the bar, the public catalogue ----------
 { const h = await req("/", { cookie: SC });
-  ok(h.status === 200 && /data-staff-bar data-view="customer"/.test(h.t) && /Signed in as <b>Sam<\/b>/.test(h.t) && /<meta name="oss-staff" content="customer">/.test(h.t) && /<meta name="oss-staff-owner" content="0">/.test(h.t), "signed in: the bar, customer view, his name", h.t.match(/<div class="stbar[^]*?<\/div><\/div>/)?.[0] || "");
+  ok(h.status === 200 && /data-staff-bar data-view="customer"/.test(h.t) && /Signed in as <\/span><b>Sam<\/b>/.test(h.t) && /<meta name="oss-staff" content="customer">/.test(h.t) && /<meta name="oss-staff-owner" content="0">/.test(h.t), "signed in: the bar, customer view, his name", h.t.match(/<div class="stbar[^]*?<\/div><\/div>/)?.[0] || "");
   ok(h.h("cache-control") === "private, no-store" && /cookie/i.test(h.h("vary")) && /noindex/.test(h.h("x-robots-tag")) && /<meta name="robots" content="noindex, nofollow">/.test(h.t), "signed in: the page is private, no-store, varies by cookie, noindex", [h.h("cache-control"), h.h("vary"), h.h("x-robots-tag")].join(" | "));
   ok(/<script type="module" src="\/open-edit\.js">/.test(h.t) && (h.t.match(/href="\/open-edit\.css"/g) || []).length === 1, "signed in: the bar's script and styles, once");
   const m = await mod(SC); ok(m.h("etag") === pubTag && m.t === pub.t, "customer view: the module is the public one", m.h("etag"));
@@ -117,7 +117,7 @@ if (hsku) {
   ok(s.status === 200 && /data-staff-bar data-view="staff"/.test(s.t) && /<meta name="oss-staff" content="staff">/.test(s.t) && s.h("cache-control") === "private, no-store" && /noindex/.test(s.h("x-robots-tag")) && /content="noindex, nofollow"/.test(s.t), "staff view: the unpriced item's page opens, private and noindex, with the bar", [s.status, s.h("cache-control")].join(" "));
   ok(sv.status === (LIVE ? 404 : 200), "customer view while signed in: the same answer a customer gets", sv.status);
 }
-{ const h = await req("/", { cookie: STAFF(SC) }); ok(/Every item, hidden ones marked/.test(h.t) && /aria-pressed="true">Staff view/.test(h.t), "staff view: the bar says so"); }
+{ const h = await req("/", { cookie: STAFF(SC) }); ok(/Every item, hidden ones marked/.test(h.t) && /aria-pressed="true">Staff<span class="stbar__v"> view<\/span>/.test(h.t), "staff view: the bar says so"); }
 
 // ---------- /api/item-edit ----------
 const E = (sku, o = {}) => req("/api/item-edit/" + sku, { cookie: STAFF(SC), ...o });

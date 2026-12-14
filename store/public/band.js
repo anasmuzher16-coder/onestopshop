@@ -28,7 +28,9 @@ const localOnly = p => !!p && (p.ship === "pickup_only" || !!(p.details && p.det
 // Card payment off: every order is a pickup, so the line never offers local delivery (breaker, 2026-11-27). The page reads it from
 // the meta tag the Worker writes; the Worker sets it per request (src/worker.js setPickupOnly) from the same switch, so the two
 // draw the same markup.
-let pickupOnly = typeof document !== "undefined" && document.querySelector('meta[name="oss-pay"]')?.content !== "card";
+// Pickup only means card off AND local delivery off (app.js PICKUP_ONLY): with delivery on, charcoal says "Pickup or local delivery
+// only" like its product page (design review, 2026-12-13: the band said "Pickup only." while delivery was open).
+let pickupOnly = typeof document !== "undefined" && document.querySelector('meta[name="oss-pay"]')?.content !== "card" && (document.querySelector('meta[name="oss-deliver"]')?.content || "off").split(";")[0] === "off";
 export const setPickupOnly = v => { pickupOnly = !!v; };
 // The band's line under a section name, from the section's own items, counted: Heat says how many are charcoal and how
 // many foil; Hookahs counts hookahs, Shisha flavours; the pickup line only when every item in the section is pickup or local.

@@ -943,9 +943,9 @@ html.restoring .grid--shop :is(.card,.cardrun){content-visibility:visible}
 .pdp__tile .shot__tag{left:var(--s-4);bottom:var(--s-4)}
 .line__tile .shot__tag,.pick__opt .shot__tag,.cat .shot__tag,.gift .shot__tag{display:none}
 .card__pick,.line__pick{margin:2px 0 0;font:600 var(--t-12)/1.4 var(--font-ui);color:var(--color-strong);letter-spacing:.02em}
-.card__pick::before,.line__pick::before,.dline--fixed .dline__msg::before{content:"";display:inline-block;width:.5em;height:.5em;margin-right:.45em;vertical-align:.08em;background:currentColor}
+.card__pick::before,.line__pick::before{content:"";display:inline-block;width:.5em;height:.5em;margin-right:.45em;vertical-align:.08em;background:currentColor}
 .line__pick{display:inline;margin:0}
-.dline--fixed{grid-template-columns:minmax(0,1fr);cursor:default}
+.dline--fixed{grid-template-columns:minmax(0,1fr);cursor:default} .dline--3 .dline__act{grid-row:1 / span 3}
 .dline--fixed .dline__sub{color:var(--color-text)}
 [data-pickup-choice]:focus{outline:none}
 [data-pickup-choice]:focus-visible{outline:2px solid var(--color-focus);outline-offset:6px}

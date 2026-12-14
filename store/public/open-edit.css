@@ -59,27 +59,30 @@
 .oe__gone{display:grid;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--coal-2)}
 
 /* The staff portal (src/portal.js): the bar at the very top for anyone signed in to the back office, in the flow like the preview
-   banner (never covers the page, scrolls away with it). Staff view is marked by the ember dot; customer view is quiet. */
-.stbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-4);margin:0;padding:var(--s-2) var(--gutter,16px);background:var(--coal-1);border-bottom:1px solid var(--coal-2);font:400 var(--t-14)/1.3 var(--font-ui,system-ui,sans-serif);color:var(--ash)}
+   banner (never covers the page, scrolls away with it). One row at every width (design review, 2026-12-13): the name on the left,
+   cut with an ellipsis when long (its title has it whole), the two-way switch, then Back office; every control a 44px target. */
+.stbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-1) var(--s-4);min-height:48px;margin:0;padding:2px var(--gutter,16px);box-sizing:border-box;background:var(--coal-1);border-bottom:1px solid var(--coal-2);font:400 var(--t-14)/1.3 var(--font-ui,system-ui,sans-serif);color:var(--ash)}
 .stbar p{margin:0}
-.stbar__who{flex:1 1 12rem;min-width:0}
+.stbar__who{position:relative;flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stbar__who b{font-weight:600;color:var(--bone)}
-.stbar[data-view="staff"] .stbar__who::before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 1px 0;border-radius:50%;background:var(--ember);vertical-align:middle}
-.stbar__seg{display:grid;grid-template-columns:1fr 1fr;flex:1 1 16rem;max-width:22rem;border:1px solid var(--coal-3);border-radius:var(--radius);overflow:hidden}
-.stbar__btn{min-height:44px;padding:0 var(--s-3);background:none;border:0;color:var(--bone);font:500 var(--t-14)/1 var(--font-ui,system-ui,sans-serif);cursor:pointer;white-space:nowrap}
+.stbar__seg{display:grid;grid-template-columns:1fr 1fr;flex:0 0 auto;width:22rem;border:1px solid var(--coal-3);border-radius:var(--radius);overflow:hidden}
+.stbar__btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 var(--s-3);background:none;border:0;color:var(--bone);font:500 var(--t-14)/1 var(--font-ui,system-ui,sans-serif);cursor:pointer;white-space:nowrap}
+.stbar__v{margin-left:.28em}
 .stbar__btn+.stbar__btn{border-left:1px solid var(--coal-3)}
 .stbar__btn[aria-pressed="true"]{background:var(--bone);color:var(--ink);font-weight:600;cursor:default}
 @media (hover:hover){.stbar__btn[aria-pressed="false"]:hover{background:var(--coal-2)}}
 .stbar__btn:focus-visible,.stbar__admin:focus-visible{outline:2px solid var(--color-focus);outline-offset:-2px}
 .stbar__btn:disabled{opacity:.6}
-.stbar__admin{display:inline-flex;align-items:center;min-height:44px;color:var(--bone);font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}
+.stbar__admin{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:44px;min-width:44px;color:var(--bone);font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}
 .stbar__err{flex-basis:100%;color:var(--emberlt)}
 .stbar__err[hidden]{display:none}
-@media (max-width:479px){.stbar__say{display:none}.stbar__seg{flex-basis:100%;max-width:none;order:3}}
+@media (max-width:1023px){.stbar__say{display:none}}
+@media (max-width:599px){.stbar{gap:var(--s-1) var(--s-2);font-size:13px}.stbar__v{display:none}.stbar__seg{width:auto}.stbar__btn{min-width:88px;padding:0 10px;font-size:13px}}
+/* on a phone the row keeps his name whole: "Signed in as" is still read out, the name alone is shown */
+@media (max-width:479px){.stbar__as{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.stbar__who{font-size:14px}}
 
 /* the staff view's line on an item theonestopshop.ca does not show yet (public/app.js hiddenLine) */
-.card__hidden,.pdp__hidden{display:flex;align-items:baseline;gap:6px;margin:var(--s-1) 0 0;font:500 var(--t-12)/1.35 var(--font-ui,system-ui,sans-serif);color:var(--emberlt)}
-.card__hidden::before,.pdp__hidden::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:currentColor;transform:translateY(-1px)}
+.card__hidden,.pdp__hidden{margin:var(--s-1) 0 0;font:500 var(--t-12)/1.35 var(--font-ui,system-ui,sans-serif);color:var(--emberlt);text-wrap:balance}
 .pdp__hidden{margin:var(--s-2) 0 var(--s-3);font-size:var(--t-14)}
 
 /* the editor in the staff view: a price only the owner sets is shown, not typed; asking for the PIN again */
@@ -88,3 +91,13 @@
 .oe__reauth[hidden]{display:none}
 .oe__reauth .field__label{margin:0}
 .oe__help--strong{color:var(--color-text);font-size:var(--t-14)}
+
+/* the staff view's tag on an item hidden from theonestopshop.ca: "Hidden · $11.99", "Hidden · No price", "Hidden · Remove". It takes
+   the price sticker's place and stacking, solid, so it reads over the hero's headline and any photo (design review, 2026-12-13) */
+:is(.tile,.piece,.pdp__tile,.resin__item) .sticker.sticker--tbd.sticker--hidden{z-index:3;background:var(--bone);border:1px solid var(--ink);color:var(--ink);box-shadow:0 2px 6px oklch(0.16 0.012 50 / .28)}
+:is(.tile,.piece,.pdp__tile,.resin__item) .sticker.sticker--hidden .sticker__k,:is(.tile,.piece,.pdp__tile,.resin__item) .sticker.sticker--hidden .sticker__v{font-size:max(12px,1em);opacity:1;white-space:nowrap}
+.piece .sticker.sticker--tbd.sticker--hidden{font-size:12px}
+@media (min-width:960px){.piece .sticker.sticker--tbd.sticker--hidden{font-size:14px}}
+.oe__meta b{font-weight:600;color:var(--bone)}
+/* the editor's name: grows to the whole name, never cut off; two rows where field-sizing is not supported */
+.oe .oe__name{display:block;width:100%;min-height:44px;resize:none;field-sizing:content;overflow-wrap:anywhere;line-height:1.35}

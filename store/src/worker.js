@@ -136,9 +136,10 @@ async function page(request, env, url, ctx) {
   const meta = d || { title: `Page not found | ${site}`, desc: "That page does not exist.", index: false, missing: true };
   // indexable only when the shop is live AND this is its own address (SITE_ORIGIN); the workers.dev copy stays noindex
   const live = liveHere(env, url); if (env.LIVE === "1" && originProblem(env)) console.error(JSON.stringify({ at: "seo", problem: originProblem(env) }));
+  const ways = await deliveryWays(env), facts = counterFacts(ways);
+  setPickupOnly(!cardReady(env) && !ways.on);   // the band's pickup line (public/band.js), the same switch as the page's PICKUP_ONLY
   const seo = seoFor({ env, url, cat, meta, site }), canonical = seo.canonical, img = seo.share;
   const shell = await env.ASSETS.fetch(new URL("/index.html", url));
-  const ways = await deliveryWays(env), facts = counterFacts(ways);
   const extra = [`<link rel="canonical" href="${esc(canonical)}">`, `<meta name="oss-pay" content="${cardReady(env) ? "card" : "off"}">`, await deliverMeta(env), `<meta name="oss-mail" content="${mailReady(env) ? "on" : "off"}">`, `<meta name="oss-req-hours" content="${pickupRequestHours(env)}">`, `<meta name="oss-shisha-card" content="${env.STRIPE_TOBACCO_OK === "1" ? "1" : "0"}">`,
     `<meta property="og:type" content="${meta.product ? "product" : "website"}">`, `<meta property="og:site_name" content="${esc(site)}">`, `<meta property="og:locale" content="en_CA">`,
     `<meta property="og:title" content="${esc(meta.title)}">`, `<meta property="og:description" content="${esc(meta.desc)}">`, `<meta property="og:url" content="${esc(canonical)}">`,

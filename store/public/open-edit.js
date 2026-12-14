@@ -10,6 +10,7 @@
 const SCOPE = document.querySelector('meta[name="oss-open-edit"]')?.content;
 const STAFF = document.querySelector('meta[name="oss-staff"]')?.content || null, INTERNAL = STAFF === "staff";
 const API = INTERNAL ? "/api/item-edit/" : "/api/open-edit/";
+const WHO = STAFF ? document.querySelector('meta[name="oss-staff-who"]')?.content || "" : "";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const HEX = /^#[0-9a-f]{6}$/i, SKU = /^OSS-\d{4,6}$/;
@@ -39,6 +40,15 @@ function makeSheet() {
 }
 
 // ---------- the bar under the item's name ----------
+// The staff view says what an item hidden from theonestopshop.ca is waiting on, so "filled in" never reads as "live"
+// (design review, 2026-12-13). The reason is the one the page drew (app.js hiddenLine, data-hidden).
+const WAIT = { photo: "Waiting on: photo approval (owner).", price: "Waiting on: a price (owner).", removed: "Marked Remove, so it stays off the public site." };
+function needLine(d) {
+  const why = INTERNAL ? $(".pdp .pdp__hidden")?.dataset.hidden : null, wait = why ? WAIT[why] || "" : "";
+  const n = needs(d).filter(k => !(why === "price" && k === "price"));   // the price it waits on is said once, as the owner's
+  if (n.length) return `Needs ${words(n.map(k => NEED[k]))}.${wait ? " " + wait : ""}`;
+  return why ? `Info complete. ${wait}`.trim() : "Everything is filled in.";
+}
 const shownSku = () => { const s = $(".pdp [data-stage]")?.dataset.stage; return SKU.test(s || "") ? s : null; };
 async function ensureBar() {
   const sku = shownSku(), name = $(".pdp .pdp__name");
@@ -57,7 +67,7 @@ async function ensureBar() {
   const d = await load(sku); if (!bar.isConnected) return;
   if (!d) { $("[data-oe-need]", bar).textContent = "Could not load this item. Tap Edit this item to try again."; return; }   // the bar stays (no redraw), the button tries again
   if (!d.editable) { bar.remove(); return; }   // a made-up sample or anything else not editable here: no bar at all
-  $("[data-oe-need]", bar).textContent = needs(d).length ? `Needs ${words(needs(d).map(k => NEED[k]))}.` : "Everything is filled in.";
+  $("[data-oe-need]", bar).textContent = needLine(d);
   const next = $("[data-oe-next]", bar);
   if (d.next) { next.href = "/p/" + d.next; next.hidden = false; next.textContent = `Next item that needs info (${d.left - (d.needs.length ? 1 : 0)} left)`; }
   if (store.get("open") === sku) { store.set("open", null); openSheet(sku); }
@@ -68,10 +78,10 @@ async function openSheet(sku) {
   const d = await load(sku, true); if (!d || !d.editable) return;
   if (!sheet) makeSheet();
   sheet.innerHTML = `<form class="sheet__form oe__form" data-oe-form="${esc(d.sku)}" novalidate>
-    <div class="oe__top"><div><p class="oe__meta">${esc(d.sku)}${needs(d).length ? ` &middot; needs ${esc(words(needs(d).map(k => NEED[k])))}` : ""}</p><h2 class="sheet__h" id="oe-h">Edit this item</h2></div><button class="oe__x" type="button" data-oe-close>Close</button></div>
+    <div class="oe__top"><div><p class="oe__meta">${WHO ? `Signed in as <b>${esc(WHO)}</b> &middot; ` : ""}${esc(d.sku)}${needs(d).length ? ` &middot; needs ${esc(words(needs(d).map(k => NEED[k])))}` : ""}</p><h2 class="sheet__h" id="oe-h">Edit this item</h2></div><button class="oe__x" type="button" data-oe-close>Close</button></div>
     <p class="sheet__p">Fill in what you know and leave the rest. Only what you change is saved.</p>
     <label class="field__label" for="oe-name">Name</label>
-    <input class="field field--text" id="oe-name" name="name" value="${esc(d.name)}" maxlength="80" autocomplete="off" required>
+    <textarea class="field field--text oe__name" id="oe-name" name="name" rows="2" maxlength="80" autocomplete="off" spellcheck="false" enterkeyhint="next" required>${esc(d.name)}</textarea>
     ${d.has_length ? `<label class="field__label" for="oe-length">Length</label>
     <input class="field field--text" id="oe-length" name="length" value="${esc(d.length)}" maxlength="30" autocomplete="off" placeholder="60.5 inches" aria-describedby="oe-length-say">
     <p class="oe__help" id="oe-length-say">Up to 30 letters and numbers, like 60.5 inches.</p>` : ""}
@@ -111,6 +121,7 @@ document.addEventListener("click", e => {
   if ((el = t.closest("[data-oe-addcol]"))) { const box = $("[data-oe-newcol]", f), open = box.hidden; box.hidden = !open; el.setAttribute("aria-expanded", String(open)); if (open) f.newcol.focus(); return; }
   if (t.closest("[data-oe-addgo]")) return addColour(f);
 });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "oe-name" && sheet?.contains(e.target)) { e.preventDefault(); return; } });   // a name is one line, even in its two-line box
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.name === "newcol" && sheet?.contains(e.target)) { e.preventDefault(); addColour(e.target.form); } });
 document.addEventListener("submit", async e => {
   const f = e.target.closest("[data-oe-form]"); if (!f) return; e.preventDefault();
@@ -125,7 +136,7 @@ document.addEventListener("submit", async e => {
     catch { f.dataset.busy = ""; b.disabled = false; b.textContent = "Gone / can't find it"; fail(f, "No answer from the site. Try again."); }
     return;
   }
-  const body = {}, name = f.name.value.trim(), stock = f.stock.value.trim(), price = f.price.value.trim().replace(/^\$\s*/, "").replace(/,/g, "");
+  const body = {}, name = f.name.value.replace(/\s+/g, " ").trim(), stock = f.stock.value.trim(), price = f.price.value.trim().replace(/^\$\s*/, "").replace(/,/g, "");
   if (!name) return fail(f, "Give it a name.", f.name);
   if (name !== f.dataset.nameWas) body.name = name;
   const lenIn = $("#oe-length", f), tick = $("#oe-checked", f);
