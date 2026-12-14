@@ -49,7 +49,7 @@ const showName = v => String(v || "").replace(/(\d) (mm|cm|m|in|kg|g|ml|oz|L|ft|
 // The staff view says what an item hidden from theonestopshop.ca is waiting on, so "filled in" never reads as "live"
 // (design review, 2026-12-13). The reason is the one the page drew (app.js hiddenLine, data-hidden).
 // One line, one pattern for all three (design review, 2026-12-13); the Hidden tag on the photo says the rest.
-const WAIT = { photo: "Waiting on: photo approval (owner)", price: "Waiting on: a price (owner)", removed: "Waiting on: owner, marked for removal" };
+const WAIT = { photo: "Waiting on: photo approval (owner)", price: "Waiting on: a price (owner)", removed: "Waiting on: owner to confirm removal" };
 function needLine(d) {
   const why = INTERNAL ? $(".pdp[data-hidden]")?.dataset.hidden : null, wait = why ? WAIT[why] || "" : "";
   const n = needs(d).filter(k => !(why === "price" && k === "price"));   // the price it waits on is said once, as the owner's
@@ -102,7 +102,7 @@ async function openSheet(sku) {
     <div class="oe__reauth" data-oe-reauth hidden></div>
     <p class="field__err" role="alert" data-oe-err hidden></p>
     <div class="sheet__row oe__act"><button class="btn" type="submit" data-then="stay">Save</button>${d.next ? `<button class="btn btn--ghost" type="submit" data-then="next">Save and next item</button>` : ""}</div>
-    <div class="sheet__row oe__gone"><button class="btn btn--ghost" type="submit" data-then="gone" data-oe-gone>Gone / can't find it</button><p class="oe__help">Not in the shop any more? Tap this instead of typing 9999 or REMOVE. The count goes to 0 and it is logged.</p></div></form>`;
+    <div class="sheet__row oe__gone"><button class="btn btn--ghost oe__gonebtn" type="submit" data-then="gone" data-oe-gone>Gone / can't find it</button><p class="oe__help">Not in the shop any more? This sets the count to 0 and logs it.</p></div></form>`;
   const f = $("[data-oe-form]", sheet); f.dataset.next = d.next || ""; f.dataset.actor = d.actor || ""; f.dataset.priceWas = d.price_cents || ""; f.dataset.nameWas = d.name; f.dataset.lengthWas = d.length || "";
   count(f);
   if (!sheet.open) sheet.showModal();
@@ -111,7 +111,13 @@ async function openSheet(sku) {
 }
 const picked = f => $$("[data-sw][aria-pressed=true]", f).map(b => b.dataset.hex ? { name: b.dataset.name, hex: b.dataset.hex } : { name: b.dataset.name });
 function count(f) { const n = picked(f).length, o = $("[data-oe-count]", f); if (o) o.textContent = n ? `${n} picked` : "none picked"; }
-const fail = (f, msg, input) => { const e = $("[data-oe-err]", f); e.textContent = msg; e.hidden = !msg; if (input) { input.setAttribute("aria-invalid", "true"); input.focus(); } };
+// A field's error sits under that field, in place of its helper line (design review, 2026-12-14); an error with no field (a save that
+// failed) sits above the buttons. An empty message puts every helper line back.
+const fail = (f, msg, input) => { const e = $("[data-oe-err]", f), at = input && f.querySelector("#" + (input.getAttribute("aria-describedby") || "").split(" ")[0]);
+  if (!msg) $$("[data-say]", f).forEach(h => { h.textContent = h.dataset.say; h.removeAttribute("data-say"); h.classList.remove("field__err", "oe__help--err"); h.removeAttribute("role"); });
+  if (msg && at) { if (!at.hasAttribute("data-say")) at.dataset.say = at.textContent; at.textContent = msg; at.classList.add("field__err", "oe__help--err"); at.setAttribute("role", "alert"); e.textContent = ""; e.hidden = true; }
+  else { e.textContent = msg; e.hidden = !msg; }
+  if (input) { input.setAttribute("aria-invalid", "true"); input.focus(); } };
 function addColour(f) {
   const name = f.newcol.value.replace(/\s+/g, " ").trim();
   if (!/^\p{L}[\p{L} &/'-]{0,23}$/u.test(name)) return fail(f, "Give the colour a name, letters only, up to 24.", f.newcol);
@@ -166,7 +172,7 @@ document.addEventListener("submit", async e => {
   if (!Object.keys(body).length) { if (then === "next") return go(); return fail(f, "Nothing changed yet."); }
   const btns = $$("button[type=submit]", f), label = e.submitter; f.dataset.busy = "1"; btns.forEach(b => b.disabled = true);
   const was = label ? label.textContent : ""; if (label) label.textContent = "Saving...";
-  const unlock = () => { f.dataset.busy = ""; btns.forEach(b => b.disabled = false); if (label) label.textContent = was; };   // a failed save: his typed values stay as they are
+  const unlock = () => { f.dataset.busy = ""; btns.forEach(b => { b.disabled = false; b.classList.add("oe-rest"); }); if (label) label.textContent = was; };   // back to its own colour once the answer is in (a pointer still over it, or a touch screen's kept hover, no longer shows it pressed)   // a failed save: his typed values stay as they are
   try {
     const r = await fetch(API + sku, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-OSS-Admin": "1" }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
@@ -225,3 +231,6 @@ if (SCOPE || INTERNAL) {
   const main = $("#main");
   if (main) { new MutationObserver(() => { ensureBar(); }).observe(main, { childList: true, subtree: true }); ensureBar(); }
 }
+
+// a button shown at rest after a failed save takes its pressed colour again only when it is pressed again
+document.addEventListener("pointerdown", e => { const b = e.target.closest?.(".oe-rest"); if (b) b.classList.remove("oe-rest"); }, true);

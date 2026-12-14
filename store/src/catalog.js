@@ -265,15 +265,18 @@ export const setCardOn = v => { cardOn = !!v; };
 export const pickupOnly = () => !cardOn;
 // Local delivery by e-transfer or cash (src/shopapp.js deliveryWays .on), set per page by the worker. Card off with it on, orders
 // are pickup or local delivery, never shipped: what a page says about itself, and its offer data, say so (breaker, 2026-12-13).
-let deliverOn = false, shishaGoes = false;
-export const setDeliverOn = (v, shisha) => { deliverOn = !!v; shishaGoes = !!v && !!shisha; };
-export const pickupOnlyNow = () => !cardOn && !deliverOn;   // every order is a pickup paid at the counter
-export const localNow = () => !cardOn && deliverOn;          // pickup or local delivery, nothing shipped
+// Online orders paused (settings orders_online = "0", src/checkout.js ordersOff): nothing is delivered or shipped, so every page
+// says the counter only (breaker, 2026-12-14).
+let deliverOn = false, shishaGoes = false, paused = false;
+export const setDeliverOn = (v, shisha, off = false) => { paused = !!off; deliverOn = !!v && !paused; shishaGoes = deliverOn && !!shisha; };
+export const ordersPaused = () => paused;
+export const pickupOnlyNow = () => paused || (!cardOn && !deliverOn);   // every order is a pickup paid at the counter
+export const localNow = () => !paused && !cardOn && deliverOn;          // pickup or local delivery, nothing shipped
 // paid at the counter on this page: shisha while card payment for it waits, unless local delivery is on and the owner lets shisha
 // go by it (shisha_delivery = 1), as public/app.js counterPay reads it (breaker, 2026-12-14)
 export const paidAtCounter = p => counterPayRow(p) && !(localNow() && shishaGoes);
 // Shipping by carrier is promised only when it can be ordered: card on and something that ships is on sale and in stock.
-export const shipsNow = cat => cardOn && cat.products.some(p => sellable(p) && p.stock > 0 && !counterRow(p) && !counterPayRow(p));
+export const shipsNow = cat => !paused && cardOn && cat.products.some(p => sellable(p) && p.stock > 0 && !counterRow(p) && !counterPayRow(p));
 export const counterRow = p => { if (!p) return false; if (p.ship_class === "pickup_only" || isCharcoalRow(p) || weightUnknown(p)) return true; try { return !!JSON.parse(p.details || "{}").charcoal; } catch { return false; } };
 // A database row is charcoal by its section (anything in Charcoal but foil), or by coming from the charcoal list (family
 // charcoal-...), so moving an item out of Charcoal in the back office never makes it shippable (breaker, 2026-11-24).

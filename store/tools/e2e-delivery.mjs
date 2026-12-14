@@ -216,4 +216,19 @@ for (const [engine, w, h, mobile] of [["chromium", 390, 844, true], ["webkit", 3
   } catch (e) { t(`${tag} finished the journey`, false, String(e.message).slice(0, 300)); } finally { await b.close(); }
   t(`${tag} no page errors`, !errs.length, errs.slice(0, 2).join(" | "));
 }
+// card on, seen at every common width (design review and breaker, 2026-12-14): the shipping page and an item page, captured, and
+// neither says how shipping is weighed or boxed, or claims flat rates (owner: nobody weighs items)
+if (CARD) for (const [engine, w, h] of [["webkit", 375, 812], ["webkit", 390, 844], ["webkit", 393, 852], ["webkit", 402, 874], ["webkit", 430, 932], ["webkit", 440, 956], ["chromium", 834, 1112], ["chromium", 1440, 900]]) {
+  const b = await pw[engine].launch(), tag = `card ${engine}-${w}`;
+  try {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, reducedMotion: "reduce" }), p = await ctx.newPage();
+    for (const [path, name] of [["/shipping", "card-shipping"], ["/p/OSS-8004", "card-pdp"]]) {
+      await p.goto(B + path, { waitUntil: "networkidle" }); await p.waitForTimeout(400);
+      const words = await p.locator("#main").innerText();
+      t(`${tag} ${path}: no weight, box or flat-rate words`, words.length > 200 && !/flat rate|packed weight|box size|Weight, packed|Billed as|billed at/i.test(words), words.slice(0, 300));
+      if (shots) await p.screenshot({ path: `${shots}/${name}-${engine}-${w}.png` });
+    }
+    await ctx.close();
+  } catch (e) { t(`${tag} card captures`, false, String(e.message).slice(0, 300)); } finally { await b.close(); }
+}
 console.log(f ? `FAIL ${f}/${n}` : `PASS ${n}/${n}`); process.exit(f ? 1 : 0);

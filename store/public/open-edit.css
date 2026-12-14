@@ -65,8 +65,7 @@
 .stbar p{margin:0}
 .stbar__who{position:relative;flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* a long name is cut with an ellipsis; the view it is in ("· Staff") always stays whole beside it (design review, 2026-12-13) */
-.stbar__who b{display:inline-block;max-width:calc(100% - 6.4em);overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
-.stbar__mode{margin-left:.3em}
+.stbar__who b{display:inline-block;max-width:calc(100% - 6.2em);overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
 .stbar__who b{font-weight:600;color:var(--bone)}
 .stbar__seg{display:grid;grid-template-columns:1fr 1fr;flex:0 0 auto;width:22rem;border:1px solid var(--coal-3);border-radius:var(--radius);overflow:hidden}
 .stbar__btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 var(--s-3);background:none;border:0;color:var(--bone);font:500 var(--t-14)/1 var(--font-ui,system-ui,sans-serif);cursor:pointer;white-space:nowrap}
@@ -79,24 +78,20 @@
 .stbar__admin{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:44px;min-width:44px;color:var(--bone);font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}
 .stbar__err{flex-basis:100%;color:var(--emberlt)}
 .stbar__err[hidden]{display:none}
-@media (max-width:1023px){.stbar__say{display:none}}
-@media (min-width:1024px){.stbar__mode{display:none}}
 @media (max-width:599px){.stbar{gap:var(--s-1) 4px;padding-inline:12px;font-size:13px}.stbar__admin{font-size:13px}.stbar__v{display:none}.stbar__seg{width:auto}.stbar__btn{min-width:88px;padding:0 10px;font-size:13px}}
 /* on a phone the row keeps his name whole: "Signed in as" is still read out, the name alone is shown */
 /* a phone: the view word is a size smaller and keeps its room, so "· Customer" is never cut, whatever the name */
-@media (max-width:479px){.stbar__mode{font-size:12px}.stbar__who b{max-width:calc(100% - 68px)}}
 /* design review and breaker, 2026-12-14: the switch sits centred in the row; from 480 to 1023 the name gives way before "Signed in
    as" or "· Customer" does (the name ends in an ellipsis, the view word stays whole); under 440 the switch says the view, so the
    row drops "· Staff" and the name has the room (Sam is never "Sa…") */
 .stbar__seg{align-self:center}
-@media (max-width:1023px){.stbar__seg{width:auto}.stbar__btn{min-width:7rem}.stbar__who b{max-width:calc(100% - 11.8em)}}
+@media (max-width:1023px){.stbar__seg{width:auto}.stbar__btn{min-width:7rem}}
 @media (max-width:599px){.stbar__btn{min-width:88px}}
-@media (max-width:479px){.stbar__who b{max-width:calc(100% - 68px)}}
-@media (max-width:439px){.stbar__mode{display:none}.stbar__who b{max-width:100%}}
+@media (max-width:479px){.stbar__who b{max-width:100%}}
 @media (max-width:479px){.stbar__as{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.stbar__who{font-size:13px}}
 
 /* the staff view's line on an item theonestopshop.ca does not show yet (public/app.js hiddenLine) */
-.card__hidden,.pdp__hidden{margin:var(--s-1) 0 0;font:500 var(--t-12)/1.35 var(--font-ui,system-ui,sans-serif);color:var(--emberlt);text-wrap:balance}
+.card__hidden,.pdp__hidden{margin:var(--s-1) 0 0;font:500 var(--t-12)/1.4 var(--font-ui,system-ui,sans-serif);color:var(--emberlt);text-wrap:balance}
 .pdp__hidden{margin:var(--s-2) 0 var(--s-3);font-size:var(--t-14)}
 
 /* the editor in the staff view: a price only the owner sets is shown, not typed; asking for the PIN again */
@@ -114,7 +109,8 @@
 /* a phone's hero slab is narrow: the tag is two clean lines ("Hidden" over "No price", no dot), inside the slab */
 @media (max-width:599px){.piece .sticker.sticker--tbd.sticker--hidden{flex-direction:column;align-items:center;gap:0;right:var(--s-1);max-width:calc(100% - 2 * var(--s-1));text-align:center}.piece .sticker--hidden .sticker__dot{display:none}}
 /* wide, the headline runs across the slabs' lower half: a counter piece's tag sits at the top of its slab, clear of the letters */
-@media (min-width:960px){.hero .piece--counter .sticker.sticker--hidden,.hero .piece--counter:last-child .sticker.sticker--hidden{top:var(--s-5);bottom:auto;right:var(--s-5);left:auto}}
+.hero .piece .sticker.sticker--hidden,.hero .piece:last-child .sticker.sticker--hidden{top:var(--s-3);bottom:auto;right:var(--s-2);left:auto}
+@media (min-width:960px){.hero .piece .sticker.sticker--hidden,.hero .piece:last-child .sticker.sticker--hidden{top:var(--s-5);right:var(--s-5)}}
 @media (min-width:960px){.piece .sticker.sticker--tbd.sticker--hidden{font-size:14px}}
 .oe__meta b{font-weight:600;color:var(--bone)}
 /* the editor's name: grows to the whole name, never cut off; two rows where field-sizing is not supported */
@@ -127,3 +123,24 @@
 }
 .oe .oe__help,.oe .sheet__p,.oe .field__err,.oe-bar p{text-wrap:pretty}
 .nowrap{white-space:nowrap}
+/* round 5 (design review, 2026-12-14): one line at every width, "Signed in as" and the name; the switch says the view, so no
+   "· Staff" beside the name, and the view's description is read out, not shown */
+.stbar__say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* round 5 (design review, 2026-12-14) */
+@media (min-width:960px){.card__hidden{font-size:var(--t-14)}}   /* the card's reason line at the card note's size */
+.oe-bar__next{justify-content:flex-start;min-height:48px}
+@media (max-width:959px){.oe-bar{margin-bottom:calc(var(--bar-h,64px) + env(safe-area-inset-bottom) + var(--s-4))}}   /* the box ends clear of the bottom bar */
+/* an error under its own field, the wrapped line lined up with the words, not the mark */
+.oe .field__err:not([hidden]){display:grid;grid-template-columns:18px 1fr;column-gap:var(--s-2);align-items:start}
+.oe .field__err::before{margin:1px 0 0}
+.oe .oe__help--err{margin-top:var(--s-2);font-size:var(--t-14);color:var(--color-strong)}
+/* saved reads as done: a check and a short fade in */
+.oe-bar__said:not(:empty){display:grid;grid-template-columns:18px 1fr;column-gap:var(--s-2);align-items:start;animation:oe-said var(--dur-state,240ms) var(--ease-enter,ease-out) both}
+.oe-bar__said:not(:empty)::before{content:"";width:18px;height:18px;margin-top:1px;border-radius:50%;background:var(--emerald,#2f9e6a) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.4l2.6 2.6L13 6.6' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+@keyframes oe-said{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.oe-bar__said:not(:empty){animation:none}}
+/* a tapped button goes back to its own colour once the answer is in (a touch screen keeps :hover after a tap) */
+@media (hover:none){.oe .btn:not(.btn--ghost):hover:not(:active){background:var(--color-action)}.oe .btn--ghost:hover:not(:active){background:transparent}}
+.oe .btn.oe-rest:not(.btn--ghost):not(:active){background:var(--color-action)} .oe .btn--ghost.oe-rest:not(:active){background:transparent}
+/* Gone: a quieter button with a danger tone, under the saves */
+.oe .oe__gonebtn{min-height:44px;color:var(--emberlt);box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--emberlt) 55%,transparent);font-weight:500}

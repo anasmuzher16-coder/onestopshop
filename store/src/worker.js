@@ -1,7 +1,7 @@
 // One Stop Shop store Worker. Answers the page routes (each with its own title, description and a real 404),
 // serves the catalogue from the database, and passes every other request to the static files.
 import { shopCatalog, dropCatalog, catalogModule, catalogScope, counterRow, counterPayRow, setShishaCard, setCardOn, setDeliverOn, paidAtCounter, pickupOnly, pickupOnlyNow, localNow, shipsNow, sellable, weightUnknown, groupedFamily, CHARCOAL, isCharcoalRow, PUBLIC_PHOTO } from "./catalog.js";
-import { setPickupOnly } from "../public/band.js";
+import { setPickupOnly, setShishaLocal } from "../public/band.js";
 import { SHELF_OF, MOVED_SHELVES } from "../public/shelves.js";
 import { seoFor, liveHere, robots, sitemap, view, SSR_STYLE, originProblem, setReady } from "./seo.js";
 import { heroPicks } from "../public/picks.js";
@@ -38,7 +38,8 @@ function describe(path, cat, site, paused = false) {
   // and every promise follows the card switch (breaker, 2026-11-27): card payment off, every order is a pickup paid at the counter
   // card off: pickup only, or pickup and local delivery when that is on (breaker, 2026-12-13: it said "paid in the shop" while delivery was open)
   const ships = shipsNow(cat), counterOnly = pickupOnlyNow(), local = localNow();
-  const base = ships ? { title: `${site} | Hookahs and accessories, Windsor, shipped across Canada`, desc: "Hookahs, charcoal, shisha and foil from our Windsor counter. Pickup, local delivery, and shipping across Canada except Quebec, for now.", index: true }
+  const base = paused ? { title: `${site} | Hookahs and accessories, Windsor`, desc: "Hookahs, charcoal, shisha and foil at our Windsor counter. Online orders are paused for now: come in, or call 519-255-2222.", index: true }   // public/app.js SAY.paused
+    : ships ? { title: `${site} | Hookahs and accessories, Windsor, shipped across Canada`, desc: "Hookahs, charcoal, shisha and foil from our Windsor counter. Pickup, local delivery, and shipping across Canada except Quebec, for now.", index: true }
     : counterOnly ? { title: `${site} | Hookahs and accessories, Windsor`, desc: "Hookahs, charcoal, shisha and foil from our Windsor counter. Free pickup in Windsor: order online, pay when you pick it up.", index: true }   // public/app.js SAY.pickup
     : { title: `${site} | Hookahs and accessories, Windsor`, desc: "Hookahs, charcoal, shisha and foil from our Windsor counter. Free pickup in Windsor, or local delivery near Windsor from $10.", index: true };   // the home page's own line (public/app.js SAY.local)
   if (!a) return base;
@@ -134,9 +135,9 @@ async function page(request, env, url, ctx) {
   const pv = await portalView(request, env);
   const cat = await shopCatalog(env, ctx, !!pv?.internal);
   const ways = await deliveryWays(env), facts = counterFacts(ways);
-  setDeliverOn(ways.on, ways.shisha); setPickupOnly(!cardReady(env) && !ways.on);   // what this page says about delivery (describe, seo.js) and the band's pickup line (public/band.js)
+  const paused = await ordersOff(env); setDeliverOn(ways.on, ways.shisha, paused); setPickupOnly(paused || (!cardReady(env) && !ways.on)); setShishaLocal(!paused && !cardReady(env) && ways.on && !!ways.shisha);   // what this page says about delivery (describe, seo.js) and the band's pickup line (public/band.js)
   const site = env.SITE_NAME || "One Stop Shop";
-  const d = describe(url.pathname, cat, site, await ordersOff(env));
+  const d = describe(url.pathname, cat, site, paused);
   if (!d) { const to = await retiredTo(env, url.pathname, cat); if (to) { const moved = to.startsWith("/p/");   // a merged duplicate (302, held only while its keeper shows) or a retired section item (301)
     return new Response(null, { status: moved ? 302 : 301, headers: { ...SECURITY, Location: url.origin + to, "Cache-Control": moved ? "no-store" : "public, max-age=3600", "X-Robots-Tag": "noindex, nofollow" } }); } }
   const meta = d || { title: `Page not found | ${site}`, desc: "That page does not exist.", index: false, missing: true };
@@ -156,7 +157,7 @@ async function page(request, env, url, ctx) {
   if (pv) extra.push(staffHead(pv, { css: !open }));   // the staff portal (src/portal.js): only with a live session
   if (open || pv) extra.push(PREVIEW_SCRIPT);
   // local delivery switched on with card off (roadmap 1.4): the footer says pickup and local delivery, as every page does
-  const ask = !!d && asksHow(request, env, url, cat), reach = !cardReady(env) && ways.on ? "Pickup and local delivery in Windsor." : reachLine(cat);
+  const ask = !!d && !paused && asksHow(request, env, url, cat), reach = paused ? "Online orders are paused. Buy at our Windsor counter." : !cardReady(env) && ways.on ? "Pickup and local delivery in Windsor." : reachLine(cat);
   const out = new HTMLRewriter()
     .on("[data-delivery-strip]", { element(e) { if (ask) { e.removeAttribute("hidden"); e.setAttribute("data-mode", ask); } } })
     .on("[data-delivery-strip] .dstrip__btn", { element(e) { if (ask === "choose") e.setAttribute("hidden", ""); } })
@@ -167,7 +168,7 @@ async function page(request, env, url, ctx) {
     // the counter's facts (roadmap 1.9): his own number from the shop app settings when he gave a whole one, the printed one otherwise; no
     // delivery area while every order is a pickup, so nothing promises delivery in that mode
     .on("[data-foot-phone]", { element(e) { if (facts.phone) { e.setInnerContent(facts.phone); e.setAttribute("href", facts.tel); } } })
-    .on("[data-foot-delivery]", { element(e) { if (pickupOnly() && !ways.on) e.remove(); } })
+    .on("[data-foot-delivery]", { element(e) { if (paused || (pickupOnly() && !ways.on)) e.remove(); } })
     // signing in needs an emailed code: while the mail is off the header offers no "Sign in" (account.js shows "Account" to anyone signed in)
     .on("[data-account-link]", { element(e) { if (!mailReady(env)) e.setAttribute("hidden", ""); } })
     .on("title", { element(e) { e.setInnerContent(meta.title); } })
@@ -235,8 +236,9 @@ function counterFacts(w) {
   const swap = str => !ok || typeof str !== "string" ? str : str.replace(/tel:\+15192552222/g, tel).replace(/\+1-519-255-2222/g, `+1-${ten.slice(0, 3)}-${ten.slice(3, 6)}-${ten.slice(6)}`).replace(/(?<!\+1-)519(?:-|&#8209;|\u2011)255(?:-|&#8209;|\u2011)2222/g, esc(phone));   // the structured data's +1- form is done above
   return { phone, tel, swap };
 }
-const deliverMeta = async env => (await ordersOff(env) ? `<meta name="oss-orders" content="off">` : "") + await deliverMeta1(env);
-const deliverMeta1 = async env => { const w = await deliveryWays(env), flags = [w.shisha ? "shisha" : "", w.solo ? "solo" : ""].filter(Boolean).join(",");
+// orders paused: the page is told delivery is off too, so it promises no delivery run, bar or fee (breaker, 2026-12-14)
+const deliverMeta = async env => await ordersOff(env) ? `<meta name="oss-orders" content="off">` + await deliverMeta1(env, true) : await deliverMeta1(env);
+const deliverMeta1 = async (env, paused = false) => { const w0 = await deliveryWays(env), w = paused ? { ...w0, on: false } : w0, flags = [w.shisha ? "shisha" : "", w.solo ? "solo" : ""].filter(Boolean).join(",");
   return `<meta name="oss-deliver" content="${w.on ? [w.etransfer ? "etransfer" : "", "cash"].filter(Boolean).join(",") + ";" + (w.cut || 19) + (flags ? ";" + flags : "") : "off"}"><meta name="oss-legal" content="${esc(w.legal_name || "")}|${esc(w.hst_number || "")}">${w.on ? `<meta name="oss-run" content="${esc(w.days || "")}|${esc(w.window || "")}">` : ""}${(f => f.phone ? `<meta name="oss-counter" content="|${esc(f.phone)}">` : "")(counterFacts(w))}`; };
 export default {
   // every night: a full copy of the shop's records into the backup bucket

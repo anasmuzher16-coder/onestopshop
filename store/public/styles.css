@@ -1306,6 +1306,7 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 .pdp__deal .sticker.deal__tag--s{margin-bottom:var(--s-3)}
 /* design review, 2026-12-14: the shipping band's line at body size; charcoal's line stops short of the coal pile (28ch, and under the phone rule's room) */
 .shophead[data-fx="shipping"] .shophead__n{font-size:var(--t-16)}
-.shophead[data-cat="charcoal"] .shophead__n{max-width:28ch}
+@media (max-width:599px){.shophead[data-cat="charcoal"] .shophead__n{max-width:28ch}}   /* wide, the line runs its natural width (round 5) */
 @media (max-width:520px){.shophead[data-cat="charcoal"] .shophead__n{max-width:min(28ch,calc(100% - 132px))}}
+@media (min-width:960px){.dline__act{max-width:none;white-space:nowrap}}   /* "Add your postal code" on one line, wide */
 .nowrap{white-space:nowrap}

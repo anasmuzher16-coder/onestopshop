@@ -191,7 +191,7 @@ function editSheet(p) {
       <label class="field" style="margin-top:var(--s-3)"><span>Scent notes</span><input class="input" name="notes" value="${esc(d.notes ?? "")}" maxlength="120" placeholder="Saffron, rose, oud"></label></div>
     <label class="field"><span>Ships in</span><select class="input" name="box_id">${state.boxes.map(b => opt(b.id, `${b.label} (${b.l_cm} x ${b.w_cm} x ${b.h_cm} cm)`, p.box_id)).join("")}</select></label>
     <label class="field"><span>How it can ship</span><select class="input" name="ship_class"${isNew ? ' aria-describedby="ship-say"' : ""}>${opt("standard", "Any service", p.ship_class)}${opt("ground_only", "Ground only (cologne, anything flammable)", p.ship_class)}${opt("pickup_only", "Pickup or local delivery only (never shipped)", p.ship_class)}</select></label>
-    ${isNew ? `<p class="fineprint" id="ship-say">A new item goes by pickup or local delivery only for now, whatever is picked here: shipping by carrier comes later, at flat rates.</p>` : ""}
+    ${isNew ? `<p class="fineprint" id="ship-say">A new item goes by pickup or local delivery only for now, whatever is picked here: shipping by carrier comes later.</p>` : ""}
     <div class="grid2"><label class="field"><span>Your cost, $ (private)</span><input class="input num" name="cost" inputmode="decimal" value="${dol(p.cost_cents)}" ${state.me.owner ? "" : 'readonly aria-describedby="price-who"'}></label>
       <label class="field"><span>Warn me at</span><input class="input num" name="low_stock_at" inputmode="numeric" value="${esc(p.low_stock_at)}"></label></div>
     ${isNew ? `<label class="field"><span>How many on the shelf now</span><input class="input num" name="stock" inputmode="numeric" value="0"></label>` : ""}

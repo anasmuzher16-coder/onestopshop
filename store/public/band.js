@@ -24,7 +24,11 @@ export function openLine() {
 export const soonBand = (say = "Ask the counter what is on the shelf") => `${say}. <a class="tel" href="tel:+15192552222">Call 519-255-2222</a>`;
 
 // Pickup or local delivery only (charcoal): the same rule as app.js localOnly
-const localOnly = p => !!p && (p.ship === "pickup_only" || !!(p.details && p.details.charcoal));
+// and shisha once the owner lets it go by local delivery with card off (app.js SHISHA_DELIVERS; breaker, 2026-12-14)
+let shishaLocal = typeof document !== "undefined" && (() => { const [w = "off", , f = ""] = (document.querySelector('meta[name="oss-deliver"]')?.content || "off").split(";");
+  return document.querySelector('meta[name="oss-pay"]')?.content !== "card" && w !== "off" && f.split(",").includes("shisha"); })();
+export const setShishaLocal = v => { shishaLocal = !!v; };
+const localOnly = p => !!p && (p.ship === "pickup_only" || !!(p.details && p.details.charcoal) || (shishaLocal && (p.cat === "shisha" || !!(p.details && p.details.tobacco))));
 // Card payment off: every order is a pickup, so the line never offers local delivery (breaker, 2026-11-27). The page reads it from
 // the meta tag the Worker writes; the Worker sets it per request (src/worker.js setPickupOnly) from the same switch, so the two
 // draw the same markup.

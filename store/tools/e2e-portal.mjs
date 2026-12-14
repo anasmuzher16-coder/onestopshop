@@ -73,10 +73,10 @@ try {
     t(`${tag}: name, switch and Back office share the one row`, Math.max(...row.map(r => r[0])) - Math.min(...row.map(r => r[0])) <= 4 && row[0][1] >= 60, JSON.stringify(row));
     t(`${tag}: Back office is a 44px target`, row[2][1] >= 44 && row[2][2] >= 44, JSON.stringify(row[2]));
     t(`${tag}: his name is not cut off`, await p.evaluate(() => { const e = document.querySelector(".stbar__who"); return e.scrollWidth <= e.clientWidth + 1; }), await bar.innerText());
-    // design review, 2026-12-14: "Sam" is never "Sa…"; the switch sits centred in the row; under 440 the row drops "· Customer" (the switch says it)
+    // design review, 2026-12-14: "Sam" is never "Sa…"; the switch sits centred in the row; no "· Customer" beside the name at any width (the switch says it)
     const cz = await p.evaluate(() => { const b = document.querySelector(".stbar__who b"), seg = document.querySelector(".stbar__seg").getBoundingClientRect(), bar = document.querySelector("[data-staff-bar]").getBoundingClientRect(), mo = document.querySelector(".stbar__mode");
       return { nameWhole: b.scrollWidth <= b.clientWidth + 1, off: Math.round(Math.abs((seg.top + seg.bottom) / 2 - (bar.top + bar.bottom) / 2) * 10) / 10, mode: !!mo && getComputedStyle(mo).display !== "none" }; });
-    t(`${tag}: the name is whole, the switch centred in the bar${w < 440 ? ", no view word beside the name" : ""}`, cz.nameWhole && cz.off <= 1 && (w >= 440 || w >= 1024 || !cz.mode), JSON.stringify(cz));
+    t(`${tag}: the name is whole, the switch centred in the bar, no view word beside the name`, cz.nameWhole && cz.off <= 1 && !cz.mode && await bar.locator(".stbar__say").evaluate(e => e.getBoundingClientRect().width <= 1), JSON.stringify(cz));
     await shot(p, `bar-customer-${engine}-${w}`);
     // the switch
     await Promise.all([p.waitForNavigation({ waitUntil: "domcontentloaded" }), p.locator('[data-staff-view="staff"]').click()]);
@@ -85,6 +85,9 @@ try {
     await shot(p, `bar-staff-${engine}-${w}`);
     if (LIVE) { const out = await p.evaluate(() => [...document.querySelectorAll(".hero .piece")].filter(e => e.offsetParent).map(e => { const t = e.querySelector(".sticker--hidden"); if (!t) return null; const a = t.getBoundingClientRect(), b = e.getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1 && a.left >= 0 && a.right <= innerWidth ? null : [Math.round(a.left), Math.round(a.right), Math.round(b.left), Math.round(b.right)]; }).filter(Boolean));
       t(`${tag}: every hidden tag in the hero sits whole inside its slab`, !out.length, JSON.stringify(out));
+      // pinned to the top right of its tile at every width (design review, 2026-12-14)
+      const pin = await p.evaluate(() => [...document.querySelectorAll(".hero .piece")].filter(e => e.offsetParent && e.querySelector(".sticker--hidden")).map(e => { const a = e.querySelector(".sticker--hidden").getBoundingClientRect(), b = e.getBoundingClientRect(); return [Math.round(a.top - b.top), Math.round(b.right - a.right)]; }));
+      t(`${tag}: hero hidden tags are pinned top right of their tiles`, pin.length > 0 && pin.every(([dt, dr]) => dt >= 0 && dt <= 48 && dr >= -1 && dr <= 48), JSON.stringify(pin));
       // no orphan wraps: each part of a tag is one line; narrow, the two lines are "Hidden" and the rest, with no dot
       const parts = await p.evaluate(() => [...document.querySelectorAll(".hero .piece .sticker--hidden")].filter(e => e.offsetParent).map(e => { const k = e.querySelector(".sticker__k"), v = e.querySelector(".sticker__v"), lh = x => parseFloat(getComputedStyle(x).fontSize) * 1.7, d = e.querySelector(".sticker__dot");
         return { k: k.getBoundingClientRect().height <= lh(k), v: !v || v.getBoundingClientRect().height <= lh(v), word: e.textContent.trim() === "Hidden", stacked: getComputedStyle(e).flexDirection === "column", dot: !!d && getComputedStyle(d).display !== "none", t: e.textContent }; }));
@@ -118,7 +121,10 @@ try {
       // one Edit button on the page at every width (design review, 2026-12-14): the bottom bar's on a phone, the box's on a wide screen
       t(`${tag}: one Edit button in view`, await p.locator("[data-oe-open]:visible").count() === 1, await p.locator("[data-oe-open]:visible").count());
       if (w < 960) { const nx = await p.evaluate(() => { const a = document.querySelector("[data-oe-next]:not([hidden])"), d = document.querySelector(".dock"); if (!a || !d) return null; a.scrollIntoView({ block: "end" }); return Math.round(d.getBoundingClientRect().top - a.getBoundingClientRect().bottom); });
-        t(`${tag}: "Next item that needs info" scrolled to clears the bottom bar`, nx === null || nx >= 0, nx); } }
+        t(`${tag}: "Next item that needs info" scrolled to clears the bottom bar`, nx === null || nx >= 0, nx);
+        const nl = await p.evaluate(() => { const a = document.querySelector("[data-oe-next]:not([hidden])"), box = document.querySelector("[data-oe-bar]"); if (!a) return null; const r = document.createRange(); r.selectNodeContents(a); const t = r.getClientRects()[0], b = a.getBoundingClientRect(), x = box.getBoundingClientRect();
+          return { h: Math.round(b.height), indent: Math.round(t.left - x.left), boxEnd: Math.round(document.querySelector(".dock").getBoundingClientRect().top - (box.getBoundingClientRect().bottom - scrollY + scrollY)) }; });
+        t(`${tag}: "Next item that needs info" sits at the left of its box, a 44px target`, nl === null || (nl.h >= 44 && nl.indent <= 40), JSON.stringify(nl)); } }
     else t(`${tag}: on the preview it is on sale as usual`, await p.locator("[data-add]").count() >= 1);
     t(`${tag}: the editor bar says Staff edit`, (await p.locator(".oe-bar__k").textContent().catch(() => "")) === "Staff edit");
     await shot(p, `pdp-staff-${engine}-${w}`);
@@ -132,8 +138,8 @@ try {
       await sheet.evaluate(e => e.scrollTo(0, 0)); await shot(p, `editor-staff-${engine}-${w}`);
       // its states, captured: a field error, a save that fails, and (below) just saved
       const stock0 = await p.inputValue("#oe-stock"); await p.fill("#oe-stock", "abc"); await sheet.locator('button[data-then="stay"]').click(); await p.waitForTimeout(200);
-      t(`${tag}: a wrong count says so at its field`, /Stock is a whole number/.test(await sheet.locator("[data-oe-err]").textContent().catch(() => "")) && await p.getAttribute("#oe-stock", "aria-invalid") === "true");
-      await sheet.locator("[data-oe-err]").scrollIntoViewIfNeeded().catch(() => {}); await shot(p, `editor-fielderror-${engine}-${w}`);
+      t(`${tag}: a wrong count says so under Stock, in place of its helper line`, /Stock is a whole number/.test(await sheet.locator("#oe-stock-say").textContent().catch(() => "")) && await sheet.locator("[data-oe-err]").isHidden() && await p.evaluate(() => { const i = document.querySelector("#oe-stock").getBoundingClientRect(), e = document.querySelector("#oe-stock-say").getBoundingClientRect(); return e.top >= i.bottom - 1 && e.top - i.bottom < 24; }) && await p.getAttribute("#oe-stock", "aria-invalid") === "true");
+      await sheet.locator("#oe-stock-say").scrollIntoViewIfNeeded().catch(() => {}); await shot(p, `editor-fielderror-${engine}-${w}`);
       await p.route("**/api/item-edit/**", r => r.request().method() === "PUT" ? r.fulfill({ status: 500, contentType: "application/json", body: "{}" }) : r.continue());
       const tried = stock0 === "7" ? "8" : "7"; await p.fill("#oe-stock", tried); await sheet.locator('button[data-then="stay"]').click(); await p.waitForTimeout(400);
       t(`${tag}: a save that fails says so and keeps what was typed`, /That did not save\. Try again\./.test(await sheet.locator("[data-oe-err]").textContent().catch(() => "")) && await p.inputValue("#oe-stock") === tried);
@@ -158,13 +164,13 @@ try {
         await shot(p, `labels-noprice-card-${engine}-${w}`); } }
     // the one marked Remove: its card and page say so
     if (LIVE) { await go(p, `/shop/${gone.cat}`); const c = p.locator(`.card:has(a[href="/p/${gone.sku}"])`); await c.first().waitFor({ state: "attached", timeout: 15000 }).catch(() => {}); await c.first().evaluate(e => e.scrollIntoView({ block: "center" })).catch(() => {}); await p.waitForTimeout(400);
-      t(`${tag}: the Remove card says Hidden, and its line Marked Remove`, /^Hidden$/.test((await c.locator(".sticker").textContent().catch(() => "")).trim()) && (await c.locator(".card__hidden").innerText().catch(() => "")).trim() === "Marked Remove" && (await c.locator(".card__name").innerText().catch(() => "")).trim() === `Unnamed item ${gone.sku}` && (await c.locator(".card__name .nowrap").textContent().catch(() => "")) === gone.sku, await c.innerText().catch(() => "no card"));
+      t(`${tag}: the Remove card says Hidden, and its line Marked for removal`, /^Hidden$/.test((await c.locator(".sticker").textContent().catch(() => "")).trim()) && (await c.locator(".card__hidden").innerText().catch(() => "")).trim() === "Marked for removal" && (await c.locator(".card__name").innerText().catch(() => "")).trim() === `Unnamed item ${gone.sku}` && (await c.locator(".card__name .nowrap").textContent().catch(() => "")) === gone.sku, await c.innerText().catch(() => "no card"));
       await shot(p, `labels-remove-card-${engine}-${w}`);
       await go(p, `/p/${gone.sku}`); await p.locator("[data-oe-bar]").waitFor({ timeout: 10000 }).catch(() => {});
       await p.waitForFunction(() => /\S/.test(document.querySelector("[data-oe-need]")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
       const info = await p.locator(".pdp__info").innerText();
       const need = (await p.locator("[data-oe-need]").textContent().catch(() => "")).trim();
-      t(`${tag}: the Remove page: a real title, never REMOVE, and one line "Waiting on: owner, marked for removal"`, (await p.locator(".pdp__name").innerText()).trim() === `Unnamed item ${gone.sku}` && !/\bREMOVE\b/.test(info) && /Waiting on: owner, marked for removal$/.test(need) && await p.locator(".pdp__name .nowrap").count() === 1 && !/Coming soon|hidden:/.test(info), need + " | " + info.slice(0, 300));
+      t(`${tag}: the Remove page: a real title, never REMOVE, and one line "Waiting on: owner to confirm removal"`, (await p.locator(".pdp__name").innerText()).trim() === `Unnamed item ${gone.sku}` && !/\bREMOVE\b/.test(info) && /Waiting on: owner to confirm removal$/.test(need) && await p.locator(".pdp__name .nowrap").count() === 1 && !/Coming soon|hidden:/.test(info), need + " | " + info.slice(0, 300));
       await shot(p, `pdp-remove-${engine}-${w}`); }
     // back to Customer view: exactly what customers see
     await go(p, "/");
@@ -190,13 +196,13 @@ try {
     await Promise.all([p.waitForNavigation({ waitUntil: "domcontentloaded" }), p.locator('dialog[data-oe-sheet] button[data-then="stay"]').click()]);
     t("a count saved from an item with a double-spaced, no-break-spaced name does not send the name", !!sent && !/"name"/.test(sent), sent);
     await ctx.close(); }
-  // the bar with a long name: the name is cut gracefully; the view word beside it stays whole from 440 to 1023 (breaker, 2026-12-14:
-  // at 540 and 834 "Mohammed Al-Hassan" pushed it out), and under 440 the row drops it and the switch says the view
+  // the bar with a long name: the name has the row's room and is cut gracefully only if it must; no view word beside it at any width
+  // (round 5, design review 2026-12-14: the switch says the view)
   for (const [engine, w, h] of [["webkit", 375, 812], ["webkit", 540, 900], ["chromium", 834, 1112]]) { const ctx = await browsers[engine].newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, reducedMotion: "reduce" }), p = await ctx.newPage();
     await ctx.request.post(B + "/api/admin/login", { headers: { "Content-Type": "application/json", "X-OSS-Admin": "1", "CF-Connecting-IP": "10.94.3." + w % 250 }, data: { name: LONG, pin: LPIN } });
     await go(p, "/");
-    const m = await p.evaluate(() => { const r = q => document.querySelector(q)?.getBoundingClientRect(), b = r(".stbar__who b"), mo = r(".stbar__mode"), seg = r(".stbar__seg"), ad = r(".stbar__admin"), bar = r("[data-staff-bar]"), me = document.querySelector(".stbar__mode"); return { name: Math.round(b.width), mode: me?.textContent.trim(), modeShown: !!me && getComputedStyle(me).display !== "none", modeW: Math.round(mo.width), modeR: Math.round(mo.right), whoR: Math.round(r(".stbar__who").right), modeCut: (() => { const w = document.querySelector(".stbar__who"); return getComputedStyle(me).display !== "none" && me.getBoundingClientRect().right > w.getBoundingClientRect().right + 0.5; })(), segL: Math.round(seg.left), adH: Math.round(ad.height), barH: Math.round(bar.height) }; });
-    t(`long name at ${w}: name cut but readable, ${w < 440 ? "no view word beside it (the switch says it)" : "the view word whole beside it"}, one row, Back office 44px`, m.name >= 24 && (w < 440 ? !m.modeShown : m.modeShown && m.mode === "· Customer" && m.modeW > 40 && !m.modeCut && m.modeR <= m.segL) && m.adH >= 44 && m.barH <= 56, JSON.stringify(m));
+    const m = await p.evaluate(() => { const r = q => document.querySelector(q)?.getBoundingClientRect(), b = r(".stbar__who b"), mo = r(".stbar__mode") || { width: 0, right: 0 }, seg = r(".stbar__seg"), ad = r(".stbar__admin"), bar = r("[data-staff-bar]"), me = document.querySelector(".stbar__mode"); return { name: Math.round(b.width), mode: me?.textContent.trim(), modeShown: !!me && getComputedStyle(me).display !== "none", modeW: Math.round(mo.width), modeR: Math.round(mo.right), whoR: Math.round(r(".stbar__who").right), modeCut: false, segL: Math.round(seg.left), adH: Math.round(ad.height), barH: Math.round(bar.height) }; });
+    t(`long name at ${w}: the name gets the room (cut only if it must, never under ${w < 480 ? 80 : 140}px), no view word beside it, one row, Back office 44px`, m.name >= (w < 480 ? 80 : 140) && !m.modeShown && m.adH >= 44 && m.barH <= 56, JSON.stringify(m));
     await shot(p, `bar-longname-${engine}-${w}`);
     await ctx.close(); }
   // a customer (no session) never sees the bar or the editor, whatever the view cookie says
@@ -210,13 +216,13 @@ try {
   // every mode the shipping page has (orders off, pickup only, local delivery, card on): no "packed weight" in any of its words. Card
   // on needs the Stripe keys this suite does not get, so its words are read from the page's source; the other three are seen below.
   { const src = readFileSync(new URL("../public/app.js", import.meta.url), "utf8"), page = src.slice(src.indexOf("function viewShipping"), src.indexOf("// ---------- chrome, sheet, router"));
-    t("the shipping page's words, in every mode, never price shipping by packed weight or box size", page.length > 2000 && !/packed weight|box size/i.test(page) && /flat rates/.test(page), page.length); }
+    t("the shipping page's words, in every mode, never price shipping by packed weight or box size", page.length > 2000 && !/packed weight|box size|flat.rate/i.test(page), page.length); }
   const copyShots = async mode => { for (const [engine, w, h, scale] of RUNS.filter(([e, w]) => !(e === "chromium" && w === 390))) {
     const ctx = await browsers[engine].newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, reducedMotion: "reduce" }), p = await ctx.newPage();
     await go(p, "/shipping"); const txt = await p.locator("#main").innerText();
     t(`${engine} ${w} ${mode}: the page heading is Pickup & delivery, its section heading Pickup`, (await p.locator(".shophead__h").first().textContent().catch(() => "")).trim() === "Pickup & delivery" && (await p.locator(".reading h2").allTextContents()).includes("Pickup"));
     if (mode === "pickup") t(`${engine} ${w}: pickup only, the page never says local delivery is open now`, !/Local delivery from \$10|Charcoal[^.]*: it stays pickup or local delivery/.test(txt), txt.slice(0, 600));
-    t(`${engine} ${w} ${mode}: the shipping page promises no weight, says flat rates`, !OLD.test(txt) && /flat rates/.test(txt), txt.slice(0, 300));
+    t(`${engine} ${w} ${mode}: the shipping page promises no weight and never says how shipping will be priced`, !OLD.test(txt) && !/flat.rate/i.test(txt) && /shipping across Canada is coming/i.test(txt), txt.slice(0, 300));
     await p.waitForSelector('.shophead[data-fx="shipping"] .fx-obj', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300);
     const gap = await p.evaluate(() => { const o = document.querySelector('.shophead[data-fx="shipping"] .fx-obj'), h = document.querySelector(".shophead__h"); if (!o) return null; const r = document.createRange(); r.selectNodeContents(h); const B = o.getBoundingClientRect();
       const g = [...r.getClientRects()].filter(L => L.width > 4 && B.top < L.bottom - 4 && B.bottom > L.top + 4).map(L => B.left - L.right); return g.length ? Math.round(Math.min(...g)) : 999; });
@@ -234,11 +240,14 @@ try {
     // Everything, a mixed grid whose heading says nothing about it: a pickup-or-local item's card says so (breaker, 2026-12-14)
     if (mode === "delivery") { await go(p, "/shop"); await p.locator(".grid .card").first().waitFor({ timeout: 10000 }).catch(() => {});
       const picks = await p.locator(".grid .card__pick").count();
-      t(`${engine} ${w}: Everything, a mixed grid: pickup-or-local cards say "Pickup or local delivery only"`, picks > 0 && (await p.locator(".grid .card__pick").first().textContent()).trim() === "Pickup or local delivery only", picks); }
+      const said = (await p.locator(".grid .card__pick").allTextContents()).map(x => x.trim());
+      t(`${engine} ${w}: Everything, a mixed grid: pickup-or-local cards say so in the band's words`, picks > 0 && said.every(x => x === "Pickup or local delivery, for now" || x === "Pickup or local delivery only"), JSON.stringify([...new Set(said)])); }
     if (mode === "delivery") { const P = await mod(), x = P.find(q => q.weightTbd && q.state === "sale" && !(q.details && q.details.charcoal));
       if (x) { await go(p, `/p/${x.sku}`); const line = p.locator(".dline__sub").first(); await line.scrollIntoViewIfNeeded().catch(() => {}); const lt = await p.locator(".pdp__info").innerText();
-        t(`${engine} ${w}: an item with no weight says pickup or local for now, flat-rate shipping coming`, !OLD.test(lt) && /flat rates/.test(lt), lt.slice(0, 300));
-        t(`${engine} ${w}: flat rates said once, as the delivery panel's second line, nothing above the price`, ((await p.evaluate(() => { const c = document.querySelector(".pdp__info").cloneNode(true); c.querySelectorAll(".spec").forEach(e => e.remove()); return c.textContent; })).match(/flat rates/g) || []).length === 1 && await p.locator(".pdp__info .dline--above").count() === 0 && /flat rates/.test(await p.locator("button.dline .dline__sub").first().textContent().catch(() => "")), lt.slice(0, 400));
+        t(`${engine} ${w}: an item with no weight says pickup or local for now, shipping coming, never how it is priced`, !OLD.test(lt) && !/flat.rate/i.test(lt) && /Shipping across Canada is coming/.test(lt), lt.slice(0, 300));
+        t(`${engine} ${w}: "Shipping across Canada is coming" said once, as the delivery panel's second line, nothing above the price`, ((await p.evaluate(() => { const c = document.querySelector(".pdp__info").cloneNode(true); c.querySelectorAll(".spec").forEach(e => e.remove()); return c.textContent; })).match(/Shipping across Canada is coming/g) || []).length === 1 && await p.locator(".pdp__info .dline--above").count() === 0 && /Shipping across Canada is coming/.test(await p.locator("button.dline .dline__sub").first().textContent().catch(() => "")), lt.slice(0, 400));
+        // the panel asks in its own words, one line wide (design review, 2026-12-14)
+        if (w >= 960) t(`${engine} ${w}: the delivery panel's action is one line, never the site bar's words`, await p.evaluate(() => { const a = document.querySelector("button.dline .dline__act"); if (!a) return true; const r = document.createRange(); r.selectNodeContents(a); return r.getClientRects().length === 1 && a.textContent.trim() !== "Check your postal code"; }));
         await p.locator(".pdp__price").scrollIntoViewIfNeeded().catch(() => {}); await shot(p, `copy-pdp-${engine}-${w}`); }
       else console.log(`note: no weightless item on sale in this scope (${S}) to capture`); }
     await ctx.close(); } };
@@ -254,22 +263,34 @@ try {
   if (shipper) { const a = await served(shipper.sku);
     t("pickup only: the server says pickup, paid in the shop, and the offer is pickup only", /Pickup in Windsor, paid in the shop/.test(a.desc) && /OnSitePickup/.test(a.ld) && !/ParcelService/.test(a.ld), a.desc + " | " + a.ld); }
   await copyShots("pickup");
-  // online orders off: the page still never prices by weight
-  await sql(`INSERT OR REPLACE INTO settings (key, value) VALUES ('orders_online', '0')`);
-  { const ctx = await browsers.webkit.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: "reduce" }), p = await ctx.newPage();
-    await go(p, "/shipping"); const txt = await p.locator("#main").innerText();
-    t("orders off: the page knows orders are off", await p.locator('meta[name="oss-orders"][content="off"]').count() === 1);
-    t("orders off: the shipping page says online orders are paused and to come to the counter, promises no weight, no request, no free online pickup, no next delivery",
-      !OLD.test(txt) && /Online orders are paused for now/.test(txt) && /760 Wyandotte/.test(txt) && /All sales are final/.test(txt)
-      && !/Order online and pick up|Your order is a request|Next delivery|We deliver /i.test(txt), txt.slice(0, 400));
-    const md = await p.locator('meta[name="description"]').getAttribute("content").catch(() => "");
-    t("orders off: the shipping page's description says the same", /Online orders are paused/.test(md) && !/order online|pick it up/i.test(md), md);
-    await shot(p, "copy-shipping-ordersoff-webkit-390"); await ctx.close(); }
-  await sql(`DELETE FROM settings WHERE key = 'orders_online'`);
+  // online orders off (the live site today): no page invites an online order, promises a pickup, a delivery run or how shipping will be
+  // priced; each says orders are paused and to come to the counter (breaker, 2026-12-14). Home, Everything, an item and Pickup & delivery,
+  // in pickup and in delivery mode, at 390 and 1440.
+  const BAN = /order online|flat.rate|Next delivery|Free pickup|Your order is a request|We deliver |Local delivery from/i;
+  const ordersOff = async mode => {
+    await sql(`INSERT OR REPLACE INTO settings (key, value) VALUES ('orders_online', '0')`);
+    const item = (await mod()).find(q => q.state === "sale" && q.stock > 0 && !q.family && q.cat !== "shisha");
+    for (const [engine, w, h, scale] of [["webkit", 390, 844, 2], ["chromium", 1440, 900, 1]]) {
+      const ctx = await browsers[engine].newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, reducedMotion: "reduce" }), p = await ctx.newPage();
+      for (const [path, name] of [["/", "home"], ["/shop", "shop"], [`/p/${item.sku}`, "pdp"], ["/shipping", "shipping"]]) {
+        await go(p, path); const txt = await p.locator("#main").innerText() + "\n" + await p.locator("footer").innerText().catch(() => "");
+        const md = await p.locator('meta[name="description"]').getAttribute("content").catch(() => "");
+        t(`orders off ${mode} ${engine} ${w} ${path}: the page knows orders are off`, await p.locator('meta[name="oss-orders"][content="off"]').count() === 1);
+        t(`orders off ${mode} ${engine} ${w} ${path}: no online order, pickup, delivery or shipping-price promise in the page or its description`, !BAN.test(txt) && !BAN.test(md) && !OLD.test(txt) && await p.locator("[data-delivery-strip]").isHidden(), (txt.match(new RegExp(".{0,60}(" + BAN.source + ").{0,40}", "i")) || [""])[0] + " | " + md);
+        if (path !== "/shop") t(`orders off ${mode} ${engine} ${w} ${path}: it says orders are paused`, /Online orders are paused/.test(txt), txt.slice(0, 300));
+        if (path === "/shipping") t(`orders off ${mode} ${engine} ${w}: the shipping page says to come to the counter, returns stand`, /760 Wyandotte/.test(txt) && /All sales are final/.test(txt) && /Online orders are paused/.test(md), md);
+        await shot(p, `ordersoff-${mode}-${name}-${engine}-${w}`);
+        if (path === "/shipping" && engine === "webkit") await shot(p, "copy-shipping-ordersoff-webkit-390");
+      }
+      await ctx.close(); }
+    await sql(`DELETE FROM settings WHERE key = 'orders_online'`); };
+  await ordersOff("pickup");
   await J("/api/admin/app/settings", { method: "PUT", body: { delivery_requests: "1", etransfer_email: "pay@shop.test" }, cookie: OC });
   if (shipper) {   // the settings change clears deliveryWays' 30 s memory (src/shopapp.js)
     const a = await served(shipper.sku);
     t("delivery on: the description, the page text and the offer say pickup or local delivery, never shipped, never pickup only", /Pickup in Windsor or local delivery near Windsor\./.test(a.desc) && !/Shipped across Canada|paid in the shop/.test(a.desc) && a.ld === "" && !/Shipped across Canada/.test(a.body.replace(/<script[\s\S]*?<\/script>/g, "")), a.desc + " | " + a.ld); }
+  await copyShots("delivery");
+  await ordersOff("delivery");
   // shisha with local delivery on and the owner's yes (shisha_delivery = 1): the server says it can be delivered, as the page does
   // (breaker, 2026-12-14: it said "paid in the shop" and OnSitePickup). One shisha is put on sale in this throwaway database.
   await sql(`UPDATE products SET price_cents = 1500, stock = 30, active = 1, listed = 1, photo_ok = 1 WHERE sku = (SELECT sku FROM products WHERE category_id = 'shisha' ORDER BY sku LIMIT 1); INSERT INTO audit_log (actor, action, target) VALUES ('test', 'shisha', 'on sale')`);
@@ -282,7 +303,15 @@ try {
       const a = await served(sh.sku), c = await cat(), body = a.body.replace(/<script[\s\S]*?<\/script>/g, "");
       t("shisha, delivery on, owner's yes: the description, the page text and the offer say pickup or local delivery, never paid in the shop or pickup only", /Pickup in Windsor or local delivery near Windsor/.test(a.desc) && !/paid in the shop/.test(a.desc) && a.ld === "" && !/paid in the shop/.test(body) && /local delivery near Windsor/.test(body), a.desc + " | " + a.ld);
       t("shisha section, owner's yes: never paid in the shop", !/paid in the shop/.test(c) && /local delivery/i.test(c), c);
-      t("shisha back to pickup only", (await J("/api/admin/app/settings", { method: "PUT", body: { shisha_delivery: "0" }, cookie: OC })).status === 200); } }
-  await copyShots("delivery");
+      t("shisha back to pickup only", (await J("/api/admin/app/settings", { method: "PUT", body: { shisha_delivery: "0" }, cookie: OC })).status === 200);
+      // the section's heading says how shisha is bought, as its cards do (band.js localOnly follows app.js; breaker, 2026-12-14)
+      t("shisha may go by local delivery (for the band)", (await J("/api/admin/app/settings", { method: "PUT", body: { shisha_delivery: "1" }, cookie: OC })).status === 200);
+      { const ctx = await browsers.webkit.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: "reduce" }), p = await ctx.newPage(); await go(p, "/shop/shisha");
+        const band = (await p.locator(".shophead__n").first().innerText().catch(() => "")).replace(/\s+/g, " "), html = await (await fetch(B + "/shop/shisha", { headers: { Connection: "close" } })).text();
+        t("shisha section, owner's yes: the band says pickup or local delivery, on the page and as served", /Pickup or local delivery, for now\./.test(band) && /Pickup or local delivery, for now\./.test(html), band); await shot(p, "copy-shisha-delivery-webkit-390"); await ctx.close(); }
+      t("shisha back to pickup only, again", (await J("/api/admin/app/settings", { method: "PUT", body: { shisha_delivery: "0" }, cookie: OC })).status === 200); } }
+  // the seeded shisha sale is undone, so nothing after this sees it
+  await sql(`UPDATE products SET price_cents = 0, active = 0 WHERE sku = (SELECT sku FROM products WHERE category_id = 'shisha' ORDER BY sku LIMIT 1); INSERT INTO audit_log (actor, action, target) VALUES ('test', 'shisha', 'off sale')`);
+
 } finally { for (const b of Object.values(browsers)) await b.close(); }
 console.log(f ? `FAIL ${f} of ${n} checks` : `PASS ${n} checks`); process.exit(f ? 1 : 0);
