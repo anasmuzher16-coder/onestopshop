@@ -130,25 +130,28 @@ export async function askConfirms(env) {
   return { asked, ...(again ? { again } : {}), ...(released ? { released } : {}), ...(keyed ? {} : { off: KEY_OFF }) };
 }
 // Write one question's email and point the question at that exact emails row (writeEmail's own id, never a lookup).
-async function sendAsk(env, o) {
+async function sendAsk(env, o, sendKey) {
   const db = env.DB, items = (await db.prepare("SELECT * FROM order_items WHERE order_id = ? ORDER BY sku").bind(o.id).all()).results;
-  const mail = await writeEmail(env, o.id, o.email, await confirmMail(env, o, items, o.ask));
+  const mail = await writeEmail(env, o.id, o.email, { ...await confirmMail(env, o, items, o.ask), ...(sendKey ? { send_key: sendKey } : {}) });
   if (mail) await db.prepare("UPDATE order_confirms SET email_id = ?3 WHERE order_id = ?1 AND ask = ?2 AND answer IS NULL").bind(o.id, o.ask, mail).run();
   return mail;
 }
-// A question claimed whose email never went out (not written, or written held while mail was off): asked again, never stuck. Five
-// minutes' grace so a question still being written is left alone; a month at most.
+// A question claimed whose email never went out: asked again, never stuck. Only when there is no email row, or its row will never be
+// tried again (next_try_at NULL: held while mail was off, or it gave up). A row still held or failed with a try booked belongs to
+// retryEmails, so it is never written a second time beside it (review 2026-12-16: two sends with two keys). The new email reuses the
+// old row's send key, so the mail service sees the same request. Five minutes' grace so a question still being written is left alone;
+// a month at most.
 async function askAgain(env) {
   const db = env.DB;
-  const list = (await db.prepare(`SELECT o.*, c.ask AS ask, c.email_id AS old_email FROM order_confirms c JOIN orders o ON o.id = c.order_id
+  const list = (await db.prepare(`SELECT o.*, c.ask AS ask, c.email_id AS old_email, (SELECT e.send_key FROM emails e WHERE e.id = c.email_id) AS old_key FROM order_confirms c JOIN orders o ON o.id = c.order_id
     WHERE c.answer IS NULL AND c.asked_at <= strftime('%Y-%m-%dT%H:%M:%SZ','now','-5 minutes') AND c.asked_at >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-30 days') AND o.email LIKE '%_@_%'
-      AND (c.email_id IS NULL OR EXISTS (SELECT 1 FROM emails e WHERE e.id = c.email_id AND e.status = 'held')) ORDER BY c.asked_at DESC LIMIT ${ASK_BATCH}`).all()).results;
+      AND (c.email_id IS NULL OR EXISTS (SELECT 1 FROM emails e WHERE e.id = c.email_id AND e.status IN ('held','failed') AND e.next_try_at IS NULL)) ORDER BY c.asked_at DESC LIMIT ${ASK_BATCH}`).all()).results;
   let n = 0;
   for (const o of list) {
     if (!strictAddr(o.email)) continue;
-    const mail = await sendAsk(env, o);
+    const mail = await sendAsk(env, o, o.old_key);
     if (!mail) continue;
-    if (o.old_email) await db.prepare("UPDATE emails SET detail = ?2 WHERE id = ?1 AND status = 'held'").bind(o.old_email, `replaced by email #${mail}`).run();
+    if (o.old_email) await db.prepare("UPDATE emails SET detail = ?2 WHERE id = ?1 AND status IN ('held','failed') AND next_try_at IS NULL").bind(o.old_email, `replaced by email #${mail}`).run();
     n++;
   }
   return n;

@@ -149,7 +149,8 @@ export async function statementFor(db, from, to, period, opts = {}) {
       FROM orders o WHERE o.method = 'pickup' AND o.status = 'ready' AND o.pay_status = 'paid' AND o.paid_at >= ?1 AND o.paid_at < ?2 AND o.paid_at <= strftime('%Y-%m-%dT%H:%M:%SZ','now','-${PAID_WAIT_H} hours') ORDER BY o.paid_at, o.id`).bind(from, to),
     // shisha held at the counter and marked put back, with what money the order has recorded beyond its delivered lines
     db.prepare(`SELECT o.id, o.counter_cents, o.counter_done_by AS by, o.counter_done_at AS at, o.paid_cents, o.total_cents,
-        (SELECT COALESCE(SUM(json_extract(a.after, '$.amount_cents')), 0) FROM audit_log a WHERE a.target = o.id AND a.action = 'order.etransfer_in') AS ticked_cents,
+        -- e-transfers ticked in, less any Undo of them, so tick, Undo, tick again counts once (review 2026-12-16)
+        (SELECT COALESCE(SUM(CASE a.action WHEN 'order.etransfer_in' THEN 1 ELSE -1 END * json_extract(a.after, '$.amount_cents')), 0) FROM audit_log a WHERE a.target = o.id AND a.action IN ('order.etransfer_in', 'order.etransfer_undo')) AS ticked_cents,
         (SELECT COALESCE(SUM(json_extract(a.after, '$.got_cents')), 0) FROM audit_log a WHERE a.target = o.id AND a.action = 'order.delivered') AS got_cents
       FROM orders o WHERE o.counter_outcome = 'back' AND o.counter_done_at >= ?1 AND o.counter_done_at < ?2 ORDER BY o.counter_done_at, o.id`).bind(from, to),
   ]);

@@ -379,7 +379,13 @@ export async function appRoute(c) {
         ...(settings.alerts_on === "1" ? [db.prepare("INSERT INTO alerts (channel, audience, recipient, kind, order_id, body, send_after, op, actor) SELECT 'sms', 'owner', ?2, 'handed_over', ?1, ?3, strftime('%Y-%m-%dT%H:%M:%SZ','now','+125 seconds'), ?4, ?5 WHERE EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status = 'collected' AND delivered_by = ?5)")
           .bind(id, String(settings.owner_phone || ""), `Delivered: order ${id} to ${first(o.name)} by ${who(actor).replace(/^The owner$/, "the owner")}${got ? `, ${money(got)} cash collected` : ", already paid"}.${teamLink(env, url, id)}`.slice(0, 640), op, actor)] : []),
       ]);
-      if (!res[0].meta.changes) return done();
+      // a losing double tap (the other tap handed it over first, by the same person) took nothing, so its own texts are undone, as
+      // send does. A retry carrying the winner's own op keeps the winner's first text of each kind and undoes only its copies.
+      if (!res[0].meta.changes) {
+        await db.prepare(`UPDATE alerts SET status = 'undone', detail = 'double tap' WHERE order_id = ?1 AND op = ?2 AND kind IN ('delivered','handed_over') AND status = 'waiting'
+          AND (NOT EXISTS (SELECT 1 FROM audit_log WHERE target = ?1 AND action = 'order.delivered' AND json_extract(after, '$.op') = ?2) OR id > (SELECT MIN(b.id) FROM alerts b WHERE b.order_id = ?1 AND b.op = ?2 AND b.kind = alerts.kind))`).bind(id, op).run();
+        return done();
+      }
       return json({ ok: true, got_cents: got });
     }
     if (act === "unhandover") {   // a minute to take a wrong tap back

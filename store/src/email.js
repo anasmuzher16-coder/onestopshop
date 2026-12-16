@@ -197,7 +197,8 @@ const later = (env, p) => typeof env.waitUntil === "function" ? env.waitUntil(p)
 // by worker.js as env.waitUntil), so a shopper closing the page cannot cut them; a sign-in code is sent while they wait.
 export async function writeEmail(env, orderId, to, mail) {
   try {
-    const live = mailReady(env), ok = live && strictAddr(to), key = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
+    // mail.send_key: a resend of a row that never went out keeps that row's key (src/ledger.js askAgain), so the service sees one request
+    const live = mailReady(env), ok = live && strictAddr(to), key = typeof mail.send_key === "string" && /^[a-f0-9]{32}$/.test(mail.send_key) ? mail.send_key : [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
     const row = await env.DB.prepare(`INSERT INTO emails (order_id, kind, recipient, subject, html, body, send_key, sent_from, reply_to, tries, next_try_at, status, detail) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id, at`)
       .bind(orderId, mail.kind, to, mail.subject, mail.html, mail.body, key, live ? env.EMAIL_FROM : null, replyTo(env, mail.kind, to, mail.customer), ok ? 1 : 0, ok && RETRIED.has(mail.kind) ? iso(Date.now() + LEASE_MS) : null,
         live && !ok ? "failed" : "held", live && !ok ? "not sent: the address is not one the mail service takes" : null).first()

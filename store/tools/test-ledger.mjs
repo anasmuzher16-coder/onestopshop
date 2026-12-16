@@ -379,5 +379,37 @@ ok(canSend(live()) && !canSend(env(MAIL)) && !canSend(env({ LIVE: "1" })) && !ca
   const c = one("SELECT email_id FROM order_confirms WHERE order_id = 'W1SHSHA' AND ask = 'handed'"), m = c && one("SELECT * FROM emails WHERE id = ?", c.email_id);
   ok(m && /Khalil Mamoon shisha, held at the counter/.test(m.html) && /\$40\.00/.test(m.html) && /put back on the shelf/.test(m.html) && /If you paid for it, tap Something/.test(m.html), "the customer's handed-over email lists the counter shisha and its outcome", m && m.html.slice(0, 200)); }
 
+// 10h. review minors (2026-12-16): tick, Undo, tick counts once; askAgain leaves a pending retry alone and reuses the send key of
+// one that gave up; a losing handover double tap undoes its own texts
+{ // (b) W1SHSHA's 79.10 ticked in above: an Undo of it and the same tick again still record 79.10, not 158.20
+  audit("Sam #2", "order.etransfer_undo", "W1SHSHA", null, { amount_cents: 3390 + 4520, op: "op-shisha-money-1" }, ago(4));
+  audit("Sam #2", "order.etransfer_in", "W1SHSHA", { paid_cents: 0 }, { amount_cents: 3390 + 4520, op: "op-shisha-money-2" }, ago(4));
+  const st = await statementFor(DB, ...SPAN, "test");
+  ok(st.flags.shisha_back_paid.map(x => `${x.id}:${x.recorded_cents}`).join() === "W1SHSHA:7910", "tick, Undo, tick again counts the e-transfer once", JSON.stringify(st.flags.shisha_back_paid)); }
+{ // (c) one ask whose email is still being retried, one whose email gave up
+  for (const [id, email] of [["W1RTRY1", "ruba@shop.test"], ["W1GAVE2", "gada@shop.test"]]) ins({ id, status: "collected", method: "pickup", email, name: "Ruba Saad", sub: 1000, tax: 130, total: 1130, ps: "paid", paid: 1130, pref: "counter", created: ago(30), updated: ago(29), delivered: ago(29), ready: ago(30) }, [{ sku: "OSS-1002", name: "Hose", qty: 1, unit: 1000 }]);
+  const row = (order, to, status, next) => Number(sqlite.prepare("INSERT INTO emails (order_id, kind, recipient, subject, html, body, status, send_key, tries, next_try_at) VALUES (?, 'order_shipped', ?, 'Did you get it?', 'old', 'old', ?, ?, 2, ?)").run(order, to, status, (order === "W1RTRY1" ? "a" : "b").repeat(32), next).lastInsertRowid);
+  const pending = row("W1RTRY1", "ruba@shop.test", "held", new Date(Date.now() + 600e3).toISOString().slice(0, 19) + "Z"), gaveUp = row("W1GAVE2", "gada@shop.test", "failed", null);
+  sqlite.prepare("INSERT INTO order_confirms (order_id, ask, email_id, asked_at) VALUES ('W1RTRY1', 'handed', ?, ?), ('W1GAVE2', 'handed', ?, ?)").run(pending, ago(2), gaveUp, ago(2));
+  await askConfirms(live()); await tick();
+  ok(q("SELECT 1 FROM emails WHERE order_id = 'W1RTRY1'").length === 1 && one("SELECT email_id FROM order_confirms WHERE order_id = 'W1RTRY1'").email_id === pending, "an ask whose email still has a retry booked is not written again beside it");
+  const c = one("SELECT email_id FROM order_confirms WHERE order_id = 'W1GAVE2'"), m = one("SELECT * FROM emails WHERE id = ?", c.email_id);
+  ok(c.email_id !== gaveUp && m.status === "sent" && m.send_key === "b".repeat(32) && m.html.includes("/confirm/W1GAVE2?a=handed"), "an ask whose email gave up is written again, with the same send key", JSON.stringify({ id: c.email_id, key: m && m.send_key }));
+  ok(/replaced by email #/.test(one("SELECT detail FROM emails WHERE id = ?", gaveUp).detail), "the email that gave up says what replaced it"); }
+{ // (d) two handover taps by the same driver: the second read the order before the first landed, so its batch took nothing
+  ins({ id: "W1RACE1", status: "ready", method: "ship", email: "rasha@shop.test", name: "Rasha Odeh", sub: 2000, tax: 260, total: 2260, svc: "Local delivery", ps: "pay_at_pickup", pc: "cash", created: ago(3), updated: ago(1), ready: ago(1), conf: ago(1) }, [{ sku: "OSS-1002", name: "Hose", qty: 1, unit: 2000 }]);
+  const stale = one("SELECT * FROM orders WHERE id = 'W1RACE1'"), url = new URL("https://theonestopshop.ca/app/orders/W1RACE1/handover");
+  const tap = (db, op) => appRoute({ request: new Request(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op, got_cents: 2260 }) }), env: live(), url, db,
+    session: { actor: "Sam #2", can_confirm: false }, json: (b, status = 200) => new Response(JSON.stringify(b), { status }), path: "/app/orders/W1RACE1/handover" });
+  const staleDB = { prepare: sql => sql === "SELECT * FROM orders WHERE id = ?" ? { bind: () => ({ first: async () => ({ ...stale }) }) } : DB.prepare(sql), batch: DB.batch };
+  // a retry of the winning tap itself (same op) that also read before the winner's log line landed
+  const staleRetry = { prepare: sql => /^SELECT 1 AS y FROM audit_log WHERE target = \? AND json_extract\(after, '\$\.op'\) = \?/.test(sql) ? { bind: () => ({ first: async () => null }) } : staleDB.prepare(sql), batch: DB.batch };
+  const a = await tap(DB, "op-race-handover-a1"), b = await tap(staleDB, "op-race-handover-b1"), b2 = await tap(staleRetry, "op-race-handover-a1");
+  const al = q("SELECT op, kind, status FROM alerts WHERE order_id = 'W1RACE1' AND kind IN ('delivered','handed_over') ORDER BY id");
+  const mine = (op, st) => al.filter(x => x.op === op && x.status === st).map(x => x.kind).sort().join();
+  ok(a.status === 200 && b.status !== 200 && b2.status !== 200 && one("SELECT status FROM orders WHERE id = 'W1RACE1'").status === "collected", "the first tap hands it over, the late ones take nothing", JSON.stringify([a.status, b.status, b2.status]));
+  ok(mine("op-race-handover-b1", "waiting") === "" && mine("op-race-handover-b1", "undone") === "delivered,handed_over", "the losing tap's delivered and handed-over texts are undone", JSON.stringify(al));
+  ok(al.filter(x => x.op === "op-race-handover-a1" && x.status === "waiting").map(x => x.kind).sort().join() === "delivered,handed_over" && al.filter(x => x.op === "op-race-handover-a1").length === 4, "a late retry with the winner's own op undoes only its copies; the winner's texts still go", JSON.stringify(al)); }
+
 console.log(`${n - f}/${n} ledger checks passed`);
 if (f) process.exit(1);
