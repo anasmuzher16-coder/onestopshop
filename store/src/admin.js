@@ -3,7 +3,7 @@ import { snapshot } from "./backup.js";
 import { pickupCol } from "./split.js";
 import { CHARCOAL, knownWeightG, weightGrams, isCharcoalRow } from "./catalog.js";
 import { adminPay, lowNote } from "./pay.js";
-import { sameSecret, hashPin, checkPin, pinProblem, cleanName } from "./staff.js";
+import { sameSecret, hashPin, checkPin, pinProblem, cleanName, teamProblem } from "./staff.js";
 import { report, reportCsv, monthOf, statement, statementCsv } from "./report.js";
 import { hideLinks, dijjiNote } from "./ledger.js";
 import { isSample } from "./samples.js";
@@ -825,8 +825,9 @@ export async function admin(request, env, url) {
   }
   // ---- owner only: staff, settings, the monthly report ----
   if (path === "/staff" && method === "GET") {
-    const r = await db.prepare(`SELECT st.id, st.name, st.created_at, st.created_by, (SELECT MAX(at) FROM login_attempts a WHERE a.staff_id = st.id AND a.ok = 1) AS last_in FROM staff st WHERE st.active = 1 ORDER BY lower(st.name)`).all();
-    return json({ staff: r.results });
+    const r = await db.prepare(`SELECT st.id, st.name, st.created_at, st.created_by, st.role, st.can_confirm, (SELECT MAX(at) FROM login_attempts a WHERE a.staff_id = st.id AND a.ok = 1) AS last_in FROM staff st WHERE st.active = 1 ORDER BY lower(st.name)`).all();
+    // passcode: only the owner's passcode gives or takes owner powers (src/staff.js teamProblem); me: the signed-in person's own row
+    return json({ staff: r.results, passcode: session.staff_id === null, me: session.staff_id });
   }
   // Every PIN is hashed with the PIN_PEPPER secret (src/staff.js). A PIN set before the pepper exists would be hashed with the
   // fallback and stop working the moment the pepper is created, so on the live site no PIN is set until it exists.
@@ -843,8 +844,9 @@ export async function admin(request, env, url) {
     } catch (e) { if (/UNIQUE/i.test(String(e && e.message))) return json({ error: `There is already a ${name}. Add a last initial.`, field: "name" }, 409); throw e; }
   }
   if ((m = path.match(/^\/staff\/(\d{1,9})$/)) && method === "DELETE") {
-    const st = await db.prepare("SELECT id, name FROM staff WHERE id = ? AND active = 1").bind(+m[1]).first();
+    const st = await db.prepare("SELECT id, name, role FROM staff WHERE id = ? AND active = 1").bind(+m[1]).first();
     if (!st) return json({ error: "No such person." }, 404);
+    const no = teamProblem(session, st, "remove"); if (no) { log("forbidden", { actor, path }); return json({ error: no }, 403); }
     // removed at once: the row stays (history names them), every sign-in they had ends now
     await db.batch([db.prepare(`UPDATE staff SET active = 0, removed_at = ${NOW} WHERE id = ?`).bind(st.id), db.prepare("DELETE FROM sessions WHERE staff_id = ?").bind(st.id),
       audit("staff.remove", `staff #${st.id}`, { name: st.name }, null)]);
@@ -853,10 +855,27 @@ export async function admin(request, env, url) {
   if ((m = path.match(/^\/staff\/(\d{1,9})\/pin$/)) && method === "POST") {
     const body = await request.json().catch(() => ({})), bad = pinProblem(body.pin);
     if (bad) return json({ error: bad, field: "pin" }, 400);
-    const st = await db.prepare("SELECT id, name FROM staff WHERE id = ? AND active = 1").bind(+m[1]).first();
+    const st = await db.prepare("SELECT id, name, role FROM staff WHERE id = ? AND active = 1").bind(+m[1]).first();
     if (!st) return json({ error: "No such person." }, 404);
+    const no = teamProblem(session, st, "pin"); if (no) { log("forbidden", { actor, path }); return json({ error: no }, 403); }
     await db.batch([db.prepare("UPDATE staff SET pin_hash = ? WHERE id = ?").bind(await hashPin(env, body.pin), st.id), db.prepare("DELETE FROM sessions WHERE staff_id = ?").bind(st.id), audit("staff.pin", `staff #${st.id}`, null, { name: st.name })]);
     return json({ ok: true });
+  }
+  // Office > Team: full owner powers (role 'owner') and "Can send orders" (can_confirm). Only the passcode gives or takes owner
+  // powers, an owner-level PIN cannot touch another owner, and nobody changes their own (src/staff.js teamProblem). Owner only and
+  // a fresh sign-in, as every /staff route (ownerOnly, sensitive above). Audited, and that person's sign-ins end so it applies at once.
+  if ((m = path.match(/^\/staff\/(\d{1,9})\/rights$/)) && method === "PUT") {
+    const body = await request.json().catch(() => ({}));
+    const st = await db.prepare("SELECT id, name, role, can_confirm FROM staff WHERE id = ? AND active = 1").bind(+m[1]).first();
+    if (!st) return json({ error: "No such person." }, 404);
+    const role = body.role === undefined ? st.role : ["owner", "staff"].includes(body.role) ? body.role : null;
+    const can = body.can_confirm === undefined ? st.can_confirm : body.can_confirm === true ? 1 : body.can_confirm === false ? 0 : null;
+    if (role === null || can === null || (body.role === undefined && body.can_confirm === undefined)) return json({ error: "Send role (owner or staff) or can_confirm (true or false)." }, 400);
+    const no = teamProblem(session, st, "rights", { role, can_confirm: can }); if (no) { log("forbidden", { actor, path }); return json({ error: no }, 403); }
+    if (role === st.role && can === st.can_confirm) return json({ ok: true, role, can_confirm: can, changed: false });
+    await db.batch([db.prepare("UPDATE staff SET role = ?2, can_confirm = ?3 WHERE id = ?1 AND active = 1").bind(st.id, role, can), db.prepare("DELETE FROM sessions WHERE staff_id = ?").bind(st.id),
+      audit("staff.rights", `staff #${st.id}`, { role: st.role, can_confirm: st.can_confirm }, { role, can_confirm: can })]);
+    return json({ ok: true, role, can_confirm: can, changed: true });
   }
   // on the open preview, only the studio share (no phone, emails or other owner settings)
   if (path === "/settings" && method === "GET") return json({ settings: Object.fromEntries((await db.prepare("SELECT key, value FROM settings WHERE substr(key, 1, 6) <> 'setup_'" + (openOnly ? " AND substr(key, 1, 13) = 'studio_share_'" : "")).all()).results.map(r => [r.key, r.value])) });

@@ -72,6 +72,13 @@ the place in the code that follows it. "Follow-up" items are known gaps left for
   sign-out; all of a person's sessions deleted when the owner removes them or resets their PIN.
 - Roles: staff do the daily work; staff, settings, the monthly report and the full backup are owner only (403). Today shows
   "Download a backup" only to an owner session (`/me` `owner`), so staff are never offered a link that answers 403 (2026-12-13).
+- Owner powers and "Can send orders" (2026-12-16, Office > Team, `PUT /api/admin/staff/:id/rights`, and the shop app's People list
+  `PUT /api/admin/app/staff/:id`; both use src/staff.js `teamProblem`). Only the owner's passcode gives or takes full owner powers
+  (staff.role 'owner'). An owner-level PIN can turn "Can send orders" (can_confirm) on or off for staff, change its own PIN, and
+  nothing more about owners: it cannot change, re-PIN or remove another owner, and nobody changes their own access, so the last
+  owner-level person can never demote themselves. Every change is audited (`staff.rights`, before and after) and ends that person's
+  sign-ins; as an owner-only route it asks a kept phone for a fresh sign-in. Picking "Who else can send orders" in App settings
+  (orders_backup) must name an active staff member and gives them can_confirm the same way.
 - "Keep me signed in on this phone" is on both sign-in forms, because an owner-level staff row (role `owner`) signs in with a
   name and PIN. The server keeps only the owner (`sessions.long`, 30 days); the login answer says `long`. When the box was
   ticked and `long` is false, the back office says so in a note: "Only the owner stays signed in for 30 days. You'll be signed

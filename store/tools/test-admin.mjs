@@ -224,5 +224,46 @@ if (paid) {
   ok(coal && (await info(coal.sku, { colours: ["Black"] })).status === 200, "a charcoal item takes colours");
   const cr = coal && await row(coal.sku); ok(cr && cr.ship_class === "pickup_only" && JSON.parse(cr.details).charcoal === true, "charcoal keeps its pickup-only rule and its mark after an editor save");
 }
+{ // Office > Team: owner powers and "Can send orders" (src/staff.js teamProblem). Only the passcode gives or takes owner powers; an
+  // owner-level PIN cannot touch another owner or its own access; every change is audited and ends that person's sign-ins.
+  let ipN = 0; const as = async (c, path, o = {}) => { const keep = cookie; cookie = c; try { return await call(path, o); } finally { cookie = keep; } };
+  const pinIn = async (name, pin) => { const r = await fetch(B + "/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json", "X-OSS-Admin": "1", "CF-Connecting-IP": `10.61.${++ipN}.9` }, body: JSON.stringify({ name, pin }) });
+    const d = await r.json().catch(() => ({})); return { status: r.status, data: d, cookie: (r.headers.get("set-cookie") || "").split(";")[0] }; };
+  const tag = Date.now().toString(36).replace(/\d/g, "").slice(-4) || "x", names = { a: "Ana" + tag, b: "Ben" + tag, c: "Cy" + tag };
+  const ids = {}; for (const [k, name] of Object.entries(names)) { const r = await call("/staff", { method: "POST", body: { name, pin: ["581937", "672049", "730518"][Object.keys(names).indexOf(k)] } }); ok(r.status === 201, `the passcode adds ${name}`); ids[k] = r.data.id; }
+  const list = (await call("/staff")).data, row = k => list.staff.find(p => p.id === ids[k]);
+  ok(list.passcode === true && row("a").role === "staff" && row("a").can_confirm === 0, "the team list says each person's access, and that this is the passcode");
+  const rights = (c, k, body) => as(c, `/staff/${ids[k]}/rights`, { method: "PUT", body });
+  ok((await rights(cookie, "a", { role: "boss" })).status === 400 && (await rights(cookie, "a", {})).status === 400 && (await rights(cookie, "a", { can_confirm: "yes" })).status === 400, "rights take only owner or staff, and true or false");
+  ok((await call("/staff/999999/rights", { method: "PUT", body: { role: "owner" } })).status === 404, "rights for nobody answer no such person");
+  const ana0 = await pinIn(names.a, "581937"); ok(ana0.status === 200 && ana0.data.owner === false, "Ana signs in as staff");
+  ok((await as(ana0.cookie, `/staff/${ids.b}/rights`, { method: "PUT", body: { can_confirm: true } })).status === 403, "plain staff cannot change anyone's access");
+  const up = await rights(cookie, "a", { role: "owner" }); ok(up.status === 200 && up.data.changed === true && up.data.role === "owner", "the passcode makes Ana a full owner");
+  ok((await as(ana0.cookie, "/me")).status === 401, "the change ends Ana's sign-in, so it applies at once");
+  const ana = await pinIn(names.a, "581937"), AC = ana.cookie; ok(ana.status === 200 && ana.data.owner === true, "Ana signs in again as an owner");
+  // an owner-level PIN: can send-rights for staff, never owner powers, never another owner, never its own access
+  ok((await as(AC, "/staff")).data.passcode === false, "the team list tells an owner-level PIN it is not the passcode");
+  const canB = await rights(AC, "b", { can_confirm: true }); ok(canB.status === 200 && canB.data.can_confirm === 1, "an owner-level PIN can let Ben send orders");
+  const upB = await rights(AC, "b", { role: "owner" }); ok(upB.status === 403 && /passcode/.test(upB.data.error), "an owner-level PIN cannot give owner powers");
+  ok((await rights(AC, "a", { role: "staff" })).status === 403, "the last owner-level person cannot demote themselves");
+  ok((await rights(AC, "a", { can_confirm: false })).status === 403, "nobody changes their own access");
+  ok((await rights(cookie, "c", { role: "owner" })).status === 200, "the passcode makes Cy an owner too");
+  const cy = await pinIn(names.c, "730518"); ok(cy.data.owner === true, "Cy signs in as an owner");
+  ok((await rights(cy.cookie, "a", { role: "staff" })).status === 403 && (await rights(cy.cookie, "a", { can_confirm: false })).status === 403, "one owner-level PIN cannot strip another owner");
+  ok((await as(cy.cookie, `/staff/${ids.a}/pin`, { method: "POST", body: { pin: "604821" } })).status === 403, "one owner-level PIN cannot reset another owner's PIN");
+  ok((await as(cy.cookie, `/staff/${ids.a}`, { method: "DELETE", body: {} })).status === 403, "one owner-level PIN cannot remove another owner");
+  ok((await as(cy.cookie, `/app/staff/${ids.a}`, { method: "PUT", body: { role: "staff" } })).status === 403 && (await as(cy.cookie, `/app/staff/${ids.b}`, { method: "PUT", body: { role: "owner" } })).status === 403, "the shop app's People list keeps the same rule");
+  ok((await as(cy.cookie, `/staff/${ids.c}/pin`, { method: "POST", body: { pin: "604821" } })).status === 200, "an owner-level person can still change their own PIN");
+  ok((await as(AC, "/me")).status === 200, "Ana is still signed in after all that was refused");
+  // the passcode takes owner powers back, can_confirm off; nothing to change answers changed: false
+  const down = await rights(cookie, "a", { role: "staff", can_confirm: false }); ok(down.status === 200 && down.data.role === "staff" && down.data.can_confirm === 0, "the passcode takes Ana's owner powers back");
+  ok((await as(AC, "/me")).status === 401, "Ana's owner sign-in ends at once");
+  ok((await rights(cookie, "a", { role: "staff" })).data.changed === false, "asking for what is already so changes nothing");
+  const offB = await rights(cookie, "b", { can_confirm: false }); ok(offB.status === 200 && offB.data.can_confirm === 0, "the passcode turns Ben's sending off");
+  // every change is audited with who did it and what it was before
+  const log = ((await call("/backup")).data.tables?.audit_log || []).filter(a => a.action === "staff.rights" && Object.values(ids).some(id => a.target === `staff #${id}`));
+  const has = (k, actor, before, after) => log.some(a => a.target === `staff #${ids[k]}` && actor.test(a.actor) && JSON.parse(a.before).role === before && JSON.parse(a.after).role === after);
+  ok(log.length === 5 && has("a", /^owner$/, "staff", "owner") && has("a", /^owner$/, "owner", "staff") && has("b", new RegExp(names.a), "staff", "staff"), "each access change is in the audit log, with who and before and after: " + log.length);
+  for (const id of Object.values(ids)) await call(`/staff/${id}`, { method: "DELETE", body: {} }); }
 ok((await call("/logout", { method: "POST", body: {} })).status === 200, "sign out");
 console.log(f ? `FAIL ${f} of ${n} checks` : `PASS ${n} checks`); process.exit(f ? 1 : 0);

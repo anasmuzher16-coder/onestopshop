@@ -46,3 +46,18 @@ export function pinProblem(pin) {
   return null;
 }
 export const cleanName = v => typeof v === "string" && /^[\p{L}\p{M}][\p{L}\p{M} .'-]{0,29}$/u.test(v.trim()) ? v.trim().replace(/\s+/g, " ") : null;
+// Who may change a person on the team (Office > Team and the shop app's People list share this). The owner's passcode
+// (a session with no staff row) may do anything to anyone. A staff row with role 'owner' acts as the owner for the daily work, but
+// only the passcode gives or takes full owner powers, and an owner-level person cannot change, re-PIN or remove another owner,
+// so no one signed in with a PIN can lock the passcode holder's own people out. Nobody changes their own rights, so the last
+// owner-level person can never demote themselves. Answers null when allowed, else the words to show (with a 403).
+//   act: "rights" (role / can_confirm), "pin" or "remove"; next: the wanted { role, can_confirm } for "rights"
+export function teamProblem(session, target, act, next = {}) {
+  if (!session || !session.owner) return "Only the owner can change who does what.";
+  const passcode = session.staff_id === null || session.staff_id === undefined;
+  if (passcode) return null;
+  if (session.staff_id === target.id) return act === "pin" ? null : "Ask the owner to change your own access.";
+  if (target.role === "owner") return "Only the owner's passcode can change another owner.";
+  if (act === "rights" && next.role !== undefined && next.role !== target.role) return "Only the owner's passcode can give or take full owner powers.";
+  return null;
+}

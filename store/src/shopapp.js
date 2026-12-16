@@ -17,6 +17,7 @@ import { mailReady } from "./email.js";
 import { strictAddr } from "./email.js";
 import { IMG_VERSIONS } from "./catalog.js";
 import { moneyNote, dijjiNote } from "./ledger.js";
+import { teamProblem } from "./staff.js";
 
 const NOW = "strftime('%Y-%m-%dT%H:%M:%SZ','now')";
 const LOCAL = "Local delivery", TZ = "America/Toronto";
@@ -493,6 +494,8 @@ export async function appRoute(c) {
     const st = await db.prepare("SELECT id, name, role, can_confirm FROM staff WHERE id = ? AND active = 1").bind(+m[1]).first(); if (!st) return json({ error: "No such person." }, 404);
     const role = body.role === undefined ? st.role : ["owner", "staff"].includes(body.role) ? body.role : null, can = body.can_confirm === undefined ? st.can_confirm : body.can_confirm === true ? 1 : body.can_confirm === false ? 0 : null;
     if (role === null || can === null) return json({ error: "Send role (owner or staff) and can_confirm (true or false)." }, 400);
+    // the same rule as Office > Team: only the passcode gives or takes owner powers, nobody changes their own (src/staff.js)
+    const no = teamProblem(session, st, "rights", { role, can_confirm: can }); if (no) return json({ error: no }, 403);
     // a change of rights ends that person's sign-ins, so the new rights apply from their next sign-in
     await db.batch([db.prepare("UPDATE staff SET role = ?2, can_confirm = ?3 WHERE id = ?1").bind(st.id, role, can), db.prepare("DELETE FROM sessions WHERE staff_id = ?").bind(st.id),
       audit("staff.rights", `staff #${st.id}`, { role: st.role, can_confirm: st.can_confirm }, { role, can_confirm: can })]);

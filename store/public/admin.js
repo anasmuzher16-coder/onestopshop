@@ -416,7 +416,19 @@ async function mailView(id) {
 // ---------- Office (owner only): the monthly report, the share, the team ----------
 const shiftMonth = (mo, d) => { const [y, m] = mo.split("-").map(Number), t = new Date(Date.UTC(y, m - 1 + d, 1)); return t.toISOString().slice(0, 7); };
 const monthName = mo => new Date(mo + "-15T12:00:00Z").toLocaleDateString("en-CA", { month: "long", year: "numeric", timeZone: "UTC" });
-function viewOffice(r, staff, settings, intake) {
+// One person on Office > Team. Owner powers are given or taken only on the passcode; an owner-level PIN sees another owner's row
+// without buttons, and nobody gets buttons for their own access (the server says the same: src/staff.js teamProblem)
+function staffRow(p, team) {
+  const self = team.me === p.id, mayTouch = team.passcode || (p.role !== "owner" && !self), owner = p.role === "owner";
+  const what = owner ? "Full owner" : p.can_confirm ? "Can send orders" : "Shop";
+  const acts = [
+    team.passcode && !self ? `<button class="bar__link" type="button" data-rights="${p.id}" data-name="${esc(p.name)}" data-role="${owner ? "staff" : "owner"}">${owner ? "Take owner powers" : "Make owner"}</button>` : "",
+    mayTouch && !owner && !self ? `<button class="bar__link" type="button" data-rights="${p.id}" data-name="${esc(p.name)}" data-can="${p.can_confirm ? "0" : "1"}" aria-pressed="${p.can_confirm ? "true" : "false"}">Can send orders: ${p.can_confirm ? "on" : "off"}</button>` : "",
+    mayTouch || self ? `<button class="bar__link" type="button" data-repin="${p.id}" data-name="${esc(p.name)}" aria-expanded="false">New PIN</button>` : "",
+    mayTouch && !self ? `<button class="bar__link" type="button" data-unstaff="${p.id}" data-name="${esc(p.name)}">Remove</button>` : ""].join("");
+  return `<div class="row staff"><span class="row__main"><span class="row__name">${esc(p.name)}</span><span class="row__meta">${what} &middot; ${p.last_in ? "last in " + when(p.last_in) : "not signed in yet"} &middot; added ${when(p.created_at)}</span></span><span class="staff__act">${acts}</span></div>`;
+}
+function viewOffice(r, staff, settings, intake, team = {}) {
   const s = r.studio, mo = r.month, thisMonth = new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 7), pct = (s.rate_bp / 100).toLocaleString("en-CA");
   const line = (label, n, c, cls = "") => `<tr class="${cls}"><td>${label}</td><td class="r num">${n}</td><td class="r num">${money(c)}</td></tr>`;
   const smax = Math.max(1, ...r.sources.map(x => x.subtotal));
@@ -434,11 +446,11 @@ function viewOffice(r, staff, settings, intake) {
     <section><h2 class="h2">Where orders came from</h2>${r.sources.map(x => `<div class="prov src"><b>${esc(x.source)}</b><span style="--w:${Math.round(Math.max(0, x.subtotal) / smax * 100)}"></span><i class="num">${x.orders}</i><i class="num">${money(x.subtotal, true)}</i></div>`).join("") || `<p class="empty">No online orders in ${monthName(mo)}.</p>`}
       <p class="fineprint">Where the customer first came from: the business card, Google, or another site.</p></section>
     <section class="wide team"><h2 class="h2">Team</h2>
-      <div class="rows">${staff.map(p => `<div class="row staff"><span class="row__main"><span class="row__name">${esc(p.name)}</span><span class="row__meta">${p.last_in ? "Last in " + when(p.last_in) : "Not signed in yet"} &middot; added ${when(p.created_at)}</span></span><span class="staff__act"><button class="bar__link" type="button" data-repin="${p.id}" data-name="${esc(p.name)}" aria-expanded="false">New PIN</button><button class="bar__link" type="button" data-unstaff="${p.id}" data-name="${esc(p.name)}">Remove</button></span></div>`).join("") || `<p class="empty">No staff yet. Add the first person below; they sign in with their name and PIN.</p>`}</div>
+      <div class="rows">${staff.map(p => staffRow(p, team)).join("") || `<p class="empty">No staff yet. Add the first person below; they sign in with their name and PIN.</p>`}</div>
       <form class="addstaff" data-addstaff novalidate><label class="field"><span>First name</span><input class="input" name="sname" maxlength="30" autocomplete="off" required></label>
         <label class="field"><span>PIN, 6 digits</span><input class="input num" name="spin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" required></label>
         <button class="btn" type="submit">Add</button><p class="err" role="alert" data-err></p></form>
-      <p class="fineprint">Every stock count, price change and order step is saved with the name of whoever made it. Removing someone ends their sign-in at once.</p></section>
+      <p class="fineprint">Every stock count, price change and order step is saved with the name of whoever made it. Removing someone, or changing what they can do, ends their sign-in at once.${team.passcode ? " A full owner can do everything you can, except give or take owner powers." : ""}</p></section>
     ${intakeView(intake)}</div>`;
 }
 // the shop's questionnaire (the private /intake page): the newest send, read here so nobody digs through storage
@@ -477,7 +489,7 @@ async function render() {
   chrome();
   if (state.tab === "stock") main.innerHTML = viewStock();
   else if (state.tab === "orders") main.innerHTML = viewOrders();
-  else if (state.tab === "office" && state.me.owner) { const [r, st, se, iq] = await Promise.all([api("/report?month=" + (state.month || "")), api("/staff"), api("/settings"), api("/intake").catch(() => null)]); const pick = iq?.sends?.some(x => x.key === state.intakeKey) ? state.intakeKey : iq?.sends?.[0]?.newest, latest = pick ? await api("/intake?key=" + encodeURIComponent(pick)).catch(() => null) : null; state.month = r.month; if (state.tab === "office") { let extra = iq && { ...iq, latest, shownKey: pick }; try { intakeView(extra); } catch { extra = null; } main.innerHTML = viewOffice(r, st.staff, se.settings, extra); } }
+  else if (state.tab === "office" && state.me.owner) { const [r, st, se, iq] = await Promise.all([api("/report?month=" + (state.month || "")), api("/staff"), api("/settings"), api("/intake").catch(() => null)]); const pick = iq?.sends?.some(x => x.key === state.intakeKey) ? state.intakeKey : iq?.sends?.[0]?.newest, latest = pick ? await api("/intake?key=" + encodeURIComponent(pick)).catch(() => null) : null; state.month = r.month; if (state.tab === "office") { let extra = iq && { ...iq, latest, shownKey: pick }; try { intakeView(extra); } catch { extra = null; } main.innerHTML = viewOffice(r, st.staff, se.settings, extra, st); } }
   else { const s = await api("/summary"); state.summary = s; if (state.tab === "home") main.innerHTML = viewHome(s); }
 }
 async function boot() {
@@ -515,6 +527,13 @@ document.addEventListener("click", async e => {
   if (t.closest("[data-gate-swap]")) { state.ownerGate = !state.ownerGate; return gate(); }
   if ((el = t.closest("[data-month]"))) { state.month = el.dataset.month; return render(); }
   if ((el = t.closest("[data-unstaff]"))) { const n = el.dataset.name; if (!confirm(`Remove ${n}? Their sign-in stops now. Their past changes keep their name.`)) return; try { await api(`/staff/${el.dataset.unstaff}`, { method: "DELETE", body: {} }); toast(`${n} removed.`); render(); } catch (er) { toast(er.message); } return; }
+  // owner powers and "Can send orders" (Office > Team): owner powers ask first; either change ends that person's sign-ins
+  if ((el = t.closest("[data-rights]"))) { const n = el.dataset.name, body = el.dataset.role ? { role: el.dataset.role } : { can_confirm: el.dataset.can === "1" };
+    if (el.dataset.role === "owner" && !confirm(`Give ${n} full owner powers? They can change prices, people and settings. Only your passcode can take them back.`)) return;
+    if (el.dataset.role === "staff" && !confirm(`Take ${n}'s owner powers? They keep their PIN and work as staff.`)) return;
+    el.disabled = true;
+    try { await api(`/staff/${el.dataset.rights}/rights`, { method: "PUT", body }); toast(el.dataset.role === "owner" ? `${n} is a full owner now.` : el.dataset.role === "staff" ? `${n} works as staff now.` : body.can_confirm ? `${n} can send orders now.` : `${n} can no longer send orders.`); render(); }
+    catch (er) { el.disabled = false; if (er.message !== "signed out") toast(er.message); } return; }
   // New PIN (2026-12-13): a small form under the person's row, the PIN typed twice and hidden, in place of a browser prompt
   if ((el = t.closest("[data-repin]"))) { const row = el.closest(".staff"), had = row.nextElementSibling && row.nextElementSibling.matches("[data-repinform]");
     $$("[data-repinform]").forEach(x => x.remove()); $$("[data-repin]").forEach(b => b.setAttribute("aria-expanded", "false")); if (had) return;
