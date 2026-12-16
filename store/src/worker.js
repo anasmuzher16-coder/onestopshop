@@ -18,6 +18,7 @@ import { teamSweep, lowStockWatch } from "./team.js";
 import { deliveryRoute } from "./delivery.js";
 import { retryEmails, mailReady } from "./email.js";
 import { nightly } from "./backup.js";
+import { askConfirms, confirmRoute, dijjiRoute, monthlySend, weeklySend, beaconRoute } from "./ledger.js";
 import { isSample } from "./samples.js";
 import { sourceOf, keyedHash, pickupRequestHours } from "./guard.js";
 
@@ -259,9 +260,13 @@ export default {
       // push either wrote (an expiry's cancel push included) goes out on this run, not the next
       const team = teamSweep(env).then(r => { if (r && (r.nudged || r.count || r.low)) console.log(JSON.stringify({ at: "team-alerts", ...r })); });
       ctx.waitUntil(Promise.allSettled([swept, team]).then(() => flushAlerts(env)).catch(e => console.error(JSON.stringify({ at: "alerts", message: String(e && e.message || e) }))));   // the owner app's outbox
+      // the customers' confirmation emails (src/ledger.js, 2026-12-16): after a handover, a collection, or a cancel of an order already ready or sent
+      ctx.waitUntil(askConfirms(env).then(r => { if (r.asked) console.log(JSON.stringify({ at: "confirm-ask", ...r })); }).catch(e => console.error(JSON.stringify({ at: "confirm-ask", message: String(e && e.message || e) }))));
       ctx.waitUntil(retryEmails(env).then(r => { if (r.tried) console.log(JSON.stringify({ at: "email-retry", ...r })); }).catch(e => console.error(JSON.stringify({ at: "email-retry", message: String(e && e.message || e) }))));
       return;
     }
+    // the Dijji statement and weekly digest (src/ledger.js): last month's on the 1st, last week's on Monday, each once
+    ctx.waitUntil(monthlySend(env).then(r => r.sent && console.log(JSON.stringify({ at: "dijji-statement", ...r }))).then(() => weeklySend(env)).then(r => r && r.sent && console.log(JSON.stringify({ at: "dijji-weekly", ...r }))).catch(e => console.error(JSON.stringify({ at: "dijji-statement", message: String(e && e.message || e) }))));
     ctx.waitUntil(scrubCodes(env).then(() => nightly(env))); ctx.waitUntil(stockAlerts(env).then(() => restockReminders(env)));   // nightly: backup, and the customers' alerts and charcoal reminders
   },
   async fetch(request, env, ctx) {
@@ -394,6 +399,8 @@ async function route(request, env, ctx) {
       }
       if (path.startsWith("/api/account/")) return await accountRoute(request, env, url);
       if (path === "/api/orders") { if (request.method !== "POST") return json({ error: "Method not allowed" }, 405); const r = await placeOrder(request, env, url); if (r.ok) dropCatalog(ctx); return r; }
+      if (path === "/api/dijji/statement") return await dijjiRoute(request, env, url);   // Dijji's own copy, behind DIJJI_KEY (src/ledger.js)
+      if (path === "/api/beacon") return await beaconRoute(request, env);   // the shop's funnel counts: cart, checkout, call taps (src/ledger.js)
       if (path === "/api/order-status") return await orderStatus(request, env, url);   // the customer's own status link (checkout.js)
       if (path === "/api/delivery") return await deliveryRoute(request, env, url);
       if (path === "/api/pay/webhook") { const r = await webhook(request, env); if (r.ok) dropCatalog(ctx); return r; }   // Stripe calls this; the signature is the only way in
@@ -419,6 +426,8 @@ async function route(request, env, ctx) {
         return withPreview(env, new Response(page.body, { status: 200, headers }));
       }
       if (path.startsWith("/api/")) return json({ error: "Not found" }, 404);
+      // the customer's answer to "did you get it?" (src/ledger.js): a link from the email that works once, no sign-in
+      if (path.startsWith("/confirm/")) return await confirmRoute(request, env, url);
       // an address with an empty part (/shop//shisha, //p/OSS-1001) goes to the same address with the slashes collapsed, so a
       // page has one address and its canonical link is never written with a double slash (seo.js, describe() and route.js all
       // read the collapsed path); only a page route gets here, the API answers above

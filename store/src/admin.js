@@ -4,7 +4,8 @@ import { pickupCol } from "./split.js";
 import { CHARCOAL, knownWeightG, weightGrams, isCharcoalRow } from "./catalog.js";
 import { adminPay, lowNote } from "./pay.js";
 import { sameSecret, hashPin, checkPin, pinProblem, cleanName } from "./staff.js";
-import { report, reportCsv, monthOf } from "./report.js";
+import { report, reportCsv, monthOf, statement, statementCsv } from "./report.js";
+import { hideLinks, dijjiNote } from "./ledger.js";
 import { isSample } from "./samples.js";
 import { sourceOf, TAKEN_SQL, keyedHash, normEmailSql, normEmail, phoneKey } from "./guard.js";
 import { openScope, openActor } from "./preview.js";
@@ -433,7 +434,7 @@ export async function admin(request, env, url) {
   // the open preview at "all" never reaches people's PINs, the owner's settings or the full backup (which holds them): only a real
   // owner sign-in does (the owner's one-time sign-up, 2026-12-04, since removed)
   const openOnly = all && !(signed && signed.owner);
-  if (openOnly && (path.startsWith("/backup") || /^\/app\/(settings|staff|sessions)/.test(path) || (method !== "GET" && /^\/(staff|settings)/.test(path)))) { log("forbidden", { actor, path }); return json({ error: "Sign in as the owner to do this." }, 403); }
+  if (openOnly && (path.startsWith("/backup") || /^\/app\/(settings|staff|sessions)/.test(path) || (method !== "GET" && /^\/(staff|settings)/.test(path)) || path.startsWith("/report/dijji"))) { log("forbidden", { actor, path }); return json({ error: "Sign in as the owner to do this." }, 403); }
   const ownerOnly = /^\/(staff|settings|report|backup)/.test(path);
   if (ownerOnly && !session.owner) { log("forbidden", { actor, path }); return json({ error: "Only the owner can open this." }, 403); }
   // a phone kept signed in for 30 days asks for the PIN again (after 12 hours) before money, prices, people or settings
@@ -759,6 +760,8 @@ export async function admin(request, env, url) {
     // a delivery customer hears it by text (the outbox, src/alerts.js), with the money owed back if they had paid
     if (app && o.ship_service === "Local delivery" && o.pay_method === "at_pickup") await queueAlert(db, { audience: "customer", recipient: o.phone || "", kind: "cancelled", order_id: m[1], op, actor,
       body: `One Stop Shop: sorry ${String(o.name || "").split(" ")[0]}, we had to cancel order ${m[1]}.${owed ? ` We send your $${(owed / 100).toFixed(2)} back by e-transfer.` : " Nothing was charged."} Questions? Call 519-255-2222.` }).run();
+    // a ready or sent order cancelled is a red flag for Dijji, copied at the tap (src/ledger.js; the 10-minute sweep sends the same op for any it missed)
+    if (["ready", "packed"].includes(o.status)) await dijjiNote(env, `cancel:${m[1]}`, m[1], `order ${m[1]} was cancelled after it was ready or sent`, [["Order", m[1]], ["Was", o.status], ["Cancelled by", actor.replace(/[<>&"']/g, "")], ["Reason", [reason, note].filter(Boolean).join(": ").replace(/[<>&"']/g, "")], ["Paid in so far", "$" + ((o.paid_cents || 0) / 100).toFixed(2)]]);
     // the owner's phone hears who cancelled it and why (src/team.js), once per order
     await cancelAlert(env, { id: m[1], by: actor, reason, note }, url.origin).catch(e => console.error(JSON.stringify({ at: "team-alerts", order: m[1], problem: "cancel push not written", message: String(e && e.message || e) })));
     // a card payment is not given back by cancelling: the sheet keeps the refund button until it is refunded; any other money in is owed back
@@ -806,13 +809,13 @@ export async function admin(request, env, url) {
   if ((m = path.match(/^\/orders\/([A-Z0-9]{3,12})\/(refund|paid|counter-refund)$/)) && method === "POST") {   // src/pay.js
     if (m[2] !== "paid" && !session.owner) { log("forbidden", { actor, path }); return json({ error: m[2] === "refund" ? "Only the owner can refund to a card." : "Only the owner can record a refund." }, 403); }   // money back is the owner's call; staff take counter payments
     if (m[2] === "paid" && (await db.prepare("SELECT ship_service FROM orders WHERE id = ? AND pay_status = 'pay_at_pickup'").bind(m[1]).first("ship_service")) === "Local delivery") { log("refused", { actor, path }); return json({ error: "A delivery order is paid through the app: the money check for an e-transfer, the run for cash at the door." }, 409); }
-    return adminPay(request, env, m[1], m[2], actor);
+    return adminPay(request, env, m[1], m[2], actor, !!session.owner);
   }
   if ((m = path.match(/^\/orders\/([A-Z0-9]{3,12})\/refunds$/)) && method === "GET") return json({ refunds: (await db.prepare("SELECT amount_cents, status, reason, actor, detail, at FROM refunds WHERE order_id = ? ORDER BY id").bind(m[1]).all()).results });
   if ((m = path.match(/^\/emails\/(\d{1,9})$/)) && method === "GET") {
     // only order and stock emails open here: a customer's sign-in code (and their account mail) is theirs, never the back office's
     const e = await db.prepare(`SELECT id, kind, recipient, subject, html, status, detail, at, ${await hasRetry(db) ? "tries, next_try_at" : "0 AS tries, NULL AS next_try_at"} FROM emails WHERE id = ? AND kind IN ('order_placed','order_shipped','pickup_ready','low_stock','new_order')`).bind(+m[1]).first();
-    return e ? json({ email: e }) : json({ error: "No such email." }, 404);
+    return e ? json({ email: { ...e, html: hideLinks(e.html) } }) : json({ error: "No such email." }, 404);   // a confirm link shown here would let the shop answer for the customer (src/ledger.js)
   }
   // Send again, by hand, an order email that gave up after a day of tries (owner only; src/email.js resendEmail). Logged.
   if ((m = path.match(/^\/emails\/(\d{1,9})\/resend$/)) && method === "POST") {
@@ -873,6 +876,16 @@ export async function admin(request, env, url) {
   if (path === "/report.csv" && method === "GET") {
     const mo = monthOf(url.searchParams.get("month")); if (!mo) return json({ error: "Month looks like 2026-11." }, 400);
     return new Response(reportCsv(await report(db, mo, true)), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="one-stop-shop-sales-${mo}.csv"`, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+  }
+  // The Dijji statement (src/report.js statement, 2026-12-16): read only. Nothing here or anywhere in the back office writes the
+  // customers' answers or the sent statements (migration 0018 triggers refuse it anyway).
+  if (path === "/report/dijji" && method === "GET") {
+    const mo = monthOf(url.searchParams.get("month")); if (!mo) return json({ error: "Month looks like 2026-11." }, 400);
+    return json(await statement(db, mo));
+  }
+  if (path === "/report/dijji.csv" && method === "GET") {
+    const mo = monthOf(url.searchParams.get("month")); if (!mo) return json({ error: "Month looks like 2026-11." }, 400);
+    return new Response(statementCsv(await statement(db, mo)), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="one-stop-shop-dijji-statement-${mo}.csv"`, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
   }
   // the shop's questionnaire answers (public/intake.js): the owner reads the list of sends, or one send by its key
   if (path === "/intake" && method === "GET") {

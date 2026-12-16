@@ -272,6 +272,35 @@ All numbers here are owner-vetoable defaults; they live in src/guard.js (and DEC
 - Tests: `npm run test:alerts` (the outbox against the real migrations in node:sqlite, every provider call caught) covers each kind,
   its dedupe, the crossing rule, the morning rotation and its once-a-day guard.
 
+## The Dijji ledger (src/ledger.js, src/report.js statement, migration 0018; 2026-12-16, branch dijji-ledger)
+Dijji takes 5% of online sales instead of a monthly fee. The money goes straight to the shop, so this is the count the shop cannot
+quietly change or hide. What is owed comes from the order ledger alone; a customer who never answers never lowers it.
+- The cut: `DIJJI_CUT` in src/report.js (500 bp of items after deals and points, before tax and delivery), in code Dijji deploys. The
+  older monthly report's `studio_share_*` settings are owner-editable, so the statement does not read them.
+- Sales: orders collected (delivery handover or pickup collected) or shipped and paid, on the Windsor day they were handed over
+  (`delivered_at`, else the audit line that moved them, else `updated_at`); basis = total - delivery - tax (= subtotal - deal - points,
+  rates-core `dealOf`), plus shisha held at the counter and marked picked up and paid there (its lines, before tax).
+- Customer confirmation: every 10 minutes (`askConfirms`) an email after a handover or collection ("Yes, that's right" / "Something's
+  wrong"), after a cancel of an order already ready or sent, and after a handover taken back and not redone in 24 hours ("I got it" /
+  "That's right, I didn't"). It waits 3 minutes so the 2-minute handover Undo never asks anyone. Kind `order_shipped` (the emails
+  CHECK list cannot change in an additive migration), so it is kept, retried and held while mail is off like every order email.
+  Never a text. The first run only marks `confirm_since`, so older orders are not asked.
+- The links: `/confirm/<order>?a=<ask>&c=<answer>&k=<key>`, the key 128 bits of a hash keyed with `DIJJI_KEY` (else PIN_PEPPER, else
+  ADMIN_KEY: set DIJJI_KEY first, links made under one key die if it changes). Opening a link shows one button and records nothing
+  (mail scanners open links); the POST records the answer once (`answer IS NULL` in the same statement). Triggers refuse any update
+  or delete of an answered `order_confirms` row. The back office's email view and the backup blank the keys (`hideLinks`).
+- Instant copies to `DIJJI_EMAIL` (`dijjiNote`, once per op in `dijji_notes`): every order as checkout writes it, a ready or sent order
+  cancelled (at the tap, and by the sweep for timer cancels) or taken back, money ticked in by the owner or short of the total, an
+  "I got it" on a cancelled order, a "Something's wrong". The email row carries no order id, so it is not on the order sheet.
+- Funnel: `/api/beacon` (POST JSON {"e": "cart" | "checkout" | "call"}, same origin) from public/app.js; orders are counted by the
+  server. `funnel_days` keeps only day, event, number. 60 a day per address, 120 per IPv6 /48, as keyed hashes in `login_attempts`
+  (`b:` and `c:`, pruned after a day).
+- Statement: owner only at `/api/admin/report/dijji?month=` and `.csv` (refused on the open preview); Dijji at `/api/dijji/statement?month=`
+  with header `X-Dijji-Key` (503 without `DIJJI_KEY`, 401 wrong). Emailed on the daily cron: the month's on the 1st to the shop inbox and
+  DIJJI_EMAIL, the week's (Monday to Sunday) on Monday to DIJJI_EMAIL only. Each period is claimed in `dijji_statements` (final by
+  trigger) before any email; with mail off nothing is claimed and the first later day with mail sends it.
+- Tests: `npm run test:ledger` (node:sqlite on the real migrations), also run by tools/ship.mjs.
+
 ## Writes from another site (CSRF)
 - Every admin write needs JSON, the `X-OSS-Admin: 1` header (a custom header a form cannot send), a same-site
   cookie, a matching `Origin` when present, and is refused when the browser marks it `Sec-Fetch-Site` other than

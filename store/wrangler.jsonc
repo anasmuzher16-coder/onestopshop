@@ -24,7 +24,9 @@
   // Order emails send once RESEND_API_KEY (a secret) and EMAIL_FROM are set. Until then they are written and held.
   // Launch: set LIVE to "1" and SITE_ORIGIN to the shop's own address (https://the-domain, no slash). Pages, sitemap and robots.txt
   // then index on that address only; the workers.dev copy keeps noindex and points its canonical there. store/docs/SEO.md.
-  "vars": { "LIVE": "0", "SITE_NAME": "One Stop Shop", "SITE_ORIGIN": "" },
+  // DIJJI_EMAIL (2026-12-16, src/ledger.js): where Dijji's copies go (each order placed, red flags, the Monday digest, the monthly
+  // statement). hello@dijji.ca is a PLACEHOLDER for the owner and Dijji to confirm. DIJJI_KEY is a secret (npx wrangler secret put DIJJI_KEY).
+  "vars": { "LIVE": "0", "SITE_NAME": "One Stop Shop", "SITE_ORIGIN": "", "DIJJI_EMAIL": "hello@dijji.ca" },
   // Production (2026-12-03): `npx wrangler deploy --env live` deploys the same code as onestopshop-live, bound to the SAME
   // database, so a price saved on the preview is on theonestopshop.ca on the next page view. It shows priced items only
   // (CATALOG_SCOPE, src/catalog.js scopeCatalog), is never deployed with the open edit --var (LIVE=1 ignores that switch anyway),
@@ -49,7 +51,8 @@
       // shop copies go to shop@, which Cloudflare Email Routing forwards to the shop's Gmail. The preview has no EMAIL_FROM, so its
       // test orders keep their emails held and never mail anyone.
       "vars": { "LIVE": "1", "SITE_NAME": "One Stop Shop", "CATALOG_SCOPE": "priced", "SITE_ORIGIN": "https://theonestopshop.ca", "SITE_URL": "https://theonestopshop.ca",
-        "EMAIL_FROM": "One Stop Shop <orders@theonestopshop.ca>", "OWNER_EMAIL": "shop@theonestopshop.ca" }
+        "EMAIL_FROM": "One Stop Shop <orders@theonestopshop.ca>", "OWNER_EMAIL": "shop@theonestopshop.ca",
+        "DIJJI_EMAIL": "hello@dijji.ca" }   // PLACEHOLDER: confirm the address (src/ledger.js)
     }
   }
 }
