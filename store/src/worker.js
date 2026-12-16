@@ -53,10 +53,10 @@ function describe(path, cat, site, paused = false) {
     const list = cat.products.filter(p => p.category_id === c.id), n = new Set(list.map(p => p.sku)).size, counter = n && list.every(counterRow);
     // nothing on the shelf yet (the samples came off, 2026-11-24): the page says the stock is on its way, and is kept out
     // of search results and the sitemap until it holds something (a page with no products is thin content)
-    if (!n) return { title: `${c.name} | ${site}`, desc: paused ? `${c.name}: coming soon to our site. ${PAUSED_SAY}` : `${c.name}: coming soon to our site. Call 519-255-2222 to ask what is on the shelf today.`, index: false };   // orders paused: say so here too (round 8 suite)
+    if (!n) return { title: `${c.name} | ${site}`, desc: paused ? `${c.name}: not online yet. ${PAUSED_SAY}` : `${c.name}: not online yet. Call 519-255-2222 and we will check the shelf.`, index: false };   // orders paused: say so here too (round 8 suite)
     // nothing in this section can be bought yet: say what stage it is at, never "in stock"
     if (paused) return { title: `${c.name} | ${site}`, desc: `${n} ${c.id === CHARCOAL ? "kinds of hookah charcoal" : c.id === "heat" ? "foil and heat items" : c.name.toLowerCase()} at our Windsor counter. ${PAUSED_SAY}`, index: true };   // online orders paused: the counter only (breaker, round 6)
-    if (n && !list.some(sellable)) return { title: `${c.name} | ${site}`, desc: list.some(p => p.price_cents > 0) ? `${n} ${c.name.toLowerCase()} coming soon to our Windsor counter.` : `${n} ${c.name.toLowerCase()} in the shop at our Windsor counter. Shop prices are on the way.`, index: true };
+    if (n && !list.some(sellable)) return { title: `${c.name} | ${site}`, desc: list.some(p => p.price_cents > 0) ? `${n} ${c.name.toLowerCase()} at our Windsor counter. Not sold online yet.` : `${n} ${c.name.toLowerCase()} in the shop at our Windsor counter. Ask the counter for prices.`, index: true };
     if (n && list.every(paidAtCounter)) return { title: `${c.name} | ${site}`, desc: `${n} ${c.name.toLowerCase()} at our Windsor counter. Pickup, paid in the shop.`, index: true };   // shisha while card payment for it waits on approval
     if (counterOnly) return { title: `${c.name} | ${site}`, desc: `${n} ${c.id === CHARCOAL ? "kinds of hookah charcoal" : c.id === "heat" ? "foil and heat items" : c.name.toLowerCase()} at our Windsor counter. Pickup in Windsor, paid in the shop.`, index: true };
     if (local && !counter) return { title: `${c.name} | ${site}`, desc: `${n} ${c.id === "heat" ? "foil and heat items" : c.name.toLowerCase()} at our Windsor counter. Pickup in Windsor or local delivery near Windsor.`, index: true };
@@ -64,7 +64,7 @@ function describe(path, cat, site, paused = false) {
   }
   if (a === "p") {
     const p = cat.products.find(x => x.sku === b); if (!p) return null;
-    const said = sellable(p) ? money(p.price_cents) : p.price_cents > 0 ? `${money(p.price_cents)}, coming soon` : "Price TBD";   // no shop price yet: nothing else stands in for it
+    const said = sellable(p) ? money(p.price_cents) : p.price_cents > 0 ? `${money(p.price_cents)} at our Windsor counter. Not sold online yet` : "Ask the counter for the price";   // no shop price yet: nothing else stands in for it
     return { title: `${p.name} | ${site}`, desc: `${(() => { try { const d = JSON.parse(p.details || "{}").description; return d ? d + " " : p.note ? p.note + ". " : ""; } catch { return p.note ? p.note + ". " : ""; } })()}${said}.${paused ? " " + PAUSED_SAY : !sellable(p) ? "" : paidAtCounter(p) || counterOnly ? " Pickup in Windsor, paid in the shop." : counterRow(p) ? " Pickup in Windsor or local delivery near Windsor. Not shipped." : local ? " Pickup in Windsor or local delivery near Windsor." : " Shipped across Canada except Quebec, or free pickup in Windsor."}`, index: true, product: p };
   }
   if (a === "order") return b && /^W[A-Z0-9]{6}$/.test(b) ? { ...base, title: `Order ${b} | ${site}`, index: false } : null;

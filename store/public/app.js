@@ -140,7 +140,7 @@ function fitCart(cart) {
   const kept = [], news = [];
   for (const l of cart) {
     const p = bySku[l.sku], max = stockFor(p);
-    if (!forSale(p)) { news.push(p.state === "tbd" ? `${p.name} has no shop price yet, so we took it out of your cart.` : `${p.name} is not on sale yet, so we took it out of your cart.`); continue; }
+    if (!forSale(p)) { news.push(p.state === "tbd" ? `${p.name} was taken out of your cart. Ask the counter for the price.` : `${p.name} is not on sale yet, so we took it out of your cart.`); continue; }
     if (!max) { news.push(`${p.name} has sold out, so we took it out of your cart.`); continue; }
     if (l.qty > max) news.push(ORDERS_OFF || stockShort(p, max) || max < LINE_MAX || !PICKUP_ONLY ? `We only have ${max} of ${p.name}, so your cart now has ${max}.` : `A pickup request takes up to ${max} of one item, so your cart now has ${max} of ${p.name}. Call 519-255-2222 for more.`);
     kept.push({ sku: l.sku, qty: Math.min(max, l.qty) });
@@ -333,7 +333,7 @@ function shot(p, { small = false, eager = false, use = small ? "card" : "pdp", c
   // a hookah or a shisha flavour still waiting for its photo: the drawn stand-in, in the same style as the charcoal box
   const drawn = !p.img && (p.cat === "hookahs" ? "coming-hookah" : p.cat === "shisha" ? "coming-shisha" : "");
   if (drawn) return `<img class="shot shot--drawn ${cls}" src="img/pc/${drawn}.svg" alt="${esc(alt ? alt + ", drawing until the photo is ready" : "")}" width="720" height="900" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"><span class="shot__tag" aria-hidden="true">Photo coming</span>`;
-  if (!p.img) return `<span class="shot shot--none ${cls}" role="img" aria-label="${esc(alt || "Photo coming soon")}">Photo coming soon</span>`; // added in the back office, no photo yet
+  if (!p.img) return `<span class="shot shot--none ${cls}" role="img" aria-label="${esc(alt || "See it at the counter")}">See it at the counter</span>`; // added in the back office, no photo yet
   const plain = fullTile(p);
   return `<img class="${plain ? "shot shot--photo" : "shot"} ${cls}" src="${imgSrc(p, small)}" ${srcset(p)} ${p.photo ? "" : `sizes="${SIZES[use]}"`} alt="${esc(alt)}" width="${p.dark ? 1080 : 720}" height="${p.dark ? 1080 : 900}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 }
@@ -345,7 +345,7 @@ function sticker(p, { big = false } = {}) {
   // round 6 (design review): an item with the shop's price keeps it on the tag, so staff still see what it sells for; never a removal's marker price
   if (p.hidden) { const pr = p.hidden !== "removed" && p.price > 0 ? ` <span class="sticker__v num">${whole(p.price)}</span>` : "";
     return `<span class="sticker sticker--tbd sticker--hidden ${pr ? "sticker--hidprice" : ""} ${big ? "sticker--big" : ""}" style="--r:${r}deg"><span class="sticker__k">Hidden</span>${pr}</span>`; }   // the tag says Hidden only; the card's reason line and the item page say why (design review, 2026-12-14)
-  if (p.state === "tbd") return `<span class="sticker sticker--tbd ${big ? "sticker--big" : ""}" style="--r:${r}deg"><span class="sticker__k">Price</span><span class="sticker__v">TBD</span></span>`;   // the price gun's own words until the shop sets its price
+  if (p.state === "tbd") return `<span class="sticker sticker--tbd ${big ? "sticker--big" : ""}" style="--r:${r}deg"><span class="sticker__k">Ask</span><span class="sticker__v">for price</span></span>`;   // until the shop sets its price
   if (p.state === "soon") return `<span class="sticker sticker--tbd ${big ? "sticker--big" : ""}" style="--r:${r}deg"><span class="sticker__k">Soon</span><span class="sticker__v">${whole(p.price)}</span></span>`;
   return `<span class="sticker ${big ? "sticker--big" : ""} ${isSold(p) ? "sticker--sold" : ""}" style="--r:${r}deg"><span class="sticker__v">${isSold(p) ? "Sold out" : whole(p.price)}</span></span>`;
 }
@@ -626,7 +626,7 @@ function nowLedger() {
   return now.length ? `<nav class="soonnow" aria-labelledby="soonnow-h"><h2 class="soonnow__h" id="soonnow-h">On the shelf now</h2>
       <ul>${now.map(([c, n, sale]) => `<li><a href="/shop/${c.id}" data-tone="${c.tone}"><span class="soonnow__sw" aria-hidden="true"></span><span class="soonnow__n">${esc(c.name)}</span><span class="soonnow__c"><span class="num">${n}</span>${sale ? "" : ` ${TBD("Prices")}`}</span></a></li>`).join("")}</ul></nav>` : "";
 }
-function soonShelf({ tone, obj, title = "Coming soon to the site.", lead }) {
+function soonShelf({ tone, obj, title = "Not online yet. Call 519-255-2222 and we will check the shelf.", lead }) {
   setTimeout(fillSlots, 0);   // after the page has put this in
   return `<section class="soon" data-tone="${tone}" aria-labelledby="soon-h">
     <div class="soon__slot tile" aria-hidden="true"><span class="soon__art" data-obj="${obj}"></span><span class="sticker sticker--tbd"><span class="sticker__k">Ask</span><span class="sticker__v">the counter</span></span></div>
@@ -658,7 +658,7 @@ function viewHome() {
   const go = (stars[0] && catById[stars[0].cat]) || catById.hookahs;   // the first piece's section, priced or not (owner 2026-11-30: nothing moves as prices go in)
   const resin = SHELF.filter(p => p.dark && forSale(p));
   const SLABS = ["gilt", "cobalt", "ruby", "emerald", "teal"];
-  const priceWord = p => p.state === "tbd" ? "price TBD" : whole(p.price);
+  const priceWord = p => p.state === "tbd" ? "ask the counter for the price" : whole(p.price);
   const tall = SHELF.filter(p => p.cat === "hookahs" && p.height && !p.dark && p.img).sort((a, b) => b.height - a.height);   // only measured heights: a guessed height is never drawn
   return `
   <section class="hero">
@@ -816,7 +816,7 @@ function counterSpec(p) {
           ${rolls.map(r => `<div><dt>One roll</dt><dd><a class="link" href="/p/${r.sku}">Single roll</a>, ${whole(r.price)}</dd></div>`).join("")}
           ${p.facts && "length" in p.facts ? lengthRow(p) : (isCharcoal(p) || p.weightTbd) && sizeOf(p) ? `<div><dt>Size</dt><dd>${escN(sizeOf(p))}</dd></div>` : ""}
           ${p.facts && "count" in p.facts && p.facts.count ? `<div><dt>${isCharcoal(p) ? "Pieces" : "Sheets"}</dt><dd><span class="num">${p.facts.count}</span></dd></div>` : ""}
-          ${!p.img && !p.photo ? `<div><dt>Photo</dt><dd>${box && box.img ? "Shows the box this roll comes from." : "Photo coming soon"}</dd></div>` : ""}
+          ${!p.img && !p.photo ? `<div><dt>Photo</dt><dd>${box && box.img ? "Shows the box this roll comes from." : "No photo online. See it at our Windsor counter."}</dd></div>` : ""}
         </dl>
       </section>`;
 }
@@ -829,7 +829,7 @@ function factsSpec(p, fam) {
   return `<section class="spec" aria-labelledby="spec-h">
         <h2 class="h3" id="spec-h">Details</h2>
         <dl class="spec__list">
-          ${p.hidden ? (p.price ? `<div><dt>Price</dt><dd><span class="num">${whole(p.price)}</span></dd></div>` : "") : p.state === "tbd" ? "" : `<div><dt>Price</dt><dd><span class="num">${whole(p.price)}</span>, coming soon</dd></div>`}
+          ${p.hidden ? (p.price ? `<div><dt>Price</dt><dd><span class="num">${whole(p.price)}</span></dd></div>` : "") : p.state === "tbd" ? "" : `<div><dt>Price</dt><dd><span class="num">${whole(p.price)}</span> at our Windsor counter. Not sold online yet.</dd></div>`}
           ${p.family ? `${base ? `<div><dt>Base</dt><dd>${base}</dd></div>` : ""}
           ${f.height_cm ? `<div><dt>Height</dt><dd><span class="num">${f.height_cm}&nbsp;cm</span></dd></div>` : ""}
           ${aceItem(p) && f.item_weight_g > 0 ? `<div><dt>Weight</dt><dd><span class="num">${f.item_weight_g < 1000 ? `${Math.round(f.item_weight_g)}&nbsp;g` : `${+(f.item_weight_g / 1000).toFixed(2)}&nbsp;kg`}</span></dd></div>` : ""}
@@ -841,7 +841,7 @@ function factsSpec(p, fam) {
 ` : ""}
           ${p.acc ? `${f.item_weight_g > 0 ? `<div><dt>Weight</dt><dd><span class="num">${f.item_weight_g < 1000 ? `${Math.round(f.item_weight_g)}&nbsp;g` : `${+(f.item_weight_g / 1000).toFixed(2)}&nbsp;kg`}</span></dd></div>` : ""}${f.material ? `<div><dt>Material</dt><dd>${esc(f.material)}</dd></div>` : ""}${f.features ? `<div><dt>Features</dt><dd>${esc(f.features)}</dd></div>` : ""}` : ""}
           ${catItem(p) && ticked(p) ? `<div><dt>Availability</dt><dd>In the shop</dd></div>` : ""}
-          ${!p.img ? `<div><dt>Photo</dt><dd>Photo coming soon</dd></div>` : p.family && f.photo === "family" ? `<div><dt>Photo</dt><dd>Shows a similar piece.</dd></div>` : ""}
+          ${!p.img ? `<div><dt>Photo</dt><dd>No photo online. See it at our Windsor counter.</dd></div>` : p.family && f.photo === "family" ? `<div><dt>Photo</dt><dd>Shows a similar piece.</dd></div>` : ""}
           ${aceItem(p) ? `<div><dt>Supplier</dt><dd>Ace Hookah</dd></div>` : ""}
           <div><dt>Item</dt><dd class="num">${p.sku}</dd></div>
         </dl>
@@ -875,7 +875,7 @@ function viewProduct(sku) {
       ${chips}
       ${p.details && p.details.notes ? `<p class="pdp__notes"><span>Notes</span> ${esc(p.details.notes)}</p>` : ""}
       ${localOnly(p) && !PICKUP_ONLY && !ORDERS_OFF && !shipsLater(p) ? counterLine(p) : ""}
-      ${!sale ? `${p.hidden ? "" : p.state === "tbd" ? `<p class="pdp__avail">Price TBD. ${catItem(p) ? "In the shop now. " : ""}The shop sets the price and confirms stock.</p>` : `<p class="soldline">Coming soon.</p>`}<a class="btn btn--ghost btn--call btn--ask" href="tel:+15192552222">Ask the counter, 519-255-2222</a>`
+      ${!sale ? `${p.hidden ? "" : p.state === "tbd" ? `<p class="pdp__avail">Ask the counter for the price.${catItem(p) ? " In the shop now." : ""}</p>` : `<p class="soldline">${p.price ? `<span class="num">${whole(p.price)}</span> at our Windsor counter. ` : "At our Windsor counter. "}Not sold online yet.</p>`}<a class="btn btn--ghost btn--call btn--ask" href="tel:+15192552222">Ask the counter, 519-255-2222</a>`
         : sold ? `<p class="soldline">${p.dark ? "This one has sold. Each resin stem is poured once." : "Sold out for now."}</p><a class="btn btn--ghost btn--call" href="tel:+15192552222">Call the counter</a>`
         : `<p class="pdp__price num">${whole(p.price)}</p>${p.cat === DEAL_CAT && DEAL_WORDS.head ? `<p class="pdp__deal"><span class="sticker deal__tag deal__tag--s" style="--r:-3deg" aria-hidden="true"><span class="deal__hd">Deal</span><span class="deal__k">on cologne</span></span><span class="pdp__dealh">Buy${N}1, get the${N}2nd 50%${N}off.</span> <span class="pdp__dealh">Or buy${N}2, get the${N}3rd${N}free.</span> <span class="pdp__dealsub">It comes off the cheaper bottles in your cart, whichever way saves you more. <a class="link" href="/shop/${DEAL_CAT}">Shop all${N}cologne</a></span></p>` : ""}${multibuyOf(p.sku) ? hoseDeal(multibuyOf(p.sku)) : ""}${ORDERS_OFF ? pausedBuy() : inCart ? `<a class="btn btn--wide" href="/cart">In your cart. View cart</a>` : `<button class="btn btn--wide" type="button" data-add="${p.sku}">Add to cart</button>`}`}
       ${sale && !ORDERS_OFF ? deliveryLine(p, opts) : ""}
@@ -934,7 +934,7 @@ function setWhy() {
   const by = { tbd: [], sold: [], soon: [] }, and = l => l.length > 1 ? l.slice(0, -1).join(", ") + " and " + l.at(-1) : l[0];
   for (const [slot, cat] of SLOTS) { if (OPTIONAL.has(slot)) continue; const l = inCat(cat), name = (catById[cat]?.name || cat).toLowerCase(); by[!l.length ? "soon" : l.some(forSale) ? "sold" : "tbd"].push(name); }
   const cap = s => s[0].toUpperCase() + s.slice(1);
-  const parts = [by.tbd.length ? `${and(by.tbd.map(n => n.replace(/s$/, "")))} prices are on the way` : "", by.soon.length ? `our ${and(by.soon)} are not on the site yet` : "", by.sold.length ? `the ${and(by.sold)} are sold out for now` : ""].filter(Boolean);
+  const parts = [by.tbd.length ? `ask the counter for ${and(by.tbd.map(n => n.replace(/s$/, "")))} prices` : "", by.soon.length ? `our ${and(by.soon)} are in the shop only` : "", by.sold.length ? `the ${and(by.sold)} are sold out for now` : ""].filter(Boolean);
   return parts.length ? cap(parts.length > 1 ? parts.slice(0, -1).join(", ") + ", and " + parts.at(-1) : parts[0]) + "." : "";
 }
 // While sets are put together at the counter, the band says so without the number: the page's own Call button is in the first
@@ -957,7 +957,7 @@ function viewSet() {
       <section class="pick" aria-labelledby="pick-${slot}">
         <h2 class="h3" id="pick-${slot}"><span class="num">${i + 1}</span> ${label}</h2>
         ${!setOpts(cat).length && slot === "hookah" ? `<p class="pick__none">Hookahs join sets once the shop sets their prices. <a class="link" href="/shop/hookahs">See the hookahs</a></p>`
-          : !setOpts(cat).length && !OPTIONAL.has(slot) ? `<p class="pick__none">${esc(catById[cat]?.name || label)}: coming soon to the site. <a class="link" href="tel:+15192552222">Call the counter</a></p>` : ""}
+          : !setOpts(cat).length && !OPTIONAL.has(slot) ? `<p class="pick__none">${esc(catById[cat]?.name || label)}: not online yet. <a class="link" href="tel:+15192552222">Call 519-255-2222</a> and we will check the shelf.</p>` : ""}
         <div class="pick__row" role="group" aria-label="${label}">${setOpts(cat).map(p => `<button class="pick__opt" type="button" data-set="${slot}" data-sku="${p.sku}" aria-pressed="${picks[i]?.sku === p.sku}" data-tone="${toneOf(p)}"><span class="tile">${colourShot(p, { small: true, use: "thumb" })}${sticker(p)}</span><span class="pick__name">${esc(p.name)}</span></button>`).join("")}</div>
       </section>`).join("")}</div>
     <aside class="set__sum" data-set-summary>${setSummary()}</aside>
@@ -1179,13 +1179,13 @@ function viewShipping() {
   if (PICKUP_ONLY) return `
   ${band("shipping", "cobalt", "Pickup &amp; delivery", "Pickup, returns and what comes next.")}
   <section class="reading">
-    <p class="lead"><b>For now, online orders are picked up and paid at our Windsor counter.</b> Local delivery opens once we take card payment online.</p>
+    <p class="lead"><b>Online orders are picked up and paid at our Windsor counter right now.</b> Local delivery is switched off for the moment.</p>
     ${pickup}
     ${returns}
-    <h2 class="h3">When card payment opens</h2>
-    <p>Local delivery will come from our Windsor counter, priced by road distance: $10 up to 10 km and $15 up to 25 km, per order, plus tax, and free on orders with $200 or more in items before tax. Delivery times will be estimates, and local delivery will be paid by card when you order.</p>
+    <h2 class="h3">When local delivery is on</h2>
+    <p>Local delivery comes from our Windsor counter, priced by road distance: $10 up to 10 km and $15 up to 25 km, per order, plus tax, and free on orders with $200 or more in items before tax. We text to confirm the day, and you pay by e-transfer before delivery or cash at the door.</p>
     <p>Shipping across Canada is coming.</p>
-    <p>Charcoal will never be shipped by Canada Post or any carrier: once delivery opens, it is pickup or local delivery only.</p>
+    <p>Charcoal will never be shipped by Canada Post or any carrier: it is pickup or local delivery only.</p>
   </section>`;
   // Local delivery paid by e-transfer or cash, every order confirmed by hand (roadmap 1.4): one promise, no carrier, nothing paid on the site
   if (LOCAL_ONLY) { const r = runNow();
@@ -1963,11 +1963,11 @@ const viewPrivacy = () => doc("Privacy", "What we collect, why, who else handles
 const viewTerms = () => doc("Terms of sale", "The plain rules for buying from us online.", [
   ["Who you are buying from", [`${LEGAL.name ? `${esc(LEGAL.name)}, operating as One Stop Shop` : "One Stop Shop"}, 760 Wyandotte St E, Windsor, ON N9A 3J4. Call 519-255-2222.${LEGAL.hst ? ` HST number ${esc(LEGAL.hst)}.` : ""}`]],
   ["Prices and tax", [`Prices are in Canadian dollars. ${ORDERS_OFF ? "Ontario's 13% HST applies to what you buy at our Windsor counter." : LOCAL_ONLY ? "Tax is added at checkout. For now every order is picked up or delivered in Windsor, so Ontario's 13% HST applies. Before you send your order, checkout shows each item's price, delivery, the tax and the total, and you can go back and change anything. Nothing is paid on the site: you pay " + payHow() + ", or at the counter for pickup." : PICKUP_ONLY ? "Tax is added at checkout. For now every order is picked up at our Windsor counter, so Ontario's 13% HST applies. Before you send a pickup request, checkout shows each item's price, the tax and the total, and you can go back and change anything. You pay at the counter when you pick it up." : "Tax is added at checkout, based on the province the order ships to. Before you pay, checkout shows each item's price, delivery or shipping, tax and the total, and you can go back and change anything."}${ORDERS_OFF ? "" : MAIL_ON ? " We email you a copy of your order." : " The confirmation page shows your order number and what you asked for."}`]],
-  ...(ORDERS_OFF ? [["For now", ["Online orders are paused. Call 519-255-2222 or come in to the shop at 760 Wyandotte St E to buy. The rules below apply once online orders open again."]]] : PICKUP_ONLY ? [["For now", ["Online orders are picked up at 760 Wyandotte St E and paid at the counter. Local delivery and shipping open once we take card payment online; the rules for them are below."]]] : []),
+  ...(ORDERS_OFF ? [["For now", ["Online orders are paused. Call 519-255-2222 or come in to the shop at 760 Wyandotte St E to buy. The rules below apply once online orders open again."]]] : PICKUP_ONLY ? [["For now", ["Online orders are picked up at 760 Wyandotte St E and paid at the counter. Local delivery is switched off for the moment. The rules below apply once it is on."]]] : []),
   ...(LOCAL_ONLY ? [["Local delivery", [`We deliver ${esc(runDays())}, ${esc(RUN.window || "4 to 8 pm")}, within 25 km by road of our Windsor shop: $10 up to 10 km and $15 from there to 25 km, per order, plus tax. Orders with $200 or more in items before tax deliver free. ${esc(localWhen())} Your order is a request until we text you to confirm it, with the day it comes. Orders in by ${cutWords()} are confirmed the same day; later ones the next morning. You pay ${payHow()}.${SHISHA_DELIVERS ? "" : " Shisha is not delivered: it is picked up and paid in the shop."}`]],
     ["Shipping", ["We do not ship by carrier yet. When we do, this page will say so before you order."]]] : []),
-  ...(ORDERS_OFF ? [["Shipping, later", ["Shipping across Canada is coming."]], ["Local delivery, once online orders open", ["Local delivery will reach addresses within 25 km by road of our Windsor shop. This page will set out its prices and times before it opens."]]] : LOCAL_ONLY ? [] : [[PICKUP_ONLY ? "Shipping, once card payment opens" : "Shipping", ["We ship within Canada, except to Quebec for now: the site is in English only, and we will ship there once it is also in French. Anyone can pick up in Windsor. The price at checkout is the price you pay for shipping. Delivery times are the carrier's estimates. Cologne ships by ground only."]],
-  [PICKUP_ONLY ? "Local delivery, once card payment opens" : "Local delivery", ["We deliver within 25 km by road of our Windsor shop: $10 up to 10 km and $15 from there to 25 km, per order, plus tax. Orders with $200 or more in items before tax deliver free. Arrival times are estimates. Local delivery is paid by card when you order."]]]),
+  ...(ORDERS_OFF ? [["Shipping, later", ["Shipping across Canada is coming."]], ["Local delivery, once online orders open", ["Local delivery will reach addresses within 25 km by road of our Windsor shop. This page will set out its prices and times before it opens."]]] : LOCAL_ONLY ? [] : [[PICKUP_ONLY ? "Shipping, later" : "Shipping", ["We ship within Canada, except to Quebec for now: the site is in English only, and we will ship there once it is also in French. Anyone can pick up in Windsor. The price at checkout is the price you pay for shipping. Delivery times are the carrier's estimates. Cologne ships by ground only."]],
+  [PICKUP_ONLY ? "Local delivery, when it is on" : "Local delivery", [`We deliver within 25 km by road of our Windsor shop: $10 up to 10 km and $15 from there to 25 km, per order, plus tax. Orders with $200 or more in items before tax deliver free. Arrival times are estimates. ${PICKUP_ONLY ? "We text to confirm the day, and you pay by e-transfer before delivery or cash at the door." : "Local delivery is paid by card when you order."}`]]]),
   ["Pickup", [`Pickup at 760 Wyandotte St E, Windsor, ON N9A 3J4 is free. An order you pay for at the counter is a request: we check the shelf and ${TELL} when it is ready, and nothing is set aside before ${TOLD}, so please wait for it before you come in. From then we hold it for 14 days. A request we have not confirmed within ${REQ_SPAN} closes by itself.`]],
   ["Charcoal", [`Charcoal is sold for pickup${PICKUP_ONLY ? "" : " or local delivery"} only. It is not shipped by Canada Post or any other carrier.`]],
   ["Returns", ["All sales are final, except faulty, wrong, damaged or undelivered items. We do not take back an item because you changed your mind."]],

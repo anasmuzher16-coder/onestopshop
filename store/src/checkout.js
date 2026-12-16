@@ -149,7 +149,7 @@ export async function placeOrder(request, env, url) {
   const deliv = pay === "etransfer" || pay === "cash", ways = deliv ? await deliveryWays(env, true) : null;
   if (deliv && (!ways.on || !ways[pay])) return json({ error: ways.on ? "E-transfer is not set up yet. Choose cash at the door." : "Delivery orders are not open yet. Choose pickup, or call the counter at 519-255-2222.", field: "pay" }, 400);
   if (deliv && (method !== "ship" || body.service !== "local")) return json({ error: "E-transfer and cash at the door are for our own local delivery. Choose local delivery, or pickup.", field: "pay" }, 400);
-  if (pay === "at_pickup" && method !== "pickup") return json({ error: cardReady(env) ? "Paying at the counter is for pickup orders. Pay by card for delivery." : "Paying at the counter is for pickup orders. Delivery opens once we take card payment online.", field: "pay" }, 400);
+  if (pay === "at_pickup" && method !== "pickup") return json({ error: cardReady(env) ? "Paying at the counter is for pickup orders. Pay by card for delivery." : (await deliveryWays(env, true)).on ? "Paying at the counter is for pickup orders. For local delivery, pay by e-transfer or cash at the door." : "Paying at the counter is for pickup orders. Local delivery is switched off for the moment.", field: "pay" }, 400);
   // While the shop's mail is not connected (email.js mailReady), no receipt or "ready" email can reach anyone, so a pickup request
   // needs a phone: the shop calls or texts it when the order is on the shelf (2026-11-27). With mail on, the phone stays optional.
   if (method === "pickup" && pay === "at_pickup" && !mailReady(env) && !callable(phone || "")) return json({ error: "Enter a phone number with its area code, like 519-555-0144. We call or text you when your order is ready.", field: "phone", phone_needed: true }, 400);
@@ -203,7 +203,7 @@ export async function placeOrder(request, env, url) {
     const p = bySku[sku];
     if (!p) return json({ error: "One of the items is no longer sold. Remove it and try again.", sku, stock: 0 }, 409);
     // On view but not for sale: no shop price yet ("Price TBD"), or priced but not switched on ("Coming soon"). Never sold, whatever the request says.
-    if (p.state !== "sale") return json({ error: p.state === "tbd" ? `${p.name} has no shop price yet, so it cannot be ordered. Remove it and try again.` : `${p.name} is not on sale yet. Remove it and try again.`, sku, stock: 0, not_for_sale: true }, 409);
+    if (p.state !== "sale") return json({ error: p.state === "tbd" ? `${p.name} cannot be ordered online. Ask the counter for the price, and remove it to try again.` : `${p.name} is not on sale yet. Remove it and try again.`, sku, stock: 0, not_for_sale: true }, 409);
     if (p.stock < qty) return json({ error: p.stock ? `Only ${p.stock} left of ${p.name}.` : `${p.name} has just sold out.`, sku, stock: p.stock }, 409);
     // Charcoal (and anything stored as pickup_only) goes by pickup or our own local delivery, never by Canada Post or any
     // carrier (owner, 2026-11-24). Every service other than "local" is a carrier service, so all of them are refused.

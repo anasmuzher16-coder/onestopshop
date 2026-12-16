@@ -35,7 +35,7 @@ try {
     await go(p, "/p/OSS-100024"); m = await main(p);
     const tbds = await p.locator("#main .spec .tbd").count();
     // design review 2026-11-26: the shopper sees "Price TBD" and the facts the shop has given; the list of details still to come is the shop's, not shown
-    t("C3 an unpriced hookah says Price TBD, lists no pending details and no colours (owner, 2026-11-30)", tbds === 0 && !/Still to come/.test(m) && /Price TBD|PRICE TBD/i.test(m) && !/Colours/.test(m), "spec TBDs " + tbds);
+    t("C3 an unpriced hookah says to ask the counter for the price, lists no pending details and no colours (owner, 2026-11-30)", tbds === 0 && !/Still to come/.test(m) && /Ask the counter for the price/i.test(m) && !/Colours/.test(m), "spec TBDs " + tbds);
     t("C3 the colour line names the colour without its own TBD", !(await p.locator(".swatches__n .tbd").count()));
     t("C3 one Ask the counter on a phone", (await p.locator('a:visible:has-text("Ask the counter")').count()) === 1);
     // a section that never ships does not ask how to send it (design review, 2026-11-26)
@@ -59,7 +59,7 @@ try {
     await go(p, "/cart"); const news = await p.locator("[data-cart-news]").innerText().catch(() => ""), saved = await cart(p);
     t("1b the sample is taken out of the saved cart", !saved.some(l => l.sku === "OSS-2001") && saved.some(l => l.sku === "OSS-8004"), JSON.stringify(saved));
     t("1b the cart says so, beside the sold-out note", /no longer sold online/.test(news) && /has sold/.test(news), news);
-    await go(p, "/p/OSS-2001"); t("1b its old address lands on its section", new URL(p.url()).pathname === "/shop/parts" && /Price\s*TBD|TBD/.test(await main(p)), p.url());   // Bases holds Ace accessories (Price TBD) since 2026-11-26; Bases is a sub-shelf of Bases and parts since 2026-12-03
+    await go(p, "/p/OSS-2001"); t("1b its old address lands on its section", new URL(p.url()).pathname === "/shop/parts" && /Ask\s*for\s*price/i.test(await main(p)), p.url());   // Bases holds Ace accessories (Price TBD) since 2026-11-26; Bases is a sub-shelf of Bases and parts since 2026-12-03
     t("1b no page errors", !p.errs.length, p.errs.join(" | ")); await c.close();
   }
   { // 2 and 3 stock limits; a sold-out flavour cannot be bought from any saved cart (the sample Resin Bishop was retired 2026-11-24)

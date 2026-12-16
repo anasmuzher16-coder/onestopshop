@@ -50,7 +50,7 @@ const CARD = /<meta name="oss-pay" content="card">/.test(await (await fetch(B + 
 // now" without a paid map lookup, whatever is asked
 if (!CARD) {
   const before = await routeCount(), r = await post("/api/delivery", { line1: `7 D3000 ${run}nk St`, city: "Windsor", postal: "N9A 1A1" }), r2 = await post("/api/delivery", { postal: "N8X 1A1" });
-  ok(r.status === 200 && r.data.status === "down" && r.data.pickup_only === true && /Pickup only for now/.test(r.data.message || "") && r2.data.pickup_only === true && !("fee_cents" in r.data), "no keys: the delivery check says pickup only for now: " + JSON.stringify(r.data));
+  ok(r.status === 200 && r.data.status === "down" && r.data.pickup_only === true && /^Pickup only right now\. Local delivery is switched off for the moment\.$/.test(r.data.message || "") && r2.data.pickup_only === true && !("fee_cents" in r.data), "no keys: the delivery check says pickup only for now: " + JSON.stringify(r.data));
   ok(await routeCount() === before, "no keys: the delivery check makes no map lookup");
 }
 const check = (line1, postal = "N9A 1A1") => post("/api/delivery", { line1, city: "Windsor", postal });

@@ -70,7 +70,7 @@ export function shareImage(origin, p, site) {
 // What a shopper is told about an item's price, in the same words as the shop: the shop's own price, or that it is not set.
 function priceWords(p) {
   if (sellable(p)) return `${money(p.price_cents)}${p.stock > 0 ? "" : ", sold out"}`;
-  return p.price_cents > 0 ? `${money(p.price_cents)}, coming soon` : "Price TBD";   // the shop's own price, as the page's sticker shows it
+  return p.price_cents > 0 ? `${money(p.price_cents)} at our Windsor counter. Not sold online yet.` : "Ask the counter for the price.";   // the shop's own price, as the page says it
 }
 
 // ---------- JSON-LD ----------

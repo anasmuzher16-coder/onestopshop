@@ -81,7 +81,7 @@ ok(/<title>Zanobia Herbal Molasses Double Apple, 250 g \| One Stop Shop<\/title>
 ok(prod.t.includes(`<link rel="canonical" href="${B}/p/OSS-9601">`), "canonical link missing");
 ok(/og:image" content="[^"]+\/img\/pc\/oss-9601\.webp"/.test(prod.t), "og:image missing");
 ok(/application\/ld\+json">\{[^<]*"@type":"Product"[^<]*"price":"12\.99"/.test(prod.t), "product data block missing or wrong price");
-const tbd = await get("/p/OSS-100024"); ok(/<title>DMX Hookah \| One Stop Shop<\/title>/.test(tbd.t) && !/"offers"/.test(tbd.t) && /Price TBD/.test(tbd.t), "a Price TBD hookah has its page, no offer, and says Price TBD");
+const tbd = await get("/p/OSS-100024"); ok(/<title>DMX Hookah \| One Stop Shop<\/title>/.test(tbd.t) && !/"offers"/.test(tbd.t) && /Ask the counter for the price/.test(tbd.t), "a Price TBD hookah has its page, no offer, and says to ask the counter for the price");
 const old = await get("/p/OSS-1001"); ok(old.r.status === 301 && /\/shop\/hookahs$/.test(old.r.headers.get("location") || ""), "a retired sample hookah redirects to its section");
 // a duplicate merged into another listing (catalog/live/dupes-2026-12-04.sql): its old address goes to the listing it was merged into,
 // and it is gone from the catalogue
@@ -177,7 +177,7 @@ ok(m.PRODUCTS.length === 69 + 3 + 1 + 15 + 1 + 47 + 91 + 39 + 33 + 65 + 102 + B3
 { const hose = m.PRODUCTS.filter(p => /^hose-/.test(p.family || ""));
   ok(hose.length === 33 && new Set(hose.map(p => p.family)).size === 21 && hose.every(p => p.lead) && hose.every(p => p.cat === "hoses" && p.state === "tbd" && p.price === null && p.stock === 0 && !p.named && !p.colour && p.facts.stamp === "shelf" && "length" in p.facts && (/^hose\//.test(p.img) || (["OSS-120032", "OSS-120033"].includes(p.sku) && !p.img)) && !("needs_confirm" in p.facts) && !("confirm_why" in p.facts)),
     `33 hoses in 21 families, Price TBD, own photos, no internal notes: ${hose.length}`);
-  const pl = await get("/p/OSS-120011"); ok(pl.r.status === 200 && /<title>Platinum Disposable Hose \| One Stop Shop<\/title>/.test(pl.t) && /Price TBD/.test(pl.t) && !/"offers"/.test(pl.t) && !/Ace Hookah/.test(pl.t), "a hose page: its name, Price TBD, no offer, never Ace");
+  const pl = await get("/p/OSS-120011"); ok(pl.r.status === 200 && /<title>Platinum Disposable Hose \| One Stop Shop<\/title>/.test(pl.t) && /Ask the counter for the price/.test(pl.t) && !/"offers"/.test(pl.t) && !/Ace Hookah/.test(pl.t), "a hose page: its name, ask the counter for the price, no offer, never Ace");
   for (const p of hose.filter(p => p.img)) { const r = await fetch(B + `/img/pc/${p.img}-s.webp`); ok(r.status === 200, `photo ${p.img}-s.webp: ${r.status}`); } }
 ok(m.PRODUCTS.filter(p => p.family || p.acc).every(p => p.facts && p.facts.stamp && p.facts.stamp !== "none"), "no unticked Ace page is on view (hookahs and accessories)");
 // shelves (Option A, 2026-12-03): the 5 Ace bases join Parts, and so do the three hose parts and the screen (OSS-110026, 110027,
@@ -209,9 +209,9 @@ ok(coal.length === 73 && ["OSS-9510", "OSS-9511", "OSS-9512"].every(s => coal.fi
 // the sections the samples leave empty: still there, answering 200, saying the stock is on its way and the phone, kept out of search
 const empty = m.CATEGORIES.filter(c => !m.PRODUCTS.some(p => p.cat === c.id)).map(c => c.id);
 ok(empty.join(",") === "", "no section waits for its stock (Bases, Bowls, Hoses and Parts have Ace accessories since 2026-11-26; Misc has batch 4's kitchen and serving pieces and Cologne its colognes since 2026-12-03): " + empty.join(","));
-{ const s = await get("/shop/cologne"); ok(s.r.status === 200 && !/coming soon to our site/i.test(s.t), "/shop/cologne: 200, batch 4's colognes on it, not 'coming soon'"); }
-{ const s = await get("/shop/home"); ok(s.r.status === 200 && !/coming soon to our site/i.test(s.t) && /<title>Home and hosting \| /.test(s.t), "/shop/home: 200, Home and hosting, batch 4's pieces on it, not 'coming soon'"); }
-for (const id of empty) { const s = await get("/shop/" + id); ok(s.r.status === 200 && /coming soon to our site/i.test(s.t) && /tel:\+15192552222/.test(s.t) && /<meta name="robots" content="noindex, nofollow">/.test(s.t) && !/"@type":"(ItemList|Product)"/.test(s.t), `/shop/${id}: 200, says coming soon to our site with the phone, noindex, no product data`); }
+{ const s = await get("/shop/cologne"); ok(s.r.status === 200 && !/: not online yet/i.test(s.t), "/shop/cologne: 200, batch 4's colognes on it, not 'not online yet'"); }
+{ const s = await get("/shop/home"); ok(s.r.status === 200 && !/: not online yet/i.test(s.t) && /<title>Home and hosting \| /.test(s.t), "/shop/home: 200, Home and hosting, batch 4's pieces on it, not 'coming soon'"); }
+for (const id of empty) { const s = await get("/shop/" + id); ok(s.r.status === 200 && /: not online yet/i.test(s.t) && /tel:\+15192552222/.test(s.t) && /<meta name="robots" content="noindex, nofollow">/.test(s.t) && !/"@type":"(ItemList|Product)"/.test(s.t), `/shop/${id}: 200, says not online yet with the phone, noindex, no product data`); }
 // every switched-off sample's old address goes to its own section, which says what is coming (one request each)
 { const all = [...SAMPLE_SKUS]; let wrong = [];
   for (const sku of all) { const r = await fetch(B + "/p/" + sku, { redirect: "manual" }); if (["OSS-7005", "OSS-7007"].includes(sku)) { if (r.status !== 404) wrong.push(`${sku}:${r.status}`); continue; }   // listed in case a database kept them; this one never had them

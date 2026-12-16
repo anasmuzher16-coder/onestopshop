@@ -109,7 +109,7 @@ const checkProduct = async p => {
     // or the descriptions either (a coming-soon item may show the shop's own price, as its page sticker does)
     const desc = (g.t.match(/<meta property="og:description" content="([^"]*)"/) || ["", ""])[1] + (g.t.match(/<meta name="description" content="([^"]*)"/) || ["", ""])[1];
     if (prod || /"price"|"offers"/.test(JSON.stringify(all)) || (p.state === "tbd" && (/\$\d/.test(m) || /\$\d/.test(desc)))) tbdLeak.push(p.sku);
-    if (p.state === "tbd" && !m.includes("Price TBD")) ssrWrong.push(p.sku + " says no Price TBD");
+    if (p.state === "tbd" && !m.includes("Ask the counter for the price.")) ssrWrong.push(p.sku + " does not say to ask the counter for the price");
   }
   if (supplier.has(p.sku)) { const sp = supplier.get(p.sku) / 100, txt = JSON.stringify(all) + m + (g.t.match(/<meta property="og:description" content="([^"]*)"/) || ["", ""])[1]; if (txt.includes("$" + sp.toFixed(2)) || txt.includes(`"${sp.toFixed(2)}"`) || txt.includes(`"price":${sp}`)) supplierLeak.push(p.sku); }
   if (!crumbs || shape(crumbs, "crumbs").length || crumbs.itemListElement.some((x, i) => x.position !== i + 1 || !abs(x.item) || !x.name) || crumbs.itemListElement.at(-1).item !== canon) crumbWrong.push(p.sku);
@@ -177,7 +177,7 @@ for (const c of C) {
   const want = shelf.filter(p => p.cat === c.id), links = [...m.matchAll(/<li><a href="\/p\/(OSS-\d+)"/g)].map(x => x[1]);
   if (!want.length) continue;
   ok(links.length === want.length && want.every(p => links.includes(p.sku)), `/shop/${c.id}: one entry per item a shopper sees (${links.length} of ${want.length})`);
-  ok(want.filter(p => p.state === "tbd").every(p => new RegExp(`/p/${p.sku}"[^]*?</a> <span>Price TBD</span>`).test(m)), `/shop/${c.id}: TBD items say Price TBD, never a number`);
+  ok(want.filter(p => p.state === "tbd").every(p => new RegExp(`/p/${p.sku}"[^]*?</a> <span>Ask the counter for the price\\.</span>`).test(m)), `/shop/${c.id}: TBD items say Price TBD, never a number`);
   const cr = lds(g.t).find(x => x["@type"] === "BreadcrumbList"); ok(cr && cr.itemListElement.length === 3 && cr.itemListElement[2].name === c.name, `/shop/${c.id}: breadcrumbs Home > Shop > ${c.name}`);
   ok(!/loading="eager"|<img(?![^>]*loading="lazy")[^>]*>/.test(m), `/shop/${c.id}: written pictures are lazy, so nobody with JavaScript downloads them`);
 }
@@ -243,7 +243,7 @@ ok(fromHeat.r.status === 301 && /\/shop\/charcoal\?find=1$/.test(fromHeat.r.head
 const s1 = seo.seoFor({ env, url: u("https://onestopshop-store.anas-dev.workers.dev/p/OSS-100002"), cat: fake, meta: { title: "x", desc: "x", index: true, product: fake.products[2] }, site: "One Stop Shop" });
 ok(s1.canonical === "https://shop.example.ca/p/OSS-100002", "canonical on the demo address points at the shop's own address, the item's own page: " + s1.canonical);
 const s2 = seo.seoFor({ env, url: own, cat: fake, meta: { title: "x", desc: "x", index: true, product: fake.products[3] }, site: "One Stop Shop" });
-ok(!/"offers"|"Product"/.test(s2.head.join("")) && /\$9\.99, coming soon/.test(s2.body), "a priced item not switched on: no Product or offer data; the written content says its shop price, coming soon, as the page does");
+ok(!/"offers"|"Product"/.test(s2.head.join("")) && /\$9\.99 at our Windsor counter\. Not sold online yet\./.test(s2.body), "a priced item not switched on: no Product or offer data; the written content says its shop price, coming soon, as the page does");
 // Build a set is listed only when a set can be built (something on sale and in stock in hookahs, bowls or hoses): the
 // samples came off on 2026-11-24, and a page that only says "arriving soon" is kept out of the sitemap (and says noindex)
 ok(locs.includes("https://shop.example.ca/set"), "sitemap: /set while a bowl is on sale");
@@ -256,9 +256,9 @@ ok(locs.includes("https://shop.example.ca/set"), "sitemap: /set while a bowl is 
   ok(lists.length === 2 && lists.every(l => l === want) && want.split(",").length === 64, "samples-off SQL switches off exactly the 64 non-hookah sample numbers of src/samples.js, in both statements"); }
 // Cologne, the last empty section here, holds batch 4's colognes since 2026-12-03 (Price TBD): a real section page now; on the
 // live store (priced only) it is still empty and noindex (part 8)
-{ const e = await get("/shop/cologne"); ok(e.r.status === 200 && !/Cologne: coming soon to our site/.test(e.t) && !/"price"\s*:/.test(e.t) && !/InStock/.test(e.t), "Cologne (batch 4's colognes since 2026-12-03, Price TBD): a real section page, no price or in-stock offer in its data"); }
+{ const e = await get("/shop/cologne"); ok(e.r.status === 200 && !/Cologne: not online yet/.test(e.t) && !/"price"\s*:/.test(e.t) && !/InStock/.test(e.t), "Cologne (batch 4's colognes since 2026-12-03, Price TBD): a real section page, no price or in-stock offer in its data"); }
 // a section holding only Price TBD accessories: a real page with its items, and no price or "in stock" offer in its data
-{ const b = await get("/shop/bowls"); ok(b.r.status === 200 && !/Bowls: coming soon to our site/.test(b.t) && !/"price"\s*:/.test(b.t) && !/InStock/.test(b.t), "Bowls (Ace accessories, Price TBD): a real section page, no price or in-stock offer in its data"); }
+{ const b = await get("/shop/bowls"); ok(b.r.status === 200 && !/Bowls: not online yet/.test(b.t) && !/"price"\s*:/.test(b.t) && !/InStock/.test(b.t), "Bowls (Ace accessories, Price TBD): a real section page, no price or in-stock offer in its data"); }
 
 // ---------- 8 a second store started with LIVE "1" (optional) ----------
 if (BL) {

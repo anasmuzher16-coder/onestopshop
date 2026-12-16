@@ -147,7 +147,7 @@ export async function deliveryRoute(request, env, url) {
   const origin = request.headers.get("Origin"); if (origin && origin !== url.origin) return send({ error: "Wrong origin." }, 403);
   // Card payment off: every order is a pickup and delivery cannot be ordered, so no paid map lookup is made (breaker, 2026-11-27).
   // (2026-12-03) or delivery requests paid by e-transfer or cash are switched on in the owner app (src/shopapp.js deliveryWays)
-  if (!cardReady(env) && !(await deliveryWays(env)).on) return send({ status: "down", pickup_only: true, message: "Pickup only for now: local delivery opens once we take card payment online." });
+  if (!cardReady(env) && !(await deliveryWays(env)).on) return send({ status: "down", pickup_only: true, message: "Pickup only right now. Local delivery is switched off for the moment." });
   const b = await request.json().catch(() => null);
   const clean = (v, max) => typeof v === "string" && v.trim() && v.trim().length <= max ? v.trim() : null;
   // Card on: each visitor (IPv6 by its /56, a keyed hash) gets DELIVERY_LOOKUPS real map lookups an hour across every Worker, counted
