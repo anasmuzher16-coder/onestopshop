@@ -42,6 +42,17 @@ const pinOf = "482915";
 { const add = await A("/staff", { method: "POST", cookie: O, body: { name: "Sam", pin: pinOf } }); ok(add.status === 201 || add.status === 409, "owner adds Sam", add.t.slice(0, 100)); }
 const staff = await login({ name: "Sam", pin: pinOf, keep: true }), S = staff.cookie;
 ok(staff.r.status === 200 && staff.r.data.long === false && /Max-Age=43200/.test(staff.raw), "staff are never kept signed in for 30 days", JSON.stringify(staff.r.data));
+// production signs PINs with PIN_PEPPER; ci-suites runs this suite with one (roadmap 1.18), so the PIN Sam just signed in with must
+// have been hashed with that pepper, and must not check out with the passcode fallback a store without the pepper would use
+if (process.env.PIN_PEPPER && process.env.PERSIST) {
+  const { execFileSync } = await import("node:child_process"), { join } = await import("node:path"), { fileURLToPath } = await import("node:url"), { checkPin } = await import("../src/staff.js");
+  // Node has no crypto.subtle.timingSafeEqual (a Workers extension): a stand-in here, in the test only
+  if (!crypto.subtle.timingSafeEqual) { const { timingSafeEqual } = await import("node:crypto"); crypto.subtle.timingSafeEqual = (a, b) => timingSafeEqual(Buffer.from(a), Buffer.from(b)); }
+  const WIN = process.platform === "win32", STORE = fileURLToPath(new URL("..", import.meta.url));
+  const WRANGLER = process.env.WRANGLER_JS || join(execFileSync(WIN ? "npm.cmd" : "npm", ["root", "-g"], { encoding: "utf8", shell: WIN }).trim(), "wrangler", "bin", "wrangler.js");
+  const h = JSON.parse(execFileSync(process.execPath, [WRANGLER, "d1", "execute", "onestopshop", "--local", "--persist-to", process.env.PERSIST, "--json", "--command", "SELECT pin_hash FROM staff WHERE name = 'Sam' AND active = 1"], { cwd: STORE, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results[0].pin_hash;
+  ok(await checkPin({ PIN_PEPPER: process.env.PIN_PEPPER }, pinOf, h) && !(await checkPin({ ADMIN_KEY: KEY }, pinOf, h)), "Sam's PIN is hashed with PIN_PEPPER, as on the live site");
+}
 
 // placing a delivery order: the fee is checked first, then the order is a request
 async function place(pay, ip, extra = {}) {

@@ -36,7 +36,7 @@ const MAIL_VARS = ["RESEND_API_KEY:re_test_local", "EMAIL_FROM:One Stop Shop <or
 // "+openitems" or "+openall" (test-open-edit+openitems): the store gets the preview's open edit switch, PREVIEW_OPEN_EDIT=items or all
 // (src/preview.js), and the suite EXPECT_OPEN=items or all. Without either the switch is off, as on every deployed store by default.
 // production sets PIN_PEPPER; these suites run with one too, so the peppered PIN path is tested (they hash test PINs with it)
-const PEPPERED = new Set(["test-owner-settings", "test-portal", "e2e-portal"]), TEST_PEPPER = "local-test-pepper";
+const PEPPERED = new Set(["test-owner-settings", "test-portal", "e2e-portal", "test-shop-app", "e2e-shop-app"]), TEST_PEPPER = "local-test-pepper";
 const OPEN = flags => flags.includes("openall") ? "all" : flags.includes("openitems") ? "items" : null;
 // "+priced": the store shows priced items only (CATALOG_SCOPE, production's catalogue). "+live": production's settings in full
 // (wrangler.jsonc env live: LIVE=1, priced, its own address), as theonestopshop.ca runs. The suite gets EXPECT_SCOPE=priced.
