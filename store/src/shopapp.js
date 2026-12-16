@@ -126,16 +126,32 @@ export function quietUntil(settings, now) {
   return null;
 }
 
+// What the team's tablet reads about a delivery order (owner 2026-12-16: "who ordered what, and where it is going"): the items
+// with their counts, as many as fit, then "and N more", and the street with the city and postal code.
+const squash = (v, n) => { v = String(v || "").replace(/\s+/g, " ").trim(); return v.length > n ? v.slice(0, n - 1) + "…" : v; };
+export function itemsWords(items, room = 220) {
+  const list = (items || []).filter(i => i && i.name && +i.qty > 0), units = list.reduce((t, i) => t + +i.qty, 0);
+  if (!list.length) return "";
+  const words = list.map(i => `${squash(i.name, 48)}${+i.qty > 1 ? " x" + +i.qty : ""}`);
+  let out = words[0];
+  for (let k = 1; k < words.length; k++) { if ((out + ", " + words[k]).length > room) { out += `, and ${words.length - k} more`; break; } out += ", " + words[k]; }
+  return `${units} ${units === 1 ? "item" : "items"} (${out})`;
+}
+export const whereWords = a => [squash(a.line1, 60), [squash(a.city, 40), squash(a.postal, 8).toUpperCase()].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+const payWords = o => o.pay_choice === "etransfer" ? "e-transfer" : "cash at the door";
+const deliveryItems = async (db, id) => (await db.prepare("SELECT name, qty FROM order_items WHERE order_id = ? ORDER BY sku").bind(id).all()).results;
+const teamLink = (env, url, id) => { const o = String(env.SITE_ORIGIN || (url && url.origin) || "").replace(/\/$/, ""); return /^https?:\/\/[^\s]+$/.test(o) ? ` ${o}/admin/o/${id}` : ""; };
+
 // ---- alerts for a new delivery request (called by src/checkout.js) ----
 export async function newRequestAlerts(env, o, origin) {
   const db = env.DB; if (!(await appReady(db))) return;
   const s = await appSettings(db), now = new Date(), a = parse(o.address), quiet = quietUntil(s, now);
   const link = `${String(env.SITE_ORIGIN || origin || "").replace(/\/$/, "")}/admin/o/${o.id}`;
-  const area = [a.city, String(a.postal || "").slice(0, 3)].filter(Boolean).join(" ");
-  const pays = o.pay_choice === "etransfer" ? "e-transfer" : "cash at the door";
+  const area = whereWords(a) || [a.city, String(a.postal || "").slice(0, 3)].filter(Boolean).join(" ");
+  const pays = payWords(o), what = itemsWords(o.items);
   const stmts = [
     queueAlert(db, { audience: "customer", recipient: o.phone || "", kind: "order_placed", order_id: o.id, body: `One Stop Shop: order ${o.id} is in. We check the shelf, then text you to confirm. Nothing is paid yet.` }),
-    queueAlert(db, { audience: "owner", recipient: s.owner_phone, kind: "new_order", order_id: o.id, at_iso: quiet, body: `New order: ${first(o.name)}, ${area}, ${money(o.total_cents)}, ${pays}. ${link}` }),
+    queueAlert(db, { audience: "owner", recipient: s.owner_phone, kind: "new_order", order_id: o.id, at_iso: quiet, body: `New order: ${first(o.name)}${what ? ", " + what : ""}, to ${area}, ${money(o.total_cents)}, ${pays}. ${link}` }),
     queueAlert(db, { audience: "shop", recipient: "shop device", kind: "look", order_id: o.id, body: `Look for order ${o.id}` }),
   ];
   // the shop inbox (shop_email, else OWNER_EMAIL) already gets the full new-order email (src/pay.js receipt); the push falls back to email by itself (src/alerts.js)
@@ -292,6 +308,10 @@ export async function appRoute(c) {
         db.prepare(`UPDATE orders SET confirmed_at = ${NOW}, confirmed_by = ?2, deliver_on = ?3, updated_at = ${NOW} WHERE id = ?1 AND confirmed_at IS NULL AND status = 'ready'`).bind(id, actor, day),
         queueAlert(db, { audience: "customer", recipient: fresh.phone || "", kind: "order_confirmed", order_id: id, body: text, delay_s: UNDO_S, op, actor }),
         audit("order.send", id, null, { deliver_on: day, op }),
+        // the team's tablet hears it is going out (owner 2026-12-16); it waits out the same Undo, and quiet hours, before it rings
+        ...(settings.alerts_on === "1" ? [queueAlert(db, { audience: "owner", recipient: settings.owner_phone, kind: "out_for_delivery", order_id: id, op, actor,
+          at_iso: quietUntil(settings, new Date(Date.now() + UNDO_S * 1000)), delay_s: UNDO_S,
+          body: `Sent for delivery ${dayWords(day, today)}: order ${id}, ${first(fresh.name)}, ${itemsWords(await deliveryItems(db, id)) || money(fresh.total_cents)}, to ${whereWords(parse(fresh.address))}, ${money(fresh.total_cents)}, ${payWords(fresh)}. Sent by ${who(actor).replace(/^The owner$/, "the owner")}.${teamLink(env, url, id)}` })] : []),
       ]);
       if (!res[0].meta.changes) return done();
       return json({ ok: true, deliver_on: day, day: dayWords(day, today), undo_s: UNDO_S, text, to: first(fresh.name) });
@@ -304,6 +324,8 @@ export async function appRoute(c) {
         db.prepare(`UPDATE alerts SET status = 'undone', detail = ?3 WHERE order_id = ?1 AND op = ?2 AND kind = 'order_confirmed' AND status = 'waiting'`).bind(id, op, "undone by " + actor),
         db.prepare(`UPDATE orders SET status = 'pending', confirmed_at = NULL, confirmed_by = NULL, deliver_on = NULL, ready_at = NULL, set_aside_at = COALESCE(set_aside_at, ${NOW}), set_aside_by = COALESCE(set_aside_by, confirmed_by), updated_at = ${NOW} WHERE id = ?1 AND status = 'ready' AND confirmed_at IS NOT NULL AND paid_cents = 0 AND changes() = 1${(await splitReady(db)) ? " AND counter_done_at IS NULL" : ""}`).bind(id),
         auditIf("order.unsend", id, null, { op }),
+        // the team's "Sent for delivery" push goes with it, only once the order really went back (its own statement: the two above count on changes() = 1)
+        db.prepare(`UPDATE alerts SET status = 'undone', detail = ?3 WHERE order_id = ?1 AND op = ?2 AND kind = 'out_for_delivery' AND status = 'waiting' AND EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status = 'pending' AND confirmed_at IS NULL)`).bind(id, op, "undone by " + actor),
       ]);
       if (!res[1].meta.changes) { if (res[0].meta.changes) await db.prepare("UPDATE alerts SET status = 'waiting', detail = NULL WHERE order_id = ?1 AND op = ?2 AND kind = 'order_confirmed' AND status = 'undone'").bind(id, op).run();
         return json({ error: "Too late to take back: the text went, or money is already in. Call or text them if something changed." }, 409); }
@@ -343,6 +365,9 @@ export async function appRoute(c) {
         auditIf("order.delivered", id, { paid_cents: o.paid_cents, pay_status: o.pay_status, paid_by: o.paid_by, paid_at: o.paid_at, payment_ref: o.payment_ref }, { got_cents: got, id_checked: true, op }),
         db.prepare("INSERT INTO alerts (channel, audience, recipient, kind, order_id, body, send_after, op, actor) SELECT 'sms', 'customer', ?2, 'delivered', ?1, ?3, strftime('%Y-%m-%dT%H:%M:%SZ','now','+" + UNDO_S + " seconds'), ?4, ?5 WHERE EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status = 'collected' AND delivered_by = ?5)")
           .bind(id, o.phone || "", optOut(`Thanks ${first(o.name)}. Order ${id} from One Stop Shop is handed over${got ? `, ${money(got)} cash received` : ""}. Questions? Call 519-255-2222.`), op, actor),
+        // the team's tablet hears it arrived (owner 2026-12-16), after the same minute's Undo
+        ...(settings.alerts_on === "1" ? [db.prepare("INSERT INTO alerts (channel, audience, recipient, kind, order_id, body, send_after, op, actor) SELECT 'sms', 'owner', ?2, 'handed_over', ?1, ?3, COALESCE(?6, strftime('%Y-%m-%dT%H:%M:%SZ','now','+" + UNDO_S + " seconds')), ?4, ?5 WHERE EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status = 'collected' AND delivered_by = ?5)")
+          .bind(id, String(settings.owner_phone || ""), `Delivered: order ${id} to ${first(o.name)} by ${who(actor)}${got ? `, ${money(got)} cash collected` : ", already paid"}.${teamLink(env, url, id)}`.slice(0, 640), op, actor, quietUntil(settings, new Date(Date.now() + UNDO_S * 1000)))] : []),
       ]);
       if (!res[0].meta.changes) return done();
       return json({ ok: true, got_cents: got });
@@ -354,7 +379,8 @@ export async function appRoute(c) {
       const res = await db.batch([
         db.prepare(`UPDATE orders SET status = 'ready', delivered_at = NULL, delivered_by = NULL, id_checked_by = NULL, id_checked_at = NULL, paid_cents = ?2, pay_status = ?3, paid_by = ?4, paid_at = ?5, payment_ref = ?6, updated_at = ${NOW} WHERE id = ?1 AND status = 'collected' AND delivered_at >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-2 minutes')`).bind(id, b.paid_cents ?? 0, b.pay_status || "pay_at_pickup", b.paid_by ?? null, b.paid_at ?? null, b.payment_ref ?? null),
         db.prepare("UPDATE alerts SET status = 'undone' WHERE order_id = ? AND op = ? AND kind = 'delivered' AND status = 'waiting' AND changes() = 1").bind(id, op),
-        auditIf("order.delivered_undo", id, null, { op })]);
+        auditIf("order.delivered_undo", id, null, { op }),
+        db.prepare("UPDATE alerts SET status = 'undone' WHERE order_id = ?1 AND op = ?2 AND kind = 'handed_over' AND status = 'waiting' AND EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status = 'ready')").bind(id, op)]);
       return res[0].meta.changes ? json({ ok: true }) : json({ error: "Too late to undo here. Open the order under More." }, 409);
     }
     if (act === "cant") {   // kept for the next run; the customer hears when

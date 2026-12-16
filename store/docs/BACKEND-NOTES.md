@@ -258,6 +258,11 @@ All numbers here are owner-vetoable defaults; they live in src/guard.js (and DEC
 - No push is written twice: each row carries an op (`new:<id>`, `cancel:<id>`, `ready3:<id>:<ready time>`, `hold2:<id>:<ready time>`,
   `count:<date>`, `low:<move id>:<skus>`) and is inserted only when no row of its kind has that op, in one statement. An order
   taken back and made ready again is reminded again (its ready time is in the op). No migration: `alerts.op` already exists.
+- Delivery orders on the team's tablet (owner 2026-12-16, branch team-delivery-pushes): `new_order` now names the items (as many as
+  fit, then "and N more") and the street, city and postal code. Two more normal-priority owner rows: `out_for_delivery` when the order
+  is sent (its day, items, address, amount, who sent it) and `handed_over` when the driver hands it over (cash collected or already
+  paid). Each waits out the same Undo as the customer's text and the quiet hours, is skipped when `alerts_on` is not "1", and is marked
+  undone by unsend or unhandover in its own statement after the order update (those batches count on `changes() = 1`).
 - Limits (breaker, 2026-12-13): at most 12 new-pickup pushes and 12 expiry-cancel pushes an hour (junk requests from a few networks
   could otherwise ring the phone every second and use up the Pushover quota a delivery order needs; the rest are on the app's lists).
   The first reminder run after deploy only marks the time (`team_nudge_since`), so ready orders already overdue do not all ring at

@@ -80,7 +80,7 @@ async function sendSms(env, to, body) {
 }
 const phoneOk = p => /^\+?\d{10,15}$/.test(String(p || "").replace(/[\s()-]/g, ""));
 const shopInbox = async (env, db) => { const s = await db.prepare("SELECT value FROM settings WHERE key = 'shop_email'").first("value").catch(() => null); return strictAddr(s) ? s : strictAddr(env.OWNER_EMAIL) ? env.OWNER_EMAIL : ""; };
-const HEADING = { new_order: "New order", new_pickup: "New pickup request", cancelled_order: "Order cancelled", not_collected: "Not picked up yet", low_stock: "Low stock", count_reminder: "Today's count" };
+const HEADING = { new_order: "New order", out_for_delivery: "Sent for delivery", handed_over: "Delivered", new_pickup: "New pickup request", cancelled_order: "Order cancelled", not_collected: "Not picked up yet", low_stock: "Low stock", count_reminder: "Today's count" };
 // The owner alert as an email to the shop inbox, through the order emails' own path (kept, retried and shown in the back office).
 function alertMail(env, a, why) {
   const site = env.SITE_NAME || "One Stop Shop", link = linkOf(a.body), text = textOf(a.body);
