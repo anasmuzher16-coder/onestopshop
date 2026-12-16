@@ -1025,7 +1025,7 @@ function deliveryLine(p, opts) {
   // the item page asks in its own words, never the site bar's line again (design review, 2026-12-14)
   if (s.key === "none") s = { ...s, msg: "Delivered near Windsor from $10", act: "Add your postal code" };
   if (localOnly(p) && (s.key === "far" || s.key === "ship" || s.key === "down")) s = { msg: "This one goes by local delivery or pickup", sub: shipsLater(p) ? "Pickup is free" : "Canada Post does not carry it. Pickup is free", act: "Change" };
-  else if (toQuebec()) s = { msg: "We do not ship to Quebec yet", sub: "The site is in English only for now. Pickup in Windsor is free", act: "Change" };
+  else if (CARD_ON && toQuebec()) s = { msg: "We do not ship to Quebec yet", sub: "The site is in English only for now. Pickup in Windsor is free", act: "Change" };
   else if (!LOCAL_ONLY && state.dest && !opts.length && (s.key === "far" || s.key === "ship" || s.key === "down")) s = { msg: `We cannot price shipping to ${state.dest.full} here`, sub: "Call 519-255-2222, or pickup is free", act: "Change" };
   // while orders are confirmed by hand, the one delivery promise sits under the price, the same words as the cart, checkout and Shipping page
   if (LOCAL_ONLY && !s.sub && s.key !== "far" && runNow()) s = { ...s, sub: nbTime(runNow().line) };   // a whole sentence, its full stop kept (design review, 2026-12-14)
@@ -1068,7 +1068,8 @@ function localRow(p) {
 function shipChoice(lines) {
   // Charcoal in the cart: the whole order goes by pickup or local delivery (cpQuote offers no Canada Post for it).
   // With other pieces too, the shopper can also leave the charcoal out and have the rest shipped.
-  const counter = lines.some(l => localOnly(l.product)), mixed = counter && lines.some(l => !localOnly(l.product));
+  // "leave the charcoal out and ship the rest" only once card payment (and so shipping) is on: local delivery and pickup only until then
+  const counter = lines.some(l => localOnly(l.product)), mixed = CARD_ON && counter && lines.some(l => !localOnly(l.product));
   // card payment off: the only way is pickup, paid at the counter (checkout.js refuses delivery and shipping without card)
   if (PICKUP_ONLY) return { parcels: [], opts: [], canLocal: false, checking: false, localFee: null, status: null, pickup: true, local: false, counter, mixed: false, chosen: null };
   const parcels = pack(lines), opts = LOCAL_ONLY ? [] : cpQuote(lines), q = localQ();   // no carrier until card payment opens
@@ -1091,7 +1092,7 @@ const dropOpt = lines => { const c = lines.filter(l => localOnly(l.product)), n 
 const cartLine = (p, qty, atCounter, apart) => `
       <li class="line" data-tone="${toneOf(p)}">
         <a class="line__tile tile ${fullTile(pictured(p)) ? "tile--photo" : ""}" href="/p/${p.sku}" aria-label="${esc(p.name)}">${colourShot(p, { small: true, use: "thumb" })}</a>
-        <div class="line__body"><a class="line__name" href="/p/${p.sku}">${esc(p.name)}</a><p class="line__meta num">${p.sku}${PICKUP_ONLY || ORDERS_OFF ? "" : ` &middot; ${counterPay(p) ? (apart ? "" : `<b class="line__pick">Pickup only, paid in the shop</b>`) : localOnly(p) ? `<b class="line__pick">${atCounter ? "Pickup with this order" : "Pickup or local delivery only"}</b>` : "Ships across Canada"}`}${stockShort(p, qty) ? ` &middot; only ${stockFor(p)} in stock` : qty >= LINE_MAX && PICKUP_ONLY && !ORDERS_OFF ? ` &middot; ${LINE_MAX} is the most for one online order` : ""}</p>
+        <div class="line__body"><a class="line__name" href="/p/${p.sku}">${esc(p.name)}</a><p class="line__meta num">${p.sku}${PICKUP_ONLY || ORDERS_OFF ? "" : ` &middot; ${counterPay(p) ? (apart ? "" : `<b class="line__pick">Pickup only, paid in the shop</b>`) : localOnly(p) ? `<b class="line__pick">${atCounter ? "Pickup with this order" : "Pickup or local delivery only"}</b>` : CARD_ON ? "Ships across Canada" : "Pickup or local delivery"}`}${stockShort(p, qty) ? ` &middot; only ${stockFor(p)} in stock` : qty >= LINE_MAX && PICKUP_ONLY && !ORDERS_OFF ? ` &middot; ${LINE_MAX} is the most for one online order` : ""}</p>
           ${ORDERS_OFF ? `<p class="qty qty--fixed num">Quantity ${qty} <button class="link line__x" type="button" data-remove="${p.sku}" aria-label="Remove ${esc(p.name)} from your cart">Remove</button></p>` : `<div class="qty"><button type="button" aria-label="One less ${esc(p.name)}" data-qty="${p.sku}" data-n="${qty - 1}">&minus;</button><span class="num" aria-live="polite">${qty}</span><button type="button" aria-label="One more ${esc(p.name)}" data-qty="${p.sku}" data-n="${qty + 1}" ${qty >= stockFor(p) ? "disabled" : ""}>+</button></div>`}</div>
         <p class="line__price num">${money(p.price * qty)}</p>
       </li>`;
@@ -1108,7 +1109,7 @@ function viewCart() {
     : checking ? `<p class="note" role="status">Checking delivery to ${esc(state.dest.full)}.</p>`
     : status === "far" || (state.dest.complete && !localArea(state.dest) && state.dest.prov === "ON" && /^N[089]/.test(state.dest.fsa)) ? `<p class="note">${esc(state.dest.full)} is past our 25 km delivery area. ${otherWay}</p>`
     : status === "down" ? `<p class="note">We cannot check delivery right now. ${otherWay}</p>` : "";
-  const tooHeavy = state.dest && !opts.length && !canLocal && carried(lines) && !toQuebec();
+  const tooHeavy = CARD_ON && state.dest && !opts.length && !canLocal && carried(lines) && !toQuebec();   // a carrier line only once shipping is on
   return `
   ${band("cart", "gilt", "Your cart", held.length ? `<span class="num">${sent.reduce((a, l) => a + l.qty, 0)}</span> for delivery, <span class="num">${held.reduce((a, l) => a + l.qty, 0)}</span> at the counter` : `<span class="num">${lines.reduce((a, l) => a + l.qty, 0)}</span> ${lines.reduce((a, l) => a + l.qty, 0) === 1 ? "piece" : "pieces"}`)}
   <section class="cart">
@@ -1116,15 +1117,15 @@ function viewCart() {
     ${held.length ? `<h2 class="held__h held__h--go">For delivery</h2>` : ""}<ul class="lines">${sent.map(({ product: p, qty }) => cartLine(p, qty, atCounter, apart)).join("")}</ul>
     ${held.length ? `<section class="held" data-held aria-labelledby="held-h"><h2 class="held__h" id="held-h">Picked up at the counter</h2><p class="held__note">${SHISHA_NOTE}</p><ul class="lines">${held.map(({ product: p, qty }) => cartLine(p, qty, atCounter, apart)).join("")}</ul></section>` : ""}
     <section class="cartship" data-pickup-choice tabindex="-1">
-      <h2 class="h3">${counter || atCounter ? "How you get it" : "How we pack it"}</h2>
-      ${counter || atCounter ? "" : `<ol class="boxes">${(apart ? pack(sent) : parcels).map(p => `<li><span class="num">${p.l} \u00d7 ${p.w} \u00d7 ${p.h} cm</span> ${esc(p.label.toLowerCase())}, ${p.items.length} ${p.items.length === 1 ? "item" : "items"}</li>`).join("")}</ol>`}
+      <h2 class="h3">${counter || atCounter || !CARD_ON ? "How you get it" : "How we pack it"}</h2>
+      ${counter || atCounter || !CARD_ON ? "" : `<ol class="boxes">${(apart ? pack(sent) : parcels).map(p => `<li><span class="num">${p.l} \u00d7 ${p.w} \u00d7 ${p.h} cm</span> ${esc(p.label.toLowerCase())}, ${p.items.length} ${p.items.length === 1 ? "item" : "items"}</li>`).join("")}</ol>`}
       ${!state.dest && WIDE.matches && !atCounter ? `<button class="btn btn--wide" type="button" data-open-postal>Check delivery to my postal code</button>` : ""}
       ${shishaIn && mix && pickup ? `<p class="note">Picked up together at our Windsor counter. Shisha is paid in the shop.</p>` : shishaIn && !mix ? `<p class="note">Shisha is pickup only and paid in the shop, so this order is a pickup.</p>` : atCounter ? `<p class="note">Online orders are picked up and paid at our Windsor counter for now.</p>` : localNote}
       ${overUnits ? `<p class="note" id="checkout-units">A pickup request takes up to ${PICKUP_UNITS} items, ${LINE_MAX} of any one item. Take some out, or call the counter at <a class="link tel" href="tel:+15192552222">519-255-2222</a> for more.</p>` : ""}
       ${counter && !atCounter ? `<p class="note">${canLocal ? "Choose local delivery or free pickup for the whole order" : "Choose free pickup for the whole order"}${mixed ? ", or leave the charcoal out to ship the rest" : ""}. Charcoal goes by pickup or local delivery only, never by Canada Post.${state.dest?.complete && !canLocal && !checking && !localArea(state.dest) ? ` Local delivery does not reach ${esc(state.dest.full)}.` : ""}</p>` : ""}
-      ${toQuebec() && carried(lines) && !atCounter ? `<p class="note">${QC_NOTE}</p>` : ""}
+      ${CARD_ON && toQuebec() && carried(lines) && !atCounter ? `<p class="note">${QC_NOTE}</p>` : ""}
       ${tooHeavy && !atCounter ? `<p class="note">One of these boxes is too heavy for the carrier. Call the counter at 519-255-2222 and we will quote it by hand.</p>` : ""}
-      ${!atCounter && (opts.length || canLocal) ? `<fieldset class="opts"><legend>Getting it to ${esc(state.dest.full)} <button class="link" type="button" data-open-postal>Change</button></legend>
+      ${!atCounter && (opts.length || canLocal || (!CARD_ON && state.dest?.complete && !checking)) ? `<fieldset class="opts"><legend>Getting it to ${esc(state.dest.full)} <button class="link" type="button" data-open-postal>Change</button></legend>
         ${canLocal ? `<label class="opt"><input type="radio" name="ship" value="local" ${local ? "checked" : ""}><span class="opt__name">Local delivery<small>${localFee !== null ? localWhen() : `We price it from your street address at checkout.${runNow() ? " " + runNow().line : ""}`}</small></span><span class="num">${localFee !== null ? feeText(localFee) : "At checkout"}</span></label>` : ""}
         <label class="opt"><input type="radio" name="ship" value="pickup" ${pickup ? "checked" : ""}><span class="opt__name">Pick up at the Windsor counter<small>${SHOP_STREET}, Windsor. ${pickupReady()}</small></span><span class="num">Free</span></label>
         ${opts.map(o => `<label class="opt"><input type="radio" name="ship" value="${o.id}" ${chosen && o.id === chosen.id ? "checked" : ""}><span class="opt__name">${o.carrier} ${o.service}<small>${days(o.days)}</small></span><span class="num">${money(o.total)}</span></label>`).join("")}
@@ -1142,7 +1143,7 @@ function viewCart() {
     <dl class="totals">
       <div><dt>Items</dt><dd class="num">${money(sub)}</dd></div>
       ${dealRow(dealC, sentLines(lines))}
-      <div><dt>${pickup ? "Pickup" : local ? "Delivery" : counter ? "Pickup or delivery" : "Shipping"}</dt><dd class="num">${pickup ? "Free" : local ? (localFee !== null ? feeText(localFee) : "At checkout") : chosen ? money(chosen.total) : checking ? "Checking" : counter ? "Choose above" : "add postal code"}</dd></div>
+      <div><dt>${pickup ? "Pickup" : local ? "Delivery" : counter || !CARD_ON ? "Pickup or delivery" : "Shipping"}</dt><dd class="num">${pickup ? "Free" : local ? (localFee !== null ? feeText(localFee) : "At checkout") : chosen ? money(chosen.total) : checking ? "Checking" : counter ? "Choose above" : "add postal code"}</dd></div>
       <div class="totals__door"><dt>${local && localFee === null ? "Total before delivery and tax" : "Total before tax"}</dt><dd class="num">${local ? money(paid + (localFee || 0)) : chosen ? money(paid + chosen.total) : money(paid)}</dd></div>
       ${held.length ? `<div class="totals__held"><dt>Shisha at the counter, before tax</dt><dd class="num">${money(cartCents(held) / 100)}</dd></div>` : ""}
     </dl>

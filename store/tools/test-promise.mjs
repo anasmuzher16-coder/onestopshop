@@ -62,5 +62,12 @@ for (const [re, what] of [[/paid online/i, "paid online"], [/every province/i, "
   ok(/plain: \{ h: sheetH\.textContent, p: CARD_ON \? /.test(app), "the sheet offers shipping options only once card is on");
   const terms = linesWith(app, /We ship within Canada/);
   ok(terms.length === 1 && /LOCAL_ONLY \? \[\] : \[CARD_ON \? \["Shipping", /.test(terms[0]) && /: \["Shipping, later", \["Shipping across Canada is coming\."\]\]/.test(terms[0]), "the terms say we ship within Canada only with card on; pickup only says shipping is coming", terms.join("").slice(0, 200));
-  ok(/const o = CARD_ON \? cpQuote\(cartLines\(\)\)\[0\] \|\| null : null;/.test(app), "the far message's button falls back to pickup, never a carrier, while card is off"); }
+  ok(/const o = CARD_ON \? cpQuote\(cartLines\(\)\)\[0\] \|\| null : null;/.test(app), "the far message's button falls back to pickup, never a carrier, while card is off");
+  // the cart's other carrier lines (breaker, 2026-12-16): each sits behind the card gate, directly or through a value computed with it
+  for (const [re, gate, what] of [[/mixed = .*counter && lines\.some/, /mixed = CARD_ON && /, "leave the charcoal out and ship the rest"], [/const tooHeavy = /, /const tooHeavy = CARD_ON && /, "too heavy for the carrier"],
+    [/\$\{QC_NOTE\}/, /CARD_ON && toQuebec\(\)/, "not shipping to Quebec (cart)"], [/msg: "We do not ship to Quebec yet"/, /CARD_ON && toQuebec\(\)/, "not shipping to Quebec (item page)"],
+    [/"Ships across Canada"/, /CARD_ON \? "Ships across Canada" : "Pickup or local delivery"/, "a cart line's Ships across Canada"], [/"How we pack it"/, /!CARD_ON \? "How you get it" : "How we pack it"/, "How we pack it and the box sizes"],
+    [/"Pickup or delivery" : "Shipping"\}<\/dt>/, /counter \|\| !CARD_ON \? "Pickup or delivery" : "Shipping"/, "the totals' Shipping row"]]) {
+    const hit = linesWith(app, re); ok(hit.length === 1 && gate.test(hit[0]), `${what}: only with card on`, hit.join("\n").slice(0, 200)); }
+  ok(/\(opts\.length \|\| canLocal \|\| \(!CARD_ON && state\.dest\?\.complete && !checking\)\)/.test(app), "card off and out of the area, the cart still offers the free pickup"); }
 console.log(f ? `FAILED ${f} of ${n}` : `PASS ${n}/${n}`); process.exit(f ? 1 : 0);
