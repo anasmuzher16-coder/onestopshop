@@ -60,9 +60,11 @@ export const APP_DEFAULTS = { delivery_requests: "0", etransfer_email: "", deliv
   // team pushes (src/team.js, owner 2026-12-13): one Pushover account per store. store_location names the store in the push title
   // ("One Stop Shop Wyandotte"); a second store later gets its own keys (alerts.js pushKeys). count_reminders "0" stops the morning count push
   store_location: "Wyandotte", count_reminders: "1" };
-// Someone losing "Can send orders" stops being the named "who else can send orders" (orders_backup), so the setting never names a
-// person who cannot send. Statements for the same batch as the rights change (Office > Team and the People list both use it).
-export const backupDropped = (db, st, can, actor) => can || !st.can_confirm ? [] : [
+// Someone who stops qualifying as the named "who else can send orders" (orders_backup) is cleared from it, so the setting never names
+// a person who cannot send or is gone: losing "Can send orders", being made an owner (who sends already), or being removed. keeps is
+// true while they still qualify (can_confirm on, role staff, still on the team). Statements for the same batch as the change (Office >
+// Team, its Remove, and the People list all use it), so a new person later added under the same name never inherits the pick.
+export const backupDropped = (db, st, keeps, actor) => keeps ? [] : [
   db.prepare(`UPDATE settings SET value = '', updated_by = ?2, updated_at = ${NOW} WHERE key = 'orders_backup' AND lower(value) = lower(?1)`).bind(st.name, actor),
   db.prepare("INSERT INTO audit_log (actor, action, target, before, after) SELECT ?1, 'settings.orders_backup', 'settings', ?2, ?3 WHERE changes() = 1").bind(actor, JSON.stringify({ value: st.name }), JSON.stringify({ value: "" }))];
 export const phoneish = v => /^\+?[\d\s().-]{10,20}$/.test(v) && v.replace(/\D/g, "").length >= 10;
@@ -529,7 +531,7 @@ export async function appRoute(c) {
     if (role === st.role && can === st.can_confirm) return json({ ok: true, changed: false });   // nothing to change: no sign-out, no log line
     // a change of rights ends that person's sign-ins, so the new rights apply from their next sign-in
     await db.batch([db.prepare("UPDATE staff SET role = ?2, can_confirm = ?3 WHERE id = ?1").bind(st.id, role, can), db.prepare("DELETE FROM sessions WHERE staff_id = ?").bind(st.id),
-      audit("staff.rights", `staff #${st.id}`, { role: st.role, can_confirm: st.can_confirm }, { role, can_confirm: can }), ...backupDropped(db, st, can, actor)]);
+      audit("staff.rights", `staff #${st.id}`, { role: st.role, can_confirm: st.can_confirm }, { role, can_confirm: can }), ...backupDropped(db, st, !!can && role === "staff", actor)]);
     return json({ ok: true, changed: true });
   }
   if (path === "/sessions/revoke-all" && method === "POST") {

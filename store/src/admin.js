@@ -847,9 +847,10 @@ export async function admin(request, env, url) {
     const st = await db.prepare("SELECT id, name, role FROM staff WHERE id = ? AND active = 1").bind(+m[1]).first();
     if (!st) return json({ error: "No such person." }, 404);
     const no = teamProblem(session, st, "remove"); if (no) { log("forbidden", { actor, path }); return json({ error: no }, 403); }
-    // removed at once: the row stays (history names them), every sign-in they had ends now
+    // removed at once: the row stays (history names them), every sign-in they had ends now, and they stop being the named
+    // "who else can send orders" (a new person added later under the same name must not inherit it)
     await db.batch([db.prepare(`UPDATE staff SET active = 0, removed_at = ${NOW} WHERE id = ?`).bind(st.id), db.prepare("DELETE FROM sessions WHERE staff_id = ?").bind(st.id),
-      audit("staff.remove", `staff #${st.id}`, { name: st.name }, null)]);
+      audit("staff.remove", `staff #${st.id}`, { name: st.name }, null), ...backupDropped(db, st, false, actor)]);
     return json({ ok: true });
   }
   if ((m = path.match(/^\/staff\/(\d{1,9})\/pin$/)) && method === "POST") {
@@ -874,7 +875,7 @@ export async function admin(request, env, url) {
     const no = teamProblem(session, st, "rights", { role, can_confirm: can }); if (no) { log("forbidden", { actor, path }); return json({ error: no }, 403); }
     if (role === st.role && can === st.can_confirm) return json({ ok: true, role, can_confirm: can, changed: false });
     await db.batch([db.prepare("UPDATE staff SET role = ?2, can_confirm = ?3 WHERE id = ?1 AND active = 1").bind(st.id, role, can), db.prepare("DELETE FROM sessions WHERE staff_id = ?").bind(st.id),
-      audit("staff.rights", `staff #${st.id}`, { role: st.role, can_confirm: st.can_confirm }, { role, can_confirm: can }), ...backupDropped(db, st, can, actor)]);
+      audit("staff.rights", `staff #${st.id}`, { role: st.role, can_confirm: st.can_confirm }, { role, can_confirm: can }), ...backupDropped(db, st, !!can && role === "staff", actor)]);
     return json({ ok: true, role, can_confirm: can, changed: true });
   }
   // on the open preview, only the studio share (no phone, emails or other owner settings)

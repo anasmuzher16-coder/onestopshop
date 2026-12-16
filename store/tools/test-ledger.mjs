@@ -440,5 +440,28 @@ const addStaff = (name, role = "staff", can = 0) => Number(sqlite.prepare("INSER
   ok(r.data.settings.delivery_drivers === JSON.stringify({ 2: sam2, 3: lee }), "an old saved name reads as the active person's id", r.data.settings.delivery_drivers);
   sqlite.prepare("UPDATE settings SET value = '' WHERE key = 'delivery_drivers'").run(); }
 
+// (b) "who else can send orders" (orders_backup) is cleared when that person is made an owner or removed, so a new person added
+// later under the same name never inherits it
+{ const { backupDropped } = await import("../src/shopapp.js"), backup = () => one("SELECT value FROM settings WHERE key = 'orders_backup'")?.value;
+  const kim = addStaff("Kim"), ray = addStaff("Ray");
+  let r = await app("PUT", "/app/settings", { orders_backup: "kim" });
+  ok(r.status === 200 && backup() === "Kim" && one("SELECT can_confirm FROM staff WHERE id = ?", kim).can_confirm === 1, "Kim is picked as who else can send orders", JSON.stringify(r));
+  r = await app("PUT", `/app/staff/${kim}`, { role: "owner" });
+  ok(r.status === 200 && one("SELECT role FROM staff WHERE id = ?", kim).role === "owner" && backup() === "", "making Kim an owner clears who else can send orders", JSON.stringify([r, backup()]));
+  ok(one("SELECT 1 AS y FROM audit_log WHERE action = 'settings.orders_backup' AND json_extract(before, '$.value') = 'Kim' AND json_extract(after, '$.value') = ''"), "and the clearing is in the log");
+  await app("PUT", "/app/settings", { orders_backup: "Ray" }); ok(backup() === "Ray", "Ray is picked next");
+  // DELETE /staff/:id (src/admin.js) runs this batch: the row goes inactive, its sign-ins end, and the pick is cleared with it
+  const st = one("SELECT id, name, role FROM staff WHERE id = ?", ray);
+  await DB.batch([DB.prepare("UPDATE staff SET active = 0, removed_at = 'x' WHERE id = ?").bind(ray), DB.prepare("DELETE FROM sessions WHERE staff_id = ?").bind(ray), ...backupDropped(DB, st, false, "owner")]);
+  const ray2 = addStaff("Ray");
+  ok(backup() === "" && one("SELECT can_confirm FROM staff WHERE id = ?", ray2).can_confirm === 0, "removing Ray clears the pick, and a new Ray does not inherit it", backup());
+  { const src = readFileSync(new URL("../src/admin.js", import.meta.url), "utf8").replace(/\r\n/g, "\n"), at = src.indexOf("&& method === \"DELETE\") {\n    const st = await db.prepare(\"SELECT id, name, role FROM staff");
+    ok(at > 0 && src.slice(at, at + 900).includes("...backupDropped(db, st, false, actor)"), "the admin Remove route clears the pick in its own batch"); }
+  await app("PUT", "/app/settings", { orders_backup: "Ray" }); ok(backup() === "Ray", "the new Ray picked");
+  ok(backupDropped(DB, { name: "Ray" }, true, "owner").length === 0, "while the person still qualifies nothing is cleared");
+  r = await app("PUT", `/app/staff/${ray2}`, { can_confirm: false });
+  ok(r.status === 200 && backup() === "", "turning sending off still clears the pick", backup());
+  await app("PUT", "/app/settings", { orders_backup: "" }); }
+
 console.log(`${n - f}/${n} ledger checks passed`);
 if (f) process.exit(1);
