@@ -476,5 +476,20 @@ const addStaff = (name, role = "staff", can = 0) => Number(sqlite.prepare("INSER
   const before = q("SELECT id FROM emails").length; await releaseNotes(live()); await tick();
   ok(q("SELECT id FROM emails").length === before, "a second sweep writes nothing more"); }
 
+// (d) two send taps: the losing tap's customer text and team push are undone; a late retry carrying the winner's own op undoes only
+// its copies (the same gap handover closed in 3eef8b92). The late taps read the order before the first landed, and got past the stock
+// step (a stand-in for takeForReady), so their batch ran and took nothing.
+{ const { takeForReady } = await import("../src/admin.js");
+  ins({ id: "W1RACE2", status: "pending", method: "ship", email: "sana@shop.test", name: "Sana Odeh", sub: 2000, tax: 260, total: 2260, svc: "Local delivery", ps: "pay_at_pickup", pc: "cash", created: ago(3), updated: ago(1) }, [{ sku: "OSS-1002", name: "Hose", qty: 1, unit: 2000 }]);
+  const stale = one("SELECT * FROM orders WHERE id = 'W1RACE2'"), path = "/app/orders/W1RACE2/send";
+  const staleDB = { prepare: sql => sql === "SELECT * FROM orders WHERE id = ?" ? { bind: () => ({ first: async () => ({ ...stale }) }) } : DB.prepare(sql), batch: DB.batch };
+  const tap = (db, op, take) => app("POST", path, { op }, { actor: "owner", staff_id: null, owner: true }, { db, takeForReady: take });
+  const a = await tap(DB, "op-race-send-tap-a1", takeForReady), b = await tap(staleDB, "op-race-send-tap-b1", async () => ({})), b2 = await tap(staleDB, "op-race-send-tap-a1", async () => ({}));
+  const al = q("SELECT op, kind, status FROM alerts WHERE order_id = 'W1RACE2' AND kind IN ('order_confirmed','out_for_delivery') ORDER BY id");
+  const mine = (op, st) => al.filter(x => x.op === op && x.status === st).map(x => x.kind).sort().join();
+  ok(a.status === 200 && b.status === 409 && b2.status === 409 && one("SELECT confirmed_by FROM orders WHERE id = 'W1RACE2'").confirmed_by === "owner", "the first send goes, the late ones take nothing", JSON.stringify([a.status, b.status, b2.status]));
+  ok(mine("op-race-send-tap-b1", "waiting") === "" && mine("op-race-send-tap-b1", "undone") === "order_confirmed,out_for_delivery", "the losing tap's customer text and team push are undone", JSON.stringify(al));
+  ok(mine("op-race-send-tap-a1", "waiting") === "order_confirmed,out_for_delivery" && mine("op-race-send-tap-a1", "undone") === "order_confirmed,out_for_delivery", "a late retry with the winner's own op undoes only its copies; the winner's text and push still go", JSON.stringify(al)); }
+
 console.log(`${n - f}/${n} ledger checks passed`);
 if (f) process.exit(1);

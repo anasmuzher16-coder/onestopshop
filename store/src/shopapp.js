@@ -320,16 +320,22 @@ export async function appRoute(c) {
       const text = `Hi ${first(fresh.name)}, it's One Stop Shop. ${gone}Your order ${id} is ready and comes ${dayWords(day, today)}, ${settings.delivery_window}. ${pay}${counterSay}`;
       const res = await db.batch([
         db.prepare(`UPDATE orders SET confirmed_at = ${NOW}, confirmed_by = ?2, deliver_on = ?3, updated_at = ${NOW} WHERE id = ?1 AND confirmed_at IS NULL AND status = 'ready'`).bind(id, actor, day),
+        auditIf("order.send", id, null, { deliver_on: day, op }),   // only the tap that sent it is logged (a losing double tap writes no send)
         queueAlert(db, { audience: "customer", recipient: fresh.phone || "", kind: "order_confirmed", order_id: id, body: text, delay_s: UNDO_S, op, actor }),
-        audit("order.send", id, null, { deliver_on: day, op }),
         // the team's tablet hears it is going out (owner 2026-12-16); it waits out the same Undo. No quiet hours: sends and handovers
         // happen in the 4 to 8 pm delivery window, so a push held to 9 am would tell the team nothing
         ...(settings.alerts_on === "1" ? [queueAlert(db, { audience: "owner", recipient: settings.owner_phone, kind: "out_for_delivery", order_id: id, op, actor,
           delay_s: UNDO_S,
           body: `Sent for delivery ${dayWords(day, today)}: order ${id}, ${first(fresh.name)}, ${itemsWords(await deliveryItems(db, id)) || money(fresh.total_cents)}, to ${whereWords(parse(fresh.address))}, ${money(fresh.total_cents)}, ${payWords(fresh)}. Sent by ${who(actor).replace(/^The owner$/, "the owner")}.${teamLink(env, url, id)}` })] : []),
       ]);
-      // a losing double tap changed nothing: its own "Sent for delivery" push goes too (the winner's push is under the winner's op)
-      if (!res[0].meta.changes) { await db.prepare("UPDATE alerts SET status = 'undone', detail = 'double tap' WHERE order_id = ?1 AND op = ?2 AND kind = 'out_for_delivery' AND status = 'waiting'").bind(id, op).run(); return done(); }
+      // a losing double tap changed nothing, so its own customer text and "Sent for delivery" push are undone (the winner's are under the
+      // winner's op). A retry carrying the winner's own op keeps the winner's first text of each kind and undoes only its copies, as
+      // handover does.
+      if (!res[0].meta.changes) {
+        await db.prepare(`UPDATE alerts SET status = 'undone', detail = 'double tap' WHERE order_id = ?1 AND op = ?2 AND kind IN ('order_confirmed','out_for_delivery') AND status = 'waiting'
+          AND (NOT EXISTS (SELECT 1 FROM audit_log WHERE target = ?1 AND action = 'order.send' AND json_extract(after, '$.op') = ?2) OR id > (SELECT MIN(b.id) FROM alerts b WHERE b.order_id = ?1 AND b.op = ?2 AND b.kind = alerts.kind))`).bind(id, op).run();
+        return done();
+      }
       return json({ ok: true, deliver_on: day, day: dayWords(day, today), undo_s: UNDO_S, text, to: first(fresh.name) });
     }
 
