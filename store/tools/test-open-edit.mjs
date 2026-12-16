@@ -37,8 +37,9 @@ const t = rows.find(x => x.catalogue && !x.family?.startsWith("ace-") && x.needs
 const t2 = rows.find(x => x.catalogue && !x.family?.startsWith("ace-") && x.needs?.includes("price") && x.listed === 1 && x.active === 0 && onShop.has(x.sku) && x.sku !== t?.sku);
 const t3 = rows.find(x => x.needs?.includes("price") && x.listed === 1 && x.active === 0 && onShop.has(x.sku) && ![t?.sku, t2?.sku].includes(x.sku));
 const sample = rows.find(x => x.sample);
-const hoseC = rows.find(x => x.family?.startsWith("hose-") && x.needs?.includes("check") && !x.needs.includes("length") && onShop.has(x.sku));
-const hoseL = rows.find(x => x.family?.startsWith("hose-") && x.needs?.includes("length") && onShop.has(x.sku) && x.sku !== hoseC?.sku);
+// hoses (2026-12-16: no name check or length is ever a need): one whose length is known, one whose catalogue length is blank
+const hoseC = shop.find(x => x.family?.startsWith("hose-") && x.facts && x.facts.length);
+const hoseL = shop.find(x => x.family?.startsWith("hose-") && x.facts && "length" in x.facts && !x.facts.length && x.sku !== hoseC?.sku);
 const unticked = rows.find(x => x.catalogue && !onShop.has(x.sku) && !x.sample && x.availability !== "dropped");
 const coal = rows.find(x => x.category_id === "charcoal" && /"charcoal":true/.test(x.details || "") && onShop.has(x.sku));
 // weight (2026-11-27): foil's pack weight is unknown; two packs, one for the API, one for the page. Owner 2026-11-30: "weights will
@@ -71,9 +72,9 @@ if (MODE) {
   const g = await req(`/api/open-edit/${t.sku}`);
   ok(g.status === 200 && g.data.sku === t.sku && g.data.name === t.name && g.data.price_cents === null && Array.isArray(g.data.colours) && JSON.stringify(g.data.needs) === '["price","stock"]' && /^OSS-\d+$/.test(g.data.next || "") && g.data.next !== t.sku && g.data.left > 1, `${MODE}: the editor's fields for an item`, JSON.stringify(g.data));
   ok(!["supplier_id", "facts_known", "cost_cents", "details"].some(k => k in g.data), `${MODE}: no supplier, cost or private details in the answer`);
-  // the shop's own hookahs (2026-11-27): the panel asks for price, stock and a name check, starts on the photo's colour, weighs in kg
+  // the shop's own hookahs (2026-11-27): the panel asks for price and stock, never a name check, starts on the photo's colour, weighs in kg
   { const hk = await req("/api/open-edit/OSS-140001");
-    ok(hk.status === 200 && hk.data.editable && JSON.stringify(hk.data.needs) === '["price","stock","check"]' && hk.data.check === true && hk.data.hookah_row === true && hk.data.family_row === true
+    ok(hk.status === 200 && hk.data.editable && JSON.stringify(hk.data.needs) === '["price","stock"]' && !("check" in hk.data) && hk.data.hookah_row === true && hk.data.family_row === true
        && JSON.stringify(hk.data.colours.map(c => c.name)) === '["Silver Metallic"]' && hk.data.weight_g === null && !("confirm_why" in hk.data), `${MODE}: a shop hookah's panel shows what it still needs`, JSON.stringify(hk.data)); }
   ok((await req("/api/open-edit/OSS-999999")).status === 404 && (await req(`/api/open-edit/${t.sku}/x`)).status === 404 && (await req("/api/open-edit/oss-1001")).status === 404, `${MODE}: only a real item number`);
   // every write needs same site, JSON and the marker
@@ -86,10 +87,10 @@ if (MODE) {
     [{ colours: ["<b>Red</b>"] }, "a colour with code in it"], [{ colours: ['Red" onclick="x'] }, "a colour with quotes"], [{ colours: [{ name: "Teal", hex: "red;background:url(x)" }] }, "a swatch that is not a colour"], [{ name: " " }, "an empty name"], [{ name: "x".repeat(81) }, "a name over 80"], [{ name: "Fine", price_cents: -1 }, "a good field beside a bad one"]])
     ok((await req(`/api/open-edit/${t.sku}`, { method: "PUT", body })).status === 400, `${MODE}: refuses ${what}`);
   ok(JSON.stringify(await row(t.sku)) === JSON.stringify(rows.find(x => x.sku === t.sku)), `${MODE}: nothing was written by a refused save`);
-  // hoses: length and the name check, through the open route, clearing those needs; the panel reads them back
+  // hoses: a known length is an optional field, a blank one is no field and no need; a tick is still taken (true only)
   { const hg = (await req(`/api/open-edit/${hoseC.sku}`)).data, lg = (await req(`/api/open-edit/${hoseL.sku}`)).data;
-    ok(hg.has_length === true && typeof hg.length === "string" && hg.length && hg.check === true && hg.needs.includes("check") && !("confirm_why" in hg) && !JSON.stringify(hg).includes("recording"), `${MODE}: a hose reads its length and that it needs a check, no internal notes`, JSON.stringify(hg));
-    ok(lg.has_length === true && lg.length === "" && lg.needs.includes("length") && !("check" in lg && lg.check === false), `${MODE}: a hose with no length reads it empty`, JSON.stringify(lg));
+    ok(hg.has_length === true && typeof hg.length === "string" && hg.length && !("check" in hg) && !hg.needs.some(k => k === "check" || k === "length") && !("confirm_why" in hg) && !JSON.stringify(hg).includes("recording"), `${MODE}: a hose reads its length, needs no check, no internal notes`, JSON.stringify(hg));
+    ok(lg.has_length === undefined && !lg.needs.includes("length") && !("check" in lg), `${MODE}: a hose with no known length gets no length field and no length need`, JSON.stringify(lg));
     ok(hg.family_row === true && Array.isArray(hg.colours) && hg.colours.length >= 1, `${MODE}: a hose's panel starts on its own colour`, JSON.stringify(hg.colours));
     // a shop bowl is one colour of its family too, in the panel as in the save (breaker, 2026-11-29: the panel left bowls out)
     { const bw = (await req("/api/open-edit/OSS-130001")).data;
@@ -100,7 +101,7 @@ if (MODE) {
     ok((await req(`/api/open-edit/${hoseC.sku}`, { method: "PUT", body: { checked: false } })).status === 400, `${MODE}: the check cannot be unticked`);
     const s1 = await req(`/api/open-edit/${hoseL.sku}`, { method: "PUT", body: { length: "  60.5   inches " } }), s2 = await req(`/api/open-edit/${hoseC.sku}`, { method: "PUT", body: { checked: true } });
     const ha = (await req(`/api/open-edit/${hoseC.sku}`)).data, la = (await req(`/api/open-edit/${hoseL.sku}`)).data;
-    ok(s1.status === 200 && s2.status === 200 && !la.needs.includes("length") && la.length === "60.5 inches" && !ha.needs.includes("check") && !("check" in ha), `${MODE}: length and checked save and clear those needs`, JSON.stringify({ la: la.needs, ha: ha.needs, l: la.length }));
+    ok(s1.status === 200 && s2.status === 200 && la.has_length === true && la.length === "60.5 inches" && !la.needs.includes("length") && !ha.needs.includes("check") && !("check" in ha), `${MODE}: a typed length and a tick save, and neither is ever a need`, JSON.stringify({ la: la.needs, ha: ha.needs, l: la.length }));
     ok((await req(`/api/open-edit/${hoseC.sku}`, { method: "PUT", body: { checked: true } })).status === 200, `${MODE}: ticking an already-checked item is harmless`);
   }
   // weight: typed as the shop thinks it, stored as whole grams; it makes foil's weight known, so it is no longer weight TBD
@@ -246,21 +247,22 @@ try {
     { // a page whose item is not editable here (a sample a suite switched on): no bar, one quiet request, no redraw loop
       const { c, p } = await page(390, 844); let asks = 0; p.on("request", r => { if (r.url().includes("/api/open-edit/")) asks++; }); await go(p, "/p/OSS-7001"); await p.waitForTimeout(1500);
       ok(await p.locator(".pdp__name").count() === 1 && await p.locator("[data-oe-bar]").count() === 0 && asks === 1 && !p.errs.length, `${MODE}: no editor on a page whose item is not editable, and one request`, "requests " + asks); await c.close(); }
-    { // a hose page: the panel says nothing undefined, offers length and the check, preselects its colour, and saves through the page
-      const hq = rows.find(x => x.family?.startsWith("hose-") && x.needs?.includes("check") && onShop.has(x.sku) && ![hoseC.sku, hoseL.sku].includes(x.sku)) || rows.find(x => x.family?.startsWith("hose-") && onShop.has(x.sku) && !x.needs?.includes("length"));
+    { // a hose page with a known length: the panel says nothing undefined, offers the length (no check box), preselects its colour, and saves through the page
+      const hq = shop.find(x => x.family?.startsWith("hose-") && x.facts?.length && ![hoseC.sku, hoseL.sku].includes(x.sku)) || hoseC;
       const { c, p } = await page(390, 844); await go(p, `/p/${hq.sku}`);
       await p.waitForFunction(() => /Needs|Everything/.test(document.querySelector("[data-oe-need]")?.textContent || ""), null, { timeout: 8000 });
       const need = await p.locator("[data-oe-need]").innerText(); ok(!/undefined|null/.test(need), `${MODE}: a hose's need line has no "undefined"`, need);
       await p.locator("[data-oe-open]").click(); const sh = p.locator("dialog[data-oe-sheet][open]"); await sh.waitFor({ timeout: 5000 });
       const all = await sh.innerText(); ok(!/undefined|null/.test(all) && await p.locator("#oe-length").count() === 1 && !/none picked/.test(all), `${MODE}: the hose panel has a Length field, no "undefined", its colour picked`, all.slice(0, 300));
       ok(await p.getAttribute("#oe-price", "placeholder") === null, `${MODE}: the price box has no bright placeholder`);
-      if (await p.locator("#oe-checked").count()) {
-        await p.locator("#oe-checked").check(); await p.fill("#oe-length", "61 inches");
+      ok(await p.locator("#oe-checked").count() === 0 && !/Checked with the shop|name and length are right/.test(all), `${MODE}: the hose panel has no check box`);
+      {
+        await p.fill("#oe-length", "61 inches");
         if (SHOTS) await p.screenshot({ path: join(SHOTS, "hose-editor-390.png") });
         await Promise.all([p.waitForNavigation({ waitUntil: "domcontentloaded" }), sh.locator('button[data-then="stay"]').click()]);
         await p.waitForTimeout(800); const d2 = (await req(`/api/open-edit/${hq.sku}`)).data;
-        ok(!d2.needs.includes("check") && d2.length === "61 inches", `${MODE}: the page's Checked box and Length save`, JSON.stringify(d2.needs));
-      } else if (SHOTS) await p.screenshot({ path: join(SHOTS, "hose-editor-390.png") });
+        ok(!d2.needs.includes("check") && d2.length === "61 inches", `${MODE}: the page's Length saves`, JSON.stringify(d2.needs));
+      }
       ok(!p.errs.length, `${MODE}: no page errors on a hose`, p.errs.join(" | ")); await c.close(); }
     { // a foil page at phone width: the editor has no Weight field and never asks for one (owner, 2026-12-13: staff never enter
       // weights; national shipping will be flat rates). The server still takes a weight sent through the API (checked above).

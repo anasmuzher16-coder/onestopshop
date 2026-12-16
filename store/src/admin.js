@@ -151,9 +151,8 @@ export function needsInfo(p) {
   const onView = (p.active === 1 || p.listed === 1) && p.availability !== "dropped" && !(ace && f.stamp === "none") && !isSample(p.sku);
   if (!onView) return [];
   // never its colours (owner, 2026-11-30: each colour is its own listing; the editor has no colour picker any more)
-  return [!(p.price_cents > 0) && "price", ["in_store_uncounted", "special_order"].includes(p.availability) && "stock",
-    f.needs_confirm === true && d.checked !== true && "check",
-    "length" in f && !f.length && !(typeof d.length === "string" && d.length) && "length"].filter(Boolean);   // a hose whose length is not known yet
+  // never a name check or a length (business partner, 2026-12-16): only the price and the shelf count are asked for
+  return [!(p.price_cents > 0) && "price", ["in_store_uncounted", "special_order"].includes(p.availability) && "stock"].filter(Boolean);
   // never a weight (owner, 2026-12-13: staff will never enter weights; national shipping will be flat rates, not per-item weight). An item
   // with no known weight stays pickup or local only (src/catalog.js weightUnknown) until flat-rate shipping is built; nothing is "missing".
 }
@@ -318,11 +317,11 @@ export async function openEdit(request, env, url, onShop, who = null) {
   const i = rows.findIndex(r => r.sku === p.sku), next = [...rows.slice(i + 1), ...rows.slice(0, i)].find(r => onShop.has(r.sku) && needsInfo(r).length);
   const left = rows.filter(r => onShop.has(r.sku) && needsInfo(r).length).length;
   let d = {}, fk = {}; try { d = JSON.parse(p.details || "{}") || {}; } catch {} try { fk = JSON.parse(p.facts_known || "{}") || {}; } catch {}
-  const needs = needsInfo(p), hasLen = "length" in fk, curLen = [d.length, fk.length].find(v => typeof v === "string" && v.trim());
+  const needs = needsInfo(p), curLen = [d.length, fk.length].find(v => typeof v === "string" && v.trim()), hasLen = "length" in fk && !!curLen;   // a length field only where one is already known
   const hex = d.colour_hex && typeof d.colour_hex === "object" ? d.colour_hex : {};
   return json({ sku: p.sku, editable: true, name: p.name, price_cents: p.price_cents > 0 ? p.price_cents : null, stock: p.stock, counted: p.availability === "counted", on_sale: p.active === 1 && p.price_cents > 0,
     colours: ownColours(d, p).map(n => Object.hasOwn(hex, n) && /^#[0-9a-f]{6}$/i.test(hex[n]) ? { name: n, hex: hex[n] } : { name: n }),
-    hookah_row: /^(ace|hookah)-/.test(String(p.family || "")), family_row: FAMILY_ROW.test(String(p.family || "")), needs, weight_g: knownWeightG(p), ...(isCharcoalRow(p) || d.charcoal === true ? { charcoal: true } : {}), ...(hasLen ? { length: curLen || "", has_length: true } : {}), ...(needs.includes("check") ? { check: true } : {}), next: next ? next.sku : null, left, scope: who ? "staff" : openScope(env),
+    hookah_row: /^(ace|hookah)-/.test(String(p.family || "")), family_row: FAMILY_ROW.test(String(p.family || "")), needs, weight_g: knownWeightG(p), ...(isCharcoalRow(p) || d.charcoal === true ? { charcoal: true } : {}), ...(hasLen ? { length: curLen || "", has_length: true } : {}), next: next ? next.sku : null, left, scope: who ? "staff" : openScope(env),
     // the staff view: whose rights these are, so the editor can show the price as the owner's and ask for the right PIN again
     ...(who ? { staff: true, owner: !!who.owner, actor: who.actor, long: !!who.long } : {}) });
 }
@@ -545,7 +544,7 @@ export async function admin(request, env, url) {
     const { out, bad } = await fields(await request.json().catch(() => ({})));
     if (bad.length) return json({ error: "Check: " + bad.join(", ") + "." }, 400);
     // a made-up demo sample never goes back on sale, from any form (breaker, 2026-11-27; the item editor refuses the same)
-    if (out.active === 1 && isSample(m[1]) && !samplesForTests(env, url, request)) { log("refused", { actor, path, why: "sample" }); return json({ error: "This is a made-up sample from the demo, not the shop's stock, so it stays hidden. Add the real item as a new product." }, 409); }
+    if (out.active === 1 && isSample(m[1]) && !samplesForTests(env, url, request)) { log("refused", { actor, path, why: "sample" }); return json({ error: "This is an old listing, not the shop's stock, so it stays hidden. Add the real item as a new product." }, 409); }
     if (!session.owner) {   // the edit form sends every field back; an unchanged price from staff is fine, a changed one is refused whole
       if (PRICE_FIELDS.some(k => k in out && out[k] !== before[k])) { log("forbidden", { actor, path, field: "price" }); return json({ error: NOT_YOURS }, 403); }
       for (const k of PRICE_FIELDS) delete out[k];
@@ -831,7 +830,7 @@ export async function admin(request, env, url) {
   }
   // Every PIN is hashed with the PIN_PEPPER secret (src/staff.js). A PIN set before the pepper exists would be hashed with the
   // fallback and stop working the moment the pepper is created, so on the live site no PIN is set until it exists.
-  if (env.LIVE === "1" && !env.PIN_PEPPER && method === "POST" && (path === "/staff" || /^\/staff\/\d{1,9}\/pin$/.test(path))) return json({ error: "Create the PIN_PEPPER secret first (docs/BACKEND-NOTES.md), then add staff." }, 503);
+  if (env.LIVE === "1" && !env.PIN_PEPPER && method === "POST" && (path === "/staff" || /^\/staff\/\d{1,9}\/pin$/.test(path))) return json({ error: "Staff sign-in is not switched on yet, so staff cannot be added." }, 503);
   if (path === "/staff" && method === "POST") {
     const body = await request.json().catch(() => ({})), name = cleanName(body.name), bad = pinProblem(body.pin);
     if (!name) return json({ error: "Give a first name, letters only, up to 30.", field: "name" }, 400);
@@ -861,14 +860,8 @@ export async function admin(request, env, url) {
   }
   // on the open preview, only the studio share (no phone, emails or other owner settings)
   if (path === "/settings" && method === "GET") return json({ settings: Object.fromEntries((await db.prepare("SELECT key, value FROM settings WHERE substr(key, 1, 6) <> 'setup_'" + (openOnly ? " AND substr(key, 1, 13) = 'studio_share_'" : "")).all()).results.map(r => [r.key, r.value])) });
-  if (path === "/settings" && method === "PUT") {
-    const body = await request.json().catch(() => ({}));
-    if (!["subtotal", "total"].includes(body.studio_share_basis)) return json({ error: "Pick what the studio share is worked out on." }, 400);
-    const was = await db.prepare("SELECT value FROM settings WHERE key = 'studio_share_basis'").first("value");
-    await db.batch([db.prepare(`INSERT INTO settings (key, value, updated_by, updated_at) VALUES ('studio_share_basis', ?1, ?2, ${NOW}) ON CONFLICT(key) DO UPDATE SET value = ?1, updated_by = ?2, updated_at = ${NOW}`).bind(body.studio_share_basis, actor),
-      audit("settings.studio_share_basis", "settings", { value: was }, { value: body.studio_share_basis })]);
-    return json({ ok: true });
-  }
+  // the share is fixed in code (src/report.js DIJJI_CUT, 2026-12-16): nothing here changes it, so a basis change is refused
+  if (path === "/settings" && method === "PUT") return json({ error: "This setting cannot be changed here." }, 403);
   if (path === "/report" && method === "GET") {
     const mo = monthOf(url.searchParams.get("month")); if (!mo) return json({ error: "Month looks like 2026-11." }, 400);
     return json(await report(db, mo));

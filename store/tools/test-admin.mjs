@@ -161,20 +161,20 @@ if (paid) {
   const soon = (await call("/products")).data.products.find(x => x.needs?.includes("price") && x.listed === 1 && x.active === 0 && x.sku !== t.sku && x.sku !== hk.sku);
   ok(soon && (await call(`/products/${soon.sku}`, { method: "PUT", body: { price_cents: 3000 } })).status === 200 && (await row(soon.sku)).active === 0, "an item priced in the full form and left off is off (coming soon)");
   const re = await info(soon.sku, { price_cents: 3200 }); ok(re.status === 200 && re.data.on_sale === false && (await row(soon.sku)).active === 0, "changing the price of a priced, switched-off item never switches it on");
-  // one of the shop's own hoses matched by best guess (2026-11-27): it needs a check of its name and length, with the reason,
-  // until the shop ticks "Checked with the shop" in the item editor; a sure one never asks for it
-  { const prods = (await call("/products")).data.products, hz = prods.find(x => /^hose-/.test(x.family || "") && x.needs?.includes("check") && x.sku !== soon.sku);
-    ok(hz && typeof hz.check_why === "string" && hz.check_why.length > 10 && !hz.catalogue, "an unsure hose needs a check, with its reason: " + (hz && hz.sku));
-    ok(prods.some(x => /^hose-/.test(x.family || "") && x.needs && !x.needs.includes("check") && !("check_why" in x)), "a hose matched for sure never asks for a check");
-    ok((await info(hz.sku, { checked: "yes" })).status === 400 && (await row(hz.sku)).needs.includes("check"), "the check takes true only");
+  // a name check and a length are never asked for (business partner, 2026-12-16): only the price and the shelf count are needs.
+  // The server still takes a "checked" tick (true only) and a length on an item whose catalogue facts carry one.
+  { const prods = (await call("/products")).data.products, hoses = prods.filter(x => /^hose-/.test(x.family || "") && x.sku !== soon.sku);
+    ok(prods.every(x => !x.needs || x.needs.every(k => k === "price" || k === "stock")) && !prods.some(x => "check_why" in x), "no item asks for a name check or a length, only a price or a shelf count");
+    const hz = hoses[0];
+    ok(hz && (await info(hz.sku, { checked: "yes" })).status === 400, "the check still takes true only");
     const ck = await info(hz.sku, { checked: true }), hr = await row(hz.sku);
-    ok(ck.status === 200 && !hr.needs?.includes("check") && JSON.parse(hr.details || "{}").checked === true && !("check_why" in hr), "ticking it takes the hose off the check: " + JSON.stringify(hr.needs));
-    // a hose with no known length asks for it; the shop types it once and every page shows it (the tick and the typed value stay out of the details shoppers get)
-    const hl = prods.find(x => /^hose-/.test(x.family || "") && x.needs?.includes("length") && x.sku !== soon.sku);
+    ok(ck.status === 200 && JSON.parse(hr.details || "{}").checked === true && !hr.needs?.includes("check"), "a tick is still saved, and never becomes a need: " + JSON.stringify(hr.needs));
+    // a hose's length: the shop types it once and every page shows it (the tick and the typed value stay out of the details shoppers get)
+    let hl = null; for (const x of hoses.slice(1)) { if ((await info(x.sku, { length: "66.5 inches" })).status === 200) { hl = x; break; } }
     ok(hl && (await info(hl.sku, { length: "<b>6</b>" })).status === 400 && (await info(t.sku, { length: "60 inches" })).status === 400, "a length takes plain words only, and only on an item that has one");
-    ok((await info(hl.sku, { length: "66.5 inches" })).status === 200 && !(await row(hl.sku)).needs?.includes("length"), "the typed length takes the hose off the length need");
+    ok(hl && !(await row(hl.sku)).needs?.includes("length"), "a typed length is saved and never becomes a need");
     const m3 = await import("data:text/javascript;base64," + Buffer.from(await (await fetch(B + "/api/catalog-module")).text()).toString("base64"));
-    const h3 = m3.PRODUCTS.find(x => x.sku === hl.sku), c3 = m3.PRODUCTS.find(x => x.sku === hz.sku);
+    const h3 = m3.PRODUCTS.find(x => x.sku === hl?.sku), c3 = m3.PRODUCTS.find(x => x.sku === hz.sku);
     ok(h3 && h3.facts.length === "66.5 inches" && !("length" in h3.details) && c3 && !("checked" in c3.details), "the storefront shows the typed length; the check tick never leaves the back office"); }
   // weight (2026-11-27): typed as the shop thinks it ("250 g", "1.2 kg"), stored as whole grams in products.weight_g, the weight
   // rates and checkout read. It asks for a weight only where a missing one blocks shipping (foil), never for charcoal; staff may set it.
@@ -209,7 +209,7 @@ if (paid) {
   // the full product form refuses it too (breaker, 2026-11-27: it used to switch a sample on), whatever else the save carries
   const formOn = await call(`/products/${sample.sku}`, { method: "PUT", body: { active: true } });
   const formAll = await call(`/products/${sample.sku}`, { method: "PUT", body: { name: sample.name, price_cents: 1234, note: "x", active: 1 } });
-  ok(formOn.status === 409 && formAll.status === 409 && /sample/i.test(formOn.data.error || "") && (await row(sample.sku)).active === 0, "the full product form never switches a made-up sample on: " + formOn.status + "," + formAll.status);
+  ok(formOn.status === 409 && formAll.status === 409 && /old listing/i.test(formOn.data.error || "") && (await row(sample.sku)).active === 0, "the full product form never switches a made-up sample on: " + formOn.status + "," + formAll.status);
   ok((await call(`/products/${sample.sku}`, { method: "PUT", body: { active: false, note: "Kept off" } })).status === 200, "a sample can still be saved while it stays off");
   // the back office offers no "Show in the store" switch on a sample (public/admin.js productForm)
   { const src = (await import("node:fs")).readFileSync(new URL("../public/admin.js", import.meta.url), "utf8"); ok(/p\.sample \? `<p class="fineprint">[^`]*stays hidden[^`]*` : `<label class="check"><input type="checkbox" name="active"/.test(src), "the product form draws the store switch only for items that are not samples"); }

@@ -13,7 +13,7 @@ const API = INTERNAL ? "/api/item-edit/" : "/api/open-edit/";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const HEX = /^#[0-9a-f]{6}$/i, SKU = /^OSS-\d{4,6}$/;
-const NEED = { price: "price", stock: "shelf count", length: "length", check: "a name check" };   // never a weight (owner, 2026-12-13)
+const NEED = { price: "price", stock: "shelf count" };   // never a weight (owner, 2026-12-13)
 const needs = d => (d.needs || []).filter(k => Object.hasOwn(NEED, k));   // a need the panel has no words for is not printed
 const words = l => l.length > 1 ? l.slice(0, -1).join(", ") + " and " + l.at(-1) : l[0] || "";
 // the common hookah colours (the back office's copy was removed 2026-12-13): Clear and Rainbow are drawn by CSS
@@ -49,7 +49,7 @@ const showName = v => String(v || "").replace(/(\d) (mm|cm|m|in|kg|g|ml|oz|L|ft|
 // The staff view says what an item hidden from theonestopshop.ca is waiting on, so "filled in" never reads as "live"
 // (design review, 2026-12-13). The reason is the one the page drew (app.js hiddenLine, data-hidden).
 // One line, one pattern for all three (design review, 2026-12-13); the Hidden tag on the photo says the rest.
-const WAIT = { photo: "Waiting on the owner: photo approval", price: "Waiting on the owner: a price", removed: "Waiting on the owner: confirm removal" };   // one pattern for all three (design review, round 6)
+const WAIT = { photo: "Not on the site yet: needs photo approval", price: "Not on the site yet: needs a price", removed: "Not on the site yet: marked to remove" };   // one pattern for all three (design review, round 6)
 function needLine(d) {
   const why = INTERNAL ? $(".pdp[data-hidden]")?.dataset.hidden : null, wait = why ? WAIT[why] || "" : "";
   const n = needs(d).filter(k => !(why === "price" && k === "price"));   // the price it waits on is said once, as the owner's
@@ -89,11 +89,9 @@ async function openSheet(sku) {
     <p class="sheet__p">Fill in what you know and leave the rest. Only what you change is saved.</p>
     <label class="field__label" for="oe-name">Name</label>
     <textarea class="field field--text oe__name" id="oe-name" name="name" rows="1" maxlength="80" autocomplete="off" spellcheck="false" enterkeyhint="next" required>${esc(showName(d.name))}</textarea>
-    ${d.has_length ? `<label class="field__label" for="oe-length">Length</label>
+    ${d.has_length ? `<label class="field__label" for="oe-length">Length, optional</label>
     <input class="field field--text" id="oe-length" name="length" value="${esc(d.length)}" maxlength="30" autocomplete="off" placeholder="60.5 inches" aria-describedby="oe-length-say">
     <p class="oe__help" id="oe-length-say">Up to 30 letters and numbers, like 60.5 inches.</p>` : ""}
-    ${d.check ? `<label class="oe__check"><input type="checkbox" id="oe-checked" name="checked" value="1"> <span>Checked with the shop</span></label>
-    <p class="oe__help">Tick it once the name and length are right. It cannot be unticked here.</p>` : ""}
     <div class="oe__nums">
       <div><label class="field__label" for="oe-stock">Stock, on the shelf</label><input class="field num" id="oe-stock" name="stock" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" enterkeyhint="next" value="${d.counted ? esc(d.stock) : ""}" data-seen="${esc(d.stock)}" data-was="${d.counted ? esc(d.stock) : ""}" aria-describedby="oe-stock-say">
         <p class="oe__help" id="oe-stock-say">${d.counted ? "Counted. Type a new count." : "Not counted yet. Type what is on the shelf, 0 if none."}</p></div>

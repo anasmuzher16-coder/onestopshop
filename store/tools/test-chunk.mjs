@@ -94,7 +94,7 @@ for (const eng of [chromium, webkit]) {
   ok(bad.length === 0, `cold load: every shop page's band is painted from the HTML and kept by the page, same node and box, no layout shift (${CATS.length + 1} pages at 390, 3 at 1440, 3 in WebKit, 1 answered): ${bad.slice(0, 3).join("; ")}`);
 }
 // A single item's photo marked to be upscaled (charcoal, foil, shisha carry it as details.photo) shows no label to shoppers; a
-// stand-in photo says "Photo to be replaced" until the shop's own photo goes up; a photo state the page has no use for never
+// stand-in photo says "Similar piece shown" until the shop's own photo goes up; a photo state the page has no use for never
 // reaches the storefront.
 if (process.env.PERSIST) {
   const { execFileSync } = await import("node:child_process"), { fileURLToPath } = await import("node:url");
@@ -118,12 +118,12 @@ if (process.env.PERSIST) {
   const onPage = await p.evaluate(() => document.querySelector("[data-stage] .shot__tag--tbd")?.textContent || ""), alt = await p.evaluate(() => document.querySelector("[data-stage] img")?.alt || "");
   // design review 2026-11-26: "to be upscaled" is the shop's work list, never stamped on a photo shoppers see (the data keeps it, checked above)
   ok(onCard === "" && onPage === "" && !/upscaled/i.test(alt) && !(await p.evaluate(() => /to be upscaled/i.test(document.body.innerText))), `a photo to be upscaled carries no label on its card or its page: "${onCard}" "${onPage}" "${alt}"`);
-  // a stand-in photo still says so ("Photo to be replaced" is the shopper's business: it is not the item they will get)
+  // a stand-in photo still says so ("Similar piece shown" is the shopper's business: it is not the item they will get; 2026-12-16 wording)
   sql(`UPDATE products SET details = json_set(details, '$.photo', 'replace') WHERE sku = '${up.sku}'`);
   await fetch(B + "/api/admin/products/" + up.sku, { method: "PUT", headers: { "Content-Type": "application/json", "X-OSS-Admin": "1", Cookie: ck }, body: JSON.stringify({ low_stock_at: 2 }) });
   await p.goto(B + "/p/" + up.sku, { waitUntil: "load" }); await p.waitForTimeout(600);
   const standIn = await p.evaluate(() => document.querySelector("[data-stage] .shot__tag--tbd")?.textContent || "");
-  ok(standIn === "Photo to be replaced", `a stand-in photo is labelled on its page: "${standIn}"`);
+  ok(standIn === "Similar piece shown", `a stand-in photo is labelled on its page: "${standIn}"`);
   // the shop's own photo uploaded in the back office: the label about the old photo goes with it
   const jpeg = new Uint8Array(400); jpeg.set([0xff, 0xd8, 0xff, 0xe0]);
   const upl = await fetch(B + "/api/admin/products/" + up.sku + "/photo", { method: "POST", headers: { "Content-Type": "image/jpeg", "X-OSS-Admin": "1", Cookie: ck }, body: jpeg });
@@ -132,21 +132,21 @@ if (process.env.PERSIST) {
   await p.goto(B + "/p/" + up.sku, { waitUntil: "load" }); await p.waitForTimeout(600);
   const afterPage = await p.evaluate(() => document.querySelector("[data-stage] .shot__tag--tbd")?.textContent || "");
   ok(upl.status === 200 && afterCard === "" && afterPage === "", `after the shop uploads its own photo the label is gone: ${upl.status} "${afterCard}" "${afterPage}"`);
-  // the shop's original hookah photos and every hose (owner 2026-11-27): "Photo to be replaced" on the card and the page; an
-  // approved photo (the red Ace Rose, the shop's own cleaned photo) never carries it
+  // the shop's original hookah photos and every hose: the shop's own photo of the piece, so no tag on the card or the page
+  // (2026-12-16: nothing on the site reads as unfinished; the data keeps photo_label 'replace' as the shop's work list)
   { const tagOf = async (path, sel) => { await p.goto(B + path, { waitUntil: "load" }); await p.waitForTimeout(800); return p.evaluate(s => document.querySelector(s)?.textContent || "", sel); };
     const hk = P1.find(x => /^OSS-14\d{4}$/.test(x.sku) && x.facts?.photo_label === "replace" && x.lead), web = P1.find(x => x.sku === "OSS-140001"), hose = P1.find(x => /^OSS-12\d{4}$/.test(x.sku) && x.img && !DRAWN.has(x.sku)) || P1.find(x => x.sku === "OSS-120011");   // a hose still waiting for its drawn-bag photo, while one is
     const hkCard = await tagOf("/shop/hookahs", `#main a[data-piece="${hk.sku}"] .shot__tag--tbd`), hkPage = await tagOf("/p/" + hk.sku, "[data-stage] .shot__tag--tbd");
     const hkFull = await p.evaluate(() => !!document.querySelector("[data-stage].tile--photo > img.shot--photo"));
-    ok(hkCard === "Photo to be replaced" && hkPage === "Photo to be replaced" && hkFull, `a shop hookah's original photo fills its tile and is tagged on its card and page: "${hkCard}" "${hkPage}" ${hkFull}`);
+    ok(hkCard === "" && hkPage === "" && hkFull, `a shop hookah's original photo fills its tile, with no tag on its card or page: "${hkCard}" "${hkPage}" ${hkFull}`);
     const webPage = await tagOf("/p/" + web.sku, "[data-stage] .shot__tag--tbd"), webCut = await p.evaluate(() => !!document.querySelector("[data-stage]:not(.tile--photo) > img.shot:not(.shot--photo)"));
     ok(webPage === "" && webCut, `an exact model's web photo is a cut-out with no tag: "${webPage}" ${webCut}`);
     const hoseCards = await (async () => { await p.goto(B + "/shop/hoses", { waitUntil: "load" }); await p.waitForTimeout(900); return p.evaluate(() => [...document.querySelectorAll("#main .card")].filter(c => /^OSS-12\d{4}$/.test(c.querySelector("[data-piece]")?.dataset.piece || "")).map(c => [c.querySelector("[data-piece]").dataset.piece, c.querySelector(".shot__tag--tbd")?.textContent || ""])); })();
     ok(DRAWN.size > 0 && hoseCards.length === 33 &&   // every hose colour its own card (owner, 2026-11-30)
-      hoseCards.every(([s, t]) => t === (DRAWN.has(s) ? "" : "Photo to be replaced")),
-      `every hose card is tagged until its drawn-bag photo is approved: ${hoseCards.filter(([, t]) => t === "Photo to be replaced").length}/${hoseCards.length} tagged`);
+      hoseCards.every(([, t]) => t === ""),
+      `no hose card carries a photo tag: ${hoseCards.filter(([, t]) => t).length}/${hoseCards.length} tagged`);
     const hosePage = await tagOf("/p/" + hose.sku, "[data-stage] .shot__tag--tbd");
-    ok(hosePage === (DRAWN.has(hose.sku) ? "" : "Photo to be replaced"), `a hose's page is tagged until its drawn-bag photo is approved: "${hosePage}"`);
+    ok(hosePage === "", `a hose's page carries no photo tag: "${hosePage}"`);
     const drawnPage = DRAWN.size ? await tagOf("/p/" + [...DRAWN][0], "[data-stage] .shot__tag--tbd") : "?";
     ok(drawnPage === "", `a hose on its approved drawn-bag photo carries no tag: "${drawnPage}"`);
     const rosePage = await tagOf("/p/OSS-100150", "[data-stage] .shot__tag--tbd"), roseCard = await tagOf("/shop/hookahs", `#main a[data-piece="OSS-100150"] .shot__tag--tbd`);

@@ -119,7 +119,7 @@ const stockState = p => p.stock <= 0 ? ["out", "Out"] : p.stock <= p.low_stock_a
 function stockRow(p) {
   const c = catOf(p.category_id), [k, label] = stockState(p);
   return `<div class="row ${p.active ? "" : "off"}" data-sku="${p.sku}">${thumb(p, c.tone)}
-    <button class="row__main" type="button" data-edit="${p.sku}"><span class="row__name">${esc(p.name)}</span><span class="row__meta">${p.sku} &middot; ${esc(c.name)}${p.active ? "" : " &middot; hidden"}${p.sample ? " &middot; made-up sample" : ""}${!p.photo_ver && /"photo":"coming"/.test(p.details || "") ? " &middot; photo coming" : ""}</span></button>
+    <button class="row__main" type="button" data-edit="${p.sku}"><span class="row__name">${esc(p.name)}</span><span class="row__meta">${p.sku} &middot; ${esc(c.name)}${p.active ? "" : " &middot; hidden"}${p.sample ? " &middot; old listing, not for sale" : ""}${!p.photo_ver && /"photo":"coming"/.test(p.details || "") ? " &middot; photo coming" : ""}</span></button>
     <span class="row__price num">${money(p.price_cents)}</span>
     <span class="state ${k}" data-state>${label}</span>
     <span class="step"><button type="button" data-step="-1" aria-label="One fewer ${esc(p.name)}" ${p.stock <= 0 ? "disabled" : ""}>&minus;</button><output class="num" aria-label="In stock">${p.stock}</output><button type="button" data-step="1" aria-label="One more ${esc(p.name)}">+</button></span></div>`;
@@ -191,12 +191,12 @@ function editSheet(p) {
       <label class="field" style="margin-top:var(--s-3)"><span>Scent notes</span><input class="input" name="notes" value="${esc(d.notes ?? "")}" maxlength="120" placeholder="Saffron, rose, oud"></label></div>
     <label class="field"><span>Ships in</span><select class="input" name="box_id">${state.boxes.map(b => opt(b.id, `${b.label} (${b.l_cm} x ${b.w_cm} x ${b.h_cm} cm)`, p.box_id)).join("")}</select></label>
     <label class="field"><span>How it can ship</span><select class="input" name="ship_class"${isNew ? ' aria-describedby="ship-say"' : ""}>${opt("standard", "Any service", p.ship_class)}${opt("ground_only", "Ground only (cologne, anything flammable)", p.ship_class)}${opt("pickup_only", "Pickup or local delivery only (never shipped)", p.ship_class)}</select></label>
-    ${isNew ? `<p class="fineprint" id="ship-say">A new item goes by pickup or local delivery only for now, whatever is picked here: shipping by carrier comes later.</p>` : ""}
+    ${isNew ? `<p class="fineprint" id="ship-say">A new item goes by pickup or local delivery only, whatever is picked here.</p>` : ""}
     <div class="grid2"><label class="field"><span>Your cost, $ (private)</span><input class="input num" name="cost" inputmode="decimal" value="${dol(p.cost_cents)}" ${state.me.owner ? "" : 'readonly aria-describedby="price-who"'}></label>
       <label class="field"><span>Warn me at</span><input class="input num" name="low_stock_at" inputmode="numeric" value="${esc(p.low_stock_at)}"></label></div>
     ${isNew ? `<label class="field"><span>How many on the shelf now</span><input class="input num" name="stock" inputmode="numeric" value="0"></label>` : ""}
     <label class="check"><input type="checkbox" name="glass" ${p.glass ? "checked" : ""}> Glass, pack with care</label>
-    ${p.sample ? `<p class="fineprint">A made-up sample from the demo, not the shop's stock, so it stays hidden from the store. Add the real item as a new product.</p>` : `<label class="check"><input type="checkbox" name="active" ${p.active ? "checked" : ""}> Show in the store</label>`}
+    ${p.sample ? `<p class="fineprint">An old listing that is not the shop's stock, so it stays hidden from the store. Add the real item as a new product.</p>` : `<label class="check"><input type="checkbox" name="active" ${p.active ? "checked" : ""}> Show in the store</label>`}
     <p class="err" role="alert" data-err></p>
     <div class="sheet__act"><button class="btn" type="submit">${isNew ? "Add product" : "Save"}</button><button class="btn btn--ghost" type="button" data-close>Cancel</button></div>
     ${isNew ? "" : `<section><h3 class="meta" style="margin-bottom:var(--s-2)">Stock history</h3><div class="hist" data-hist><div><span>Loading</span></div></div></section><section><h3 class="meta" style="margin-bottom:var(--s-2)">Edits</h3><div class="hist" data-changes><div><span>None yet.</span></div></div></section>`}</form>`;
@@ -236,7 +236,7 @@ document.addEventListener("change", async e => {
 // The shop fills in what it knows for each item on its own phone, instead of sending a sheet (owner, 2026-11-26). Only
 // what is typed or picked is sent; a field left alone stays as it is, and nothing is ever filled in for them.
 const needCount = () => state.products.filter(p => p.needs).length;
-const NEED = { price: "price", stock: "shelf count", check: "a check of its name", length: "its length" };   // never a weight (owner, 2026-12-13)
+const NEED = { price: "price", stock: "shelf count" };   // never a weight (owner, 2026-12-13)
 const needWords = n => { const w = n.map(k => NEED[k]); return w.length > 1 ? w.slice(0, -1).join(", ") + " and " + w.at(-1) : w[0]; };
 function needRow(p) {
   const c = catOf(p.category_id);
@@ -248,14 +248,12 @@ function infoSheet(p) {
   if (!p) return;
   const c = catOf(p.category_id), owner = state.me.owner;
   const queue = state.products.filter(x => x.needs), at = queue.findIndex(x => x.sku === p.sku), counted = p.availability === "counted";
-  const check = (p.needs || []).includes("check"), d0 = pj(p.details), lenRow = (p.needs || []).includes("length") || typeof d0.length === "string";
+  const d0 = pj(p.details), lenRow = typeof d0.length === "string" && !!d0.length.trim();   // a length only where one is already known (2026-12-16)
   sheet.innerHTML = `<form class="sheet__in info" data-info-form="${p.sku}" novalidate>
     <div class="sheet__top"><div><p class="meta">${p.sku}${at >= 0 ? ` &middot; ${at + 1} of ${queue.length} to fill in` : ""}</p><h2 class="h2" style="margin:0">${esc(p.name)}</h2></div><button class="sheet__x" type="button" data-close>Close</button></div>
     <div class="photo">${thumb(p, c.tone).replace('width="52" height="64"', 'width="96" height="120"')}<div><p data-stillneed>${p.needs ? `Still needed: ${needWords(p.needs)}.` : "Everything is filled in. Change anything that is not right."}</p><p class="fineprint">Fill in what you know and leave the rest. Only what you change is saved, with your name.</p></div></div>
     <label class="field"><span>Name</span><input class="input" name="name" value="${esc(p.name)}" maxlength="80" autocomplete="off" required></label>
-    ${check ? `<fieldset class="cols-pick"><legend class="field__l">${/^hose-/.test(p.family || "") ? "Name and length" : "Name"}</legend><p class="fineprint">Not sure yet: ${esc(p.check_why || "matched by best guess")}. Fix the name above if it is wrong, then tick this.${p.family ? " Each colour is ticked on its own." : ""}</p>
-      <label class="field"><span><input type="checkbox" name="checked"> Checked with the shop</span></label></fieldset>` : ""}
-    ${lenRow ? `<label class="field"><span>Length, as the shop says it</span><input class="input" name="length" value="${esc(d0.length || "")}" maxlength="30" autocomplete="off" placeholder="60.5 inches"></label>` : ""}
+    ${lenRow ? `<label class="field"><span>Length, optional</span><input class="input" name="length" value="${esc(d0.length || "")}" maxlength="30" autocomplete="off" placeholder="60.5 inches"></label>` : ""}
     <div class="grid2 info__nums">
       <div class="field"><label class="field" for="info-stock"><span>Stock, on the shelf</span></label><input class="input num" id="info-stock" name="stock" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" value="${counted ? p.stock : ""}" data-seen="${p.stock}" data-was="${counted ? p.stock : ""}" aria-describedby="stock-was">
         <p class="fineprint" id="stock-was">${counted ? "Counted. Type a new count to change it." : "Not counted yet. Type what is on the shelf, 0 if none."}</p></div>
@@ -272,8 +270,7 @@ document.addEventListener("submit", async e => {
   const body = {}, name = f.name.value.trim(), stock = f.stock.value.trim(), price = f.price.value.trim().replace(/^\$\s*/, "").replace(/,/g, "");
   if (!name) { err.textContent = "Give it a name."; return f.name.focus(); }
   if (name !== p.name) body.name = name;
-  if (f.checked && f.checked.checked) body.checked = true;
-  if (f.length && f.length.value.trim() && f.length.value.trim() !== (pj(p.details).length || "")) body.length = f.length.value.trim();
+  { const lenIn = f.elements.namedItem("length"); if (lenIn && lenIn.value.trim() && lenIn.value.trim() !== (pj(p.details).length || "")) body.length = lenIn.value.trim(); }   // namedItem: f.length is the field count
   // no weight field and no light-weight guard (owner, 2026-12-13): staff never enter weights
   // no colours (owner, 2026-11-30): each colour is its own listing; the editor never shows or sends colours
   if (stock !== "" && stock !== f.stock.dataset.was) { if (!/^\d{1,5}$/.test(stock)) { err.textContent = "Stock is a whole number, like 4. Type 0 if there are none."; f.stock.setAttribute("aria-invalid", "true"); return f.stock.focus(); } body.stock = { counted: +stock, seen: +f.stock.dataset.seen }; }
@@ -415,7 +412,7 @@ async function mailView(id) {
   box.innerHTML = `<p class="fineprint" style="margin-top:var(--s-4)">To ${esc(e.recipient)} &middot; ${esc(e.subject)}${e.status === "failed" && e.detail ? ` &middot; ${gaveUp ? "Not sent" : "Not sent yet"}: ${esc(e.detail)}` : ""}</p>${gaveUp && state.me.owner ? `<button class="btn btn--ghost" type="button" data-resendmail="${e.id}">Send it again</button>` : ""}<iframe class="mail" title="Email preview" sandbox=""></iframe>`;
   $("iframe", box).srcdoc = e.html; // sandboxed: the preview cannot run scripts or touch the back office
 }
-// ---------- Office (owner only): the monthly report, the 5% basis, the team ----------
+// ---------- Office (owner only): the monthly report, the share, the team ----------
 const shiftMonth = (mo, d) => { const [y, m] = mo.split("-").map(Number), t = new Date(Date.UTC(y, m - 1 + d, 1)); return t.toISOString().slice(0, 7); };
 const monthName = mo => new Date(mo + "-15T12:00:00Z").toLocaleDateString("en-CA", { month: "long", year: "numeric", timeZone: "UTC" });
 function viewOffice(r, staff, settings, intake) {
@@ -426,8 +423,7 @@ function viewOffice(r, staff, settings, intake) {
     <section class="hero wide"><div class="month"><button class="month__b" type="button" data-month="${shiftMonth(mo, -1)}" aria-label="Month before">&larr;</button><p class="meta" aria-live="polite">${monthName(mo)}</p>${mo < thisMonth ? `<button class="month__b" type="button" data-month="${shiftMonth(mo, 1)}" aria-label="Next month">&rarr;</button>` : `<span class="month__b" aria-hidden="true"></span>`}</div>
       <h1 class="hero__fig num">${r.net.subtotal < 0 ? "&minus;" : ""}<sup>$</sup>${money(Math.abs(r.net.subtotal), true).slice(1)}</h1>
       <p class="hero__sub">net online sales, before tax and delivery</p>
-      <div class="share"><p class="meta">Studio share</p><b class="num">${money(s.share_cents)}</b><small>${pct}% of the ${esc(s.basis_label)}, ${money(s.basis_cents)}</small></div>
-      <p class="fineprint">The basis waits on the owner's written confirmation. Set by ${esc(who(s.basis_set_by))}${s.basis_set_at ? ", " + when(s.basis_set_at).replace(/\.$/, "") : ""}.</p></section>
+      <div class="share"><p class="meta">Dijji's share (${pct}% of items, before tax and delivery)</p><b class="num">${money(s.share_cents)}</b><small>of ${money(s.basis_cents)} in items</small></div></section>
     <section><h2 class="h2">Online sales</h2><p class="fineprint office__note">Subtotal is the items, before tax and delivery. Sales count on the order date, cancels on the day they happen.</p><table class="ledger"><thead><tr><th scope="col">${monthName(mo)}</th><th scope="col" class="r">Orders</th><th scope="col" class="r">Subtotal</th></tr></thead><tbody>
       ${line("Paid orders", r.sales.orders, r.sales.subtotal)}
       ${line("Cancelled or refunded", r.refunds.orders, -r.refunds.subtotal, r.refunds.orders ? "minus" : "")}
@@ -435,11 +431,7 @@ function viewOffice(r, staff, settings, intake) {
       <dl class="facts"><div><dt>Delivery and shipping charged, net</dt><dd class="num">${money(r.net.delivery)}</dd></div><div><dt>Tax collected, net</dt><dd class="num">${money(r.net.tax)}</dd></div><div><dt>Total paid by customers, net</dt><dd class="num">${money(r.net.total)}</dd></div></dl>
       <p class="fineprint"><a href="/api/admin/report.csv?month=${mo}" download>Download ${monthName(mo)} as a spreadsheet (CSV)</a>: every order and refund line, the totals and the share.</p></section>
     <section><h2 class="h2">Where orders came from</h2>${r.sources.map(x => `<div class="prov src"><b>${esc(x.source)}</b><span style="--w:${Math.round(Math.max(0, x.subtotal) / smax * 100)}"></span><i class="num">${x.orders}</i><i class="num">${money(x.subtotal, true)}</i></div>`).join("") || `<p class="empty">No online orders in ${monthName(mo)}.</p>`}
-      <p class="fineprint">From the first visit's link: ?src=card on the business card, utm_source=gbp on Google, or the site that sent them.</p></section>
-    <section><h2 class="h2">Studio share basis</h2><fieldset class="basis"><legend class="sr">What the studio share is worked out on</legend>
-      <label class="check"><input type="radio" name="basis" value="subtotal" data-basis ${settings.studio_share_basis !== "total" ? "checked" : ""}> Items subtotal, before tax and delivery</label>
-      <label class="check"><input type="radio" name="basis" value="total" data-basis ${settings.studio_share_basis === "total" ? "checked" : ""}> Full total paid, with tax and delivery</label></fieldset>
-      <button class="btn btn--ghost" type="button" data-savebasis hidden>Save the new basis</button><p class="fineprint">Change it only when the owner has confirmed the basis in writing. Each change is logged with your name.</p></section>
+      <p class="fineprint">Where the customer first came from: the business card, Google, or another site.</p></section>
     <section class="wide team"><h2 class="h2">Team</h2>
       <div class="rows">${staff.map(p => `<div class="row staff"><span class="row__main"><span class="row__name">${esc(p.name)}</span><span class="row__meta">${p.last_in ? "Last in " + when(p.last_in) : "Not signed in yet"} &middot; added ${when(p.created_at)}</span></span><span class="staff__act"><button class="bar__link" type="button" data-repin="${p.id}" data-name="${esc(p.name)}" aria-expanded="false">New PIN</button><button class="bar__link" type="button" data-unstaff="${p.id}" data-name="${esc(p.name)}">Remove</button></span></div>`).join("") || `<p class="empty">No staff yet. Add the first person below; they sign in with their name and PIN.</p>`}</div>
       <form class="addstaff" data-addstaff novalidate><label class="field"><span>First name</span><input class="input" name="sname" maxlength="30" autocomplete="off" required></label>
@@ -520,7 +512,6 @@ document.addEventListener("click", async e => {
   if (t.closest("[data-new]")) return editSheet(null);
   if ((el = t.closest("[data-smode]"))) { state.smode = el.dataset.smode; await render(); return; }
   if (t.closest("[data-gate-swap]")) { state.ownerGate = !state.ownerGate; return gate(); }
-  if ((el = t.closest("[data-savebasis]"))) { const v = ($('input[name="basis"]:checked') || {}).value; el.disabled = true; try { await api("/settings", { method: "PUT", body: { studio_share_basis: v } }); toast("Saved. The report is worked out again."); render(); } catch (er) { toast(er.message); el.disabled = false; } return; }
   if ((el = t.closest("[data-month]"))) { state.month = el.dataset.month; return render(); }
   if ((el = t.closest("[data-unstaff]"))) { const n = el.dataset.name; if (!confirm(`Remove ${n}? Their sign-in stops now. Their past changes keep their name.`)) return; try { await api(`/staff/${el.dataset.unstaff}`, { method: "DELETE", body: {} }); toast(`${n} removed.`); render(); } catch (er) { toast(er.message); } return; }
   // New PIN (2026-12-13): a small form under the person's row, the PIN typed twice and hidden, in place of a browser prompt
@@ -567,7 +558,6 @@ document.addEventListener("focusout", e => { if (e.target.matches("[data-tally]"
 document.addEventListener("change", async e => {
   if (e.target.id === "recvref") { state.recvRef = e.target.value.trim(); return; }
   if (e.target.matches("[data-intake]")) { state.intakeKey = e.target.value; render(); return; }
-  if (e.target.matches("[data-basis]")) { const b = $("[data-savebasis]"); if (b) b.hidden = false; return; }
   if (e.target.matches("[data-osel]")) { const id = e.target.dataset.osel; if (e.target.checked) state.osel.add(id); else state.osel.delete(id); const c = $("[data-selcount]"), b = $("[data-bulkcancel]"); if (c) c.textContent = state.osel.size; if (b) b.disabled = !state.osel.size; return; }
   if (e.target.matches("[data-onet]")) { const net = e.target.value; if (net) { state.orders.filter(o => toConfirm(o) && o.net === net).forEach(o => state.osel.add(o.id)); render(); } return; }
   if (!e.target.matches("[data-idcheck]")) return;

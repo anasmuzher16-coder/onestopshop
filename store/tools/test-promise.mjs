@@ -35,7 +35,7 @@ const items = [{ sku: "OSS-8004", name: "Coconut charcoal, 1 kg", qty: 1, unit_c
   ok(!/Your agreement with us/.test(small.html) && agreement(order(AGREEMENT_OVER_CENTS)) === null, "exactly $50.00 carries no agreement (the rule is over $50)");
   const blank = orderPlaced("One Stop Shop", order(5420), items);
   ok(/Your agreement with us/.test(blank.html) && /Your agreement with us/.test(blank.body), "over $50: the receipt carries the agreement in both the HTML and the plain text");
-  ok(/legal business name TBD/.test(blank.body) && /HST number TBD/.test(blank.body), "a blank legal name and HST number say TBD, never nothing", blank.body.slice(-900));
+  ok(/Seller: One Stop Shop, 760 Wyandotte St E, Windsor, ON N9A 3J4\. Phone 519-255-2222\./.test(blank.body) && !/TBD/.test(blank.body) && !/HST number/.test(blank.body), "a blank legal name and HST number are left out of the sentence, never TBD", blank.body.slice(-900));
   ok(/Tax, ON \(HST 13%\)/.test(blank.html) && /Tax, ON \(HST 13%\)/.test(blank.body), "the receipt shows Ontario's 13% HST");
   const named = orderPlaced("One Stop Shop", order(5420, { legal: { legal_name: "2741 Ontario Inc.", hst_number: "123456789 RT0001" }, origin: "https://theonestopshop.ca" }), items);
   ok(/Seller: 2741 Ontario Inc\., operating as One Stop Shop, 760 Wyandotte St E/.test(named.body) && /HST number 123456789 RT0001/.test(named.body), "the owner's legal name and HST number come from settings", named.body.slice(-900));

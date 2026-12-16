@@ -5,7 +5,7 @@
 import { samplesOn } from "./fixtures/samples-on.mjs";
 import { readFileSync } from "node:fs";
 import { cleanSource } from "../src/source.js";
-import { share, monthStart, monthOf, reportCsv } from "../src/report.js";
+import { share, monthStart, monthOf, reportCsv, DIJJI_CUT } from "../src/report.js";
 import { pinProblem, hashPin, checkPin } from "../src/staff.js";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -66,7 +66,7 @@ ok(monthOf("2026-11") === "2026-11" && monthOf("2026-13") === null && monthOf("1
   const withP = { PIN_PEPPER: "pepper-a", ADMIN_KEY: "k", PIN_ROUNDS: "10000" }, noP = { ADMIN_KEY: "k", PIN_ROUNDS: "10000" }, h = await hashPin(withP, "482913");
   ok(await checkPin(withP, "482913", h) && !(await checkPin(noP, "482913", h)) && !(await checkPin({ ...withP, PIN_PEPPER: "pepper-b" }, "482913", h)), "staff PINs are hashed with PIN_PEPPER when it is set"); }
 ok(pinProblem("482913") === null && pinProblem("123456") && pinProblem("111111") && pinProblem("12345") && pinProblem("abcdef") && pinProblem(482913), "PIN rules: 6 digits, not an obvious one");
-const csv = reportCsv({ month: "2026-11", timezone: "America/Toronto", rows: [{ line: "sale", at: "2026-11-02T15:00:00Z", id: "=cmd", status: "paid", method: "pickup", source: "+x", subtotal_cents: 1000, shipping_cents: 0, tax_cents: 130, total_cents: 1130 }], sales: { orders: 1, subtotal: 1000, delivery: 0, tax: 130, total: 1130 }, refunds: { orders: 0, subtotal: 0, delivery: 0, tax: 0, total: 0 }, net: { orders: 1, subtotal: 1000, delivery: 0, tax: 130, total: 1130 }, studio: { rate_bp: 500, basis_label: "subtotal before tax and delivery", basis_cents: 1000, share_cents: 50 } });
+const csv = reportCsv({ month: "2026-11", timezone: "America/Toronto", rows: [{ line: "sale", at: "2026-11-02T15:00:00Z", id: "=cmd", status: "paid", method: "pickup", source: "+x", subtotal_cents: 1000, shipping_cents: 0, tax_cents: 130, total_cents: 1130 }], sales: { orders: 1, subtotal: 1000, delivery: 0, tax: 130, total: 1130 }, refunds: { orders: 0, subtotal: 0, delivery: 0, tax: 0, total: 0 }, net: { orders: 1, subtotal: 1000, delivery: 0, tax: 130, total: 1130 }, studio: { rate_bp: 500, basis_label: "items, before tax and delivery", basis_cents: 1000, share_cents: 50 } });
 ok(csv.includes('"\'=cmd"') && csv.includes('"\'+x"') && csv.includes('"-0.00"') === false && csv.includes('"10.00"'), "CSV cells that a spreadsheet would run as formulas are defused");
 
 // ---- sign-in: owner passcode still works; staff are added by the owner ----
@@ -290,26 +290,25 @@ ok(typeof sum.todo.pickup_overdue === "number" && sum.todo.pickup_overdue >= 1, 
 
 // ---- the monthly report ----
 const mo = monthOf(), r1 = (await A("/report?month=" + mo)).data;
-ok(r1.studio.basis === "subtotal" && r1.studio.basis_label === "subtotal before tax and delivery" && r1.studio.rate_bp === 500, "default basis: 5% of the subtotal before tax and delivery");
-ok(r1.net.subtotal === r1.sales.subtotal - r1.refunds.subtotal && r1.studio.basis_cents === r1.net.subtotal && r1.studio.share_cents === share(r1.net.subtotal, 500), "report maths: net = sales - refunds, share = 5% of net subtotal");
+ok(r1.studio.basis === "items" && r1.studio.basis_label === "items, before tax and delivery" && r1.studio.rate_bp === DIJJI_CUT.bp && DIJJI_CUT.bp === 500, "the share is fixed in code: 5% of items, before tax and delivery");
+ok(r1.net.subtotal === r1.sales.subtotal - r1.refunds.subtotal && r1.studio.basis_cents === r1.net.total - r1.net.delivery - r1.net.tax && r1.studio.share_cents === share(r1.studio.basis_cents, 500), "report maths: net = sales - refunds, share = 5% of net items (paid less delivery and tax)");
 ok(r1.sales.orders >= 3 && r1.refunds.orders >= 1 && r1.sources.some(s => s.source === "card"), "this month's sales, the cancel and the card source are in: " + JSON.stringify(r1.sources));
 const o4 = await place("OSS-8003", 1, { source: { utm_source: "gbp" } }), r2 = (await A("/report?month=" + mo)).data;
 ok(r2.sales.orders === r1.sales.orders + 1 && r2.sales.subtotal === r1.sales.subtotal + o4.data.order.subtotal_cents && r2.sources.some(s => s.source === "gbp"), "a new order adds its subtotal and its source");
 await A(`/orders/${o4.data.order.id}/cancel`, { method: "POST", body: { reason: "customer", op: uuid() } });
 const r3 = (await A("/report?month=" + mo)).data;
 ok(r3.refunds.orders === r2.refunds.orders + 1 && r3.net.subtotal === r1.net.subtotal, "cancelling it puts the net back where it was");
-ok((await A("/settings", { method: "PUT", body: { studio_share_basis: "everything" } })).status === 400, "an unknown basis is refused");
-await A("/settings", { method: "PUT", body: { studio_share_basis: "total" } });
+ok((await A("/settings", { method: "PUT", body: { studio_share_basis: "everything" } })).status === 403, "an unknown basis is refused");
+ok((await A("/settings", { method: "PUT", body: { studio_share_basis: "total" } })).status === 403, "the owner cannot change the share basis: it is fixed in code");
 const r4 = (await A("/report?month=" + mo)).data;
-ok(r4.studio.basis === "total" && r4.studio.basis_cents === r4.net.total && r4.studio.share_cents === share(r4.net.total, 500) && r4.studio.basis_set_by === "owner", "switching the basis to the full total recomputes the share");
-await A("/settings", { method: "PUT", body: { studio_share_basis: "subtotal" } });
+ok(r4.studio.basis === "items" && r4.studio.basis_cents === r4.net.total - r4.net.delivery - r4.net.tax && r4.studio.share_cents === share(r4.studio.basis_cents, 500), "a refused basis change leaves the share as it was");
 ok((await A("/report?month=2026-13")).status === 400 && (await A("/report.csv?month=x")).status === 400, "a bad month is refused");
 const cs = await A("/report.csv?month=" + mo);
 ok(cs.status === 200 && /text\/csv/.test(cs.r.headers.get("content-type")) && new RegExp(`filename="one-stop-shop-sales-${mo}\\.csv"`).test(cs.r.headers.get("content-disposition") || ""), "CSV downloads as a dated file");
 const lines = cs.text.trim().split("\r\n").map(l => l.slice(1, -1).split('","'));
 const rows = lines.filter(l => l[0] === "Sale" || l[0] === "Cancelled or refunded"), csvNet = rows.reduce((a, l) => a + Math.round(parseFloat(l[6]) * 100), 0);
 const r5 = (await A("/report?month=" + mo)).data;
-ok(csvNet === r5.net.subtotal && lines.some(l => l[0] === "Studio share" && l[9] === (r5.studio.share_cents / 100).toFixed(2)), `CSV lines add up to the net subtotal (${csvNet} vs ${r5.net.subtotal}) and carry the share`);
+ok(csvNet === r5.net.subtotal && lines.some(l => l[0] === "Dijji's share" && l[9] === (r5.studio.share_cents / 100).toFixed(2)) && !/waiting for the owner/i.test(cs.text), `CSV lines add up to the net subtotal (${csvNet} vs ${r5.net.subtotal}) and carry the share`);
 ok(!cs.text.includes("rhea@example.com") && !cs.text.includes("Rhea"), "the CSV carries no customer names or emails");
 const bk = (await A("/backup")).data; ok(bk.tables && bk.tables.staff && !JSON.stringify(bk.tables.staff).includes("pbkdf2") && !("sessions" in bk.tables) && !("login_attempts" in bk.tables), "backup has staff without PIN hashes, and no sign-ins");
 

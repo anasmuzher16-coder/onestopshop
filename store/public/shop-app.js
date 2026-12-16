@@ -86,7 +86,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
   }
   function paint() {
     const d = st.data;
-    if (d.needs_migration) { main.innerHTML = shell(`<header class="app__head"><h1 class="app__h">Almost ready.</h1><p class="app__sub">The app needs one database update before it can show orders. The old back office still works under More.</p></header>`, ""); return; }
+    if (d.needs_migration) { main.innerHTML = shell(`<header class="app__head"><h1 class="app__h">Orders are not showing right now.</h1><p class="app__sub">Try again in a few minutes. The back office still works under More.</p></header>`, ""); return; }
     const c = current(); st.cur = c;
     const n = d.orders.length + (d.money.length ? 1 : 0) + (d.refunds.length ? 1 : 0) + (d.run.length ? 1 : 0);
     const t = (d.texts || []).length;

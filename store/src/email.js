@@ -60,7 +60,7 @@ export function agreement(o, how) {
   const pay = how === "paid" ? "Paid by card." : o.pay_choice === "etransfer" ? "By e-transfer before we deliver. Nothing is paid until we confirm." : o.pay_choice === "cash" ? "Cash at the door. Nothing is paid until we confirm." : "At the counter when you pick it up.";
   const terms = String(o.origin || "").replace(/\/$/, "");
   const lines = [
-    `Seller: ${name || "legal business name TBD"}, operating as One Stop Shop, 760 Wyandotte St E, Windsor, ON N9A 3J4. Phone 519-255-2222. HST number ${hst || "TBD"}.`,
+    `Seller: ${name ? `${name}, operating as One Stop Shop` : "One Stop Shop"}, 760 Wyandotte St E, Windsor, ON N9A 3J4. Phone 519-255-2222.${hst ? ` HST number ${hst}.` : ""}`,   // a blank name or HST number is left out, never "TBD"
     `Order ${o.id}${placed ? `, placed ${placed}` : ""}. The items, their prices, delivery and tax are listed above, in Canadian dollars. Total ${money(o.total_cents)}, tax included.`,
     `Getting it: ${way} Paying: ${pay}`,
     "Cancelling: if we do not deliver within 30 days of the delivery date we gave you (or of your order, if we gave none), you can cancel for a full refund. We refund within 15 days of your cancelling.",
@@ -242,7 +242,7 @@ export async function retryEmails(env) {
 // The back office's "Send again" on an email that gave up (owner only, logged by admin.js): one more try now, with the
 // same key and words. Answers the new state.
 export async function resendEmail(env, id) {
-  if (!(await env.DB.prepare("SELECT next_try_at FROM emails LIMIT 0").all().then(() => true, () => false))) return { error: "Apply migration 0011_email_retry.sql first.", status: 503 };
+  if (!(await env.DB.prepare("SELECT next_try_at FROM emails LIMIT 0").all().then(() => true, () => false))) return { error: "Sending again is not available right now. Try again later.", status: 503 };
   const db = env.DB, e = await db.prepare("SELECT id, order_id, at, kind, recipient, subject, html, body, send_key, sent_from, reply_to, tries, status, next_try_at FROM emails WHERE id = ?").bind(id).first();
   if (!e || !RETRIED.has(e.kind) || !e.order_id) return { error: "No such order email.", status: 404 };   // a customer's account mail is theirs, never the back office's
   if (!mailReady(env)) return { error: "The mail service is not connected.", status: 503 };

@@ -5,8 +5,8 @@
 //   sales     = every order placed in the month that took money (see SOLD), on its order date
 //   refunds   = money given back in the month, on the day: each card refund (part or whole), or a cancelled order, as a minus line
 //   net       = sales - refunds
-//   studio share = rate x net, on the basis in settings: "subtotal" (items, before tax and delivery, the default)
-//                  or "total" (everything the customer paid). The owner still has to confirm the basis in writing.
+//   Dijji's share = DIJJI_CUT (below, fixed in code) x net items: what customers paid less delivery and tax, so after deals
+//                   and points rewards, before tax and delivery. The studio_share_* settings are no longer read (2026-12-16).
 const TZ = "America/Toronto";
 const parts = ms => Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: TZ, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(new Date(ms)).filter(p => p.type !== "literal").map(p => [p.type, p.value]));
 const offset = ms => { const p = parts(ms); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - ms; };
@@ -44,24 +44,21 @@ export async function report(db, month, withRows = false) {
       FROM orders WHERE created_at >= ?1 AND created_at < ?2 AND ${SOLD}`).bind(from, to),
     db.prepare(`SELECT * FROM (${REFUND_LINES}) WHERE at >= ?1 AND at < ?2 ORDER BY at, id`).bind(from, to),
     db.prepare(`SELECT COALESCE(source, 'not recorded') AS source, COUNT(*) AS orders, SUM(subtotal_cents) AS subtotal FROM orders WHERE created_at >= ?1 AND created_at < ?2 AND ${SOLD} GROUP BY 1 ORDER BY subtotal DESC, source`).bind(from, to),
-    db.prepare("SELECT key, value, updated_by, updated_at FROM settings WHERE key IN ('studio_share_basis','studio_share_bp')"),
   ];
   if (withRows) q.push(
     db.prepare(`SELECT 'sale' AS line, id, status, method, source, created_at AS at, subtotal_cents, shipping_cents, tax_cents, total_cents FROM orders WHERE created_at >= ?1 AND created_at < ?2 AND ${SOLD}
       UNION ALL SELECT 'refund', id, status, method, source, at, -subtotal, -delivery, -tax, -total FROM (${REFUND_LINES}) WHERE at >= ?1 AND at < ?2
       ORDER BY at, id`).bind(from, to));
   const res = await db.batch(q);
-  const sales = res[0].results[0], set = Object.fromEntries(res[3].results.map(r => [r.key, r]));
+  const sales = res[0].results[0];
   const refunds = res[1].results.reduce((t, l) => ({ orders: t.orders + l.whole, subtotal: t.subtotal + l.subtotal, delivery: t.delivery + l.delivery, tax: t.tax + l.tax, total: t.total + l.total }), { orders: 0, subtotal: 0, delivery: 0, tax: 0, total: 0 });
-  const basis = set.studio_share_basis?.value === "total" ? "total" : "subtotal", bp = Math.max(0, Math.min(10000, parseInt(set.studio_share_bp?.value ?? "500", 10) || 0));
   const net = { orders: sales.orders - refunds.orders, subtotal: sales.subtotal - refunds.subtotal, delivery: sales.delivery - refunds.delivery, tax: sales.tax - refunds.tax, total: sales.total - refunds.total };
-  const basisCents = net[basis];
+  const basisCents = net.total - net.delivery - net.tax, bp = DIJJI_CUT.bp;   // the same basis as the Dijji statement
   return {
     month, from, to, timezone: TZ, sales, refunds, net,
-    studio: { basis, basis_label: basis === "total" ? "full total paid, including tax and delivery" : "subtotal before tax and delivery", rate_bp: bp, basis_cents: basisCents, share_cents: share(basisCents, bp),
-      confirmed: false, basis_set_by: set.studio_share_basis?.updated_by || "setup", basis_set_at: set.studio_share_basis?.updated_at || null },
+    studio: { basis: "items", basis_label: "items, before tax and delivery", rate_bp: bp, basis_cents: basisCents, share_cents: share(basisCents, bp) },
     sources: res[2].results,
-    ...(withRows ? { rows: res[4].results } : {}),
+    ...(withRows ? { rows: res[3].results } : {}),
   };
 }
 
@@ -76,8 +73,7 @@ export function reportCsv(r) {
   out.push(["All sales", "", r.sales.orders, "", "", "", dollars(r.sales.subtotal), dollars(r.sales.delivery), dollars(r.sales.tax), dollars(r.sales.total)]);
   out.push(["All cancelled or refunded", "", r.refunds.orders, "", "", "", dollars(-r.refunds.subtotal), dollars(-r.refunds.delivery), dollars(-r.refunds.tax), dollars(-r.refunds.total)]);
   out.push(["Net", "", r.net.orders, "", "", "", dollars(r.net.subtotal), dollars(r.net.delivery), dollars(r.net.tax), dollars(r.net.total)]);
-  out.push([], ["Studio share", `${r.studio.rate_bp / 100}% of the ${r.studio.basis_label}`, "", "", "", "", "Basis", dollars(r.studio.basis_cents), "Share", dollars(r.studio.share_cents)]);
-  out.push(["Note", "The basis is waiting for the owner's written confirmation."]);
+  out.push([], ["Dijji's share", `${r.studio.rate_bp / 100}% of ${r.studio.basis_label}`, "", "", "", "", "Basis", dollars(r.studio.basis_cents), "Share", dollars(r.studio.share_cents)]);
   return out.map(row => row.map(cell).join(",")).join("\r\n") + "\r\n";
 }
 
@@ -89,6 +85,7 @@ export function reportCsv(r) {
 //
 // The cut lives here, in code Dijji deploys, NOT in the owner's settings: the monthly report above follows the owner-editable
 // studio_share_* settings, and this statement deliberately does not. Change these two lines to change the deal.
+// (Since 2026-12-16 the monthly report above uses this same cut too; the studio_share_* settings are no longer read.)
 export const DIJJI_CUT = { bp: 500, basis: "items after deals and points rewards, before tax and delivery" };
 //
 // How a month is counted (Windsor time, like the report):

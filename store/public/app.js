@@ -38,7 +38,7 @@ const pausedLine = () => `<p class="lead" data-orders-off><b>Online orders are p
 const DELIVER = (c => { const [w, cut, f = ""] = String(c || "off").split(";"), ways = w.split(",").filter(x => x === "etransfer" || x === "cash"), flags = f.split(","); return { on: ways.length > 0, ways, cut: Number(cut) || 19, shisha: flags.includes("shisha"), solo: flags.includes("solo") }; })(document.querySelector('meta[name="oss-deliver"]')?.content);
 const LOCAL_ONLY = !CARD_ON && DELIVER.on;
 const SHISHA_DELIVERS = LOCAL_ONLY && DELIVER.shisha;   // card off, local delivery on, and the owner said shisha may go by it
-// the business name and HST number the owner gave at sign-up (meta oss-legal "name|hst"); blank shows a TBD mark, never nothing
+// the business name and HST number the owner gave at sign-up (meta oss-legal "name|hst"); a blank one is left out of the sentence
 const LEGAL = (c => { const [name = "", hst = ""] = String(c || "").split("|"); return { name: name.trim(), hst: hst.trim() }; })(document.querySelector('meta[name="oss-legal"]')?.content);
 const PICKUP_ONLY = !CARD_ON && !LOCAL_ONLY;
 const STAFF_VIEW = document.querySelector('meta[name="oss-staff"]')?.content === "staff";   // src/portal.js: signed in, Staff view
@@ -79,7 +79,7 @@ const catItem = p => !!(p && (p.family || p.acc));   // a catalogue item: an Ace
 const aceItem = p => !!(p && (p.acc || /^ace-/.test(p.family || "")));   // from an Ace catalogue only: the hoses are the shop's own, never "Supplier: Ace Hookah"
 const ownPhoto = v => !!(v && v.img && (!v.family || v.facts.photo === "own"));
 const photoOf = v => !!(v && v.img);   // its own photo or the family's, labelled
-const colourName = (v, i) => v.colour ? (v.named ? v.colour : `${v.colour}, name TBD`) : `Colour ${i + 1}`;
+const colourName = (v, i) => v.colour || `Colour ${i + 1}`;
 // a light chip on the coal ground gets a ring; computed from the chip's own colour so it never disappears into the page
 const lum = hex => { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return 0; const c = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
 const chipStyle = v => `--c:${esc(v.chip || "#8a8a8a")}${lum(v.chip) < .1 ? ";--ring:oklch(1 0 0 / .36)" : ""}`;   // a dark chip (charcoal, mid grey and darker) gets a light inner ring, so it never sinks into the coal
@@ -109,8 +109,8 @@ function photoLabel(v) {
   // catalogue data, and the storefront shows the photo without it
   if (f.photo === "family") return "Similar piece shown";   // never a colour name (owner, 2026-11-30)
   // the shop's original photo standing in until a cleaned one goes up (owner 2026-11-27: the shop's hookahs, and every hose)
-  if (f.photo === "own" && f.photo_label === "replace") return "Photo to be replaced";
-  if (v.details?.photo === "replace") return "Photo to be replaced";   // a stand-in photo of a similar pack (owner, 2026-11-24)
+  if (f.photo === "own" && f.photo_label === "replace") return "";   // the shop's own photo of the piece: no label (2026-12-16, nothing reads as unfinished)
+  if (v.details?.photo === "replace") return "Similar piece shown";   // a stand-in photo of a similar pack (owner, 2026-11-24)
   return "";
 }
 // a number and its unit never part at the end of a line ("250 g", "72 cm"): one non-breaking space between them
@@ -125,10 +125,10 @@ function standIn(v) {
   if (!v || v.img || !v.family) return null;
   const fam = familyOf(v), at = fam.indexOf(v), withImg = fam.filter(x => x.img);
   const from = withImg.find(x => x.lead) || withImg.sort((a, b) => Math.abs(fam.indexOf(a) - at) - Math.abs(fam.indexOf(b) - at))[0];
-  return from ? { ...v, img: from.img, lw: from.lw, iv: from.iv, photo: from.photo, dark: from.dark, more: [], facts: { ...(from.facts || {}) }, details: { ...(v.details || {}), photo: "", box_sku: "" }, shownIn: from.facts && from.facts.photo === "family" ? from.facts.shown_in || "another colour" : from.named && from.colour ? from.colour : "another colour", replace: photoLabel(from) === "Photo to be replaced" } : null;
+  return from ? { ...v, img: from.img, lw: from.lw, iv: from.iv, photo: from.photo, dark: from.dark, more: [], facts: { ...(from.facts || {}) }, details: { ...(v.details || {}), photo: "", box_sku: "" }, shownIn: from.facts && from.facts.photo === "family" ? from.facts.shown_in || "another colour" : from.named && from.colour ? from.colour : "another colour" } : null;
 }
 const pictured = v => standIn(v) || v;   // what the tile actually shows (its photo-full look follows the borrowed photo)
-const colourShot = (v, o = {}) => { const s = standIn(v); if (s) v = s; const l = s ? `Shown in ${s.shownIn}${s.replace ? ", photo to be replaced" : ""}` : photoLabel(v); return shot(v,{ ...o, alt: o.alt ? (l ? `${o.alt}. ${l}` : o.alt) : "" }) + (l ? `<span class="shot__tag shot__tag--tbd" aria-hidden="true">${esc(l)}</span>` : ""); };
+const colourShot = (v, o = {}) => { const s = standIn(v); if (s) v = s; const l = s ? `Shown in ${s.shownIn}` : photoLabel(v); return shot(v,{ ...o, alt: o.alt ? (l ? `${o.alt}. ${l}` : o.alt) : "" }) + (l ? `<span class="shot__tag shot__tag--tbd" aria-hidden="true">${esc(l)}</span>` : ""); };
 function cleanCart(x) {
   if (!Array.isArray(x)) return [];
   const qty = new Map();
@@ -802,7 +802,7 @@ const shipsLater = p => !!p.weightTbd && !isCharcoal(p);
 const SHIP_LATER = CARD_ON ? "Shipping across Canada is coming for this item." : "Shipping across Canada is coming.";   // card on, the rest is quoted by postal code: no flat-rate claim (breaker, 2026-12-14)
 const counterLine = p => `<div class="dline dline--fixed dline--above" role="note"><span class="dline__msg">Pickup or local delivery only</span><span class="dline__sub">Never shipped by Canada Post. Free pickup at ${SHOP_STREET}, or local delivery from&nbsp;$10 near&nbsp;Windsor.</span></div>`;
 // a hose's length as the shop says it; one not known yet says so, never a guess
-const lengthRow = p => `<div><dt>Length</dt><dd>${p.facts.length ? escN(p.facts.length) : `<span class="tbd">To confirm</span>`}</dd></div>`;
+const lengthRow = p => p.facts.length ? `<div><dt>Length</dt><dd>${escN(p.facts.length)}</dd></div>` : "";   // an unknown length is left out, never "to confirm"
 // a charcoal box's size and count, read from the shop's own line; a size the list leaves blank says so
 const sizeOf = p => { const t = [p.details?.variant, p.name, p.facts?.size].filter(Boolean).join(" "); const m = t.match(/\b\d+(?:\.\d+)?\s?(?:mm|cm|in)\b/i); return m ? m[0] : ""; };
 function counterSpec(p) {
@@ -814,8 +814,8 @@ function counterSpec(p) {
           ${d.brand ? `<div><dt>Brand</dt><dd>${esc(d.brand)}</dd></div>` : ""}
           ${box ? `<div><dt>From the box</dt><dd><a class="link" href="/p/${box.sku}">${esc(box.name)}</a>, ${whole(box.price)}</dd></div>` : ""}
           ${rolls.map(r => `<div><dt>One roll</dt><dd><a class="link" href="/p/${r.sku}">Single roll</a>, ${whole(r.price)}</dd></div>`).join("")}
-          ${p.facts && "length" in p.facts ? lengthRow(p) : (isCharcoal(p) || p.weightTbd) && (sizeOf(p) || !PICKUP_ONLY) ? `<div><dt>Size</dt><dd>${sizeOf(p) ? escN(sizeOf(p)) : TBD("")}</dd></div>` : ""}
-          ${p.facts && "count" in p.facts && (p.facts.count || !PICKUP_ONLY) ? `<div><dt>${isCharcoal(p) ? "Pieces" : "Sheets"}</dt><dd>${p.facts.count ? `<span class="num">${p.facts.count}</span>` : TBD("")}</dd></div>` : ""}
+          ${p.facts && "length" in p.facts ? lengthRow(p) : (isCharcoal(p) || p.weightTbd) && sizeOf(p) ? `<div><dt>Size</dt><dd>${escN(sizeOf(p))}</dd></div>` : ""}
+          ${p.facts && "count" in p.facts && p.facts.count ? `<div><dt>${isCharcoal(p) ? "Pieces" : "Sheets"}</dt><dd><span class="num">${p.facts.count}</span></dd></div>` : ""}
           ${!p.img && !p.photo ? `<div><dt>Photo</dt><dd>${box && box.img ? "Shows the box this roll comes from." : "Photo coming soon"}</dd></div>` : ""}
         </dl>
       </section>`;
@@ -1744,7 +1744,7 @@ function viewStatus(id, k) {
 }
 // An order over $50 is an internet agreement (Ontario Consumer Protection Act, 2002; not legal advice): the confirmation shows the
 // customer their copy, with a button to print it, and the receipt email carries the same words (src/email.js agreement).
-// A blank legal name or HST number says TBD, as the terms page does; the owner app asks the owner to fill them in.
+// A blank legal name or HST number is left out of the sentence, as on the terms page; the owner app asks the owner to fill them in.
 const AGREEMENT_OVER = 5000;
 function agreementHtml(o) {
   if (!(o.total_cents > AGREEMENT_OVER)) return "";
@@ -1755,7 +1755,7 @@ function agreementHtml(o) {
   const to = o.address ? ` To ${esc(o.address.line1)}, ${esc(o.address.city)}.` : "";
   return `<section class="agree" data-agreement><h2 class="h3">Your agreement with us</h2>
     <p class="fine">Keep this copy for your records.</p>
-    <dl class="agree__list"><div><dt>Seller</dt><dd>${LEGAL.name ? esc(LEGAL.name) : TBD("legal business name")}, operating as One Stop Shop, ${SHOP_ADDRESS}. 519&#8209;255&#8209;2222. HST number ${LEGAL.hst ? esc(LEGAL.hst) : TBD("")}.</dd></div><div><dt>Order</dt><dd>${esc(o.id)}, placed ${when}. Items, prices, delivery and tax as listed above, in Canadian dollars. Total ${money(o.total_cents / 100)}, tax included.</dd></div><div><dt>Getting it</dt><dd>${esc(way)}${to}${o.counter ? ` Shisha is picked up and paid at the counter, ${money(o.counter.total_cents / 100)}, tax included.` : ""}</dd></div><div><dt>Paying</dt><dd>${esc(pay)}</dd></div><div><dt>Cancelling</dt><dd>If we do not deliver within 30 days of the date we gave you, you can cancel for a full refund. We refund within 15 days.</dd></div><div><dt>Returns</dt><dd>All sales are final, except faulty, wrong, damaged or undelivered items: we repair, replace or refund them. Nothing here takes away your rights under Ontario’s Consumer Protection Act. <a class="link" href="/terms">Terms of sale</a>.</dd></div></dl>
+    <dl class="agree__list"><div><dt>Seller</dt><dd>${LEGAL.name ? `${esc(LEGAL.name)}, operating as One Stop Shop` : "One Stop Shop"}, ${SHOP_ADDRESS}. 519&#8209;255&#8209;2222.${LEGAL.hst ? ` HST number ${esc(LEGAL.hst)}.` : ""}</dd></div><div><dt>Order</dt><dd>${esc(o.id)}, placed ${when}. Items, prices, delivery and tax as listed above, in Canadian dollars. Total ${money(o.total_cents / 100)}, tax included.</dd></div><div><dt>Getting it</dt><dd>${esc(way)}${to}${o.counter ? ` Shisha is picked up and paid at the counter, ${money(o.counter.total_cents / 100)}, tax included.` : ""}</dd></div><div><dt>Paying</dt><dd>${esc(pay)}</dd></div><div><dt>Cancelling</dt><dd>If we do not deliver within 30 days of the date we gave you, you can cancel for a full refund. We refund within 15 days.</dd></div><div><dt>Returns</dt><dd>All sales are final, except faulty, wrong, damaged or undelivered items: we repair, replace or refund them. Nothing here takes away your rights under Ontario’s Consumer Protection Act. <a class="link" href="/terms">Terms of sale</a>.</dd></div></dl>
     <button class="btn btn--ghost" type="button" data-print>Print this receipt</button></section>`;
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-print]")) window.print(); });
@@ -1901,8 +1901,7 @@ document.addEventListener("submit", async e => {
   } catch { btn.disabled = false; btn.textContent = label; fail("We could not reach the shop. Check your connection and try again."); }
 });
 // ---------- the small print ----------
-const DRAFT = `<p class="done__tag"><span>Draft</span> <b>for the shop to review</b></p>`;
-const doc = (title, lead, parts, tag = DRAFT) => `${band("docs", "bone", title, lead)}<section class="cart doc">${tag}${parts.map(([h, body]) => `<h2 class="h3">${h}</h2>${body.map(t => `<p>${t}</p>`).join("")}`).join("")}</section>`;
+const doc = (title, lead, parts, tag = "") => `${band("docs", "bone", title, lead)}<section class="cart doc">${tag}${parts.map(([h, body]) => `<h2 class="h3">${h}</h2>${body.map(t => `<p>${t}</p>`).join("")}`).join("")}</section>`;
 // Privacy: checked line by line against the code on 2026-11-26 (research and sources: inventory-2026-11-24-next/PRIVACY-RESEARCH-2026-11-26.md).
 // Change this page whenever what the shop collects, keeps or shares changes. No draft tag: the owner asked for it to go.
 const viewPrivacy = () => doc("Privacy", "What we collect, why, who else handles it, and how to ask about it. Updated November 27, 2026.", [
@@ -1962,7 +1961,7 @@ const viewPrivacy = () => doc("Privacy", "What we collect, why, who else handles
   ["Changes to this page", ["If we change how we handle your details, we update this page and its date. If we want to use details we already hold for a new purpose, we ask you first. Updated November 27, 2026."]],
 ], "");
 const viewTerms = () => doc("Terms of sale", "The plain rules for buying from us online.", [
-  ["Who you are buying from", [`One Stop Shop, 760 Wyandotte St E, Windsor, ON N9A 3J4. Call 519-255-2222. Legal business name ${LEGAL.name ? esc(LEGAL.name) : TBD("")}. HST number ${LEGAL.hst ? esc(LEGAL.hst) : TBD("")}.`]],
+  ["Who you are buying from", [`${LEGAL.name ? `${esc(LEGAL.name)}, operating as One Stop Shop` : "One Stop Shop"}, 760 Wyandotte St E, Windsor, ON N9A 3J4. Call 519-255-2222.${LEGAL.hst ? ` HST number ${esc(LEGAL.hst)}.` : ""}`]],
   ["Prices and tax", [`Prices are in Canadian dollars. ${ORDERS_OFF ? "Ontario's 13% HST applies to what you buy at our Windsor counter." : LOCAL_ONLY ? "Tax is added at checkout. For now every order is picked up or delivered in Windsor, so Ontario's 13% HST applies. Before you send your order, checkout shows each item's price, delivery, the tax and the total, and you can go back and change anything. Nothing is paid on the site: you pay " + payHow() + ", or at the counter for pickup." : PICKUP_ONLY ? "Tax is added at checkout. For now every order is picked up at our Windsor counter, so Ontario's 13% HST applies. Before you send a pickup request, checkout shows each item's price, the tax and the total, and you can go back and change anything. You pay at the counter when you pick it up." : "Tax is added at checkout, based on the province the order ships to. Before you pay, checkout shows each item's price, delivery or shipping, tax and the total, and you can go back and change anything."}${ORDERS_OFF ? "" : MAIL_ON ? " We email you a copy of your order." : " The confirmation page shows your order number and what you asked for."}`]],
   ...(ORDERS_OFF ? [["For now", ["Online orders are paused. Call 519-255-2222 or come in to the shop at 760 Wyandotte St E to buy. The rules below apply once online orders open again."]]] : PICKUP_ONLY ? [["For now", ["Online orders are picked up at 760 Wyandotte St E and paid at the counter. Local delivery and shipping open once we take card payment online; the rules for them are below."]]] : []),
   ...(LOCAL_ONLY ? [["Local delivery", [`We deliver ${esc(runDays())}, ${esc(RUN.window || "4 to 8 pm")}, within 25 km by road of our Windsor shop: $10 up to 10 km and $15 from there to 25 km, per order, plus tax. Orders with $200 or more in items before tax deliver free. ${esc(localWhen())} Your order is a request until we text you to confirm it, with the day it comes. Orders in by ${cutWords()} are confirmed the same day; later ones the next morning. You pay ${payHow()}.${SHISHA_DELIVERS ? "" : " Shisha is not delivered: it is picked up and paid in the shop."}`]],

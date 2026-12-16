@@ -119,7 +119,7 @@ try {
       t(`${tag}: each fact once: no reason line under the name, no "Coming soon", the price row is the price alone`, await p.locator(".pdp__hidden").count() === 0 && !/Coming soon|coming soon|hidden:|Not on the public site/i.test(info) && /Price\s+\$[\d.]+\s*\n/.test(info + "\n"), info);
       await p.waitForFunction(() => /\S/.test(document.querySelector("[data-oe-need]")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
       const need = await p.locator("[data-oe-need]").textContent().catch(() => "");
-      t(`${tag}: the editor bar says what it waits on, never "Everything is filled in"`, /^Waiting on the owner: photo approval$/.test(need.trim()) && !/Everything is filled in|Info complete/.test(need), need);
+      t(`${tag}: the editor bar says what it waits on, never "Everything is filled in"`, /^Not on the site yet: needs photo approval$/.test(need.trim()) && !/Everything is filled in|Info complete/.test(need), need);
       if (w < 960) t(`${tag}: on a phone the bottom bar's main button edits the item`, (await p.locator(".dock .dock__buy").textContent().catch(() => "")).trim() === "Edit this item" && await p.locator(".dock [data-oe-open]").count() === 1);
       // one Edit button on the page at every width (design review, 2026-12-14): the bottom bar's on a phone, the box's on a wide screen
       t(`${tag}: one Edit button in view`, await p.locator("[data-oe-open]:visible").count() === 1, await p.locator("[data-oe-open]:visible").count());
@@ -167,7 +167,7 @@ try {
     if (tbd) { await go(p, `/p/${tbd.sku}`); t(`${tag}: an unpriced item opens in the staff view`, await p.locator(".pdp__name").count() === 1 && (!LIVE || await p.locator('.pdp[data-hidden="price"]').count() === 1));
       if (LIVE) { await p.waitForFunction(() => /\S/.test(document.querySelector("[data-oe-need]")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
         const need = (await p.locator("[data-oe-need]").textContent().catch(() => "")).trim();
-        t(`${tag}: the unpriced item's box says "Waiting on the owner: a price" once`, /^Waiting on the owner: a price$/.test(need) && (need.match(/price/g) || []).length === 1, need); }
+        t(`${tag}: the unpriced item's box says "Not on the site yet: needs a price" once`, /^Not on the site yet: needs a price$/.test(need) && (need.match(/price/g) || []).length === 1, need); }
       if (LIVE) { t(`${tag}: its tag says Hidden`, /^Hidden$/.test((await p.locator(".pdp__tile .sticker").textContent().catch(() => "")).trim())); await shot(p, `pdp-noprice-${engine}-${w}`);
         await go(p, `/shop/${tbd.cat}`); const c = p.locator(`.card:has(a[href="/p/${tbd.sku}"])`); await c.first().waitFor({ state: "attached", timeout: 15000 }).catch(() => {}); await c.first().evaluate(e => e.scrollIntoView({ block: "center" })).catch(() => {}); await p.waitForTimeout(400);
         t(`${tag}: the unpriced card says Hidden, and its line No price yet`, /^Hidden$/.test((await c.locator(".sticker").textContent().catch(() => "")).trim()) && (await c.locator(".card__hidden").innerText().catch(() => "")).trim() === "No price yet");
@@ -180,7 +180,7 @@ try {
       await p.waitForFunction(() => /\S/.test(document.querySelector("[data-oe-need]")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
       const info = await p.locator(".pdp__info").innerText();
       const need = (await p.locator("[data-oe-need]").textContent().catch(() => "")).trim();
-      t(`${tag}: the Remove page: a real title, never REMOVE, and one line "Waiting on the owner: confirm removal"`, (await p.locator(".pdp__name").innerText()).trim() === `Unnamed item ${gone.sku}` && !/\bREMOVE\b/.test(info) && /^Waiting on the owner: confirm removal$/.test(need) && await p.locator(".pdp__name .nowrap").count() === 1 && !/Coming soon|hidden:/.test(info), need + " | " + info.slice(0, 300));
+      t(`${tag}: the Remove page: a real title, never REMOVE, and one line "Not on the site yet: marked to remove"`, (await p.locator(".pdp__name").innerText()).trim() === `Unnamed item ${gone.sku}` && !/\bREMOVE\b/.test(info) && /^Not on the site yet: marked to remove$/.test(need) && await p.locator(".pdp__name .nowrap").count() === 1 && !/Coming soon|hidden:/.test(info), need + " | " + info.slice(0, 300));
       await shot(p, `pdp-remove-${engine}-${w}`); }
     // back to Customer view: exactly what customers see
     await go(p, "/");

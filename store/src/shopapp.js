@@ -162,7 +162,7 @@ export async function newRequestAlerts(env, o, origin) {
 // ---- the routes ----
 export async function appRoute(c) {
   const { request, env, url, db, session, json } = c, method = request.method, path = c.path.replace(/^\/app/, ""), actor = session.actor;
-  if (!(await appReady(db))) return json({ error: "The app needs the database update (migration 0015) first.", needs_migration: true }, 503);
+  if (!(await appReady(db))) return json({ error: "The app is not available right now. Try again in a few minutes.", needs_migration: true }, 503);
   const canConfirm = !!(session.owner || session.can_confirm);
   const body = method === "GET" ? {} : await request.json().catch(() => ({}));
   const settings = await appSettings(db), now = shopNow(env, request, url), today = local(now).date;
