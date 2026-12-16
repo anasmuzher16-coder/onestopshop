@@ -37,19 +37,34 @@ const SYN = new Map(); for (const set of SYNONYMS) for (const w of set) SYN.set(
 const PHRASES = [...SYN.keys()].filter(w => w.includes(" ")).sort((a, b) => b.split(" ").length - a.split(" ").length);
 
 // Words that are about the shop, not a product: answered with the page.
-// Card payment off (the meta tag the Worker writes): orders are pickup only, so delivery and shipping are said to be coming.
- const PICKUP_ONLY = typeof document !== "undefined" && document.querySelector('meta[name="oss-pay"]')?.content !== "card";
-export const PAGES = [
-  { words: ["hour", "open", "close", "closing", "when"], label: "Opening hours", sub: "Mon to Sat 10 to 9, Sun 11 to 7", href: "/#visit-h" },
-  { words: ["address", "where", "direction", "location", "map", "visit"], label: "Visit the counter", sub: "760 Wyandotte St E, Windsor", href: "/#visit-h" },
-  { words: ["delivery", "deliver", "local", "driver"], label: PICKUP_ONLY ? "Local delivery, coming" : "Local delivery", sub: PICKUP_ONLY ? "Opens once we take card payment online. Pickup is free" : "From $10 near Windsor", href: "/shipping" },
-  { words: ["pickup", "pick", "collect"], label: "Pickup", sub: PICKUP_ONLY ? "Free at the counter, usually the same or the next day" : "Free at the counter, same day", href: "/shipping" },
-  { words: ["ship", "shipping", "post", "canada post", "mail"], label: PICKUP_ONLY ? "Shipping, coming" : "Shipping across Canada", sub: PICKUP_ONLY ? "Opens once we take card payment online. Pickup is free" : "Everywhere but Quebec for now. How we pack and what it costs", href: "/shipping" },
-  { words: ["return", "refund", "exchange", "broken"], label: "Returns and broken items", sub: "Shipping and returns", href: "/shipping" },
-  { words: ["term", "condition"], label: "Terms of sale", sub: "", href: "/terms" },
-  { words: ["privacy"], label: "Privacy", sub: "", href: "/privacy" },
-  { words: ["phone", "call", "number", "contact"], label: "Call the counter", sub: "519-255-2222", href: "tel:+15192552222" },
-];
+// The site's state, from the meta tags the Worker writes (src/worker.js): card payment (oss-pay), online orders (oss-orders) and our
+// own local delivery (oss-deliver, "etransfer,cash;19" or "off"). Local delivery and pickup only until card payment is on (owner,
+// 2026-12-16): with card off, the only shipping sentence is "Shipping across Canada is coming." (public/app.js SHIP_COMING).
+const meta = n => typeof document !== "undefined" ? document.querySelector(`meta[name="${n}"]`)?.content : undefined;
+const SITE = (() => { const paused = meta("oss-orders") === "off", ways = String(meta("oss-deliver") || "off").split(";")[0].split(",");
+  return { card: !paused && meta("oss-pay") === "card", local: !paused && (ways.includes("etransfer") || ways.includes("cash")), paused }; })();
+export const SHIP_COMING = "Shipping across Canada is coming.";
+// What the shop-word rows say, for one state of the site (exported so tools/test-promise.mjs can read every state in node).
+export const pagesFor = ({ card = false, local = false, paused = false } = {}) => {
+  const delivery = paused ? { label: "Online orders are paused", sub: "Call 519-255-2222 or come in to the shop" }
+      : card || local ? { label: "Local delivery", sub: "From $10 near Windsor" }
+      : { label: "Local delivery is off for now", sub: "Pickup is free at the counter" },
+    shipping = card ? { label: "Shipping across Canada", sub: "Everywhere but Quebec for now. How we pack and what it costs" }
+      : paused ? { label: "Online orders are paused", sub: `${SHIP_COMING} Call 519-255-2222 or come in to the shop.` }
+      : local ? { label: "Pickup and local delivery", sub: `${SHIP_COMING} Pickup is free, and we deliver locally in Windsor-Essex.` }
+      : { label: "Pickup", sub: `${SHIP_COMING} Pickup is free at the counter.` };
+  return [
+    { words: ["hour", "open", "close", "closing", "when"], label: "Opening hours", sub: "Mon to Sat 10 to 9, Sun 11 to 7", href: "/#visit-h" },
+    { words: ["address", "where", "direction", "location", "map", "visit"], label: "Visit the counter", sub: "760 Wyandotte St E, Windsor", href: "/#visit-h" },
+    { words: ["delivery", "deliver", "local", "driver"], ...delivery, href: "/shipping" },
+    { words: ["pickup", "pick", "collect"], label: "Pickup", sub: card ? "Free at the counter, same day" : "Free at the counter, usually the same or the next day", href: "/shipping" },
+    { words: ["ship", "shipping", "post", "canada post", "mail"], ...shipping, href: "/shipping" },
+    { words: ["return", "refund", "exchange", "broken"], label: "Returns and broken items", sub: "Shipping and returns", href: "/shipping" },
+    { words: ["term", "condition"], label: "Terms of sale", sub: "", href: "/terms" },
+    { words: ["privacy"], label: "Privacy", sub: "", href: "/privacy" },
+    { words: ["phone", "call", "number", "contact"], label: "Call the counter", sub: "519-255-2222", href: "tel:+15192552222" },
+  ]; };
+export const PAGES = pagesFor(SITE);
 const PAGE_WORD = new Map(); for (const pg of PAGES) for (const w of pg.words) PAGE_WORD.set(stem(norm(w)), pg);
 
 // Damerau (optimal string alignment) distance, stopping early past max

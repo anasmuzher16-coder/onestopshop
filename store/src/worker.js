@@ -65,7 +65,7 @@ function describe(path, cat, site, paused = false) {
   if (a === "p") {
     const p = cat.products.find(x => x.sku === b); if (!p) return null;
     const said = sellable(p) ? money(p.price_cents) : p.price_cents > 0 ? `${money(p.price_cents)} at our Windsor counter. Not sold online yet` : "Ask the counter for the price";   // no shop price yet: nothing else stands in for it
-    return { title: `${p.name} | ${site}`, desc: `${(() => { try { const d = JSON.parse(p.details || "{}").description; return d ? d + " " : p.note ? p.note + ". " : ""; } catch { return p.note ? p.note + ". " : ""; } })()}${said}.${paused ? " " + PAUSED_SAY : !sellable(p) ? "" : paidAtCounter(p) || counterOnly ? " Pickup in Windsor, paid in the shop." : counterRow(p) ? " Pickup in Windsor or local delivery near Windsor. Not shipped." : local ? " Pickup in Windsor or local delivery near Windsor." : " Shipped across Canada except Quebec, or free pickup in Windsor."}`, index: true, product: p };
+    return { title: `${p.name} | ${site}`, desc: `${(() => { try { const d = JSON.parse(p.details || "{}").description; return d ? d + " " : p.note ? p.note + ". " : ""; } catch { return p.note ? p.note + ". " : ""; } })()}${said}.${paused ? " " + PAUSED_SAY : !sellable(p) ? "" : paidAtCounter(p) || counterOnly ? " Pickup in Windsor, paid in the shop." : local ? " Pickup in Windsor or local delivery near Windsor." : counterRow(p) ? " Pickup in Windsor or local delivery near Windsor. Not shipped." : " Shipped across Canada except Quebec, or free pickup in Windsor."}`, index: true, product: p };
   }
   if (a === "order") return b && /^W[A-Z0-9]{6}$/.test(b) ? { ...base, title: `Order ${b} | ${site}`, index: false } : null;
   if (b) return null;

@@ -141,7 +141,7 @@ export async function placeOrder(request, env, url) {
   if (phone && !phoneOk(phone)) return json({ error: "Enter the phone number in digits, like 519-555-0144.", field: "phone" }, 400);
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: "That email address does not look right.", field: "email" }, 400);
   const method = body.method === "pickup" ? "pickup" : body.method === "ship" ? "ship" : null;
-  if (!method) return json({ error: "Choose shipping or pickup." }, 400);
+  if (!method) return json({ error: "Choose delivery or pickup." }, 400);
   const pay = body.pay === undefined || body.pay === "card" ? "card" : ["at_pickup", "etransfer", "cash"].includes(body.pay) ? body.pay : null;
   if (!pay) return json({ error: "Choose how to pay." }, 400);
   // Local delivery paid by e-transfer before delivery or cash at the door: a REQUEST like a counter pickup (nothing taken, nothing

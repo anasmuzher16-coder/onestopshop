@@ -149,7 +149,7 @@ export function seoFor({ env, url, cat, meta, site }) {
     out.head.push(...(pl ? [ld(pl)] : []), ld(crumbsLd([...home, ...(c ? [[c.name, `${origin}/shop/${c.id}`]] : []), [p.name, canon]])));
     const src = photoUrl("", p), desc = describeText(p);
     out.body = `<article class="ssr">${crumbNav([["Home", "/"], ...(c ? [[c.name, `/shop/${c.id}`]] : []), [p.name, `/p/${p.sku}`]])}<h1>${esc(p.name)}</h1>${src ? `<img src="${esc(src)}" alt="${esc(p.name)}" width="720" height="900" loading="lazy" decoding="async">` : ""}`
-      + `${desc ? `<p>${esc(desc)}</p>` : ""}<p>${esc(priceWords(p))}</p>${ordersPaused() ? `<p>Online orders are paused for now: come in, or call <a href="tel:+15192552222">519-255-2222</a>.</p>` : sellable(p) ? `<p>${paidAtCounter(p) || pickupOnlyNow() ? "Pickup in Windsor, paid in the shop." : counterRow(p) ? "Pickup in Windsor or local delivery near Windsor. Not shipped." : localNow() ? "Pickup in Windsor or local delivery near Windsor." : "Shipped across Canada except Quebec, or free pickup in Windsor."}</p>` : `<p>Ask the counter: <a href="tel:+15192552222">519-255-2222</a>.</p>`}</article>`;
+      + `${desc ? `<p>${esc(desc)}</p>` : ""}<p>${esc(priceWords(p))}</p>${ordersPaused() ? `<p>Online orders are paused for now: come in, or call <a href="tel:+15192552222">519-255-2222</a>.</p>` : sellable(p) ? `<p>${paidAtCounter(p) || pickupOnlyNow() ? "Pickup in Windsor, paid in the shop." : localNow() ? "Pickup in Windsor or local delivery near Windsor." : counterRow(p) ? "Pickup in Windsor or local delivery near Windsor. Not shipped." : "Shipped across Canada except Quebec, or free pickup in Windsor."}</p>` : `<p>Ask the counter: <a href="tel:+15192552222">519-255-2222</a>.</p>`}</article>`;
   }
   return out;
 }
