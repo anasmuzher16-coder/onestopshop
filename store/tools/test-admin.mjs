@@ -108,9 +108,10 @@ if (paid) {
 // ---- the item editor: name, colours, shelf count and price, filled in by the shop item by item (2026-11-26) ----
 {
   const all = (await call("/products")).data.products, needN = all.filter(x => x.needs).length;
-  const t = all.find(x => x.catalogue && !x.family?.startsWith("ace-") && x.needs && ["price", "colours", "stock"].every(k => x.needs.includes(k)) && x.listed === 1 && x.active === 0);
+  const t = all.find(x => x.catalogue && !x.family?.startsWith("ace-") && x.needs && ["price", "stock"].every(k => x.needs.includes(k)) && x.listed === 1 && x.active === 0);
   const hk = all.find(x => x.catalogue && x.family?.startsWith("ace-") && x.needs && x.sku !== t?.sku);
-  ok(t && hk && needN > 2, `"needs info" lists unpriced, uncoloured, uncounted catalogue items (${needN})`);
+  ok(t && hk && needN > 2, `"needs info" lists unpriced, uncounted catalogue items (${needN})`);
+  ok(!all.some(x => x.needs && x.needs.includes("colours")), "colours never count as a need (owner, 2026-11-30)");
   ok(!all.some(x => x.needs && (x.sample || x.availability === "dropped")), "a made-up sample or a dropped colour never needs info");
   ok(!all.some(x => "supplier_id" in x || "facts_known" in x), "the list carries no supplier columns");
   const info = (sku, body, o = {}) => call(`/products/${sku}/info`, { method: "PUT", body, ...o });
