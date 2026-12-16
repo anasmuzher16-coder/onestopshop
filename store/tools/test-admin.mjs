@@ -6,6 +6,10 @@ import { seededProductCount } from "./seed-files.mjs";
 const B = process.env.BASE || "http://127.0.0.1:4420";
 // the made-up sample rows this suite buys, switched back on in its own throwaway database (tools/fixtures/samples-on.mjs)
 await samplesOn(B, ["OSS-7001", "OSS-7002", "OSS-7003", "OSS-7004", "OSS-7006", "OSS-7008", "OSS-8004"]);
+// 2026-12-16: f.length on a form with no "length" field is the form's own field count, so Needs info Save threw and did nothing.
+// Form fields named like built-in form properties are read through f.elements.namedItem, never as f.<name>.
+const adminSrc = readFileSync(new URL("../public/admin.js", import.meta.url), "utf8");
+const builtinReads = adminSrc.match(/\bf\.(length|action|method|target|elements\.length)\.value/g) || [];
 const KEY = process.env.ADMIN_KEY || readFileSync(new URL("../.dev.vars", import.meta.url), "utf8").match(/ADMIN_KEY=(.+)/)[1].trim();
 let n = 0, f = 0, cookie = "";
 const ok = (c, msg) => { n++; if (!c) { f++; console.log("FAIL", msg); } };
@@ -16,6 +20,7 @@ const call = async (path, { method = "GET", body, marker = true, type = "applica
 };
 // the wall
 for (const p of ["/summary", "/products", "/orders", "/orders/S1001", "/orders/find?q=S1001", "/orders?before=2026-01-01T00:00:00Z%7CS1001"]) ok((await call(p)).status === 401, p + " must need sign-in");
+ok(builtinReads.length === 0, "the back office never reads a form field through a built-in form property (Needs info Save, 2026-12-16): " + builtinReads.join(", "));
 ok((await call("/orders/bulk-cancel", { method: "POST", body: { ids: ["S1001"], confirm: 1 } })).status === 401, "bulk cancel must need sign-in");
 ok((await call("/products/OSS-1001/stock", { method: "POST", body: { delta: 1 } })).status === 401, "stock change must need sign-in");
 ok((await call("/login", { method: "POST", body: { passcode: "wrong" } })).status === 401, "wrong passcode refused");

@@ -60,6 +60,7 @@ const id = first.data.order.id;
   await A("/app/settings", { method: "PUT", cookie: O, body: { min_order_cents: "10000" } });
   const under = await place("cash", ++ipN); ok(under.status === 409 && under.data.min_cents === 10000, "an order under the minimum is refused, with the minimum", under.t.slice(0, 160));
   await A("/app/settings", { method: "PUT", cookie: O, body: { min_order_cents: "2500" } }); ok(small.status !== 500, "a small order never errors"); }
+const a11 = b => /^Sent for delivery /.test(b) && /\d+ items? \(/.test(b) && /, to [^,]+, /.test(b) && /Sent by the owner\./.test(b);
 const stockOf = async sku => (await A("/products", { cookie: O })).data.products.find(p => p.sku === sku).stock;
 const s0 = await stockOf("OSS-8004");
 ok((await A("/app/settings", { cookie: O })).data.outbox.some(a => a.order_id === id && a.audience === "owner" && /New order: Ahmed/.test(a.body) && a.status !== "sent"), "the new-order text to the owner is in the outbox, not sent");
@@ -110,8 +111,12 @@ let sendOp = op();
   ok(again.status === 409 && again.data.already && /sent this at/.test(again.data.error), "a second phone sees it already sent", again.t.slice(0, 160));
   const un = await A(`/app/orders/${id}/unsend`, { method: "POST", cookie: O, body: { op: sendOp } });
   ok(un.status === 200, "Undo inside 10 s takes the send back", un.t.slice(0, 120));
+  { const ob = (await A("/app/settings", { cookie: O })).data.outbox.filter(a => a.order_id === id && a.kind === "out_for_delivery");
+    ok(ob.length === 1 && ob[0].status === "undone", "Undo takes the team's Sent for delivery push back too", JSON.stringify(ob.map(a => a.status))); }
   ok((await A("/app/home", { cookie: O })).data.orders.some(x => x.id === id && x.set_aside), "the order is back on the card, still set aside");
   sendOp = op(); const s2 = await A(`/app/orders/${id}/send`, { method: "POST", cookie: O, body: { op: sendOp } }); ok(s2.status === 200, "sent again");
+  { const ob = (await A("/app/settings", { cookie: O })).data.outbox.filter(a => a.order_id === id && a.kind === "out_for_delivery" && a.status !== "undone");
+    ok(ob.length === 1 && a11(ob[0].body), "the team's Sent for delivery push names the items, the street and who sent it", ob[0] && ob[0].body); }
   ok(await stockOf("OSS-8004") === s0 - 1, "undo and resend still moved stock once");
   // after the 10 s Undo, the confirm text is a Text them card for the shop phone (no SMS service takes a tobacco shop)
   ok(!((await A("/app/home", { cookie: O })).data.texts || []).some(x => x.order_id === id && x.kind === "order_confirmed"), "inside the Undo window the confirm text is not on the list yet");
@@ -141,6 +146,8 @@ const day = (await order(id)).deliver_on;
   const wrong = await A(`/app/orders/${id}/handover`, { method: "POST", cookie: S, body: { op: op(), got_cents: 500 } }); ok(wrong.status === 409, "cash is never taken on a paid order");
   const hop = op(), hand = await A(`/app/orders/${id}/handover`, { method: "POST", cookie: S, body: { op: hop, got_cents: 0 } });
   ok(hand.status === 200 && (await order(id)).status === "collected" && (await order(id)).id_checked_by, "handed over, with the staff-side ID tick");
+  { const ob = (await A("/app/settings", { cookie: O })).data.outbox.filter(a => a.order_id === id && a.kind === "handed_over");
+    ok(ob.length === 1 && /^Delivered: order /.test(ob[0].body) && /by Sam/.test(ob[0].body) && ob[0].status === "waiting", "the team's Delivered push waits out the 2-minute undo", ob[0] && JSON.stringify([ob[0].status, ob[0].body])); }
   const twice = await A(`/app/orders/${id}/handover`, { method: "POST", cookie: O, body: { op: op(), got_cents: 0 } }); ok(twice.status === 409 && /handed this over/.test(twice.data.error), "a second phone sees it already handed over");
   const st = await req(`/api/order-status?id=${id}&k=${new URL(B + first.data.order.status_url).searchParams.get("k")}`); ok(st.data.order.status === "delivered" && !/ID/.test(JSON.stringify(st.data.order)), "the customer's page says delivered, no ID wording"); }
 

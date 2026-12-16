@@ -133,14 +133,14 @@ const squash = (v, n) => { v = String(v || "").replace(/\s+/g, " ").trim(); retu
 export function itemsWords(items, room = 220) {
   const list = (items || []).filter(i => i && i.name && +i.qty > 0), units = list.reduce((t, i) => t + +i.qty, 0);
   if (!list.length) return "";
-  const words = list.map(i => `${squash(i.name, 48)}${+i.qty > 1 ? " x" + +i.qty : ""}`);
+  const words = list.map(i => `${squash(i.name, 72)}${+i.qty > 1 ? " x" + +i.qty : ""}`);
   let out = words[0];
   for (let k = 1; k < words.length; k++) { if ((out + ", " + words[k]).length > room) { out += `, and ${words.length - k} more`; break; } out += ", " + words[k]; }
   return `${units} ${units === 1 ? "item" : "items"} (${out})`;
 }
 export const whereWords = a => [squash(a.line1, 60), [squash(a.city, 40), squash(a.postal, 8).toUpperCase()].filter(Boolean).join(" ")].filter(Boolean).join(", ");
 const payWords = o => o.pay_choice === "etransfer" ? "e-transfer" : "cash at the door";
-const deliveryItems = async (db, id) => (await db.prepare("SELECT name, qty FROM order_items WHERE order_id = ? ORDER BY sku").bind(id).all()).results;
+const deliveryItems = async (db, id) => (await db.prepare("SELECT name, qty FROM order_items WHERE order_id = ? AND pickup = 0 ORDER BY sku").bind(id).all()).results;
 const teamLink = (env, url, id) => { const o = String(env.SITE_ORIGIN || (url && url.origin) || "").replace(/\/$/, ""); return /^https?:\/\/[^\s]+$/.test(o) ? ` ${o}/admin/o/${id}` : ""; };
 
 // ---- alerts for a new delivery request (called by src/checkout.js) ----
@@ -309,12 +309,14 @@ export async function appRoute(c) {
         db.prepare(`UPDATE orders SET confirmed_at = ${NOW}, confirmed_by = ?2, deliver_on = ?3, updated_at = ${NOW} WHERE id = ?1 AND confirmed_at IS NULL AND status = 'ready'`).bind(id, actor, day),
         queueAlert(db, { audience: "customer", recipient: fresh.phone || "", kind: "order_confirmed", order_id: id, body: text, delay_s: UNDO_S, op, actor }),
         audit("order.send", id, null, { deliver_on: day, op }),
-        // the team's tablet hears it is going out (owner 2026-12-16); it waits out the same Undo, and quiet hours, before it rings
+        // the team's tablet hears it is going out (owner 2026-12-16); it waits out the same Undo. No quiet hours: sends and handovers
+        // happen in the 4 to 8 pm delivery window, so a push held to 9 am would tell the team nothing
         ...(settings.alerts_on === "1" ? [queueAlert(db, { audience: "owner", recipient: settings.owner_phone, kind: "out_for_delivery", order_id: id, op, actor,
-          at_iso: quietUntil(settings, new Date(Date.now() + UNDO_S * 1000)), delay_s: UNDO_S,
+          delay_s: UNDO_S,
           body: `Sent for delivery ${dayWords(day, today)}: order ${id}, ${first(fresh.name)}, ${itemsWords(await deliveryItems(db, id)) || money(fresh.total_cents)}, to ${whereWords(parse(fresh.address))}, ${money(fresh.total_cents)}, ${payWords(fresh)}. Sent by ${who(actor).replace(/^The owner$/, "the owner")}.${teamLink(env, url, id)}` })] : []),
       ]);
-      if (!res[0].meta.changes) return done();
+      // a losing double tap changed nothing: its own "Sent for delivery" push goes too (the winner's push is under the winner's op)
+      if (!res[0].meta.changes) { await db.prepare("UPDATE alerts SET status = 'undone', detail = 'double tap' WHERE order_id = ?1 AND op = ?2 AND kind = 'out_for_delivery' AND status = 'waiting'").bind(id, op).run(); return done(); }
       return json({ ok: true, deliver_on: day, day: dayWords(day, today), undo_s: UNDO_S, text, to: first(fresh.name) });
     }
 
@@ -368,9 +370,9 @@ export async function appRoute(c) {
         auditIf("order.delivered", id, { paid_cents: o.paid_cents, pay_status: o.pay_status, paid_by: o.paid_by, paid_at: o.paid_at, payment_ref: o.payment_ref }, { got_cents: got, id_checked: true, op }),
         db.prepare("INSERT INTO alerts (channel, audience, recipient, kind, order_id, body, send_after, op, actor) SELECT 'sms', 'customer', ?2, 'delivered', ?1, ?3, strftime('%Y-%m-%dT%H:%M:%SZ','now','+" + UNDO_S + " seconds'), ?4, ?5 WHERE EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status = 'collected' AND delivered_by = ?5)")
           .bind(id, o.phone || "", optOut(`Thanks ${first(o.name)}. Order ${id} from One Stop Shop is handed over${got ? `, ${money(got)} cash received` : ""}. Questions? Call 519-255-2222.`), op, actor),
-        // the team's tablet hears it arrived (owner 2026-12-16), after the same minute's Undo
-        ...(settings.alerts_on === "1" ? [db.prepare("INSERT INTO alerts (channel, audience, recipient, kind, order_id, body, send_after, op, actor) SELECT 'sms', 'owner', ?2, 'handed_over', ?1, ?3, COALESCE(?6, strftime('%Y-%m-%dT%H:%M:%SZ','now','+" + UNDO_S + " seconds')), ?4, ?5 WHERE EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status = 'collected' AND delivered_by = ?5)")
-          .bind(id, String(settings.owner_phone || ""), `Delivered: order ${id} to ${first(o.name)} by ${who(actor)}${got ? `, ${money(got)} cash collected` : ", already paid"}.${teamLink(env, url, id)}`.slice(0, 640), op, actor, quietUntil(settings, new Date(Date.now() + UNDO_S * 1000)))] : []),
+        // the team's tablet hears it arrived (owner 2026-12-16), once the 2-minute undo below has closed, so an undone handover never rings
+        ...(settings.alerts_on === "1" ? [db.prepare("INSERT INTO alerts (channel, audience, recipient, kind, order_id, body, send_after, op, actor) SELECT 'sms', 'owner', ?2, 'handed_over', ?1, ?3, strftime('%Y-%m-%dT%H:%M:%SZ','now','+125 seconds'), ?4, ?5 WHERE EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status = 'collected' AND delivered_by = ?5)")
+          .bind(id, String(settings.owner_phone || ""), `Delivered: order ${id} to ${first(o.name)} by ${who(actor).replace(/^The owner$/, "the owner")}${got ? `, ${money(got)} cash collected` : ", already paid"}.${teamLink(env, url, id)}`.slice(0, 640), op, actor)] : []),
       ]);
       if (!res[0].meta.changes) return done();
       return json({ ok: true, got_cents: got });

@@ -270,6 +270,7 @@ document.addEventListener("submit", async e => {
   const body = {}, name = f.name.value.trim(), stock = f.stock.value.trim(), price = f.price.value.trim().replace(/^\$\s*/, "").replace(/,/g, "");
   if (!name) { err.textContent = "Give it a name."; return f.name.focus(); }
   if (name !== p.name) body.name = name;
+  // by name through f.elements: f.length on a form with no "length" field is the form's own count of fields (Save threw, 2026-12-16)
   { const lenIn = f.elements.namedItem("length"); if (lenIn && lenIn.value.trim() && lenIn.value.trim() !== (pj(p.details).length || "")) body.length = lenIn.value.trim(); }   // namedItem: f.length is the field count
   // no weight field and no light-weight guard (owner, 2026-12-13): staff never enter weights
   // no colours (owner, 2026-11-30): each colour is its own listing; the editor never shows or sends colours
