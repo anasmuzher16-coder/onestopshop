@@ -7,14 +7,16 @@
 --   ask 'handed'      the order was handed over or collected: "Yes, that's right" (right) or "Something's wrong" (wrong, with a note)
 --   ask 'cancelled'   an order already ready or sent was cancelled: "I got it" (got_it) or "That's right, I didn't" (not_got)
 --   ask 'taken_back'  a handover was taken back and the order was not handed over again within a day: the same two answers
+--   ask 'refunded'    an order already handed over was refunded in full at the till: "Yes, refunded" (refunded) or "No, I paid
+--                     and kept nothing" (not_refunded, with a note), the second a top flag on the statement
 -- One row per order and question, written when the email is written; the answer is filled in once, by the customer's link.
 -- No back office or app route reads or writes this table except the owner's read-only statement.
 CREATE TABLE order_confirms (
   order_id TEXT NOT NULL,
-  ask TEXT NOT NULL CHECK (ask IN ('handed','cancelled','taken_back')),
+  ask TEXT NOT NULL CHECK (ask IN ('handed','cancelled','taken_back','refunded')),
   email_id INTEGER,                                  -- the emails row that carried the links (NULL if the customer gave no address)
   asked_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
-  answer TEXT CHECK (answer IS NULL OR answer IN ('right','wrong','got_it','not_got')),
+  answer TEXT CHECK (answer IS NULL OR answer IN ('right','wrong','got_it','not_got','refunded','not_refunded')),
   note TEXT CHECK (note IS NULL OR length(note) <= 500),
   answered_at TEXT,
   PRIMARY KEY (order_id, ask)
@@ -48,9 +50,11 @@ CREATE INDEX audit_log_action_at ON audit_log(action, at);
 -- The instant copies to Dijji (src/ledger.js dijjiNote): each order as it is placed, and each red flag as it happens. The op names
 -- the event ('placed:W1AB2CD', 'cancel:W1AB2CD', 'money:W1AB2CD:<audit id>', 'answer:W1AB2CD:cancelled'); it is the claim, written
 -- before the email, so one event emails once however many paths see it.
+-- email_id is the emails row that carried it: a claimed note whose email is missing or held is sent again by the live Worker.
 CREATE TABLE dijji_notes (
   op TEXT PRIMARY KEY,
   order_id TEXT,
+  email_id INTEGER,
   at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
 );
 CREATE TRIGGER dijji_notes_keep BEFORE DELETE ON dijji_notes
