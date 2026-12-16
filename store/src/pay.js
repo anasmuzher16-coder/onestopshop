@@ -9,7 +9,7 @@
 import * as rates from "../public/rates-core.js";
 import { pickupCol } from "./split.js";
 import { orderPlaced, newOrder, lowStock, writeEmail, strictAddr } from "./email.js";
-import { moneyNote } from "./ledger.js";
+import { moneyNote, dijjiNote } from "./ledger.js";
 import { pruneGuards, READY_HOLD_DAYS } from "./guard.js";
 import { cancelAlert } from "./team.js";
 
@@ -271,11 +271,13 @@ export async function adminPay(request, env, id, what, actor, owner = false) {
       db.prepare("INSERT INTO audit_log (actor, action, target, before, after) SELECT ?, 'order.paid_at_counter', ?, ?, ? WHERE changes() = 1").bind(actor, id, JSON.stringify({ pay_status: o.pay_status, status: o.status }), JSON.stringify({ pay_status: "paid", paid_cents: o.total_cents })),
     ]);
     if (!res[0].meta.changes) return json({ error: "That order changed. Refresh and try again." }, 409);
-    // marked paid by the owner rather than at a handover: Dijji hears it as it happens (src/ledger.js), once per order
-    if (owner) await moneyNote(env, { id, key: "counter", by: actor, owner: true, amount_cents: o.total_cents, total_cents: o.total_cents, how: "marked paid at the counter" });
+    // every counter "paid" reaches Dijji as it happens (src/ledger.js), whoever tapped it, staff included, once per order: a pickup
+    // paid but never marked collected is not a sale and is never asked about, so this copy (and the statement's paid_not_collected
+    // flag after 24 hours) is its only trace
+    await moneyNote(env, { id, key: "counter", by: actor, owner: !!owner, always: true, amount_cents: o.total_cents, total_cents: o.total_cents, how: o.status === "ready" ? "marked paid at the counter, not yet marked collected" : "marked paid at the counter" });
     return json({ ok: true, pay_status: "paid" });
   }
-  if (what === "counter-refund") return counterRefund(db, o, body, actor);
+  if (what === "counter-refund") return counterRefund(env, o, body, actor);
   // refund: full when no amount is given, otherwise that many cents. Card orders only: counter payments are refunded at the till.
   if (o.pay_method !== "card" || !["paid", "part_refunded"].includes(o.pay_status) || !o.pay_intent) return json({ error: o.pay_method === "at_pickup" ? "This was paid at the counter. Refund it at the till." : "There is no card payment on this order to refund." }, 409);
   if (!cardReady(env)) return json({ error: "Card payments are not connected." }, 503);
@@ -320,8 +322,10 @@ export async function adminPay(request, env, id, what, actor, owner = false) {
 // refund does. One D1 batch (one transaction): the row is written only if the order is still paid at the counter and
 // the amount fits in what is left; the order moves only if that row went in; the log line only if the order moved.
 // The request's own key (op) makes a repeated tap answer the same and record once.
-async function counterRefund(db, o, body, actor) {
-  const id = o.id, op = typeof body.op === "string" && /^[A-Za-z0-9-]{16,64}$/.test(body.op) ? body.op : null;
+// On an order already handed over (collected or shipped) the refund reaches Dijji at once (src/ledger.js dijjiNote); the sale stays on
+// the Dijji statement with the refund as a flag, and a full refund asks the customer whether the money came back (askConfirms).
+async function counterRefund(env, o, body, actor) {
+  const db = env.DB, id = o.id, op = typeof body.op === "string" && /^[A-Za-z0-9-]{16,64}$/.test(body.op) ? body.op : null;
   if (!op) return json({ error: "Refresh the page and try again." }, 400);
   const prior = await db.prepare("SELECT order_id, amount_cents, status, detail FROM refunds WHERE op = ?").bind(op).first();
   if (prior) return prior.order_id === id && prior.detail === "counter" ? json({ ok: true, refund: { amount_cents: prior.amount_cents, status: prior.status }, replayed: true }) : json({ error: "That refund could not be read." }, 409);
@@ -348,5 +352,10 @@ async function counterRefund(db, o, body, actor) {
   }
   if (!res[0].meta.changes) return json({ error: "This order changed, or another refund just used what was left. Refresh to see it." }, 409);
   const now = await db.prepare("SELECT pay_status, status, paid_cents, refunded_cents FROM orders WHERE id = ?").bind(id).first();
+  if (["collected", "shipped"].includes(o.status)) {
+    const full = now?.status === "refunded", cash = c => "$" + (c / 100).toFixed(2), clean = v => String(v || "").replace(/[<>&"']/g, "");
+    await dijjiNote(env, `refund:${id}:${op}`, id, `order ${id}: ${cash(amount)} given back at the till after it was handed over${full ? ", the whole order" : ""}`,
+      [["Order", id], ["Given back", cash(amount)], ["Order total", cash(o.total_cents)], ["Whole order", full ? "yes: the customer is asked if the money came back" : "no"], ["By", clean(actor)], ["Reason", clean(reason)]]);
+  }
   return json({ ok: true, refund: { amount_cents: amount, status: "succeeded" }, order: now });
 }

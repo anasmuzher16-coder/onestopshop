@@ -10,9 +10,12 @@ import { DatabaseSync } from "node:sqlite";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import { timingSafeEqual as nodeSafeEqual } from "node:crypto";
-import { statement, statementCsv, DIJJI_CUT, share, funnelOf } from "../src/report.js";
-import { askConfirms, confirmRoute, confirmLink, confirmToken, dijjiRoute, monthlySend, weeklySend, weekBefore, lastMonth, hideLinks, dijjiNote, orderPlacedNote, moneyNote, beaconRoute, BEACON_LIMITS } from "../src/ledger.js";
+import { timingSafeEqual as nodeSafeEqual } from "node:crypto";   // (createHash below, for keys forged with the owner's secrets)
+import { statement, statementFor, statementCsv, DIJJI_CUT, share, funnelOf } from "../src/report.js";
+import { askConfirms, confirmRoute, confirmLink, confirmToken, dijjiRoute, monthlySend, weeklySend, weekBefore, lastMonth, hideLinks, dijjiNote, orderPlacedNote, moneyNote, beaconRoute, BEACON_LIMITS, statementMail, canSend, KEY_OFF } from "../src/ledger.js";
+import { adminPay } from "../src/pay.js";
+import { appRoute } from "../src/shopapp.js";
+import { createHash } from "node:crypto";
 import { snapshot } from "../src/backup.js";
 
 // Workers have crypto.subtle.timingSafeEqual (src/staff.js sameSecret); Node keeps it in node:crypto
@@ -41,6 +44,8 @@ const calls = []; globalThis.fetch = async (url, init = {}) => { calls.push({ ur
 const MAIL = { RESEND_API_KEY: "re_test", EMAIL_FROM: "One Stop Shop <orders@shop.test>", OWNER_EMAIL: "counter@shop.test" };
 const BASE = { DB, SITE_NAME: "One Stop Shop", SITE_URL: "https://theonestopshop.ca", ADMIN_KEY: "owner-passcode-test", PIN_PEPPER: "pepper-test", DIJJI_KEY: "dijji-key-test-0123456789abcdef", DIJJI_EMAIL: "hello@dijji.ca" };
 const env = (extra = {}) => ({ ...BASE, ...extra });
+// the live Worker with mail on: the only place the ledger claims and sends anything (src/ledger.js canSend)
+const live = (extra = {}) => env({ ...MAIL, LIVE: "1", ...extra });
 const tick = () => new Promise(r => setTimeout(r, 20));   // order emails send in the background (src/email.js later)
 
 // ---- November 2026 (Windsor time): two sales, one cancel after ready, one card page never paid ----
@@ -87,28 +92,31 @@ sqlite.exec("INSERT INTO funnel_days (day, event, n) VALUES ('2026-11-16', 'cart
   const csv = statementCsv(s); ok(/"Dijji's 5%","3\.15"/.test(csv) && /"Money ticked in short","W1SALE1"/.test(csv) && /"Orders per checkout"/.test(csv), "the CSV carries the 5%, the flags and the funnel", csv.slice(0, 400));
   ok(funnelOf([]).orders_per_checkout === null, "no checkouts: the ratio is empty, never a division by zero"); }
 
-// 2. the customers are asked by email; with mail off the emails are kept, held, as every order email is
-{ let r = await askConfirms(env());
+// 2. the customers are asked by email, only by the live Worker with mail on; anywhere else nothing is claimed or written
+{ for (const [e, why] of [[env(), "mail off, not live"], [env(MAIL), "the preview, even with mail keys"], [env({ LIVE: "1" }), "live with mail off"]]) {
+    const r0 = await askConfirms(e);
+    ok(r0.asked === 0 && r0.skipped && !q("SELECT 1 FROM order_confirms").length && !q("SELECT 1 FROM settings WHERE key = 'confirm_since'").length && !q("SELECT 1 FROM emails").length && calls.length === 0, `${why}: the sweep claims nothing, writes nothing, sends nothing`, JSON.stringify(r0)); }
+  let r = await askConfirms(live());
   ok(r.started && !q("SELECT 1 FROM order_confirms").length, "the first sweep only marks the time: orders from before go unasked");
   sqlite.exec("UPDATE settings SET value = '2026-11-01T00:00:00Z' WHERE key = 'confirm_since'");
-  r = await askConfirms(env());
+  r = await askConfirms(live()); await tick();
   const asks = q("SELECT order_id, ask, email_id FROM order_confirms ORDER BY order_id");
   ok(r.asked === 3 && asks.map(a => `${a.order_id}:${a.ask}`).join() === "W1CANC3:cancelled,W1SALE1:handed,W1SALE2:handed", "after a handover, a collection and a cancel of a ready order, each customer is asked once", JSON.stringify(asks));
   const mails = q("SELECT * FROM emails WHERE kind = 'order_shipped' ORDER BY id");
-  ok(mails.length === 3 && mails.every(m => m.status === "held" && m.next_try_at === null), "mail off: the three emails are written and held, not sent", JSON.stringify(mails.map(m => [m.status, m.next_try_at])));
-  ok(asks.every(a => a.email_id), "each question points at its email");
+  ok(mails.length === 3 && mails.every(m => m.status === "sent"), "live with mail on: the three emails are written and sent", JSON.stringify(mails.map(m => [m.status, m.next_try_at])));
+  ok(asks.every(a => a.email_id && mails.find(m => m.id === a.email_id && m.order_id === a.order_id && m.html.includes(`/confirm/${a.order_id}?a=${a.ask}`))), "each question points at its own email row, the one carrying its links");
   const m1 = mails.find(m => m.order_id === "W1SALE1");
   ok(/2 &times; Clay bowl/.test(m1.html) && /\$54\.24/.test(m1.html) && /e-transfer/.test(m1.html) && /Yes, that(&#39;|')s right/.test(m1.html) && /Something(&#39;|')s wrong/.test(m1.html), "the email says what they got, the amount, how they paid, and the two answers", m1.html.slice(0, 300));
   const m3 = mails.find(m => m.order_id === "W1CANC3");
   ok(/was cancelled/.test(m3.subject) && /I got it/.test(m3.html) && /That(&#39;|')s right, I didn(&#39;|')t/.test(m3.html), "a cancelled order's email asks whether they got it anyway");
-  ok(calls.length === 0, "nothing reached the mail service with mail off");
-  ok(one("SELECT COUNT(*) AS c FROM dijji_notes WHERE op = 'cancel:W1CANC3'").c === 1, "the cancel after ready is copied to Dijji by the sweep");
-  r = await askConfirms(env()); ok(r.asked === 0 && q("SELECT 1 FROM emails WHERE kind = 'order_shipped'").length === 3, "a second sweep asks nobody again"); }
+  ok(calls.length === 4, "the three questions and the cancel's copy reached the mail service", calls.length);
+  ok(one("SELECT COUNT(*) AS c FROM dijji_notes WHERE op = 'cancel:W1CANC3' AND email_id IS NOT NULL").c === 1, "the cancel after ready is copied to Dijji by the sweep");
+  r = await askConfirms(live()); ok(r.asked === 0 && q("SELECT 1 FROM emails WHERE kind = 'order_shipped'").length === 3, "a second sweep asks nobody again"); }
 
 // 3. the links: single use, GET never answers, the other link and forged keys refused
 const call = async (link, method = "GET", note) => { const u = new URL(link); const init = { method };
   if (method === "POST") { const fd = new URLSearchParams(); if (note !== undefined) fd.set("note", note); init.body = fd.toString(); init.headers = { "Content-Type": "application/x-www-form-urlencoded" }; }
-  return confirmRoute(new Request(u, init), env(), u); };
+  return confirmRoute(new Request(u, init), live(), u); };
 { const right1 = await confirmLink(env(), "W1SALE1", "handed", "right"), wrong1 = await confirmLink(env(), "W1SALE1", "handed", "wrong");
   ok(right1.startsWith("https://theonestopshop.ca/confirm/W1SALE1?a=handed&c=right&k="), "the link is on the shop's own address", right1);
   let r = await call(right1); const body = await r.text();
@@ -167,13 +175,15 @@ const call = async (link, method = "GET", note) => { const u = new URL(link); co
 // 6. the 1st of the month: last month's statement to the shop inbox and DIJJI_EMAIL, once
 { const dec1 = Date.parse("2026-12-01T08:00:00Z");   // the daily cron, 3 am in Windsor
   ok(lastMonth(dec1) === "2026-11" && lastMonth(Date.parse("2027-01-01T08:00:00Z")) === "2026-12", "the 1st's statement is for the month before (December's for January)");
-  let r = await monthlySend(env(), dec1); ok(r.skipped === "mail is off" && !q("SELECT 1 FROM dijji_statements").length, "mail off: nothing is claimed, so the statement still goes once mail is on");
+  let r = await monthlySend(env(), dec1); ok(r.skipped && !q("SELECT 1 FROM dijji_statements").length, "mail off: nothing is claimed, so the statement still goes once mail is on");
+  r = await monthlySend(env({ LIVE: "1" }), dec1); ok(r.skipped === "mail is off" && !q("SELECT 1 FROM dijji_statements").length, "live with mail off: nothing is claimed");
   calls.length = 0;
-  r = await monthlySend(env(MAIL), dec1); await tick();
+  r = await monthlySend(env(MAIL), dec1); ok(r.skipped === "not the live Worker" && !q("SELECT 1 FROM dijji_statements").length && calls.length === 0, "the preview, even with mail keys, claims no statement", JSON.stringify(r));
+  r = await monthlySend(live(), dec1); await tick();
   const st = q("SELECT * FROM emails WHERE subject LIKE '%online sales statement for November 2026%' ORDER BY id");
   ok(r.sent === 2 && st.length === 2 && st.map(e => e.recipient).sort().join() === "counter@shop.test,hello@dijji.ca", "sent to the shop inbox and to DIJJI_EMAIL", JSON.stringify({ r, to: st.map(e => e.recipient) }));
   ok(/Dijji \$3\.15/.test(st[0].subject) && /<table/.test(st[0].html) && /One Stop Shop online sales statement for Dijji/.test(st[0].body), "the email is a table with the CSV in it", st[0].subject);
-  r = await monthlySend(env(MAIL), dec1); const r2 = await monthlySend(env(MAIL), dec1 + 3600e3); await tick();
+  r = await monthlySend(live(), dec1); const r2 = await monthlySend(live(), dec1 + 3600e3); await tick();
   ok(r.skipped === "already sent" && r2.skipped === "already sent" && q("SELECT * FROM emails WHERE subject LIKE '%online sales statement%'").length === 2, "a second run (or the other Worker) sends nothing more");
   const kept = one("SELECT * FROM dijji_statements WHERE period = '2026-11'"); ok(kept.sales_cents === 6300 && kept.dijji_cents === 315 && JSON.parse(kept.snapshot).month === "2026-11", "the figures sent are kept");
   let threw = 0; try { sqlite.exec("UPDATE dijji_statements SET dijji_cents = 0"); } catch { threw++; } try { sqlite.exec("DELETE FROM dijji_statements"); } catch { threw++; }
@@ -182,25 +192,26 @@ const call = async (link, method = "GET", note) => { const u = new URL(link); co
 // 7. Monday: the last seven days to DIJJI_EMAIL only, once a week
 { const mon = Date.parse("2026-11-23T08:00:00Z");
   ok(weekBefore(mon) === "2026-11-16" && weekBefore(Date.parse("2026-11-25T08:00:00Z")) === "2026-11-16", "Monday's digest covers the Monday to Sunday before");
-  let r = await weeklySend(env(MAIL), mon); await tick();
+  let r = await weeklySend(env(MAIL), mon); ok(r.skipped === "not the live Worker" && !q("SELECT 1 FROM dijji_statements WHERE period LIKE 'week:%'").length, "the preview claims no weekly digest");
+  r = await weeklySend(live(), mon); await tick();
   const wk = q("SELECT * FROM emails WHERE subject LIKE '%weekly digest%'");
   ok(r.sent === 1 && wk.length === 1 && wk[0].recipient === "hello@dijji.ca", "the digest goes to Dijji only", JSON.stringify(r));
   const snap = JSON.parse(one("SELECT snapshot FROM dijji_statements WHERE period = 'week:2026-11-16'").snapshot);
   // W1SALE1 was handed over on Sunday the 15th in Windsor (23:00 UTC), the week before; W1SALE2 on Friday the 20th
   ok(snap.sales_cents === 2000 && snap.dijji_cents === 100 && snap.funnel.checkout === 10 && snap.flags.paid_short.length === 0 && snap.flags.something_wrong.map(x => x.id).join() === "W1SALE2", "the week has its own orders, sales, 5%, flags and funnel (Windsor days)", JSON.stringify({ s: snap.sales_cents, f: snap.funnel.checkout }));
-  r = await weeklySend(env(MAIL), mon + 86400e3); ok(r.skipped === "already sent" && q("SELECT * FROM emails WHERE subject LIKE '%weekly digest%'").length === 1, "never twice for one week"); }
+  r = await weeklySend(live(), mon + 86400e3); ok(r.skipped === "already sent" && q("SELECT * FROM emails WHERE subject LIKE '%weekly digest%'").length === 1, "never twice for one week"); }
 
 // 8. instant copies to Dijji: each order as it is placed, each red flag as it happens, once per event
 { const before = q("SELECT 1 FROM emails WHERE subject LIKE 'Dijji copy:%'").length;
   const o = one("SELECT * FROM orders WHERE id = 'W1CARD4'");
-  ok(await orderPlacedNote(env(), o, 1) === true && await orderPlacedNote(env(), o, 1) === false, "the order copy is written once however often it is called");
+  ok(await orderPlacedNote(live(), o, 1) === true && await orderPlacedNote(live(), o, 1) === false, "the order copy is written once however often it is called");
   const copy = q("SELECT * FROM emails WHERE subject LIKE 'Dijji copy:%W1CARD4%'");
   ok(copy.length === 1 && copy[0].recipient === "hello@dijji.ca" && copy[0].order_id === null && /\$20\.00/.test(copy[0].html) && /card/.test(copy[0].html), "it carries the order, the items subtotal and how they pay, to Dijji", JSON.stringify(copy.map(c => c.subject)));
-  ok(await moneyNote(env(), { id: "W1SALE2", key: "k1", by: "Nadia #3", owner: false, amount_cents: 2260, total_cents: 2260, how: "e-transfer ticked in" }) === false, "money in full from staff is no flag");
-  ok(await moneyNote(env(), { id: "W1SALE2", key: "k2", by: "owner", owner: true, amount_cents: 2260, total_cents: 2260, how: "e-transfer ticked in" }) === true, "money ticked in by the owner is copied to Dijji");
-  ok(await moneyNote(env(), { id: "W1SALE2", key: "k3", by: "Nadia #3", owner: false, amount_cents: 1000, total_cents: 2260, how: "e-transfer ticked in" }) === true, "money short of the total is copied to Dijji");
-  ok(await moneyNote(env(), { id: "W1SALE2", key: "k3", by: "Nadia #3", owner: false, amount_cents: 1000, total_cents: 2260, how: "e-transfer ticked in" }) === false, "the same tap again is not copied twice");
-  ok(await dijjiNote(env({ DIJJI_EMAIL: "" }), "placed:W1NOPE9", null, "x") === false, "no DIJJI_EMAIL: no copy");
+  ok(await moneyNote(live(), { id: "W1SALE2", key: "k1", by: "Nadia #3", owner: false, amount_cents: 2260, total_cents: 2260, how: "e-transfer ticked in" }) === false, "money in full from staff is no flag");
+  ok(await moneyNote(live(), { id: "W1SALE2", key: "k2", by: "owner", owner: true, amount_cents: 2260, total_cents: 2260, how: "e-transfer ticked in" }) === true, "money ticked in by the owner is copied to Dijji");
+  ok(await moneyNote(live(), { id: "W1SALE2", key: "k3", by: "Nadia #3", owner: false, amount_cents: 1000, total_cents: 2260, how: "e-transfer ticked in" }) === true, "money short of the total is copied to Dijji");
+  ok(await moneyNote(live(), { id: "W1SALE2", key: "k3", by: "Nadia #3", owner: false, amount_cents: 1000, total_cents: 2260, how: "e-transfer ticked in" }) === false, "the same tap again is not copied twice");
+  ok(await dijjiNote(live({ DIJJI_EMAIL: "" }), "placed:W1NOPE9", null, "x") === false, "no DIJJI_EMAIL: no copy");
   ok(q("SELECT 1 FROM emails WHERE subject LIKE 'Dijji copy:%'").length === before + 3, "three copies in all here");
   const SRC = fileURLToPath(new URL("../src/", import.meta.url));
   ok(/orderPlacedNote\(env, row/.test(readFileSync(join(SRC, "checkout.js"), "utf8")) && /moneyNote\(env/.test(readFileSync(join(SRC, "shopapp.js"), "utf8")) && /moneyNote\(env/.test(readFileSync(join(SRC, "pay.js"), "utf8"))
@@ -218,6 +229,140 @@ const call = async (link, method = "GET", note) => { const u = new URL(link); co
   await post({ e: "checkout" }, { "CF-Connecting-IP": "198.51.100.9" }); ok(one("SELECT SUM(n) AS n FROM funnel_days WHERE event = 'checkout'").n === 1, "another address still counts");
   ok(!q("SELECT who FROM login_attempts").some(x => /203\.0\.113|198\.51/.test(x.who)), "no address is stored, only keyed hashes");
   ok(q("PRAGMA table_info(funnel_days)").map(c => c.name).join() === "day,event,n", "the funnel keeps only the day, the event and a number"); }
+
+
+// 10. the review fixes (2026-12-16): who may send, DIJJI_KEY only, till refunds, counter payments, shisha put back
+const ago = h => new Date(Date.now() - h * 3600e3).toISOString().slice(0, 19) + "Z";
+const SPAN = [ago(72), new Date(Date.now() + 864e5).toISOString().slice(0, 19) + "Z"];
+const forge = (secret, id, ask, choice) => createHash("sha256").update(`confirm|${secret}|${id}|${ask}|${choice}`).digest("hex").slice(0, 32);
+const answerAt = (e, id, ask, choice, k, note) => { const u = new URL(`https://theonestopshop.ca/confirm/${id}?a=${ask}&c=${choice}&k=${k}`); const fd = new URLSearchParams(); if (note) fd.set("note", note);
+  return confirmRoute(new Request(u, { method: "POST", body: fd.toString(), headers: { "Content-Type": "application/x-www-form-urlencoded" } }), e, u); };
+ok(canSend(live()) && !canSend(env(MAIL)) && !canSend(env({ LIVE: "1" })) && !canSend(live({ EMAIL_FROM: "" })) && !canSend(live({ RESEND_API_KEY: "" })), "only the live Worker with EMAIL_FROM and the mail key may send (canSend)");
+
+// 10a. the preview never claims a question, a note or a statement; the live Worker sends them later
+{ ins({ id: "W1PREV5", status: "collected", method: "pickup", email: "rana@shop.test", name: "Rana Khalil", sub: 1000, tax: 130, total: 1130, ps: "paid", paid: 1130, pref: "counter", created: ago(5), updated: ago(1), ready: ago(4) }, [{ sku: "OSS-1002", name: "Hose", qty: 1, unit: 1000 }]);
+  audit("Nadia #3", "order.status", "W1PREV5", { status: "ready" }, { status: "collected" }, ago(1));
+  calls.length = 0; const pre = env(MAIL), mailsBefore = q("SELECT 1 FROM emails").length;
+  let r = await askConfirms(pre);
+  ok(r.skipped === "not the live Worker" && !one("SELECT 1 AS y FROM order_confirms WHERE order_id = 'W1PREV5'"), "preview sweep: the handed-over order is not claimed", JSON.stringify(r));
+  r = await dijjiNote(pre, "cancel:W1PREV5", "W1PREV5", "order W1PREV5 test flag", [["Order", "W1PREV5"]]); await dijjiNote(pre, "cancel:W1PREV5", "W1PREV5", "order W1PREV5 test flag", [["Order", "W1PREV5"]]);
+  const kept = q("SELECT * FROM emails WHERE detail = 'dijji op: cancel:W1PREV5'");
+  ok(r === false && !one("SELECT 1 AS y FROM dijji_notes WHERE op = 'cancel:W1PREV5'") && kept.length === 1 && kept[0].status === "held" && kept[0].recipient === "hello@dijji.ca", "preview note: no dijji_notes claim, kept once as a held email carrying its op", JSON.stringify(kept.map(k => [k.status, k.detail])));
+  r = await monthlySend(pre, Date.parse("2027-01-01T08:00:00Z")); const r2 = await weeklySend(pre, Date.parse("2026-12-14T08:00:00Z"));
+  ok(r.skipped && r2.skipped && !q("SELECT 1 FROM dijji_statements WHERE period IN ('2026-12', 'week:2026-12-07')").length, "preview: no statement or digest claimed");
+  ok(calls.length === 0 && q("SELECT 1 FROM emails").length === mailsBefore + 1, "preview: nothing reached the mail service, only the kept note was written");
+  r = await askConfirms(live()); await tick();
+  const c = one("SELECT email_id FROM order_confirms WHERE order_id = 'W1PREV5' AND ask = 'handed'"), m = c && one("SELECT * FROM emails WHERE id = ?", c.email_id);
+  ok(m && m.status === "sent" && m.html.includes("/confirm/W1PREV5?a=handed"), "the live sweep asks the customer the preview left alone", JSON.stringify(c));
+  const note = one("SELECT n.email_id, e.status, e.subject FROM dijji_notes n JOIN emails e ON e.id = n.email_id WHERE n.op = 'cancel:W1PREV5'");
+  ok(r.released >= 1 && note && note.status === "sent" && /test flag/.test(note.subject), "the live sweep claims and sends the note the preview kept", JSON.stringify({ r, note }));
+  ok(/handed to the live Worker/.test(one("SELECT detail FROM emails WHERE id = ?", kept[0].id).detail) && one("SELECT status FROM emails WHERE id = ?", kept[0].id).status === "failed", "the kept copy is closed, so it never sends twice");
+  r = await askConfirms(live()); ok(!r.released && q("SELECT 1 FROM dijji_notes WHERE op = 'cancel:W1PREV5'").length === 1, "a second live sweep sends nothing more"); }
+
+// 10b. a claimed question or note whose email ended up held (or was never written) is sent again, never stuck
+{ ins({ id: "W1HELD6", status: "collected", method: "pickup", email: "hana@shop.test", name: "Hana Aziz", sub: 1000, tax: 130, total: 1130, ps: "paid", paid: 1130, pref: "counter", created: ago(6), updated: ago(3), delivered: ago(3), ready: ago(5) }, [{ sku: "OSS-1002", name: "Hose", qty: 1, unit: 1000 }]);
+  const held = (order, to, subject) => Number(sqlite.prepare("INSERT INTO emails (order_id, kind, recipient, subject, html, body, status) VALUES (?, ?, ?, ?, 'old', 'old', 'held')").run(order, order ? "order_shipped" : "new_order", to, subject).lastInsertRowid);
+  const h1 = held("W1HELD6", "hana@shop.test", "old question"), h2 = held(null, "hello@dijji.ca", "Dijji copy: old note");
+  sqlite.prepare("INSERT INTO order_confirms (order_id, ask, email_id, asked_at) VALUES ('W1HELD6', 'handed', ?, ?)").run(h1, ago(2));
+  sqlite.prepare("INSERT INTO dijji_notes (op, order_id, email_id, at) VALUES ('takeback:W1HELD6:x', 'W1HELD6', ?, ?), ('shisha-back:W1HELD6', 'W1HELD6', NULL, ?)").run(h2, ago(2), ago(2));
+  const r = await askConfirms(live()); await tick();
+  const c = one("SELECT email_id FROM order_confirms WHERE order_id = 'W1HELD6'"), m = one("SELECT * FROM emails WHERE id = ?", c.email_id);
+  ok(r.again === 1 && c.email_id !== h1 && m.status === "sent" && m.html.includes("/confirm/W1HELD6?a=handed"), "a question whose email was held is asked again, and points at the new email", JSON.stringify({ r, c }));
+  ok(/replaced by email #/.test(one("SELECT detail FROM emails WHERE id = ?", h1).detail), "the held email says what replaced it");
+  const n1 = one("SELECT e.* FROM dijji_notes n JOIN emails e ON e.id = n.email_id WHERE n.op = 'takeback:W1HELD6:x'"), n2 = one("SELECT e.* FROM dijji_notes n JOIN emails e ON e.id = n.email_id WHERE n.op = 'shisha-back:W1HELD6'");
+  ok(n1 && n1.id !== h2 && n1.status === "sent" && n1.subject === "Dijji copy: old note", "a note whose email was held is sent again, same words", JSON.stringify(n1 && [n1.id, n1.status]));
+  ok(n2 && n2.status === "sent" && /sent late/.test(n2.subject), "a note whose email was never written is still sent", JSON.stringify(n2 && n2.subject));
+  const count = q("SELECT 1 FROM emails").length; await askConfirms(live()); await tick(); ok(q("SELECT 1 FROM emails").length === count, "once sent, nothing is sent again"); }
+
+// 10c. (minor) a confirmation email that could not be written leaves the question empty, never pointing at an earlier email
+{ ins({ id: "W1MAXA7", status: "collected", method: "ship", email: "sami@shop.test", name: "Sami Nasser", sub: 1000, ship: 500, tax: 195, total: 1695, svc: "Local delivery", ps: "paid", paid: 1695, pby: "cash", created: ago(6), updated: ago(1), delivered: ago(1), ready: ago(5), conf: ago(5) }, [{ sku: "OSS-1002", name: "Hose", qty: 1, unit: 1000 }]);
+  const early = Number(sqlite.prepare("INSERT INTO emails (order_id, kind, recipient, subject, html, body, status) VALUES ('W1MAXA7', 'order_shipped', 'sami@shop.test', 'On its way', 'x', 'x', 'sent')").run().lastInsertRowid);
+  let fail = true; const flaky = { prepare: sql => fail && /^\s*INSERT INTO emails/.test(sql) ? { bind: () => ({ first: async () => { throw new Error("D1 busy"); }, run: async () => { throw new Error("D1 busy"); } }) } : DB.prepare(sql), batch: DB.batch };
+  const quiet = console.error; console.error = () => {}; await askConfirms(live({ DB: flaky })); console.error = quiet; fail = false;
+  const c = one("SELECT email_id FROM order_confirms WHERE order_id = 'W1MAXA7' AND ask = 'handed'");
+  ok(c && c.email_id === null && c.email_id !== early, "the question is not linked to the earlier shipping email (no MAX(id) lookup)", JSON.stringify({ c, early }));
+  sqlite.prepare("UPDATE order_confirms SET asked_at = ? WHERE order_id = 'W1MAXA7'").run(ago(1)); await askConfirms(live()); await tick();
+  const c2 = one("SELECT email_id FROM order_confirms WHERE order_id = 'W1MAXA7'"), m = c2.email_id && one("SELECT * FROM emails WHERE id = ?", c2.email_id);
+  ok(m && m.id !== early && m.html.includes("/confirm/W1MAXA7?a=handed") && m.status === "sent", "the next live sweep writes it and links its own row", JSON.stringify(c2)); }
+
+// 10d. no DIJJI_KEY: no links, no questions, one console error, a flag on the statement; never the owner's secrets
+{ ins({ id: "W1NOKY8", status: "collected", method: "pickup", email: "dana@shop.test", name: "Dana Yousef", sub: 1000, tax: 130, total: 1130, ps: "paid", paid: 1130, pref: "counter", created: ago(6), updated: ago(1), delivered: ago(1), ready: ago(5) }, [{ sku: "OSS-1002", name: "Hose", qty: 1, unit: 1000 }]);
+  const nokey = live({ DIJJI_KEY: undefined }), errs = [], quiet = console.error; console.error = (...a) => errs.push(a.join(" "));
+  const r = await askConfirms(nokey); console.error = quiet;
+  ok(r.off === KEY_OFF && r.asked === 0 && !one("SELECT 1 AS y FROM order_confirms WHERE order_id = 'W1NOKY8'") && !one("SELECT 1 AS y FROM emails WHERE order_id = 'W1NOKY8'"), "no DIJJI_KEY: nobody is asked and no email with links is written", JSON.stringify(r));
+  ok(errs.filter(e => /DIJJI_KEY missing/.test(e)).length === 1 && errs.length === 1, "no DIJJI_KEY: one console error", JSON.stringify(errs));
+  let threw = false; try { await confirmLink(nokey, "W1NOKY8", "handed", "right"); } catch { threw = true; }
+  ok(await confirmToken(nokey, "W1NOKY8", "handed", "right") === null && await confirmToken({ PIN_PEPPER: "p", ADMIN_KEY: "a" }, "W1NOKY8", "handed", "right") === null && threw, "no DIJJI_KEY: no key and no link, whatever else is set");
+  // W1PREV5's question is open: links keyed with the owner's secrets are refused with or without DIJJI_KEY, and every link without it
+  let refused = 0;
+  for (const e of [live(), nokey]) for (const secret of [BASE.PIN_PEPPER, BASE.ADMIN_KEY, ""]) refused += +((await answerAt(e, "W1PREV5", "handed", "right", forge(secret, "W1PREV5", "handed", "right"))).status === 404);
+  refused += +((await answerAt(nokey, "W1PREV5", "handed", "right", forge(BASE.DIJJI_KEY, "W1PREV5", "handed", "right"))).status === 404);
+  ok(refused === 7 && !one("SELECT answer FROM order_confirms WHERE order_id = 'W1PREV5'").answer, "links keyed with PIN_PEPPER, ADMIN_KEY or nothing are refused, and every link is refused without DIJJI_KEY", refused);
+  const s = await statement(DB, "2026-11", { keyMissing: true });
+  ok(s.flags.confirmations_off.length === 1 && s.flags.confirmations_off[0].why === "confirmations off: DIJJI_KEY missing" && /confirmations off: DIJJI_KEY missing/.test(statementCsv(s)) && /confirmations off: DIJJI_KEY missing/.test(statementMail(live(), s).html), "the statement, its CSV and its email say confirmations are off");
+  ok((await statement(DB, "2026-11")).flags.confirmations_off.length === 0, "with the key set, no such flag");
+  const sent = await monthlySend(nokey, Date.parse("2027-01-01T08:00:00Z"));
+  ok(sent.sent && JSON.parse(one("SELECT snapshot FROM dijji_statements WHERE period = '2026-12'").snapshot).flags.confirmations_off.length === 1, "the statement sent without DIJJI_KEY carries the flag");
+  await askConfirms(live()); await tick(); ok(one("SELECT email_id FROM order_confirms WHERE order_id = 'W1NOKY8'")?.email_id, "once DIJJI_KEY is set, the customer is asked (nothing was claimed)"); }
+
+// 10e. a full till refund on a collected order: the sale stays, the refund is a flag, Dijji hears at once, the customer is asked
+{ ins({ id: "W1TILL9", status: "collected", method: "pickup", email: "yara@shop.test", name: "Yara Mansour", sub: 2000, tax: 260, total: 2260, ps: "paid", paid: 2260, pref: "counter", created: ago(6), updated: ago(2), ready: ago(5) }, [{ sku: "OSS-1002", name: "Hose", qty: 1, unit: 2000 }]);
+  audit("Nadia #3", "order.status", "W1TILL9", { status: "ready" }, { status: "collected" }, ago(2));
+  const before = await statementFor(DB, ...SPAN, "test");
+  const req = new Request("https://theonestopshop.ca/api/admin/orders/W1TILL9/counter-refund", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "op-till-refund-0001", reason: "returned" }) });
+  const res = await adminPay(req, live(), "W1TILL9", "counter-refund", "owner", true); await tick();
+  ok(res.status === 200 && one("SELECT status FROM orders WHERE id = 'W1TILL9'").status === "refunded", "the till refund goes through (the order is refunded)", res.status);
+  const note = one("SELECT e.* FROM dijji_notes n JOIN emails e ON e.id = n.email_id WHERE n.op = 'refund:W1TILL9:op-till-refund-0001'");
+  ok(note && note.recipient === "hello@dijji.ca" && /\$22\.60/.test(note.html) && /whole order/.test(note.subject), "Dijji hears the refund at once, with the amount", note && note.subject);
+  let st = await statementFor(DB, ...SPAN, "test");
+  const sale = st.orders.find(o => o.id === "W1TILL9");
+  ok(sale && sale.refunded && sale.basis_cents === 2000 && st.sales_cents === before.sales_cents + 2000 - (before.orders.find(o => o.id === "W1TILL9")?.basis_cents || 0), "the sale stays in the statement's sales", JSON.stringify({ sale, s: st.sales_cents, b: before.sales_cents }));
+  ok(st.flags.refunded_after_handover.some(x => x.id === "W1TILL9" && x.amount_cents === 2260 && x.how === "at the till"), "the refund is a flag with its amount", JSON.stringify(st.flags.refunded_after_handover));
+  ok(/W1TILL9 \$22\.60/.test(statementMail(live(), st).html), "the statement email lists the refund with its amount");
+  sqlite.exec(`UPDATE refunds SET updated_at = '${ago(0.5)}' WHERE order_id = 'W1TILL9'`);
+  await askConfirms(live()); await tick();
+  const c = one("SELECT * FROM order_confirms WHERE order_id = 'W1TILL9' AND ask = 'refunded'"), m = c && one("SELECT * FROM emails WHERE id = ?", c.email_id);
+  ok(m && /was refunded/.test(m.subject) && /Yes, refunded/.test(m.html) && /No, I paid and kept nothing/.test(m.html) && /\$22\.60/.test(m.html) && /did you get the money back/i.test(m.html), "the customer gets the refund email: Yes, refunded / No, I paid and kept nothing", m && m.subject);
+  const yes = await confirmLink(live(), "W1TILL9", "refunded", "refunded"), no = await confirmLink(live(), "W1TILL9", "refunded", "not_refunded");
+  ok(m.html.includes(no.replace(/&/g, "&amp;")) || m.html.includes(no), "with the same signed links");
+  let r = await answerAt(live(), "W1TILL9", "refunded", "not_refunded", new URL(no).searchParams.get("k"), "Never got a cent");
+  ok(r.status === 200 && one("SELECT answer, note FROM order_confirms WHERE order_id = 'W1TILL9'").answer === "not_refunded", "No, I paid and kept nothing is recorded", r.status);
+  r = await answerAt(live(), "W1TILL9", "refunded", "refunded", new URL(yes).searchParams.get("k")); ok(r.status === 409, "and cannot be changed");
+  ok(one("SELECT COUNT(*) AS c FROM dijji_notes WHERE op = 'answer:W1TILL9:refunded'").c === 1, "a No reaches Dijji at once");
+  st = await statementFor(DB, ...SPAN, "test");
+  ok(Object.keys(st.flags).slice(0, 2).join() === "got_it_on_cancelled,not_refunded" && st.flags.not_refunded.map(x => x.id + ":" + x.note).join() === "W1TILL9:Never got a cent" && st.confirmations.refunded.not_refunded === 1, "a No is a top flag on the statement", JSON.stringify(st.flags.not_refunded));
+  ok(/"Customer says they paid and got no refund","W1TILL9"/.test(statementCsv(st)), "and in its CSV"); }
+
+// 10f. counter "paid" on a ready pickup: Dijji hears every one, staff included; not collected a day later is a flag
+{ ins({ id: "W1CNTRA", status: "ready", method: "pickup", email: "lama@shop.test", name: "Lama Haddad", sub: 2000, tax: 260, total: 2260, ps: "pay_at_pickup", created: ago(30), updated: ago(30), ready: ago(29) }, [{ sku: "OSS-1002", name: "Hose", qty: 1, unit: 2000 }]);
+  ins({ id: "W1CNTRB", status: "ready", method: "pickup", email: "rami@shop.test", name: "Rami Haddad", sub: 2000, tax: 260, total: 2260, ps: "paid", paid: 2260, pref: "counter", created: ago(3), updated: ago(1), ready: ago(2) }, [{ sku: "OSS-1002", name: "Hose", qty: 1, unit: 2000 }]);
+  sqlite.exec(`UPDATE orders SET paid_at = '${ago(1)}' WHERE id = 'W1CNTRB'`);
+  const res = await adminPay(new Request("https://theonestopshop.ca/api/admin/orders/W1CNTRA/paid", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }), live(), "W1CNTRA", "paid", "Nadia #3", false); await tick();
+  const note = one("SELECT e.* FROM dijji_notes n JOIN emails e ON e.id = n.email_id WHERE n.op = 'money:W1CNTRA:counter'");
+  ok(res.status === 200 && note && /Nadia #3/.test(note.html) && /not yet marked collected/.test(note.subject) && !/by the owner/.test(note.subject), "a counter payment by staff reaches Dijji at once", note && note.subject);
+  sqlite.exec(`UPDATE orders SET paid_at = '${ago(25)}' WHERE id = 'W1CNTRA'`);
+  const st = await statementFor(DB, ...SPAN, "test");
+  ok(st.flags.paid_not_collected.map(x => x.id).join() === "W1CNTRA" && st.flags.paid_not_collected[0].by === "Nadia #3", "paid and not collected after 24 hours is flagged (an hour is not)", JSON.stringify(st.flags.paid_not_collected));
+  ok(/"Paid, not marked collected after 24 hours","W1CNTRA"/.test(statementCsv(st)) && /W1CNTRA/.test(statementMail(live(), st).html), "in the CSV and the email"); }
+
+// 10g. shisha held at the counter, marked put back: Dijji hears at once, a flag when money was recorded for it, the customer sees it
+{ sqlite.exec("INSERT INTO products (sku, name, category_id, price_cents, weight_g, box_id, stock) VALUES ('OSS-1003', 'Khalil Mamoon shisha', 'bowls', 4000, 100, 'b1', 2)");
+  ins({ id: "W1SHSHA", status: "collected", method: "ship", email: "nour@shop.test", name: "Nour Saad", sub: 2500, ship: 500, tax: 390, total: 3390, svc: "Local delivery", ps: "paid", paid: 3390, pc: "etransfer", pby: "etransfer", pref: "etransfer",
+    created: ago(6), updated: ago(1), delivered: ago(1), dby: "Sam #2", ready: ago(5), conf: ago(5) }, [{ sku: "OSS-1001", name: "Clay bowl", qty: 1, unit: 2500 }]);
+  sqlite.exec("INSERT INTO order_items (order_id, sku, name, qty, unit_cents, pickup) VALUES ('W1SHSHA', 'OSS-1003', 'Khalil Mamoon shisha', 1, 4000, 1); UPDATE orders SET counter_cents = 4520 WHERE id = 'W1SHSHA'");
+  const url = new URL("https://theonestopshop.ca/app/orders/W1SHSHA/counter");
+  const res = await appRoute({ request: new Request(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "op-shisha-back-0001", outcome: "back" }) }), env: live(), url, db: DB,
+    session: { actor: "Nadia #3", can_confirm: true }, json: (b, status = 200) => new Response(JSON.stringify(b), { status }), path: "/app/orders/W1SHSHA/counter" }); await tick();
+  const note = one("SELECT e.* FROM dijji_notes n JOIN emails e ON e.id = n.email_id WHERE n.op = 'shisha-back:W1SHSHA'");
+  ok(res.status === 200 && one("SELECT counter_outcome FROM orders WHERE id = 'W1SHSHA'").counter_outcome === "back" && note && /\$45\.20/.test(note.html) && /put back on the shelf/.test(note.subject), "shisha put back reaches Dijji at once", JSON.stringify({ s: res.status, n: note && note.subject }));
+  let st = await statementFor(DB, ...SPAN, "test");
+  ok(st.flags.shisha_back_paid.length === 0, "no money recorded beyond the delivered lines: no flag (the note still went)");
+  audit("Sam #2", "order.etransfer_in", "W1SHSHA", { paid_cents: 0 }, { amount_cents: 3390 + 4520, op: "op-shisha-money-1" }, ago(4));
+  st = await statementFor(DB, ...SPAN, "test");
+  ok(st.flags.shisha_back_paid.map(x => `${x.id}:${x.counter_cents}:${x.recorded_cents}`).join() === "W1SHSHA:4520:7910" && /"Shisha put back after money was recorded","W1SHSHA"/.test(statementCsv(st)), "money recorded for the shisha, then put back: a statement flag", JSON.stringify(st.flags.shisha_back_paid));
+  await askConfirms(live()); await tick();
+  const c = one("SELECT email_id FROM order_confirms WHERE order_id = 'W1SHSHA' AND ask = 'handed'"), m = c && one("SELECT * FROM emails WHERE id = ?", c.email_id);
+  ok(m && /Khalil Mamoon shisha, held at the counter/.test(m.html) && /\$40\.00/.test(m.html) && /put back on the shelf/.test(m.html) && /If you paid for it, tap Something/.test(m.html), "the customer's handed-over email lists the counter shisha and its outcome", m && m.html.slice(0, 200)); }
 
 console.log(`${n - f}/${n} ledger checks passed`);
 if (f) process.exit(1);

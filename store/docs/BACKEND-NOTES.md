@@ -285,13 +285,22 @@ quietly change or hide. What is owed comes from the order ledger alone; a custom
   "That's right, I didn't"). It waits 3 minutes so the 2-minute handover Undo never asks anyone. Kind `order_shipped` (the emails
   CHECK list cannot change in an additive migration), so it is kept, retried and held while mail is off like every order email.
   Never a text. The first run only marks `confirm_since`, so older orders are not asked.
-- The links: `/confirm/<order>?a=<ask>&c=<answer>&k=<key>`, the key 128 bits of a hash keyed with `DIJJI_KEY` (else PIN_PEPPER, else
-  ADMIN_KEY: set DIJJI_KEY first, links made under one key die if it changes). Opening a link shows one button and records nothing
+- The links: `/confirm/<order>?a=<ask>&c=<answer>&k=<key>`, the key 128 bits of a hash keyed with `DIJJI_KEY` only (never PIN_PEPPER
+  or ADMIN_KEY, which the owner knows). Without DIJJI_KEY no link is written, nobody is asked, every link is refused, one console
+  error is logged per sweep and the statement carries the flag "confirmations off: DIJJI_KEY missing". Links die if the key changes. Opening a link shows one button and records nothing
   (mail scanners open links); the POST records the answer once (`answer IS NULL` in the same statement). Triggers refuse any update
   or delete of an answered `order_confirms` row. The back office's email view and the backup blank the keys (`hideLinks`).
 - Instant copies to `DIJJI_EMAIL` (`dijjiNote`, once per op in `dijji_notes`): every order as checkout writes it, a ready or sent order
   cancelled (at the tap, and by the sweep for timer cancels) or taken back, money ticked in by the owner or short of the total, an
   "I got it" on a cancelled order, a "Something's wrong". The email row carries no order id, so it is not on the order sheet.
+- Review fixes (2026-12-16): only the live Worker with mail on (`canSend`: LIVE "1", RESEND_API_KEY and EMAIL_FROM) claims an
+  `order_confirms`, `dijji_notes` or `dijji_statements` row. Elsewhere the sweeps and sends skip, and an instant note is kept as a held
+  email with `detail` 'dijji op: <op>' that the live sweep claims and sends (`releaseNotes`). A claimed question or note whose email
+  is missing or held is written again by the live sweep (`askAgain`, `dijji_notes.email_id`). A full till refund on a handed-over
+  order keeps its sale, is flagged with its amount, copies Dijji at once and asks the customer (ask 'refunded': "Yes, refunded" /
+  "No, I paid and kept nothing", the No a top flag). Every counter "paid" copies Dijji, staff included, and a pickup paid but not
+  collected after 24 hours is flagged (`paid_not_collected`). Shisha put back copies Dijji, is flagged when money was recorded beyond
+  the delivered lines (`shisha_back_paid`), and the customer's handed-over email lists the counter shisha and its outcome.
 - Funnel: `/api/beacon` (POST JSON {"e": "cart" | "checkout" | "call"}, same origin) from public/app.js; orders are counted by the
   server. `funnel_days` keeps only day, event, number. 60 a day per address, 120 per IPv6 /48, as keyed hashes in `login_attempts`
   (`b:` and `c:`, pruned after a day).

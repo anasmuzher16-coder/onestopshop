@@ -231,6 +231,10 @@ export async function appRoute(c) {
           db.prepare("INSERT INTO stock_moves (sku, delta, reason, ref, actor) SELECT ?1, -?2, 'sale', 'counter ' || ?3, ?4 WHERE changes() = 1").bind(i.sku, i.qty, id, actor)]),
       ]);
       if (!res[0].meta.changes) return json({ error: "This order changed. It is up to date now.", already: true }, 409);
+      // shisha the customer may have paid for, marked put back: Dijji hears it as it happens (src/ledger.js), once per order; the
+      // statement flags it when money was recorded for it, and the customer's handed-over email shows the outcome
+      if (outcome === "back") await dijjiNote(env, `shisha-back:${id}`, id, `order ${id}: the shisha held at the counter was put back on the shelf by ${who(actor)}`,
+        [["Order", id], ["Shisha at the counter", money(o.counter_cents)], ["Paid in on the order", money(o.paid_cents || 0)], ["Order total, delivered lines", money(o.total_cents)], ["Put back by", who(actor).replace(/[<>&"']/g, "")]]);
       return json({ ok: true, outcome, cents: o.counter_cents });
     }
 

@@ -190,7 +190,8 @@ async function attempt(env, e, n) {
 }
 const later = (env, p) => typeof env.waitUntil === "function" ? env.waitUntil(p) : p;
 
-// Save it, then send it if a mail service is connected. Never throws: a mail problem must not undo an order.
+// Save it, then send it if a mail service is connected. Never throws: a mail problem must not undo an order. Answers the
+// emails row id (null if nothing could be written), so a caller can point at the exact row (src/ledger.js).
 // The row is written first, holding the first try's claim (tries 1, a lease), so if the Worker stops before the send
 // reports back, retryEmails sends it after the lease. Order and stock emails send in the background (ctx.waitUntil, set
 // by worker.js as env.waitUntil), so a shopper closing the page cannot cut them; a sign-in code is sent while they wait.
@@ -211,11 +212,12 @@ export async function writeEmail(env, orderId, to, mail) {
         }
         return null;
       });
-    if (!ok || !row) return;
+    if (!ok || !row) return row ? row.id : null;
     const e = { id: row.id, at: row.at, kind: mail.kind, recipient: to, subject: mail.subject, html: mail.html, body: mail.body, send_key: key, sent_from: env.EMAIL_FROM, reply_to: replyTo(env, mail.kind, to, mail.customer) };
     const go = attempt(env, e, 1).catch(err => console.error(JSON.stringify({ at: "email", message: String(err && err.message || err) })));
     if (RETRIED.has(mail.kind)) later(env, go); else await go;
-  } catch (err) { console.error(JSON.stringify({ at: "email", message: String(err && err.message || err) })); }
+    return row.id;
+  } catch (err) { console.error(JSON.stringify({ at: "email", message: String(err && err.message || err) })); return null; }
 }
 const claim = (db, e, n, env) => db.prepare("UPDATE emails SET tries = ?1, next_try_at = ?2, sent_from = COALESCE(sent_from, ?3), send_key = COALESCE(send_key, ?4) WHERE id = ?5 AND tries = ?6 AND status IN ('held','failed') AND next_try_at IS NOT NULL AND next_try_at <= ?7")
   .bind(n, iso(Date.now() + LEASE_MS), env.EMAIL_FROM, e.send_key, e.id, n - 1, iso(Date.now())).run();

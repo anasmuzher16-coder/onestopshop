@@ -18,8 +18,13 @@
 //   beaconRoute(...)          /api/beacon: the funnel counts (cart, checkout, call) from public/app.js, per day, no personal data.
 // No back office or app route writes order_confirms, dijji_statements, dijji_notes or funnel_days; the owner reads the statement at
 // /api/admin/report/dijji.
+// Who sends (review fix, 2026-12-16): only the live Worker with mail on (canSend) claims an order_confirms, dijji_notes or
+// dijji_statements row. The preview (or live with mail off) claims nothing: the sweeps and sends skip, and an instant note is kept
+// as a held email carrying its op ('dijji op: <op>' in emails.detail) that the live Worker's next sweep claims and sends
+// (releaseNotes). A claimed question or note whose email is missing or held is written again by the live sweep, never stuck.
+// The answer links are keyed with DIJJI_KEY alone: without it no link is written, no customer is asked, and the statement says so.
 import { writeEmail, mailReady, strictAddr, frame, plain, esc } from "./email.js";
-import { statement, statementFor, statementCsv, monthOf, DONE_AT, WAS_READY, dayStart } from "./report.js";
+import { statement, statementFor, statementCsv, monthOf, DONE_AT, WAS_READY, HANDED, dayStart } from "./report.js";
 import { sameSecret } from "./staff.js";
 import { keyedHash, sourceOf } from "./guard.js";
 
@@ -28,20 +33,27 @@ const TZ = "America/Toronto";
 const money = c => "$" + (c / 100).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("");
 // The two answers each question takes, and what the customer's buttons say.
-export const CHOICES = { handed: ["right", "wrong"], cancelled: ["got_it", "not_got"], taken_back: ["got_it", "not_got"] };
-const SAY = { right: "Yes, that's right", wrong: "Something's wrong", got_it: "I got it", not_got: "That's right, I didn't" };
+export const CHOICES = { handed: ["right", "wrong"], cancelled: ["got_it", "not_got"], taken_back: ["got_it", "not_got"], refunded: ["refunded", "not_refunded"] };
+const SAY = { right: "Yes, that's right", wrong: "Something's wrong", got_it: "I got it", not_got: "That's right, I didn't", refunded: "Yes, refunded", not_refunded: "No, I paid and kept nothing" };
+// the answers that are red flags, with a note box, and an instant copy to Dijji
+const FLAG_ANSWERS = ["wrong", "got_it", "not_refunded"];
 // How long after a handover or cancel the email waits: the handover's Undo is 2 minutes (src/shopapp.js unhandover), so a tap taken
 // back never asks the customer anything. A handover taken back is asked about only if it is not handed over again within a day.
 export const ASK_AFTER_MIN = 3, TAKEN_BACK_H = 24, ASK_BATCH = 25;
 
-// A link's key: the first 128 bits of a keyed hash of the order, the question and the answer. Keyed with DIJJI_KEY when it is set
-// (a Dijji secret the shop never sees), else PIN_PEPPER, else ADMIN_KEY, so set DIJJI_KEY before this goes live: links written under
-// one key stop working if it changes. Nothing is stored for the key; what makes a link single-use is the answer column (filled once).
-const linkSecret = env => env.DIJJI_KEY || env.PIN_PEPPER || env.ADMIN_KEY || "";
-export const confirmToken = async (env, id, ask, choice) => (await sha(`confirm|${linkSecret(env)}|${id}|${ask}|${choice}`)).slice(0, 32);
+// A link's key: the first 128 bits of a keyed hash of the order, the question and the answer, keyed with DIJJI_KEY ONLY (a Dijji
+// secret the shop never sees). Never the owner's PIN_PEPPER or ADMIN_KEY: the owner could forge the customer's answer. With no
+// DIJJI_KEY there is no key (null): no link is written, no customer is asked (askConfirms) and every link is refused (confirmRoute).
+// Links written under one key stop working if it changes. What makes a link single-use is the answer column (filled once).
+const linkSecret = env => env.DIJJI_KEY ? String(env.DIJJI_KEY) : null;
+export const confirmToken = async (env, id, ask, choice) => { const key = linkSecret(env); return key ? (await sha(`confirm|${key}|${id}|${ask}|${choice}`)).slice(0, 32) : null; };
+// Only the live Worker with a working mail service sends anything for the ledger (mailReady is src/email.js's own test: RESEND_API_KEY
+// and EMAIL_FROM). Anywhere else nothing is claimed, so the live Worker still sends it later.
+export const canSend = env => env.LIVE === "1" && mailReady(env);
+export const KEY_OFF = "confirmations off: DIJJI_KEY missing";
 const sameText = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 const origin = env => String(env.SITE_URL || env.SITE_ORIGIN || "https://onestopshop-store.anas-dev.workers.dev").replace(/\/$/, "");   // as account.js siteOrigin
-export const confirmLink = async (env, id, ask, choice) => `${origin(env)}/confirm/${id}?a=${ask}&c=${choice}&k=${await confirmToken(env, id, ask, choice)}`;
+export const confirmLink = async (env, id, ask, choice) => { const k = await confirmToken(env, id, ask, choice); if (!k) throw new Error(KEY_OFF); return `${origin(env)}/confirm/${id}?a=${ask}&c=${choice}&k=${k}`; };
 // The back office and the backup never show a working link (the owner could answer for the customer): the key is blanked.
 export const hideLinks = s => typeof s === "string" ? s.replace(/(\/confirm\/[A-Z0-9]{3,12}\?a=[a-z_]+(?:&amp;|&)c=[a-z_]+(?:&amp;|&)k=)[a-f0-9]{32}/g, "$1hidden") : s;
 
@@ -51,26 +63,37 @@ const howPaid = o => o.paid_by === "cash" ? "cash at the door" : o.paid_by === "
   : o.payment_ref === "counter" || o.paid_by === "counter" ? "at the counter" : o.pay_method === "card" ? "card" : o.pay_choice === "etransfer" ? "e-transfer" : o.pay_choice === "cash" ? "cash at the door" : "at the counter";
 // What they got (or what was cancelled), the amount, how they paid, and the two buttons. Kind 'order_shipped': the emails table only
 // takes its fixed kinds (migration 0010), and this is the "it reached you" email of that family, retried the same way.
+// The shisha held at the counter on a delivery order (order_items.pickup) is listed with what the shop recorded for it, so a customer
+// who paid for shisha marked "put back" can say so.
+const COUNTER_SAY = { paid: "picked up and paid at the counter", back: "marked not picked up, put back on the shelf" };
 export async function confirmMail(env, o, items, ask) {
   const site = env.SITE_NAME || "One Stop Shop", first = String(o.name || "").trim().split(/\s+/)[0] || "there", [yes, no] = CHOICES[ask];
   const links = { [yes]: await confirmLink(env, o.id, ask, yes), [no]: await confirmLink(env, o.id, ask, no) };
-  const rows = [...items.filter(i => !i.pickup).map(i => [`${i.qty} &times; ${esc(i.name)}`, money(i.unit_cents * i.qty)]), [ask === "handed" ? `Paid, ${esc(howPaid(o))}` : "Order total", money(o.total_cents), true]];
-  const handed = ask === "handed";
-  const heading = handed ? `Did you get order ${esc(o.id)}?` : ask === "cancelled" ? `Your order ${esc(o.id)} was cancelled` : `Order ${esc(o.id)} was marked not handed over`;
-  const intro = handed ? `Hi ${esc(first)}. Our records say you got this order${o.method === "pickup" ? " at the counter" : " at your door"}. Is that right? One tap tells us.`
+  const handed = ask === "handed", refunded = ask === "refunded", held = items.filter(i => i.pickup);
+  const counter = handed && held.length && o.counter_cents > 0 ? [...held.map(i => [`${i.qty} &times; ${esc(i.name)}, held at the counter`, money(i.unit_cents * i.qty)]),
+    ["Shisha at the counter", esc(COUNTER_SAY[o.counter_outcome] || "still waiting at the counter")]] : [];
+  const rows = [...items.filter(i => !i.pickup).map(i => [`${i.qty} &times; ${esc(i.name)}`, money(i.unit_cents * i.qty)]),
+    [handed ? `Paid, ${esc(howPaid(o))}` : refunded ? "Refunded at the counter" : "Order total", money(refunded ? (o.refunded_cents || o.total_cents) : o.total_cents), true], ...counter];
+  const heading = handed ? `Did you get order ${esc(o.id)}?` : refunded ? `Order ${esc(o.id)} was refunded` : ask === "cancelled" ? `Your order ${esc(o.id)} was cancelled` : `Order ${esc(o.id)} was marked not handed over`;
+  const intro = handed ? `Hi ${esc(first)}. Our records say you got this order${o.method === "pickup" ? " at the counter" : " at your door"}. Is that right? One tap tells us.${o.counter_outcome === "back" && counter.length ? " The shisha held at the counter is marked not picked up. If you paid for it, tap Something's wrong." : ""}`
+    : refunded ? `Hi ${esc(first)}. Our records say order ${esc(o.id)} was refunded to you at the counter, ${money(o.refunded_cents || o.total_cents)}. Did you get the money back? One tap tells us.`
     : `Hi ${esc(first)}. ${ask === "cancelled" ? `Your order ${esc(o.id)} was cancelled.` : `Our records say order ${esc(o.id)} was not handed over.`} If you did get it, tell us. One tap is all it takes.`;
   const buttons = `${btn(links[yes], SAY[yes], true)}${btn(links[no], SAY[no], false)}`;
   const foot = `${buttons}<br><br>Each button works once. Questions? Call the counter at 519-255-2222.`;
   const text = `${plain(handed ? `Did you get order ${o.id}?` : heading.replace(/&[a-z#0-9]+;/gi, ""), intro, rows, "")}\n\n${SAY[yes]}: ${links[yes]}\n${SAY[no]}: ${links[no]}\n\nEach link works once. Questions? Call the counter at 519-255-2222.`;
-  return { kind: "order_shipped", subject: handed ? `Did you get your ${site} order ${o.id}?` : ask === "cancelled" ? `Your ${site} order ${o.id} was cancelled. Did you get it?` : `Your ${site} order ${o.id}: did you get it?`, html: frame(site, heading, intro, rows, foot), body: text };
+  return { kind: "order_shipped", subject: handed ? `Did you get your ${site} order ${o.id}?` : refunded ? `Your ${site} order ${o.id} was refunded. Did you get the money back?` : ask === "cancelled" ? `Your ${site} order ${o.id} was cancelled. Did you get it?` : `Your ${site} order ${o.id}: did you get it?`, html: frame(site, heading, intro, rows, foot), body: text };
 }
 
 // ---------- the sweep: who to ask ----------
 // The first run only marks the time (settings 'confirm_since'), so orders handed over before this went live are never asked.
+// Live Worker with mail on only (canSend): the preview, or live with mail off, claims nothing, so live asks later.
 export async function askConfirms(env) {
   const db = env.DB;
+  if (!canSend(env)) return { asked: 0, skipped: env.LIVE === "1" ? "mail is off" : "not the live Worker" };
   let since; try { since = await db.prepare("SELECT value FROM settings WHERE key = 'confirm_since'").first("value"); } catch { return { asked: 0 }; }
   if (!since) { await db.prepare(`INSERT OR IGNORE INTO settings (key, value, updated_by) VALUES ('confirm_since', ${NOW}, 'dijji ledger')`).run(); return { asked: 0, started: true }; }
+  const keyed = !!linkSecret(env);
+  if (!keyed) console.error(JSON.stringify({ at: "confirm-ask", problem: KEY_OFF + ": no answer links written, no customer asked. Set it with: npx wrangler secret put DIJJI_KEY" }));
   const ready = `strftime('%Y-%m-%dT%H:%M:%SZ','now','-${ASK_AFTER_MIN} minutes')`;
   let due;
   try { due = (await db.prepare(`SELECT * FROM (
@@ -80,25 +103,51 @@ export async function askConfirms(env) {
         AND NOT EXISTS (SELECT 1 FROM order_confirms c WHERE c.order_id = o.id AND c.ask IN ('cancelled','taken_back'))
       UNION ALL SELECT o.*, 'taken_back' FROM orders o WHERE o.status = 'ready' AND EXISTS (SELECT 1 FROM audit_log a WHERE a.target = o.id AND a.action = 'order.delivered_undo' AND a.at >= ?1 AND a.at <= strftime('%Y-%m-%dT%H:%M:%SZ','now','-${TAKEN_BACK_H} hours'))
         AND NOT EXISTS (SELECT 1 FROM order_confirms c WHERE c.order_id = o.id AND c.ask IN ('cancelled','taken_back'))
+      UNION ALL SELECT o.*, 'refunded' FROM orders o WHERE o.status = 'refunded' AND ${HANDED("o")}
+        AND EXISTS (SELECT 1 FROM refunds r WHERE r.order_id = o.id AND r.status = 'succeeded' AND r.detail = 'counter' AND r.updated_at >= ?1 AND r.updated_at <= ${ready})
+        AND NOT EXISTS (SELECT 1 FROM order_confirms c WHERE c.order_id = o.id AND c.ask = 'refunded')
     ) LIMIT ${ASK_BATCH}`).bind(since).all()).results; }
   catch (e) { if (/no such table/i.test(String(e && e.message))) return { asked: 0 }; throw e; }   // a database without migration 0018
   let asked = 0;
   for (const o of due) {
-    // the row is the claim: only the run whose insert went in writes the email, so two runs (preview and live) never ask twice
+    // a ready or sent order cancelled (the expiry timer included) or a handover taken back: Dijji hears it too (the back office's
+    // own cancel already sent this copy at the tap; the op makes this one a no-op then). Sent with or without DIJJI_KEY.
+    if (o.ask === "cancelled" || o.ask === "taken_back") await dijjiNote(env, `${o.ask === "cancelled" ? "cancel" : "takenback"}:${o.id}`, o.id, o.ask === "cancelled" ? `order ${o.id} was cancelled after it was ready or sent` : `order ${o.id}: a handover was taken back and not redone in a day`,
+      [["Order", esc(o.id)], ["Total", money(o.total_cents)], ["Paid in so far", money(o.paid_cents || 0)], ...(o.ask === "cancelled" ? [["Cancelled by", esc(o.cancelled_by || "the store (timer)")], ["Reason", esc([o.cancel_reason, o.cancel_note].filter(Boolean).join(": ") || o.pay_status || "")]] : [])]);
+    if (!keyed) continue;   // no DIJJI_KEY: nothing claimed, so these are asked once it is set
+    // the row is the claim: only the run whose insert went in writes the email, so two runs never ask twice
     const claim = await db.prepare("INSERT OR IGNORE INTO order_confirms (order_id, ask) VALUES (?1, ?2)").bind(o.id, o.ask).run();
     if (!claim.meta.changes) continue;
-    // a ready or sent order cancelled (the expiry timer included) or a handover taken back: Dijji hears it too (the back office's
-    // own cancel already sent this copy at the tap; the op makes this one a no-op then)
-    if (o.ask !== "handed") await dijjiNote(env, `${o.ask === "cancelled" ? "cancel" : "takenback"}:${o.id}`, o.id, o.ask === "cancelled" ? `order ${o.id} was cancelled after it was ready or sent` : `order ${o.id}: a handover was taken back and not redone in a day`,
-      [["Order", esc(o.id)], ["Total", money(o.total_cents)], ["Paid in so far", money(o.paid_cents || 0)], ...(o.ask === "cancelled" ? [["Cancelled by", esc(o.cancelled_by || "the store (timer)")], ["Reason", esc([o.cancel_reason, o.cancel_note].filter(Boolean).join(": ") || o.pay_status || "")]] : [])]);
     if (!strictAddr(o.email)) continue;   // no address we can mail: counted as "no email" on the statement
-    const items = (await db.prepare("SELECT * FROM order_items WHERE order_id = ? ORDER BY sku").bind(o.id).all()).results;
-    await writeEmail(env, o.id, o.email, await confirmMail(env, o, items, o.ask));
-    const mail = await db.prepare("SELECT MAX(id) AS id FROM emails WHERE order_id = ? AND kind = 'order_shipped' AND recipient = ?").bind(o.id, o.email).first("id");
-    if (mail) await db.prepare("UPDATE order_confirms SET email_id = ?3 WHERE order_id = ?1 AND ask = ?2 AND answer IS NULL").bind(o.id, o.ask, mail).run();
+    await sendAsk(env, o);
     asked++;
   }
-  return { asked };
+  const again = keyed ? await askAgain(env) : 0, released = await releaseNotes(env);
+  return { asked, ...(again ? { again } : {}), ...(released ? { released } : {}), ...(keyed ? {} : { off: KEY_OFF }) };
+}
+// Write one question's email and point the question at that exact emails row (writeEmail's own id, never a lookup).
+async function sendAsk(env, o) {
+  const db = env.DB, items = (await db.prepare("SELECT * FROM order_items WHERE order_id = ? ORDER BY sku").bind(o.id).all()).results;
+  const mail = await writeEmail(env, o.id, o.email, await confirmMail(env, o, items, o.ask));
+  if (mail) await db.prepare("UPDATE order_confirms SET email_id = ?3 WHERE order_id = ?1 AND ask = ?2 AND answer IS NULL").bind(o.id, o.ask, mail).run();
+  return mail;
+}
+// A question claimed whose email never went out (not written, or written held while mail was off): asked again, never stuck. Five
+// minutes' grace so a question still being written is left alone; a month at most.
+async function askAgain(env) {
+  const db = env.DB;
+  const list = (await db.prepare(`SELECT o.*, c.ask AS ask, c.email_id AS old_email FROM order_confirms c JOIN orders o ON o.id = c.order_id
+    WHERE c.answer IS NULL AND c.asked_at <= strftime('%Y-%m-%dT%H:%M:%SZ','now','-5 minutes') AND c.asked_at >= strftime('%Y-%m-%dT%H:%M:%SZ','now','-30 days') AND o.email LIKE '%_@_%'
+      AND (c.email_id IS NULL OR EXISTS (SELECT 1 FROM emails e WHERE e.id = c.email_id AND e.status = 'held')) ORDER BY c.asked_at DESC LIMIT ${ASK_BATCH}`).all()).results;
+  let n = 0;
+  for (const o of list) {
+    if (!strictAddr(o.email)) continue;
+    const mail = await sendAsk(env, o);
+    if (!mail) continue;
+    if (o.old_email) await db.prepare("UPDATE emails SET detail = ?2 WHERE id = ?1 AND status = 'held'").bind(o.old_email, `replaced by email #${mail}`).run();
+    n++;
+  }
+  return n;
 }
 
 // ---------- the customer's answer ----------
@@ -114,16 +163,20 @@ export async function confirmRoute(request, env, url) {
   const id = (url.pathname.match(/^\/confirm\/([A-Z0-9]{3,12})$/) || [])[1], ask = url.searchParams.get("a") || "", choice = url.searchParams.get("c") || "", k = url.searchParams.get("k") || "";
   const dead = () => page(env, "This link does not work", `<p>Check that the whole link was copied from the email, or call the counter at 519-255-2222.</p>`, 404);
   if (!id || !CHOICES[ask] || !CHOICES[ask].includes(choice) || !/^[a-f0-9]{32}$/.test(k)) return dead();
-  if (!sameText(await confirmToken(env, id, ask, choice), k)) return dead();
+  const want = await confirmToken(env, id, ask, choice);   // null without DIJJI_KEY: every link is refused
+  if (!want || !sameText(want, k)) return dead();
   const db = env.DB, row = await db.prepare("SELECT answer, answered_at FROM order_confirms WHERE order_id = ? AND ask = ?").bind(id, ask).first().catch(() => null);
   if (!row) return dead();
   const thanks = () => page(env, "Thank you", `<p>We have your answer for order ${esc(id)}. You can close this page.</p>`);
   if (row.answer) return page(env, "We already have your answer", `<p>Each link works once, and order ${esc(id)} is already answered. Thank you. Questions? Call the counter at 519-255-2222.</p>`, 409);
-  const asksNote = choice === "wrong" || choice === "got_it";
+  const asksNote = FLAG_ANSWERS.includes(choice);
   if (request.method === "GET" || request.method === "HEAD") {
     const action = `/confirm/${id}?a=${ask}&amp;c=${choice}&amp;k=${k}`;
     const lead = choice === "right" ? `Tap below to tell us you got order ${esc(id)}.` : choice === "wrong" ? `Sorry about that. Tell us what went wrong with order ${esc(id)}, if you like, then send.`
-      : choice === "got_it" ? `Tell us you got order ${esc(id)}. A few words on when or how help us, if you like.` : `Tap below to tell us you did not get order ${esc(id)}.`;
+      : choice === "got_it" ? `Tell us you got order ${esc(id)}. A few words on when or how help us, if you like.`
+      : choice === "refunded" ? `Tap below to tell us you got the money back for order ${esc(id)}.`
+      : choice === "not_refunded" ? `Sorry about that. Tell us you paid for order ${esc(id)} and got neither the order nor the money back. A few words help us, if you like.`
+      : `Tap below to tell us you did not get order ${esc(id)}.`;
     return page(env, SAY[choice], `<p>${lead}</p><form method="post" action="${action}">${asksNote ? `<label style="display:block;font-weight:700;margin:16px 0 6px" for="note">Anything to add (optional)</label><textarea id="note" name="note" maxlength="500" rows="4" style="width:100%;box-sizing:border-box;font:16px Arial,Helvetica,sans-serif;padding:10px;border:1px solid #b9b0a2;border-radius:4px"></textarea>` : ""}<button type="submit" style="${BTN}">Send: ${esc(SAY[choice])}</button></form>`);
   }
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, POST" } });
@@ -137,7 +190,8 @@ export async function confirmRoute(request, env, url) {
   ]);
   if (!res[0].meta.changes) return page(env, "We already have your answer", `<p>Each link works once, and order ${esc(id)} is already answered. Thank you.</p>`, 409);
   // the two answers that are red flags reach Dijji at once
-  if (choice === "got_it" || choice === "wrong") await dijjiNote(env, `answer:${id}:${ask}`, id, choice === "got_it" ? `the customer says they GOT order ${id}, which the shop ${ask === "cancelled" ? "cancelled" : "marked not handed over"}` : `the customer says something is wrong with order ${id}`,
+  if (FLAG_ANSWERS.includes(choice)) await dijjiNote(env, `answer:${id}:${ask}`, id, choice === "got_it" ? `the customer says they GOT order ${id}, which the shop ${ask === "cancelled" ? "cancelled" : "marked not handed over"}`
+      : choice === "not_refunded" ? `the customer says they PAID for order ${id} and got no refund, though the shop recorded one at the till` : `the customer says something is wrong with order ${id}`,
     [["Order", esc(id)], ["Answer", esc(SAY[choice])], ...(note ? [["Their note", esc(note)]] : [])]);
   return thanks();
 }
@@ -166,8 +220,11 @@ export function statementMail(env, s) {
     ["Cancelled", `${s.cancelled.count}${s.cancelled.count ? ` (${Object.entries(s.cancelled.reasons).map(([k, v]) => `${esc(k)} ${v}`).join(", ")})` : ""}`],
     ["Customers after handover", `yes ${c.handed.right}, wrong ${c.handed.wrong}, no answer ${c.handed.no_answer}, no email ${c.handed.no_email}`],
     ["Customers after a cancel", `got it ${c.cancelled.got_it}, didn't ${c.cancelled.not_got}, no answer ${c.cancelled.no_answer}`],
-    ["Says they got a cancelled order", esc(ids(f.got_it_on_cancelled))], ["Says something is wrong", esc(ids(f.something_wrong))], ["Cancelled after ready or sent", esc(ids(f.cancelled_after_ready))],
-    ["Marked paid by the owner", esc(ids(f.paid_by_owner))], ["Money ticked in short", esc(ids(f.paid_short))], ["Given back after handover", esc(ids(f.refunded_after_handover))],
+    ["Customers after a till refund", `refunded ${c.refunded.refunded}, paid and kept nothing ${c.refunded.not_refunded}, no answer ${c.refunded.no_answer}`],
+    ...(f.confirmations_off.length ? [["Customer confirmations", esc(KEY_OFF)]] : []),
+    ["Says they got a cancelled order", esc(ids(f.got_it_on_cancelled))], ["Says the till refund never came", esc(ids(f.not_refunded))], ["Says something is wrong", esc(ids(f.something_wrong))], ["Cancelled after ready or sent", esc(ids(f.cancelled_after_ready))],
+    ["Marked paid by the owner", esc(ids(f.paid_by_owner))], ["Money ticked in short", esc(ids(f.paid_short))], ["Given back after handover", esc(f.refunded_after_handover.map(x => `${x.id} ${money(x.amount_cents)}`).join(", ") || "none")],
+    ["Paid, not collected after 24 hours", esc(ids(f.paid_not_collected))], ["Shisha put back after money was recorded", esc(ids(f.shisha_back_paid))],
     ["Cart views, checkouts started", `${fu.cart}, ${fu.checkout}`], ["Orders placed, calls tapped", `${fu.order}, ${fu.call}`], ["Orders per checkout started", fu.orders_per_checkout === null ? "no checkouts" : String(fu.orders_per_checkout)]];
   const csv = statementCsv(s), heading = `Online sales, ${esc(mo)}`, intro = `Dijji's cut is ${s.cut.rate_bp / 100}% of ${esc(s.cut.basis)}, on orders handed over and paid. Windsor time. The spreadsheet copy is below.`;
   return { kind: "new_order", subject: `${site}: ${s.month ? "online sales statement" : "weekly digest"} for ${mo}, Dijji ${money(s.dijji_cents)}`,
@@ -178,12 +235,12 @@ export function statementMail(env, s) {
 // and the first day mail is on that month sends it (a late statement beats none); the API route has it every day either way.
 export async function monthlySend(env, now = Date.now()) {
   const db = env.DB;
-  if (!mailReady(env)) return { skipped: "mail is off" };
+  if (!canSend(env)) return { skipped: env.LIVE === "1" ? "mail is off" : "not the live Worker" };
   const month = lastMonth(now);
   if (await db.prepare("SELECT 1 AS y FROM dijji_statements WHERE period = ?").bind(month).first("y").catch(() => 1)) return { skipped: "already sent", month };
   const to = [await shopInbox(env, db), strictAddr(env.DIJJI_EMAIL) ? env.DIJJI_EMAIL : ""].filter(Boolean);
   if (!to.length) return { skipped: "no address to send to", month };
-  const s = await statement(db, month);
+  const s = await statement(db, month, { keyMissing: !linkSecret(env) });
   const claim = await db.prepare("INSERT OR IGNORE INTO dijji_statements (period, sales_cents, dijji_cents, sent_to, snapshot) VALUES (?1, ?2, ?3, ?4, ?5)").bind(month, s.sales_cents, s.dijji_cents, to.join(", "), JSON.stringify(s)).run();
   if (!claim.meta.changes) return { skipped: "already sent", month };
   const mail = statementMail(env, s);
@@ -198,12 +255,12 @@ export async function monthlySend(env, now = Date.now()) {
 export const weekBefore = ms => { const p = parts(ms), t = Date.UTC(+p.year, +p.month - 1, +p.day), dow = (new Date(t).getUTCDay() + 6) % 7; return new Date(t - (dow + 7) * 864e5).toISOString().slice(0, 10); };
 export async function weeklySend(env, now = Date.now()) {
   const db = env.DB;
-  if (!mailReady(env)) return { skipped: "mail is off" };
+  if (!canSend(env)) return { skipped: env.LIVE === "1" ? "mail is off" : "not the live Worker" };
   if (!strictAddr(env.DIJJI_EMAIL)) return { skipped: "no DIJJI_EMAIL" };
   const monday = weekBefore(now), period = "week:" + monday, [y, m, d] = monday.split("-").map(Number);
   if (await db.prepare("SELECT 1 AS y FROM dijji_statements WHERE period = ?").bind(period).first("y").catch(() => 1)) return { skipped: "already sent", period };
   const iso = ms => new Date(ms).toISOString().slice(0, 19) + "Z";
-  const s = { ...await statementFor(db, iso(dayStart(y, m, d)), iso(dayStart(y, m, d + 7)), period) };
+  const s = { ...await statementFor(db, iso(dayStart(y, m, d)), iso(dayStart(y, m, d + 7)), period, { keyMissing: !linkSecret(env) }) };
   const claim = await db.prepare("INSERT OR IGNORE INTO dijji_statements (period, sales_cents, dijji_cents, sent_to, snapshot) VALUES (?1, ?2, ?3, ?4, ?5)").bind(period, s.sales_cents, s.dijji_cents, env.DIJJI_EMAIL, JSON.stringify(s)).run();
   if (!claim.meta.changes) return { skipped: "already sent", period };
   await writeEmail(env, null, env.DIJJI_EMAIL, statementMail(env, s));
@@ -217,12 +274,57 @@ export async function weeklySend(env, now = Date.now()) {
 export async function dijjiNote(env, op, orderId, what, rows = []) {
   try {
     if (!strictAddr(env.DIJJI_EMAIL)) return false;
-    const claim = await env.DB.prepare("INSERT OR IGNORE INTO dijji_notes (op, order_id) VALUES (?1, ?2)").bind(String(op).slice(0, 120), orderId || null).run();
+    const key = String(op).slice(0, 120), db = env.DB;
+    const site = env.SITE_NAME || "One Stop Shop", flag = !/^placed:/.test(key), heading = `${flag ? "Flag: " : "New order: "}${esc(what)}`;
+    const mail = { kind: "new_order", subject: `Dijji copy: ${site}, ${flag ? "FLAG, " : ""}${what}`.slice(0, 180), html: frame(site, heading, flag ? "A red flag on the shop's online orders, as it happened." : "An order was just placed online, copied to Dijji before anyone at the shop could change it.", rows, "Sent to Dijji only. The monthly statement lists every one."), body: plain(heading.replace(/&[a-z#0-9]+;/gi, ""), flag ? "A red flag on the shop's online orders, as it happened." : "An order was just placed online.", rows, "") };
+    if (!canSend(env)) {
+      // not the live Worker with mail on: nothing is claimed. The copy is kept, held, carrying its op, and the live Worker's next
+      // sweep claims and sends it (releaseNotes). Kept once per op.
+      if (await db.prepare("SELECT 1 AS y FROM dijji_notes WHERE op = ?").bind(key).first("y")) return false;
+      if (await db.prepare("SELECT 1 AS y FROM emails WHERE status = 'held' AND order_id IS NULL AND detail = ?").bind(PENDING + key).first("y")) return false;
+      const held = await writeEmail({ ...env, RESEND_API_KEY: "" }, null, env.DIJJI_EMAIL, mail);
+      if (held) await db.prepare("UPDATE emails SET detail = ?2 WHERE id = ?1 AND status = 'held'").bind(held, PENDING + key).run();
+      return false;
+    }
+    const claim = await db.prepare("INSERT OR IGNORE INTO dijji_notes (op, order_id) VALUES (?1, ?2)").bind(key, orderId || null).run();
     if (!claim.meta.changes) return false;
-    const site = env.SITE_NAME || "One Stop Shop", flag = !/^placed:/.test(op), heading = `${flag ? "Flag: " : "New order: "}${esc(what)}`;
-    await writeEmail(env, null, env.DIJJI_EMAIL, { kind: "new_order", subject: `Dijji copy: ${site}, ${flag ? "FLAG, " : ""}${what}`.slice(0, 180), html: frame(site, heading, flag ? "A red flag on the shop's online orders, as it happened." : "An order was just placed online, copied to Dijji before anyone at the shop could change it.", rows, "Sent to Dijji only. The monthly statement lists every one."), body: plain(heading.replace(/&[a-z#0-9]+;/gi, ""), flag ? "A red flag on the shop's online orders, as it happened." : "An order was just placed online.", rows, "") });
+    const sent = await writeEmail(env, null, env.DIJJI_EMAIL, mail);
+    if (sent) await db.prepare("UPDATE dijji_notes SET email_id = ?2 WHERE op = ?1").bind(key, sent).run();
     return true;
   } catch (e) { console.error(JSON.stringify({ at: "dijji-note", op, message: String(e && e.message || e) })); return false; }
+}
+const PENDING = "dijji op: ";
+// The live Worker's sweep (askConfirms, every 10 minutes): notes kept by a Worker that could not send are claimed and sent now, and
+// a claimed note whose email is missing or held is sent again (five minutes' grace for one still being written; a month at most).
+export async function releaseNotes(env) {
+  if (!canSend(env) || !strictAddr(env.DIJJI_EMAIL)) return 0;
+  const db = env.DB, site = env.SITE_NAME || "One Stop Shop", MONTH = "strftime('%Y-%m-%dT%H:%M:%SZ','now','-30 days')";
+  let n = 0;
+  const kept = (await db.prepare(`SELECT id, subject, html, body, detail FROM emails WHERE status = 'held' AND order_id IS NULL AND detail LIKE '${PENDING}%' AND at >= ${MONTH} ORDER BY id LIMIT ${ASK_BATCH}`).all()).results;
+  for (const e of kept) {
+    const op = e.detail.slice(PENDING.length), oid = ((op.split(":")[1] || "").match(/^[A-Z0-9]{3,12}$/) || [null])[0];
+    const claim = await db.prepare("INSERT OR IGNORE INTO dijji_notes (op, order_id) VALUES (?1, ?2)").bind(op, oid).run();
+    let sent = null;
+    if (claim.meta.changes) {
+      sent = await writeEmail(env, null, env.DIJJI_EMAIL, { kind: "new_order", subject: e.subject, html: e.html, body: e.body });
+      if (sent) await db.prepare("UPDATE dijji_notes SET email_id = ?2 WHERE op = ?1").bind(op, sent).run();
+      n++;
+    }
+    await db.prepare("UPDATE emails SET status = 'failed', detail = ?2 WHERE id = ?1 AND status = 'held'").bind(e.id, `dijji copy handed to the live Worker: ${op}${sent ? `, sent as email #${sent}` : ", already sent"}`.slice(0, 200)).run();
+  }
+  const stuck = (await db.prepare(`SELECT n.op, n.order_id, n.email_id, e.subject, e.html, e.body FROM dijji_notes n LEFT JOIN emails e ON e.id = n.email_id
+    WHERE n.at <= strftime('%Y-%m-%dT%H:%M:%SZ','now','-5 minutes') AND n.at >= ${MONTH} AND (n.email_id IS NULL OR e.status = 'held') ORDER BY n.at LIMIT ${ASK_BATCH}`).all()).results;
+  for (const x of stuck) {
+    const what = `${x.op} (sent late)`, rows = [["Event", esc(x.op)], ["Order", esc(x.order_id || "")]];
+    const mail = x.subject ? { kind: "new_order", subject: x.subject, html: x.html, body: x.body }
+      : { kind: "new_order", subject: `Dijji copy: ${site}, FLAG, ${what}`.slice(0, 180), html: frame(site, `Flag: ${esc(what)}`, "A Dijji copy whose email could not be written when it happened.", rows, "Sent to Dijji only."), body: plain(`Flag: ${what}`, "A Dijji copy whose email could not be written when it happened.", rows, "") };
+    const sent = await writeEmail(env, null, env.DIJJI_EMAIL, mail);
+    if (!sent) continue;
+    await db.prepare("UPDATE dijji_notes SET email_id = ?2 WHERE op = ?1").bind(x.op, sent).run();
+    if (x.email_id) await db.prepare("UPDATE emails SET detail = ?2 WHERE id = ?1 AND status = 'held'").bind(x.email_id, `replaced by email #${sent}`).run();
+    n++;
+  }
+  return n;
 }
 // The copy of a new order, called by src/checkout.js the moment it is written (any payment way), and the day's order count.
 export async function orderPlacedNote(env, o, units) {
@@ -233,9 +335,10 @@ export async function orderPlacedNote(env, o, units) {
 }
 // Money recorded by someone other than the driver at the door, or for less than the total (called by src/shopapp.js and src/pay.js
 // after the change went in). `key` is the event's own id (the tap's op), so a replayed tap never emails twice.
-export async function moneyNote(env, { id, key, by, owner, amount_cents, total_cents, paid_before = 0, how }) {
+// always: every tick of this kind is copied, whoever made it (a counter "paid" on a pickup not yet collected, src/pay.js).
+export async function moneyNote(env, { id, key, by, owner, amount_cents, total_cents, paid_before = 0, how, always = false }) {
   const short = paid_before + amount_cents < total_cents;
-  if (!owner && !short) return false;
+  if (!owner && !short && !always) return false;
   return dijjiNote(env, `money:${id}:${key}`, id, `order ${id}: ${how}${owner ? " by the owner" : ""}${short ? `, ${money(total_cents - paid_before - amount_cents)} short of the total` : ""}`,
     [["Order", esc(id)], ["Recorded", money(amount_cents)], ["Order total", money(total_cents)], ["By", esc(by)]]);
 }
