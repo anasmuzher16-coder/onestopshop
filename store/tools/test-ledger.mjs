@@ -432,12 +432,22 @@ const addStaff = (name, role = "staff", can = 0) => Number(sqlite.prepare("INSER
   ok(driverOn(S, "2026-12-08", { owner: true }, team()) === null && driverOn(S, "2026-12-08", { owner: false, staff_id: sam2 }, team()) === null, "a removed driver's day reads as not set, and a new Sam never inherits it");
   r = await app("GET", "/app/settings");
   ok(r.status === 200 && r.data.settings.delivery_drivers === JSON.stringify({ 1: "me", 3: lee, 4: me }), "settings hand back only active drivers, so the form shows the removed one's day as not set", r.data.settings && r.data.settings.delivery_drivers);
-  // saves from before ids held names: a name that is exactly one active person's maps to their id, anything else is not set
-  const legacy = JSON.stringify({ 1: "Me", 2: "Lee", 3: "Ghost", 4: "lee", 5: 12345 });
-  ok(JSON.stringify(driverMap(legacy, team())) === JSON.stringify({ 1: "me", 2: lee }), "an old name maps to the one active person with it; an unknown, a wrong-case or a gone one drops", JSON.stringify(driverMap(legacy, team())));
-  sqlite.prepare("UPDATE settings SET value = ? WHERE key = 'delivery_drivers'").run(JSON.stringify({ 2: "Sam", 3: "Lee" }));
+  // a form opened before Sam was removed still carries his old id for Tuesday: that day is left not set and the rest saves; a stale id
+  // that was never that day's pick is still refused
+  sqlite.prepare("UPDATE settings SET value = ? WHERE key = 'delivery_drivers'").run(JSON.stringify({ 1: "me", 2: sam, 3: lee }));
+  r = await app("PUT", "/app/settings", { delivery_drivers: JSON.stringify({ 1: "me", 2: sam, 3: lee }), delivery_window: "4 to 8 pm" });
+  ok(r.status === 200 && r.data.settings.delivery_drivers === JSON.stringify({ 1: "me", 3: lee }), "a removed driver's old pick from an open form drops to not set; the save goes through", JSON.stringify(r).slice(0, 200));
+  r = await app("PUT", "/app/settings", { delivery_drivers: JSON.stringify({ 5: sam }) });
+  ok(r.status === 400, "a removed person's id is refused for a day it was never the pick of");
+  // saves from before ids held names: a name maps to the one active person with it who was on the team when it was saved
+  const T = q("SELECT id, name, created_at FROM staff WHERE active = 1"), legacy = JSON.stringify({ 1: "Me", 2: "Lee", 3: "Ghost", 4: "lee", 5: 12345 });
+  ok(JSON.stringify(driverMap(legacy, T, "2999-01-01T00:00:00Z")) === JSON.stringify({ 1: "me", 2: lee }), "an old name maps to the one active person with it; an unknown, a wrong-case or a gone one drops", JSON.stringify(driverMap(legacy, T, "2999-01-01T00:00:00Z")));
+  ok(JSON.stringify(driverMap(legacy, T, null)) === JSON.stringify({ 1: "me" }), "with no save time known, an old name maps to nobody");
+  sqlite.prepare("UPDATE staff SET created_at = '2026-01-01T00:00:00Z' WHERE id = ?").run(lee);
+  sqlite.prepare("UPDATE settings SET value = ?, updated_at = '2026-06-01T00:00:00Z' WHERE key = 'delivery_drivers'").run(JSON.stringify({ 2: "Sam", 3: "Lee" }));
   r = await app("GET", "/app/settings");
-  ok(r.data.settings.delivery_drivers === JSON.stringify({ 2: sam2, 3: lee }), "an old saved name reads as the active person's id", r.data.settings.delivery_drivers);
+  ok(r.data.settings.delivery_drivers === JSON.stringify({ 3: lee }), "an old saved name reads as the id of the person on the team then; the new Sam, added after, inherits nothing", r.data.settings.delivery_drivers);
+  ok(driverOn({ delivery_drivers: JSON.stringify({ 2: "Sam" }) }, "2026-12-08", { owner: false, staff_id: sam2 }, T, "2026-06-01T00:00:00Z") === null, "the run card agrees: the new Sam is not Tuesday's driver");
   sqlite.prepare("UPDATE settings SET value = '' WHERE key = 'delivery_drivers'").run(); }
 
 // (b) "who else can send orders" (orders_backup) is cleared when that person is made an owner or removed, so a new person added
@@ -489,7 +499,12 @@ const addStaff = (name, role = "staff", can = 0) => Number(sqlite.prepare("INSER
   const mine = (op, st) => al.filter(x => x.op === op && x.status === st).map(x => x.kind).sort().join();
   ok(a.status === 200 && b.status === 409 && b2.status === 409 && one("SELECT confirmed_by FROM orders WHERE id = 'W1RACE2'").confirmed_by === "owner", "the first send goes, the late ones take nothing", JSON.stringify([a.status, b.status, b2.status]));
   ok(mine("op-race-send-tap-b1", "waiting") === "" && mine("op-race-send-tap-b1", "undone") === "order_confirmed,out_for_delivery", "the losing tap's customer text and team push are undone", JSON.stringify(al));
-  ok(mine("op-race-send-tap-a1", "waiting") === "order_confirmed,out_for_delivery" && mine("op-race-send-tap-a1", "undone") === "order_confirmed,out_for_delivery", "a late retry with the winner's own op undoes only its copies; the winner's text and push still go", JSON.stringify(al)); }
+  ok(mine("op-race-send-tap-a1", "waiting") === "order_confirmed,out_for_delivery" && mine("op-race-send-tap-a1", "undone") === "order_confirmed,out_for_delivery", "a late retry with the winner's own op undoes only its copies; the winner's text and push still go", JSON.stringify(al));
+  // an Undo that comes too late (money already in) puts back only what it took, never the double tap's copy
+  sqlite.prepare("UPDATE orders SET paid_cents = 100 WHERE id = 'W1RACE2'").run();
+  const un = await app("POST", "/app/orders/W1RACE2/unsend", { op: "op-race-send-tap-a1" });
+  const after = q("SELECT op, kind, status, detail FROM alerts WHERE order_id = 'W1RACE2' AND op = 'op-race-send-tap-a1' AND kind = 'order_confirmed' ORDER BY id");
+  ok(un.status === 409 && after.map(x => x.status).join() === "waiting,undone" && after[1].detail === "double tap", "a refused Undo leaves the double tap's copy undone: one text goes", JSON.stringify([un.status, after])); }
 
 console.log(`${n - f}/${n} ledger checks passed`);
 if (f) process.exit(1);

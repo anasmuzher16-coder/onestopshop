@@ -86,7 +86,8 @@ the place in the code that follows it. "Follow-up" items are known gaps left for
   uses their own staff sign-in, and whoever taps Delivered is named on the order (delivered_by). A saved id must be an active person.
   The name is looked up when shown, only among active staff (`driverMap`): a removed driver's day reads as not set, and a new person
   with the same name never inherits it. Saves from before ids held names; they map on read (a name that is exactly one active
-  person's becomes their id, anything else not set), so there is no migration.
+  person's, who was already on the team when the setting was saved, becomes their id; anything else not set), so there is no
+  migration. A removed person's id still in an open form drops that day to not set instead of refusing the whole save.
 - "Keep me signed in on this phone" is on both sign-in forms, because an owner-level staff row (role `owner`) signs in with a
   name and PIN. The server keeps only the owner (`sessions.long`, 30 days); the login answer says `long`. When the box was
   ticked and `long` is false, the back office says so in a note: "Only the owner stays signed in for 30 days. You'll be signed

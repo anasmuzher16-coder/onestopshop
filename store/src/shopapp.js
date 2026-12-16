@@ -349,7 +349,7 @@ export async function appRoute(c) {
         // the team's "Sent for delivery" push goes with it, only once the order really went back (its own statement: the two above count on changes() = 1)
         db.prepare(`UPDATE alerts SET status = 'undone', detail = ?3 WHERE order_id = ?1 AND op = ?2 AND kind = 'out_for_delivery' AND status = 'waiting' AND EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status = 'pending' AND confirmed_at IS NULL)`).bind(id, op, "undone by " + actor),
       ]);
-      if (!res[1].meta.changes) { if (res[0].meta.changes) await db.prepare("UPDATE alerts SET status = 'waiting', detail = NULL WHERE order_id = ?1 AND op = ?2 AND kind = 'order_confirmed' AND status = 'undone'").bind(id, op).run();
+      if (!res[1].meta.changes) { if (res[0].meta.changes) await db.prepare("UPDATE alerts SET status = 'waiting', detail = NULL WHERE order_id = ?1 AND op = ?2 AND kind = 'order_confirmed' AND status = 'undone' AND detail = ?3").bind(id, op, "undone by " + actor).run();   // only what this Undo took, never a double tap's copy
         return json({ error: "Too late to take back: the text went, or money is already in. Call or text them if something changed." }, 409); }
       return json({ ok: true });
     }
@@ -477,7 +477,8 @@ export async function appRoute(c) {
     const staff = (await db.prepare("SELECT id, name, role, can_confirm FROM staff WHERE active = 1 ORDER BY lower(name)").all()).results;
     const phones = await db.prepare(`SELECT COUNT(*) AS n FROM sessions WHERE long = 1 AND expires_at > ${NOW}`).first("n");
     const outbox = (await db.prepare("SELECT id, channel, audience, kind, order_id, body, status, detail, at FROM alerts ORDER BY id DESC LIMIT 15").all()).results;
-    return json({ settings: { ...settings, delivery_drivers: driversJson(settings.delivery_drivers, staff) }, staff, long_sessions: phones, outbox, sms_live: smsReady(env), push_live: pushReady(env), mail_live: mailReady(env) });
+    const dt = settings.delivery_drivers ? await driverTeam(db) : null;
+    return json({ settings: { ...settings, delivery_drivers: dt ? driversJson(settings.delivery_drivers, dt.staff, dt.since) : "" }, staff, long_sessions: phones, outbox, sms_live: smsReady(env), push_live: pushReady(env), mail_live: mailReady(env) });
   }
   if (path === "/settings" && method === "PUT") {
     if (!session.owner) return json({ error: "Only the owner can change settings." }, 403);
@@ -503,16 +504,18 @@ export async function appRoute(c) {
       if (old) extra.push(...rights(old, 0));
     }
     // Who drives each delivery day (owner 2026-12-16): "me" (the owner, any case) or any active person on the team by their staff id,
-    // using their own staff sign-in (no driver list, role or login of its own). An id that is not an active person is refused.
+    // using their own staff sign-in (no driver list, role or login of its own). An id that is not an active person is refused, unless
+    // it is the day's pick as saved before (a form opened before that person was removed): that day is left not set, the rest saves.
     const di = changes.findIndex(([k]) => k === "delivery_drivers");
     if (di >= 0 && changes[di][1] !== "") {
+      let before = {}; try { before = JSON.parse(settings.delivery_drivers || "{}") || {}; } catch {}
       const team = (await db.prepare("SELECT id FROM staff WHERE active = 1").all()).results.map(r => r.id), out = {};
       for (const [d, n] of Object.entries(JSON.parse(changes[di][1]))) {
         if (typeof n === "string" && /^me$/i.test(n)) { out[d] = "me"; continue; }
-        if (!team.includes(+n)) return json({ error: "Pick who drives from the people on the team.", fields: ["delivery_drivers"] }, 400);
+        if (!team.includes(+n)) { if (before && Object.hasOwn(before, d) && String(before[d]) === String(n)) continue; return json({ error: "Pick who drives from the people on the team.", fields: ["delivery_drivers"] }, 400); }
         out[d] = +n;
       }
-      changes[di] = ["delivery_drivers", JSON.stringify(out)];
+      changes[di] = ["delivery_drivers", Object.keys(out).length ? JSON.stringify(out) : ""];
     }
     await db.batch([...extra, ...changes.flatMap(([k, v]) => [
       db.prepare(`INSERT INTO settings (key, value, updated_by, updated_at) VALUES (?1, ?2, ?3, ${NOW}) ON CONFLICT(key) DO UPDATE SET value = ?2, updated_by = ?3, updated_at = ${NOW}`).bind(k, v, actor),
@@ -557,24 +560,31 @@ const tile = p => ({ sku: p.sku, name: p.name, img: thumb(p), stock: p.stock });
 // (shop), the money check, the run; then the three quiet numbers. Each list is capped; the client shows one card at a time.
 // Who drives (delivery_drivers): {"<day 0-6>": "me" | <staff id>}. Only active staff count: a removed person's id matches nobody, so
 // their day reads as not set, and a new person with the same name never inherits it. Saves from before 2026-12-16 held names: a name
-// that is exactly one active person's maps to their id here, anything else (gone, unknown, shared) drops to not set. No migration.
-export function driverMap(raw, staff) {
+// that is exactly one active person's maps to their id here, only if that person was already on the team when the setting was saved
+// (staff.created_at <= since, the setting's updated_at), so a new person added later under an old name never inherits it; anything
+// else (gone, unknown, shared, joined later) drops to not set. No migration.
+export function driverMap(raw, staff, since = null) {
   let o = {}; try { o = JSON.parse(raw || "{}") || {}; } catch {}
   const out = {}; if (typeof o !== "object" || Array.isArray(o)) return out;
   for (const [d, v] of Object.entries(o)) {
     if (!/^[0-6]$/.test(d)) continue;
     if (typeof v === "string" && /^me$/i.test(v)) { out[d] = "me"; continue; }
     const id = Number.isInteger(v) ? v : typeof v === "string" && /^[1-9]\d{0,8}$/.test(v) ? +v : null;
-    const hit = id !== null ? staff.filter(p => p.id === id) : typeof v === "string" ? staff.filter(p => p.name === v) : [];
+    const hit = id !== null ? staff.filter(p => p.id === id) : typeof v === "string" && since ? staff.filter(p => p.name === v && p.created_at && p.created_at <= since) : [];
     if (hit.length === 1) out[d] = hit[0].id;
   }
   return out;
 }
-export const driversJson = (raw, staff) => { const m = driverMap(raw, staff); return Object.keys(m).length ? JSON.stringify(m) : ""; };
+export const driversJson = (raw, staff, since) => { const m = driverMap(raw, staff, since); return Object.keys(m).length ? JSON.stringify(m) : ""; };
+// the active team and when who-drives was last saved, for driverMap
+export async function driverTeam(db) {
+  const [t, s] = await db.batch([db.prepare("SELECT id, name, created_at FROM staff WHERE active = 1"), db.prepare("SELECT updated_at FROM settings WHERE key = 'delivery_drivers'")]);
+  return { staff: t.results, since: s.results[0] ? s.results[0].updated_at : null };
+}
 // who drives on a day: "You" on that person's own phone (the owner's for "me"), else their name, "The owner" for "me"; null if not set.
-// staff: the active team ({ id, name }), the only people a day can name
-export function driverOn(settings, date, session, staff = []) {
-  const n = driverMap(settings.delivery_drivers, staff)[String(new Date(date + "T12:00:00Z").getUTCDay())]; if (!n) return null;
+// staff: the active team ({ id, name, created_at }), the only people a day can name; since: when the setting was saved (driverTeam)
+export function driverOn(settings, date, session, staff = [], since = null) {
+  const n = driverMap(settings.delivery_drivers, staff, since)[String(new Date(date + "T12:00:00Z").getUTCDay())]; if (!n) return null;
   if (n === "me") return session && session.owner ? "You" : "The owner";
   return session && session.staff_id === n ? "You" : staff.find(p => p.id === n).name;
 }
@@ -622,7 +632,7 @@ async function home(db, session, settings, today, focus, env = {}) {
     .map(a => ({ id: a.id, order_id: a.order_id, kind: a.kind, first: first(a.name), phone: a.recipient, body: a.body, sms: smsHref(a.recipient, a.body) })).filter(t => t.sms) : [];
   return { me: { actor: session.actor, name: who(session.actor), owner: !!session.owner, can_confirm: canConfirm, long: !!session.long },
     today, window: settings.delivery_window, delivery_on: settings.delivery_requests === "1", etransfer_email: settings.etransfer_email,
-    driver: driverOn(settings, today, session, settings.delivery_drivers ? (await db.prepare("SELECT id, name FROM staff WHERE active = 1").all()).results : []), float_cents: settings.cash_float_cents === "" ? null : +settings.cash_float_cents,
+    driver: await (async () => { if (!settings.delivery_drivers) return null; const t = await driverTeam(db); return driverOn(settings, today, session, t.staff, t.since); })(), float_cents: settings.cash_float_cents === "" ? null : +settings.cash_float_cents,
     flags: session.owner && (!settings.legal_name || !settings.hst_number) ? ["legal"] : [],
     orders, money: canConfirm ? money.results.map(o => ({ ...o, first: first(o.name), owed_cents: o.total_cents - o.paid_cents })) : [],
     refunds: canConfirm ? refunds.results.map(o => ({ ...o, first: first(o.name) })) : [], run: stops,
