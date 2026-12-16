@@ -63,9 +63,9 @@ if (OPEN === "items") {
 // ---- what his answers drive (set here through the shop app, as he does now that the sign-up page is gone) ----
 // Sam is on the team first: who drives and who else can send orders are picked from the people on the team (roadmap 1.18)
 sql("INSERT INTO staff (name, pin_hash, active, created_by, role, can_confirm) VALUES ('Sam', 'unset', 1, 'test', 'staff', 0)");
-const put = body => A("/app/settings", { method: "PUT", body, headers: { Cookie: OC } });
+const put = body => A("/app/settings", { method: "PUT", body, headers: { Cookie: OC } }), SAM = sql("SELECT id FROM staff WHERE name = 'Sam' AND active = 1")[0].id;
 const GOOD = { owner_phone: "519-555-0142", etransfer_email: "pay@shop.test", etransfer_autodeposit: "yes", shop_email: "", delivery_days: "1,2,3,4,5,6", delivery_window: "4 to 8 pm",
-  delivery_drivers: '{"1":"me","2":"me","3":"me","4":"me","5":"Sam","6":"Sam"}', cash_float_cents: "10000", till_cash: "driver_till", min_order_cents: "2500", cap_bowls: "3", shisha_delivery: "1", orders_backup: "Sam",
+  delivery_drivers: JSON.stringify({ 1: "me", 2: "me", 3: "me", 4: "me", 5: SAM, 6: SAM }), cash_float_cents: "10000", till_cash: "driver_till", min_order_cents: "2500", cap_bowls: "3", shisha_delivery: "1", orders_backup: "Sam",
   legal_name: "One Stop Shop Windsor Inc.", hst_number: "123456789 RT0001", pickup_hours: "Mon to Sat 10 am to 9 pm, Sun 11 am to 7 pm", shop_phone: "519-255-2222" };
 { const r = await put(GOOD); ok(r.status === 200, "the owner saves his answers in the shop app", r.t.slice(0, 200)); }
 // every answer is checked on the server (shopapp.js VALID); a refused save writes nothing
@@ -126,8 +126,10 @@ for (const [day, want, who] of [["2026-12-07", "You", MC], ["2026-12-11", "Sam",
 // every weekday's driver, read through the same lookup the run card uses (so a broken day lookup fails on any day the suite runs)
 { const { driverOn } = await import(new URL("../src/shopapp.js", import.meta.url));
   const S = { delivery_drivers: GOOD.delivery_drivers }, days = ["2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12"];   // Sun..Sat
-  ok(JSON.stringify(days.map(d => driverOn(S, d, { owner: true }))) === JSON.stringify([null, "You", "You", "You", "You", "Sam", "Sam"]), "each weekday gets its own driver; Sunday nobody", JSON.stringify(days.map(d => driverOn(S, d, { owner: true }))));
-  ok(driverOn(S, "2026-12-07", { owner: false }) === "The owner", "on someone else's phone his day reads The owner"); }
+  const team = [{ id: SAM, name: "Sam" }];
+  ok(JSON.stringify(days.map(d => driverOn(S, d, { owner: true }, team))) === JSON.stringify([null, "You", "You", "You", "You", "Sam", "Sam"]), "each weekday gets its own driver; Sunday nobody", JSON.stringify(days.map(d => driverOn(S, d, { owner: true }, team))));
+  ok(driverOn(S, "2026-12-07", { owner: false }, team) === "The owner", "on someone else's phone his day reads The owner");
+  ok(driverOn(S, "2026-12-11", { owner: false, staff_id: SAM }, team) === "You" && driverOn(S, "2026-12-11", { owner: true }, []) === null, "Sam's own phone reads You on his day; with Sam gone from the team the day is not set"); }
 
 console.log(f ? `${f} of ${n} FAILED` : `ALL ${n} PASSED`);
 process.exit(f ? 1 : 0);

@@ -44,7 +44,8 @@ export async function appReady(db) {
 // ---- settings (PLAN.md section 12), every one editable in the app ----
 export const APP_DEFAULTS = { delivery_requests: "0", etransfer_email: "", delivery_days: "1,2,3,4,5,6", delivery_window: "4 to 8 pm", text_cutoff_hour: "19", min_order_cents: "2500", cap_bowls: "3", owner_phone: "", shop_email: "", alerts_on: "1",
   // the owner's answers at sign-up (the one-time sign-up page, removed after use; owner 2026-12-04: "I want Anjel's questions built into his sign up"). "" is "not sure yet".
-  //   delivery_drivers  {"1":"me","6":"Sam"}: who drives on each delivery day ("me" is the owner); the run card says who drives today
+  //   delivery_drivers  {"1":"me","6":12}: who drives on each delivery day, "me" (the owner) or an active staff id; the run card says who
+  //                     drives today. The name is looked up when shown, only among active staff (driverMap below)
   //   cash_float_cents  change the driver carries; the run card says to take it. "0" none
   //   etransfer_autodeposit  yes / no: Autodeposit on for etransfer_email (records; the money check relies on it)
   //   shisha_delivery   "1" shisha may go by our local delivery (src/checkout.js, public/app.js); "0" shisha stays a pickup
@@ -73,7 +74,7 @@ export const VALID = {
   text_cutoff_hour: v => /^\d{1,2}$/.test(v) && +v >= 12 && +v <= 23, min_order_cents: v => /^\d{1,6}$/.test(v) && +v <= 100000,
   cap_bowls: v => /^[1-9]\d?$/.test(v),   // at least 1: a cap of 0 would show every bowl sold out online while the page data says in stock (breaker, 2026-12-04)
   owner_phone: v => v === "" || phoneish(v),
-  delivery_drivers: v => { if (v === "") return true; if (v.length > 400) return false; let o; try { o = JSON.parse(v); } catch { return false; } return !!o && typeof o === "object" && !Array.isArray(o) && Object.entries(o).every(([d, n]) => /^[0-6]$/.test(d) && typeof n === "string" && (/^me$/i.test(n) || /^[\p{L}\p{M}][\p{L}\p{M} .'-]{0,29}$/u.test(n))); },
+  delivery_drivers: v => { if (v === "") return true; if (v.length > 400) return false; let o; try { o = JSON.parse(v); } catch { return false; } return !!o && typeof o === "object" && !Array.isArray(o) && Object.entries(o).every(([d, n]) => /^[0-6]$/.test(d) && ((typeof n === "string" && (/^me$/i.test(n) || /^[1-9]\d{0,8}$/.test(n))) || (Number.isInteger(n) && n > 0 && n < 1e9))); },
   cash_float_cents: v => v === "" || (/^\d{1,6}$/.test(v) && +v <= 100000),
   etransfer_autodeposit: v => v === "" || v === "yes" || v === "no",
   shisha_delivery: v => v === "0" || v === "1",
@@ -468,7 +469,7 @@ export async function appRoute(c) {
     const staff = (await db.prepare("SELECT id, name, role, can_confirm FROM staff WHERE active = 1 ORDER BY lower(name)").all()).results;
     const phones = await db.prepare(`SELECT COUNT(*) AS n FROM sessions WHERE long = 1 AND expires_at > ${NOW}`).first("n");
     const outbox = (await db.prepare("SELECT id, channel, audience, kind, order_id, body, status, detail, at FROM alerts ORDER BY id DESC LIMIT 15").all()).results;
-    return json({ settings, staff, long_sessions: phones, outbox, sms_live: smsReady(env), push_live: pushReady(env), mail_live: mailReady(env) });
+    return json({ settings: { ...settings, delivery_drivers: driversJson(settings.delivery_drivers, staff) }, staff, long_sessions: phones, outbox, sms_live: smsReady(env), push_live: pushReady(env), mail_live: mailReady(env) });
   }
   if (path === "/settings" && method === "PUT") {
     if (!session.owner) return json({ error: "Only the owner can change settings." }, 403);
@@ -493,17 +494,15 @@ export async function appRoute(c) {
       const old = was && was !== "none" ? await db.prepare("SELECT id, name, role, can_confirm FROM staff WHERE lower(name) = lower(?) AND active = 1 AND role = 'staff'").bind(was).first() : null;
       if (old) extra.push(...rights(old, 0));
     }
-    // Who drives each delivery day (owner 2026-12-16): any active person on the team, using their own staff sign-in (no driver list or
-    // login of its own), or "me" (the owner, any case). A name new for its day must be on the team and is stored as the team spells it;
-    // one left as it was is kept even if that person has since gone, so saving the rest of the form never fails on it.
+    // Who drives each delivery day (owner 2026-12-16): "me" (the owner, any case) or any active person on the team by their staff id,
+    // using their own staff sign-in (no driver list, role or login of its own). An id that is not an active person is refused.
     const di = changes.findIndex(([k]) => k === "delivery_drivers");
     if (di >= 0 && changes[di][1] !== "") {
-      let before = {}; try { before = JSON.parse(settings.delivery_drivers || "{}") || {}; } catch {}
-      const team = (await db.prepare("SELECT name FROM staff WHERE active = 1").all()).results.map(r => r.name), out = {};
+      const team = (await db.prepare("SELECT id FROM staff WHERE active = 1").all()).results.map(r => r.id), out = {};
       for (const [d, n] of Object.entries(JSON.parse(changes[di][1]))) {
-        if (/^me$/i.test(n)) { out[d] = "me"; continue; }
-        const t = team.find(x => x.toLowerCase() === n.toLowerCase());
-        if (t) out[d] = t; else if (before[d] === n) out[d] = n; else return json({ error: "Pick who drives from the people on the team.", fields: ["delivery_drivers"] }, 400);
+        if (typeof n === "string" && /^me$/i.test(n)) { out[d] = "me"; continue; }
+        if (!team.includes(+n)) return json({ error: "Pick who drives from the people on the team.", fields: ["delivery_drivers"] }, 400);
+        out[d] = +n;
       }
       changes[di] = ["delivery_drivers", JSON.stringify(out)];
     }
@@ -548,11 +547,28 @@ const tile = p => ({ sku: p.sku, name: p.name, img: thumb(p), stock: p.stock });
 
 // Everything the home screen shows, for the person holding the phone. Cards in the plan's order: orders to send (owner) or to look for
 // (shop), the money check, the run; then the three quiet numbers. Each list is capped; the client shows one card at a time.
-// who drives on a day (delivery_drivers, set at sign-up): "You" on the owner's own phone when it is him, else the name; null if not set
-export function driverOn(settings, date, session) {
-  let o = {}; try { o = JSON.parse(settings.delivery_drivers || "{}") || {}; } catch {}
-  const n = o[String(new Date(date + "T12:00:00Z").getUTCDay())]; if (!n) return null;
-  return n === "me" ? (session && session.owner ? "You" : "The owner") : n;
+// Who drives (delivery_drivers): {"<day 0-6>": "me" | <staff id>}. Only active staff count: a removed person's id matches nobody, so
+// their day reads as not set, and a new person with the same name never inherits it. Saves from before 2026-12-16 held names: a name
+// that is exactly one active person's maps to their id here, anything else (gone, unknown, shared) drops to not set. No migration.
+export function driverMap(raw, staff) {
+  let o = {}; try { o = JSON.parse(raw || "{}") || {}; } catch {}
+  const out = {}; if (typeof o !== "object" || Array.isArray(o)) return out;
+  for (const [d, v] of Object.entries(o)) {
+    if (!/^[0-6]$/.test(d)) continue;
+    if (typeof v === "string" && /^me$/i.test(v)) { out[d] = "me"; continue; }
+    const id = Number.isInteger(v) ? v : typeof v === "string" && /^[1-9]\d{0,8}$/.test(v) ? +v : null;
+    const hit = id !== null ? staff.filter(p => p.id === id) : typeof v === "string" ? staff.filter(p => p.name === v) : [];
+    if (hit.length === 1) out[d] = hit[0].id;
+  }
+  return out;
+}
+export const driversJson = (raw, staff) => { const m = driverMap(raw, staff); return Object.keys(m).length ? JSON.stringify(m) : ""; };
+// who drives on a day: "You" on that person's own phone (the owner's for "me"), else their name, "The owner" for "me"; null if not set.
+// staff: the active team ({ id, name }), the only people a day can name
+export function driverOn(settings, date, session, staff = []) {
+  const n = driverMap(settings.delivery_drivers, staff)[String(new Date(date + "T12:00:00Z").getUTCDay())]; if (!n) return null;
+  if (n === "me") return session && session.owner ? "You" : "The owner";
+  return session && session.staff_id === n ? "You" : staff.find(p => p.id === n).name;
 }
 async function home(db, session, settings, today, focus, env = {}) {
   const canConfirm = !!(session.owner || session.can_confirm);
@@ -598,7 +614,7 @@ async function home(db, session, settings, today, focus, env = {}) {
     .map(a => ({ id: a.id, order_id: a.order_id, kind: a.kind, first: first(a.name), phone: a.recipient, body: a.body, sms: smsHref(a.recipient, a.body) })).filter(t => t.sms) : [];
   return { me: { actor: session.actor, name: who(session.actor), owner: !!session.owner, can_confirm: canConfirm, long: !!session.long },
     today, window: settings.delivery_window, delivery_on: settings.delivery_requests === "1", etransfer_email: settings.etransfer_email,
-    driver: driverOn(settings, today, session), float_cents: settings.cash_float_cents === "" ? null : +settings.cash_float_cents,
+    driver: driverOn(settings, today, session, settings.delivery_drivers ? (await db.prepare("SELECT id, name FROM staff WHERE active = 1").all()).results : []), float_cents: settings.cash_float_cents === "" ? null : +settings.cash_float_cents,
     flags: session.owner && (!settings.legal_name || !settings.hst_number) ? ["legal"] : [],
     orders, money: canConfirm ? money.results.map(o => ({ ...o, first: first(o.name), owed_cents: o.total_cents - o.paid_cents })) : [],
     refunds: canConfirm ? refunds.results.map(o => ({ ...o, first: first(o.name) })) : [], run: stops,

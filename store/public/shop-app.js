@@ -258,7 +258,8 @@ export function mountApp({ api, main, onMore, onSignOut }) {
   async function settingsView() {
     let r; try { r = await api("/app/settings"); } catch (e) { strip(e.message, null, 6, true); return; }
     const s = r.settings, days = new Set(s.delivery_days.split(",")), D = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    // who drives each delivery day ("me" is the owner); who else can send orders comes from the team (not an owner: they send already)
+    // who drives each delivery day ("me" is the owner, else an active staff id; the server hands back only active ids); who else can
+    // send orders comes from the team (not an owner: they send already)
     let drv = {}; try { drv = JSON.parse(s.delivery_drivers || "{}") || {}; } catch {}
     const team = r.staff.filter(p => p.role !== "owner"), backup = s.orders_backup || "";
     const onTeam = team.find(p => p.name.toLowerCase() === backup.toLowerCase()), backupCur = onTeam ? onTeam.name : backup;
@@ -307,10 +308,11 @@ export function mountApp({ api, main, onMore, onSignOut }) {
         <fieldset><legend>Outbox</legend><ul class="ledger outbox">${r.outbox.map(a => `<li><span>${esc(a.body)}<small>${esc(a.audience)} &middot; ${esc(outboxSays(a))} &middot; ${esc(placed(a.at))}</small></span></li>`).join("") || `<li class="app__sub">Nothing yet.</li>`}</ul></fieldset></section>
       <div class="more"><button class="slip__alt" type="button" data-a="home">Back to the app</button></div></div>`;
   }
-  // one delivery day's "who drives": Not set, Me (the owner), or anyone active on the team; a pick whose person has gone stays shown
+  // one delivery day's "who drives": Not set, Me (the owner), or anyone active on the team, by their staff id (a removed person's day
+  // comes back from the server as not set)
   function driverPick(day, i, cur, shown, staff, opt) {
-    const on = staff.find(p => p.name.toLowerCase() === String(cur).toLowerCase()), val = cur === "me" ? "me" : on ? on.name : cur;
-    return `<label class="drivers__row" data-drv="${i}"${shown ? "" : " hidden"}><span>${day}</span><select class="input" name="drv${i}">${opt("", "Not set", val)}${opt("me", "Me", val)}${staff.map(p => opt(p.name, p.name, val)).join("")}${val && val !== "me" && !on ? opt(val, val + " (no longer on the team)", val) : ""}</select></label>`;
+    const val = cur === "me" ? "me" : staff.some(p => p.id === +cur) ? String(+cur) : "";
+    return `<label class="drivers__row" data-drv="${i}"${shown ? "" : " hidden"}><span>${day}</span><select class="input" name="drv${i}">${opt("", "Not set", val)}${opt("me", "Me", val)}${staff.map(p => opt(String(p.id), p.name, val)).join("")}</select></label>`;
   }
   function outboxSays(a) {
     if (a.status === "dry_run") return "not sent (dry run)";
@@ -323,9 +325,8 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     const v = n => f.elements[n].value.trim(), min = Math.round(parseFloat(v("min_order").replace(/[$,\s]/g, "")) * 100);
     const days = [...f.querySelectorAll('input[name="day"]:checked')].map(i => i.value).join(",");
     const err = f.querySelector("[data-set-err]"); err.textContent = "";
-    // who drives: only on the days ticked above; "Me" (any case) is the owner, anything else a first name, as the server checks
-    // who drives: picked from the team (or Me) for each day ticked above; a day left on Not set is not saved
-    const drivers = {}; for (const d of days ? days.split(",") : []) { const n = f.elements["drv" + d].value; if (n) drivers[d] = n; }
+    // who drives: picked from the team (a staff id) or Me for each day ticked above; a day left on Not set is not saved
+    const drivers = {}; for (const d of days ? days.split(",") : []) { const n = f.elements["drv" + d].value; if (n) drivers[d] = n === "me" ? "me" : +n; }
     const body = { delivery_requests: f.delivery_requests.checked ? "1" : "0", alerts_on: f.alerts_on.checked ? "1" : "0", etransfer_email: v("etransfer_email"), delivery_days: days, delivery_window: v("delivery_window"),
       min_order_cents: Number.isFinite(min) ? String(min) : "x", cap_bowls: v("cap_bowls"), owner_phone: v("owner_phone"), shop_email: v("shop_email"), text_cutoff_hour: v("text_cutoff_hour"),
       shisha_delivery: f.shisha_delivery.checked ? "1" : "0", cash_float_cents: v("cash_float") === "" ? "" : (c => Number.isFinite(c) ? String(c) : "x")(Math.round(parseFloat(v("cash_float").replace(/[$,\s]/g, "")) * 100)),

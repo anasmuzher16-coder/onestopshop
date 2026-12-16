@@ -81,8 +81,11 @@ the place in the code that follows it. "Follow-up" items are known gaps left for
   (orders_backup) must name an active staff member and gives them can_confirm the same way; changing the pick takes it from the
   person named before, and turning a person's can_confirm off clears the pick (`backupDropped`), so the two never disagree.
 - Who drives (delivery_drivers, App settings, 2026-12-16): per delivery day, "me" (the owner, any case) or any active staff member,
-  picked from the team. There is no driver list, role or login: a driver uses their own staff sign-in, and whoever taps Delivered
-  is named on the order (delivered_by). A new name must be on the team; one left unchanged is kept even if that person has gone.
+  picked from the team and stored by staff id (`{"1":"me","6":12}`), never by name. There is no driver list, role or login: a driver
+  uses their own staff sign-in, and whoever taps Delivered is named on the order (delivered_by). A saved id must be an active person.
+  The name is looked up when shown, only among active staff (`driverMap`): a removed driver's day reads as not set, and a new person
+  with the same name never inherits it. Saves from before ids held names; they map on read (a name that is exactly one active
+  person's becomes their id, anything else not set), so there is no migration.
 - "Keep me signed in on this phone" is on both sign-in forms, because an owner-level staff row (role `owner`) signs in with a
   name and PIN. The server keeps only the owner (`sessions.long`, 30 days); the login answer says `long`. When the box was
   ticked and `long` is false, the back office says so in a note: "Only the owner stays signed in for 30 days. You'll be signed

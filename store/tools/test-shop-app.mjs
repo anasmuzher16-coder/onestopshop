@@ -224,15 +224,16 @@ const day = (await order(id)).deliver_on;
 
 // roadmap 1.18: the four answers only the old sign-up page set, now saved from App settings, with the server's own checks
 { const put = body => A("/app/settings", { method: "PUT", cookie: O, body }), get = async () => (await A("/app/settings", { cookie: O })).data;
-  // who drives deliveries: "me" or a first name per delivery day
-  const dr = await put({ delivery_drivers: JSON.stringify({ 1: "me", 6: "Sam" }) });
-  ok(dr.status === 200 && JSON.parse(dr.data.settings.delivery_drivers)[6] === "Sam" && JSON.parse(dr.data.settings.delivery_drivers)[1] === "me", "the owner saves who drives deliveries", dr.t.slice(0, 160));
-  for (const bad of [JSON.stringify({ 9: "Sam" }), JSON.stringify({ 1: "Sam2" }), JSON.stringify(["me"]), "me"]) { const r = await put({ delivery_drivers: bad });
-    ok(r.status === 400 && r.data.fields.includes("delivery_drivers"), `who drives is refused when it is not a day and a first name: ${bad}`, r.t.slice(0, 160)); }
-  ok(JSON.parse((await get()).settings.delivery_drivers)[6] === "Sam", "a refused save leaves who drives as it was");
-  // anyone on the team drives with their own sign-in (no driver list): a name not on the team is refused, Me and names in any case are stored plainly
-  const nob = await put({ delivery_drivers: JSON.stringify({ 1: "Nobody" }) }); ok(nob.status === 400 && nob.data.fields.includes("delivery_drivers") && /people on the team/.test(nob.data.error), "who drives must be someone on the team", nob.t.slice(0, 160));
-  const cs = await put({ delivery_drivers: JSON.stringify({ 1: "ME", 2: "sam" }) }); ok(cs.status === 200 && cs.data.settings.delivery_drivers === JSON.stringify({ 1: "me", 2: "Sam" }), "Me in any case is the owner, and a name is stored as the team spells it", cs.t.slice(0, 160));
+  // who drives deliveries: "me" or an active staff member's id per delivery day (names are looked up when shown)
+  const SAM = (await get()).staff.find(p => p.name === "Sam").id;
+  const dr = await put({ delivery_drivers: JSON.stringify({ 1: "me", 6: SAM }) });
+  ok(dr.status === 200 && JSON.parse(dr.data.settings.delivery_drivers)[6] === SAM && JSON.parse(dr.data.settings.delivery_drivers)[1] === "me", "the owner saves who drives deliveries", dr.t.slice(0, 160));
+  for (const bad of [JSON.stringify({ 9: SAM }), JSON.stringify({ 1: "Sam2" }), JSON.stringify({ 1: "Sam" }), JSON.stringify({ 1: -SAM }), JSON.stringify(["me"]), "me"]) { const r = await put({ delivery_drivers: bad });
+    ok(r.status === 400 && r.data.fields.includes("delivery_drivers"), `who drives is refused when it is not a day and a staff id: ${bad}`, r.t.slice(0, 160)); }
+  ok(JSON.parse((await get()).settings.delivery_drivers)[6] === SAM, "a refused save leaves who drives as it was");
+  // anyone on the team drives with their own sign-in (no driver list): an id not on the team is refused, Me in any case is stored plainly
+  const nob = await put({ delivery_drivers: JSON.stringify({ 1: 999999 }) }); ok(nob.status === 400 && nob.data.fields.includes("delivery_drivers") && /people on the team/.test(nob.data.error), "who drives must be someone on the team", nob.t.slice(0, 160));
+  const cs = await put({ delivery_drivers: JSON.stringify({ 1: "ME", 2: String(SAM) }) }); ok(cs.status === 200 && cs.data.settings.delivery_drivers === JSON.stringify({ 1: "me", 2: SAM }), "Me in any case is the owner, and an id is stored as a number", cs.t.slice(0, 160));
   { const ts = await put({ toString: "x" }); ok(ts.status === 400 && ts.data.error === "Nothing to save.", "a key that is not a setting (even an object's own built-in name) saves nothing"); }
   ok((await put({ delivery_drivers: "" })).data.settings.delivery_drivers === "", "who drives can be cleared to not set");
   // e-transfer Autodeposit is on: yes, no, or not sure

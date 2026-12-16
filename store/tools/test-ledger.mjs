@@ -411,5 +411,34 @@ ok(canSend(live()) && !canSend(env(MAIL)) && !canSend(env({ LIVE: "1" })) && !ca
   ok(mine("op-race-handover-b1", "waiting") === "" && mine("op-race-handover-b1", "undone") === "delivered,handed_over", "the losing tap's delivered and handed-over texts are undone", JSON.stringify(al));
   ok(al.filter(x => x.op === "op-race-handover-a1" && x.status === "waiting").map(x => x.kind).sort().join() === "delivered,handed_over" && al.filter(x => x.op === "op-race-handover-a1").length === 4, "a late retry with the winner's own op undoes only its copies; the winner's texts still go", JSON.stringify(al)); }
 
+// 11. launch review 2 (2026-12-16). The shop app's own routes, called as admin.js calls them (owner session unless said).
+const app = (method, path, body, session = { actor: "owner", staff_id: null, owner: true }, extra = {}) => { const url = new URL("https://theonestopshop.ca/api/admin" + path);
+  return appRoute({ request: new Request(url, { method, headers: { "Content-Type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) }), env: live(), url, db: DB, session,
+    json: (b, status = 200) => new Response(JSON.stringify(b), { status }), path, ...extra }).then(async r => ({ status: r.status, data: await r.json() })); };
+const addStaff = (name, role = "staff", can = 0) => Number(sqlite.prepare("INSERT INTO staff (name, pin_hash, created_by, role, can_confirm) VALUES (?, 'unset', 'test', ?, ?)").run(name, role, can).lastInsertRowid);
+// (a) who drives is an active staff id, never a name: the name is looked up when shown, only among active staff
+{ const { driverOn, driverMap } = await import("../src/shopapp.js");
+  const sam = addStaff("Sam"), lee = addStaff("Lee"), me = addStaff("Me");
+  const team = () => q("SELECT id, name FROM staff WHERE active = 1");
+  let r = await app("PUT", "/app/settings", { delivery_drivers: JSON.stringify({ 1: "me", 2: sam, 3: String(lee), 4: me }) });
+  ok(r.status === 200 && r.data.settings.delivery_drivers === JSON.stringify({ 1: "me", 2: sam, 3: lee, 4: me }), "who drives saves staff ids (and a staff member named Me is pickable by id)", JSON.stringify(r));
+  for (const bad of [{ 2: "Sam" }, { 2: 999999 }, { 2: 0 }, { 2: 1.5 }]) { r = await app("PUT", "/app/settings", { delivery_drivers: JSON.stringify(bad) });
+    ok(r.status === 400 && r.data.fields.includes("delivery_drivers"), "a name, an unknown id or a non-id is refused: " + JSON.stringify(bad), JSON.stringify(r)); }
+  const S = { delivery_drivers: one("SELECT value FROM settings WHERE key = 'delivery_drivers'").value };
+  ok(driverOn(S, "2026-12-08", { owner: false, staff_id: lee }, team()) === "Sam" && driverOn(S, "2026-12-08", { owner: false, staff_id: sam }, team()) === "You" && driverOn(S, "2026-12-07", { owner: true }, team()) === "You" && driverOn(S, "2026-12-10", { owner: true }, team()) === "Me",
+    "the run card names the driver from the team, You on their own phone");
+  // Sam is removed (DELETE /staff/:id sets active = 0); a new Sam joins: Tuesday is not set, and the new Sam does not inherit it
+  sqlite.prepare("UPDATE staff SET active = 0, removed_at = 'x' WHERE id = ?").run(sam); const sam2 = addStaff("Sam");
+  ok(driverOn(S, "2026-12-08", { owner: true }, team()) === null && driverOn(S, "2026-12-08", { owner: false, staff_id: sam2 }, team()) === null, "a removed driver's day reads as not set, and a new Sam never inherits it");
+  r = await app("GET", "/app/settings");
+  ok(r.status === 200 && r.data.settings.delivery_drivers === JSON.stringify({ 1: "me", 3: lee, 4: me }), "settings hand back only active drivers, so the form shows the removed one's day as not set", r.data.settings && r.data.settings.delivery_drivers);
+  // saves from before ids held names: a name that is exactly one active person's maps to their id, anything else is not set
+  const legacy = JSON.stringify({ 1: "Me", 2: "Lee", 3: "Ghost", 4: "lee", 5: 12345 });
+  ok(JSON.stringify(driverMap(legacy, team())) === JSON.stringify({ 1: "me", 2: lee }), "an old name maps to the one active person with it; an unknown, a wrong-case or a gone one drops", JSON.stringify(driverMap(legacy, team())));
+  sqlite.prepare("UPDATE settings SET value = ? WHERE key = 'delivery_drivers'").run(JSON.stringify({ 2: "Sam", 3: "Lee" }));
+  r = await app("GET", "/app/settings");
+  ok(r.data.settings.delivery_drivers === JSON.stringify({ 2: sam2, 3: lee }), "an old saved name reads as the active person's id", r.data.settings.delivery_drivers);
+  sqlite.prepare("UPDATE settings SET value = '' WHERE key = 'delivery_drivers'").run(); }
+
 console.log(`${n - f}/${n} ledger checks passed`);
 if (f) process.exit(1);
