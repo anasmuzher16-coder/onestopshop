@@ -106,7 +106,8 @@ const OWNER_ACTOR = a => a === "owner" || /^preview \(open\)/.test(a);   // the 
 const cancelWhy = c => c.cancel_reason === "no_show" ? "not picked up" : c.cancel_reason === "customer" ? "customer asked" : c.cancel_reason === "other" ? "other"
   : c.pay_status === "expired" ? (c.ready_at ? "not picked up in time (let go after the hold)" : "request not confirmed in time") : ["awaiting", "failed"].includes(c.pay_status) ? "card not paid" : "other";
 
-// opts.keyMissing: DIJJI_KEY is not set where this runs, so no customer is being asked (flags.confirmations_off).
+// opts.keyMissing: neither DIJJI_KEY nor PIN_PEPPER is set where this runs (src/ledger.js linkSecret), so no customer is being asked
+// (flags.confirmations_off).
 export async function statement(db, month, opts = {}) {
   const [y, m] = month.split("-").map(Number), from = iso(monthStart(y, m)), to = iso(monthStart(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1));
   return { month, ...await statementFor(db, from, to, month, opts) };
@@ -179,7 +180,7 @@ export async function statementFor(db, from, to, period, opts = {}) {
       got_it_on_cancelled: conf.filter(c => c.answer === "got_it").map(c => ({ id: c.order_id, ask: c.ask, answered_at: c.answered_at })).filter(c => here.has(c.id) || (c.answered_at >= from && c.answered_at < to)),
       // as strong: the shop recorded a full refund at the till, and the customer says they paid and got nothing back
       not_refunded: conf.filter(c => c.answer === "not_refunded" && (here.has(c.order_id) || (c.answered_at >= from && c.answered_at < to))).map(c => ({ id: c.order_id, note: c.note || "", answered_at: c.answered_at })),
-      confirmations_off: opts.keyMissing ? [{ why: "confirmations off: DIJJI_KEY missing" }] : [],
+      confirmations_off: opts.keyMissing ? [{ why: "confirmations off: no signing key" }] : [],
       cancelled_after_ready: cancelled.filter(c => c.was_ready).map(c => ({ id: c.id, reason: cancelWhy(c), by: c.cancelled_by || "the store (timer)", paid_cents: c.paid_cents })),
       paid_by_owner: money.filter(a => isOwner(a.actor)).map(a => ({ id: a.id, how: a.action === "order.etransfer_in" ? "e-transfer ticked in" : a.action === "order.paid_at_counter" ? "marked paid at the counter" : "handed over by the owner", by: a.actor, at: a.at })),
       something_wrong: conf.filter(c => c.answer === "wrong" && (here.has(c.order_id) || (c.answered_at >= from && c.answered_at < to))).map(c => ({ id: c.order_id, note: c.note || "", answered_at: c.answered_at })),

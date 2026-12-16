@@ -22,7 +22,8 @@
 // dijji_statements row. The preview (or live with mail off) claims nothing: the sweeps and sends skip, and an instant note is kept
 // as a held email carrying its op ('dijji op: <op>' in emails.detail) that the live Worker's next sweep claims and sends
 // (releaseNotes). A claimed question or note whose email is missing or held is written again by the live sweep, never stuck.
-// The answer links are keyed with DIJJI_KEY alone: without it no link is written, no customer is asked, and the statement says so.
+// The answer links are keyed with DIJJI_KEY, or PIN_PEPPER without it (both set by Dijji, never ADMIN_KEY, which the owner knows):
+// with neither no link is written, no customer is asked, and the statement says so.
 import { writeEmail, mailReady, strictAddr, frame, plain, esc } from "./email.js";
 import { statement, statementFor, statementCsv, monthOf, DONE_AT, WAS_READY, HANDED, dayStart } from "./report.js";
 import { sameSecret } from "./staff.js";
@@ -41,16 +42,19 @@ const FLAG_ANSWERS = ["wrong", "got_it", "not_refunded"];
 // back never asks the customer anything. A handover taken back is asked about only if it is not handed over again within a day.
 export const ASK_AFTER_MIN = 3, TAKEN_BACK_H = 24, ASK_BATCH = 25;
 
-// A link's key: the first 128 bits of a keyed hash of the order, the question and the answer, keyed with DIJJI_KEY ONLY (a Dijji
-// secret the shop never sees). Never the owner's PIN_PEPPER or ADMIN_KEY: the owner could forge the customer's answer. With no
-// DIJJI_KEY there is no key (null): no link is written, no customer is asked (askConfirms) and every link is refused (confirmRoute).
-// Links written under one key stop working if it changes. What makes a link single-use is the answer column (filled once).
-const linkSecret = env => env.DIJJI_KEY ? String(env.DIJJI_KEY) : null;
+// A link's key: the first 128 bits of a keyed hash of the order, the question and the answer, keyed with DIJJI_KEY if it is set,
+// otherwise PIN_PEPPER. Both are Worker secrets Dijji set and the shop owner never sees. NEVER ADMIN_KEY: the owner knows the
+// passcode and could forge the customer's answer. A key that is blank or only spaces counts as unset. With neither there is no key
+// (null): no link is written, no customer is asked (askConfirms) and every link is refused (confirmRoute). Links written under one
+// key stop working if it changes (so setting DIJJI_KEY later ends links signed with PIN_PEPPER). What makes a link single-use is the
+// answer column (filled once).
+const keyOf = v => typeof v === "string" && v.trim() ? v.trim() : null;
+export const linkSecret = env => keyOf(env.DIJJI_KEY) || keyOf(env.PIN_PEPPER);
 export const confirmToken = async (env, id, ask, choice) => { const key = linkSecret(env); return key ? (await sha(`confirm|${key}|${id}|${ask}|${choice}`)).slice(0, 32) : null; };
 // Only the live Worker with a working mail service sends anything for the ledger (mailReady is src/email.js's own test: RESEND_API_KEY
 // and EMAIL_FROM). Anywhere else nothing is claimed, so the live Worker still sends it later.
 export const canSend = env => env.LIVE === "1" && mailReady(env);
-export const KEY_OFF = "confirmations off: DIJJI_KEY missing";
+export const KEY_OFF = "confirmations off: no signing key";
 const sameText = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 const origin = env => String(env.SITE_URL || env.SITE_ORIGIN || "https://onestopshop-store.anas-dev.workers.dev").replace(/\/$/, "");   // as account.js siteOrigin
 export const confirmLink = async (env, id, ask, choice) => { const k = await confirmToken(env, id, ask, choice); if (!k) throw new Error(KEY_OFF); return `${origin(env)}/confirm/${id}?a=${ask}&c=${choice}&k=${k}`; };
@@ -93,7 +97,7 @@ export async function askConfirms(env) {
   let since; try { since = await db.prepare("SELECT value FROM settings WHERE key = 'confirm_since'").first("value"); } catch { return { asked: 0 }; }
   if (!since) { await db.prepare(`INSERT OR IGNORE INTO settings (key, value, updated_by) VALUES ('confirm_since', ${NOW}, 'dijji ledger')`).run(); return { asked: 0, started: true }; }
   const keyed = !!linkSecret(env);
-  if (!keyed) console.error(JSON.stringify({ at: "confirm-ask", problem: KEY_OFF + ": no answer links written, no customer asked. Set it with: npx wrangler secret put DIJJI_KEY" }));
+  if (!keyed) console.error(JSON.stringify({ at: "confirm-ask", problem: KEY_OFF + ": no answer links written, no customer asked. Set DIJJI_KEY or PIN_PEPPER with: npx wrangler secret put DIJJI_KEY" }));
   const ready = `strftime('%Y-%m-%dT%H:%M:%SZ','now','-${ASK_AFTER_MIN} minutes')`;
   let due;
   try { due = (await db.prepare(`SELECT * FROM (
@@ -111,10 +115,10 @@ export async function askConfirms(env) {
   let asked = 0;
   for (const o of due) {
     // a ready or sent order cancelled (the expiry timer included) or a handover taken back: Dijji hears it too (the back office's
-    // own cancel already sent this copy at the tap; the op makes this one a no-op then). Sent with or without DIJJI_KEY.
+    // own cancel already sent this copy at the tap; the op makes this one a no-op then). Sent with or without a signing key.
     if (o.ask === "cancelled" || o.ask === "taken_back") await dijjiNote(env, `${o.ask === "cancelled" ? "cancel" : "takenback"}:${o.id}`, o.id, o.ask === "cancelled" ? `order ${o.id} was cancelled after it was ready or sent` : `order ${o.id}: a handover was taken back and not redone in a day`,
       [["Order", esc(o.id)], ["Total", money(o.total_cents)], ["Paid in so far", money(o.paid_cents || 0)], ...(o.ask === "cancelled" ? [["Cancelled by", esc(o.cancelled_by || "the store (timer)")], ["Reason", esc([o.cancel_reason, o.cancel_note].filter(Boolean).join(": ") || o.pay_status || "")]] : [])]);
-    if (!keyed) continue;   // no DIJJI_KEY: nothing claimed, so these are asked once it is set
+    if (!keyed) continue;   // no signing key: nothing claimed, so these are asked once one is set
     // the row is the claim: only the run whose insert went in writes the email, so two runs never ask twice
     const claim = await db.prepare("INSERT OR IGNORE INTO order_confirms (order_id, ask) VALUES (?1, ?2)").bind(o.id, o.ask).run();
     if (!claim.meta.changes) continue;
@@ -163,7 +167,7 @@ export async function confirmRoute(request, env, url) {
   const id = (url.pathname.match(/^\/confirm\/([A-Z0-9]{3,12})$/) || [])[1], ask = url.searchParams.get("a") || "", choice = url.searchParams.get("c") || "", k = url.searchParams.get("k") || "";
   const dead = () => page(env, "This link does not work", `<p>Check that the whole link was copied from the email, or call the counter at 519-255-2222.</p>`, 404);
   if (!id || !CHOICES[ask] || !CHOICES[ask].includes(choice) || !/^[a-f0-9]{32}$/.test(k)) return dead();
-  const want = await confirmToken(env, id, ask, choice);   // null without DIJJI_KEY: every link is refused
+  const want = await confirmToken(env, id, ask, choice);   // null without a signing key: every link is refused
   if (!want || !sameText(want, k)) return dead();
   const db = env.DB, row = await db.prepare("SELECT answer, answered_at FROM order_confirms WHERE order_id = ? AND ask = ?").bind(id, ask).first().catch(() => null);
   if (!row) return dead();
@@ -199,9 +203,9 @@ export async function confirmRoute(request, env, url) {
 // ---------- Dijji's own route ----------
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex, nofollow" } });
 export async function dijjiRoute(request, env, url) {
-  if (!env.DIJJI_KEY) return json({ error: "Not set up." }, 503);
+  const dk = keyOf(env.DIJJI_KEY); if (!dk) return json({ error: "Not set up." }, 503);   // DIJJI_KEY only here (optional): blank counts as unset
   if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
-  if (!(await sameSecret(request.headers.get("X-Dijji-Key") || "", env.DIJJI_KEY))) { console.error(JSON.stringify({ at: "dijji", problem: "wrong key" })); return json({ error: "Wrong key." }, 401); }
+  if (!(await sameSecret(request.headers.get("X-Dijji-Key") || "", dk))) { console.error(JSON.stringify({ at: "dijji", problem: "wrong key" })); return json({ error: "Wrong key." }, 401); }
   const mo = monthOf(url.searchParams.get("month")); if (!mo) return json({ error: "Month looks like 2026-11." }, 400);
   const s = await statement(env.DB, mo), sent = await env.DB.prepare("SELECT sent_at, sales_cents, dijji_cents, sent_to FROM dijji_statements WHERE period = ?").bind(mo).first().catch(() => null);
   if (url.searchParams.get("format") === "csv") return new Response(statementCsv(s), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="dijji-statement-${mo}.csv"`, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });

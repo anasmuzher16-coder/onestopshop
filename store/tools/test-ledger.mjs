@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { timingSafeEqual as nodeSafeEqual } from "node:crypto";   // (createHash below, for keys forged with the owner's secrets)
 import { statement, statementFor, statementCsv, DIJJI_CUT, share, funnelOf } from "../src/report.js";
-import { askConfirms, confirmRoute, confirmLink, confirmToken, dijjiRoute, monthlySend, weeklySend, weekBefore, lastMonth, hideLinks, dijjiNote, orderPlacedNote, moneyNote, beaconRoute, BEACON_LIMITS, statementMail, canSend, KEY_OFF } from "../src/ledger.js";
+import { askConfirms, confirmRoute, confirmLink, confirmToken, dijjiRoute, monthlySend, weeklySend, weekBefore, lastMonth, hideLinks, dijjiNote, orderPlacedNote, moneyNote, beaconRoute, BEACON_LIMITS, statementMail, canSend, KEY_OFF, linkSecret } from "../src/ledger.js";
 import { adminPay } from "../src/pay.js";
 import { appRoute } from "../src/shopapp.js";
 import { createHash } from "node:crypto";
@@ -285,25 +285,40 @@ ok(canSend(live()) && !canSend(env(MAIL)) && !canSend(env({ LIVE: "1" })) && !ca
   const c2 = one("SELECT email_id FROM order_confirms WHERE order_id = 'W1MAXA7'"), m = c2.email_id && one("SELECT * FROM emails WHERE id = ?", c2.email_id);
   ok(m && m.id !== early && m.html.includes("/confirm/W1MAXA7?a=handed") && m.status === "sent", "the next live sweep writes it and links its own row", JSON.stringify(c2)); }
 
-// 10d. no DIJJI_KEY: no links, no questions, one console error, a flag on the statement; never the owner's secrets
+// 10d. no signing key (neither DIJJI_KEY nor PIN_PEPPER; ADMIN_KEY alone never signs): no links, no questions, one console error,
+// a flag on the statement; never the owner's passcode
 { ins({ id: "W1NOKY8", status: "collected", method: "pickup", email: "dana@shop.test", name: "Dana Yousef", sub: 1000, tax: 130, total: 1130, ps: "paid", paid: 1130, pref: "counter", created: ago(6), updated: ago(1), delivered: ago(1), ready: ago(5) }, [{ sku: "OSS-1002", name: "Hose", qty: 1, unit: 1000 }]);
-  const nokey = live({ DIJJI_KEY: undefined }), errs = [], quiet = console.error; console.error = (...a) => errs.push(a.join(" "));
+  const nokey = live({ DIJJI_KEY: undefined, PIN_PEPPER: undefined }), errs = [], quiet = console.error; console.error = (...a) => errs.push(a.join(" "));
   const r = await askConfirms(nokey); console.error = quiet;
-  ok(r.off === KEY_OFF && r.asked === 0 && !one("SELECT 1 AS y FROM order_confirms WHERE order_id = 'W1NOKY8'") && !one("SELECT 1 AS y FROM emails WHERE order_id = 'W1NOKY8'"), "no DIJJI_KEY: nobody is asked and no email with links is written", JSON.stringify(r));
-  ok(errs.filter(e => /DIJJI_KEY missing/.test(e)).length === 1 && errs.length === 1, "no DIJJI_KEY: one console error", JSON.stringify(errs));
+  ok(r.off === KEY_OFF && r.asked === 0 && !one("SELECT 1 AS y FROM order_confirms WHERE order_id = 'W1NOKY8'") && !one("SELECT 1 AS y FROM emails WHERE order_id = 'W1NOKY8'"), "no signing key (ADMIN_KEY alone): nobody is asked and no email with links is written", JSON.stringify(r));
+  ok(errs.filter(e => /no signing key/.test(e)).length === 1 && errs.length === 1, "no signing key: one console error", JSON.stringify(errs));
   let threw = false; try { await confirmLink(nokey, "W1NOKY8", "handed", "right"); } catch { threw = true; }
-  ok(await confirmToken(nokey, "W1NOKY8", "handed", "right") === null && await confirmToken({ PIN_PEPPER: "p", ADMIN_KEY: "a" }, "W1NOKY8", "handed", "right") === null && threw, "no DIJJI_KEY: no key and no link, whatever else is set");
-  // W1PREV5's question is open: links keyed with the owner's secrets are refused with or without DIJJI_KEY, and every link without it
+  ok(await confirmToken(nokey, "W1NOKY8", "handed", "right") === null && await confirmToken({ ADMIN_KEY: "a" }, "W1NOKY8", "handed", "right") === null && threw, "ADMIN_KEY alone: no key and no link");
+  ok(await confirmToken({ DIJJI_KEY: "   ", PIN_PEPPER: " \t\n", ADMIN_KEY: "a" }, "W1NOKY8", "handed", "right") === null, "a DIJJI_KEY or PIN_PEPPER of only spaces counts as unset");
+  // W1PREV5's question is open: links keyed with the passcode are refused whatever is set; with DIJJI_KEY set a PIN_PEPPER link is
+  // refused too (DIJJI_KEY signs), and with no signing key every link is
   let refused = 0;
   for (const e of [live(), nokey]) for (const secret of [BASE.PIN_PEPPER, BASE.ADMIN_KEY, ""]) refused += +((await answerAt(e, "W1PREV5", "handed", "right", forge(secret, "W1PREV5", "handed", "right"))).status === 404);
   refused += +((await answerAt(nokey, "W1PREV5", "handed", "right", forge(BASE.DIJJI_KEY, "W1PREV5", "handed", "right"))).status === 404);
-  ok(refused === 7 && !one("SELECT answer FROM order_confirms WHERE order_id = 'W1PREV5'").answer, "links keyed with PIN_PEPPER, ADMIN_KEY or nothing are refused, and every link is refused without DIJJI_KEY", refused);
+  ok(refused === 7 && !one("SELECT answer FROM order_confirms WHERE order_id = 'W1PREV5'").answer, "links keyed with ADMIN_KEY or nothing are refused, PIN_PEPPER ones while DIJJI_KEY signs, and every link without a signing key", refused);
   const s = await statement(DB, "2026-11", { keyMissing: true });
-  ok(s.flags.confirmations_off.length === 1 && s.flags.confirmations_off[0].why === "confirmations off: DIJJI_KEY missing" && /confirmations off: DIJJI_KEY missing/.test(statementCsv(s)) && /confirmations off: DIJJI_KEY missing/.test(statementMail(live(), s).html), "the statement, its CSV and its email say confirmations are off");
+  ok(s.flags.confirmations_off.length === 1 && s.flags.confirmations_off[0].why === "confirmations off: no signing key" && KEY_OFF === "confirmations off: no signing key" && /confirmations off: no signing key/.test(statementCsv(s)) && /confirmations off: no signing key/.test(statementMail(live(), s).html), "the statement, its CSV and its email say confirmations are off");
   ok((await statement(DB, "2026-11")).flags.confirmations_off.length === 0, "with the key set, no such flag");
   const sent = await monthlySend(nokey, Date.parse("2027-01-01T08:00:00Z"));
   ok(sent.sent && JSON.parse(one("SELECT snapshot FROM dijji_statements WHERE period = '2026-12'").snapshot).flags.confirmations_off.length === 1, "the statement sent without DIJJI_KEY carries the flag");
   await askConfirms(live()); await tick(); ok(one("SELECT email_id FROM order_confirms WHERE order_id = 'W1NOKY8'")?.email_id, "once DIJJI_KEY is set, the customer is asked (nothing was claimed)"); }
+
+// 10d2. PIN_PEPPER alone signs (Dijji set it; the owner never sees it): its links work, passcode links are refused, a blank DIJJI_KEY
+// falls back to it, and the Dijji statement route still wants DIJJI_KEY itself
+{ const pep = live({ DIJJI_KEY: undefined }), blank = live({ DIJJI_KEY: "  " });
+  ok(await confirmToken(pep, "W1PEPP9", "handed", "right") === forge(BASE.PIN_PEPPER, "W1PEPP9", "handed", "right") && await confirmToken(blank, "W1PEPP9", "handed", "right") === forge(BASE.PIN_PEPPER, "W1PEPP9", "handed", "right"), "without DIJJI_KEY (or with a blank one) PIN_PEPPER signs the links");
+  ok(/\/confirm\/W1PEPP9\?a=handed&c=right&k=[a-f0-9]{32}$/.test(await confirmLink(pep, "W1PEPP9", "handed", "right")), "PIN_PEPPER alone writes a link");
+  sqlite.prepare("INSERT INTO order_confirms (order_id, ask, asked_at) VALUES ('W1PEPP9', 'handed', ?)").run(ago(1));
+  ok((await answerAt(pep, "W1PEPP9", "handed", "right", forge(BASE.ADMIN_KEY, "W1PEPP9", "handed", "right"))).status === 404 && !one("SELECT answer FROM order_confirms WHERE order_id = 'W1PEPP9'").answer, "a link signed with ADMIN_KEY is refused while PIN_PEPPER signs");
+  const r = await answerAt(pep, "W1PEPP9", "handed", "right", forge(BASE.PIN_PEPPER, "W1PEPP9", "handed", "right"));
+  ok(r.status === 200 && one("SELECT answer FROM order_confirms WHERE order_id = 'W1PEPP9'").answer === "right", "a link signed with PIN_PEPPER records the customer's answer", r.status);
+  ok((await statement(DB, "2026-11", { keyMissing: !linkSecret(pep) })).flags.confirmations_off.length === 0, "PIN_PEPPER alone: no confirmations off flag");
+  ok((await dijjiRoute(new Request("https://theonestopshop.ca/api/dijji/statement", { headers: { "X-Dijji-Key": "  " } }), blank, new URL("https://theonestopshop.ca/api/dijji/statement"))).status === 503, "the Dijji route still needs a real DIJJI_KEY: blank is 503"); }
 
 // 10e. a full till refund on a collected order: the sale stays, the refund is a flag, Dijji hears at once, the customer is asked
 { ins({ id: "W1TILL9", status: "collected", method: "pickup", email: "yara@shop.test", name: "Yara Mansour", sub: 2000, tax: 260, total: 2260, ps: "paid", paid: 2260, pref: "counter", created: ago(6), updated: ago(2), ready: ago(5) }, [{ sku: "OSS-1002", name: "Hose", qty: 1, unit: 2000 }]);

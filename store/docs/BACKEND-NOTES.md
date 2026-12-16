@@ -292,9 +292,11 @@ quietly change or hide. What is owed comes from the order ledger alone; a custom
   "That's right, I didn't"). It waits 3 minutes so the 2-minute handover Undo never asks anyone. Kind `order_shipped` (the emails
   CHECK list cannot change in an additive migration), so it is kept, retried and held while mail is off like every order email.
   Never a text. The first run only marks `confirm_since`, so older orders are not asked.
-- The links: `/confirm/<order>?a=<ask>&c=<answer>&k=<key>`, the key 128 bits of a hash keyed with `DIJJI_KEY` only (never PIN_PEPPER
-  or ADMIN_KEY, which the owner knows). Without DIJJI_KEY no link is written, nobody is asked, every link is refused, one console
-  error is logged per sweep and the statement carries the flag "confirmations off: DIJJI_KEY missing". Links die if the key changes. Opening a link shows one button and records nothing
+- The links: `/confirm/<order>?a=<ask>&c=<answer>&k=<key>`, the key 128 bits of a hash keyed with `DIJJI_KEY` if set, otherwise
+  `PIN_PEPPER` (src/ledger.js `linkSecret`, 2026-12-16). Both are secrets Dijji set; never ADMIN_KEY, which the owner knows, so a
+  link signed with the passcode is always refused. A key that is blank or only spaces counts as unset. With neither, no link is
+  written, nobody is asked, every link is refused, one console error is logged per sweep and the statement carries the flag
+  "confirmations off: no signing key". Links die if the signing key changes (setting DIJJI_KEY later ends PIN_PEPPER links). Opening a link shows one button and records nothing
   (mail scanners open links); the POST records the answer once (`answer IS NULL` in the same statement). Triggers refuse any update
   or delete of an answered `order_confirms` row. The back office's email view and the backup blank the keys (`hideLinks`).
 - Instant copies to `DIJJI_EMAIL` (`dijjiNote`, once per op in `dijji_notes`): every order as checkout writes it, a ready or sent order
@@ -312,7 +314,7 @@ quietly change or hide. What is owed comes from the order ledger alone; a custom
   server. `funnel_days` keeps only day, event, number. 60 a day per address, 120 per IPv6 /48, as keyed hashes in `login_attempts`
   (`b:` and `c:`, pruned after a day).
 - Statement: owner only at `/api/admin/report/dijji?month=` and `.csv` (refused on the open preview); Dijji at `/api/dijji/statement?month=`
-  with header `X-Dijji-Key` (503 without `DIJJI_KEY`, 401 wrong). Emailed on the daily cron: the month's on the 1st to the shop inbox and
+  with header `X-Dijji-Key` (503 without `DIJJI_KEY`, blank counts as unset; it stays optional, 401 wrong). Emailed on the daily cron: the month's on the 1st to the shop inbox and
   DIJJI_EMAIL, the week's (Monday to Sunday) on Monday to DIJJI_EMAIL only. Each period is claimed in `dijji_statements` (final by
   trigger) before any email; with mail off nothing is claimed and the first later day with mail sends it.
 - Tests: `npm run test:ledger` (node:sqlite on the real migrations), also run by tools/ship.mjs.

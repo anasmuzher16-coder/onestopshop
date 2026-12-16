@@ -5,7 +5,7 @@ import { CHARCOAL, knownWeightG, weightGrams, isCharcoalRow } from "./catalog.js
 import { adminPay, lowNote } from "./pay.js";
 import { sameSecret, hashPin, checkPin, pinProblem, cleanName, teamProblem } from "./staff.js";
 import { report, reportCsv, monthOf, statement, statementCsv } from "./report.js";
-import { hideLinks, dijjiNote } from "./ledger.js";
+import { hideLinks, dijjiNote, linkSecret } from "./ledger.js";
 import { isSample } from "./samples.js";
 import { sourceOf, TAKEN_SQL, keyedHash, normEmailSql, normEmail, phoneKey } from "./guard.js";
 import { openScope, openActor } from "./preview.js";
@@ -893,11 +893,11 @@ export async function admin(request, env, url) {
   // customers' answers or the sent statements (migration 0018 triggers refuse it anyway).
   if (path === "/report/dijji" && method === "GET") {
     const mo = monthOf(url.searchParams.get("month")); if (!mo) return json({ error: "Month looks like 2026-11." }, 400);
-    return json(await statement(db, mo, { keyMissing: !env.DIJJI_KEY }));
+    return json(await statement(db, mo, { keyMissing: !linkSecret(env) }));
   }
   if (path === "/report/dijji.csv" && method === "GET") {
     const mo = monthOf(url.searchParams.get("month")); if (!mo) return json({ error: "Month looks like 2026-11." }, 400);
-    return new Response(statementCsv(await statement(db, mo, { keyMissing: !env.DIJJI_KEY })), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="one-stop-shop-dijji-statement-${mo}.csv"`, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+    return new Response(statementCsv(await statement(db, mo, { keyMissing: !linkSecret(env) })), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="one-stop-shop-dijji-statement-${mo}.csv"`, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
   }
   // the shop's questionnaire answers (public/intake.js): the owner reads the list of sends, or one send by its key
   if (path === "/intake" && method === "GET") {
