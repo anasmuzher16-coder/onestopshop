@@ -463,5 +463,18 @@ const addStaff = (name, role = "staff", can = 0) => Number(sqlite.prepare("INSER
   ok(r.status === 200 && backup() === "", "turning sending off still clears the pick", backup());
   await app("PUT", "/app/settings", { orders_backup: "" }); }
 
+// (c) releaseNotes: a held Dijji note with a retry booked is left to retryEmails; one that will never be tried again is sent once more
+// with the old row's send key, so the mail service sees one request
+{ const { releaseNotes } = await import("../src/ledger.js");
+  const row = (key, next) => Number(sqlite.prepare("INSERT INTO emails (order_id, kind, recipient, subject, html, body, status, send_key, tries, next_try_at) VALUES (NULL, 'new_order', 'hello@dijji.ca', 'Dijji copy: test', 'h', 'b', 'held', ?, 1, ?)").run(key, next).lastInsertRowid);
+  const booked = row("c".repeat(32), new Date(Date.now() + 600e3).toISOString().slice(0, 19) + "Z"), never = row("d".repeat(32), null);
+  sqlite.prepare("INSERT INTO dijji_notes (op, order_id, email_id, at) VALUES ('rn:booked', NULL, ?, ?), ('rn:never', NULL, ?, ?)").run(booked, ago(1), never, ago(1));
+  calls.length = 0; await releaseNotes(live()); await tick();
+  const b = one("SELECT email_id FROM dijji_notes WHERE op = 'rn:booked'").email_id, nv = one("SELECT email_id FROM dijji_notes WHERE op = 'rn:never'").email_id, m = one("SELECT * FROM emails WHERE id = ?", nv);
+  ok(b === booked && q("SELECT 1 FROM emails WHERE subject = 'Dijji copy: test' AND send_key = ?", "c".repeat(32)).length === 1, "a held note with a retry booked is not written again beside it");
+  ok(nv !== never && m.status === "sent" && m.send_key === "d".repeat(32) && /replaced by email #/.test(one("SELECT detail FROM emails WHERE id = ?", never).detail), "a held note never to be tried again is sent once more, with the same send key", JSON.stringify({ nv, key: m && m.send_key }));
+  const before = q("SELECT id FROM emails").length; await releaseNotes(live()); await tick();
+  ok(q("SELECT id FROM emails").length === before, "a second sweep writes nothing more"); }
+
 console.log(`${n - f}/${n} ledger checks passed`);
 if (f) process.exit(1);

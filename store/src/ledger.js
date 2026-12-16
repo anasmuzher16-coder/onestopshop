@@ -302,7 +302,9 @@ export async function dijjiNote(env, op, orderId, what, rows = []) {
 }
 const PENDING = "dijji op: ";
 // The live Worker's sweep (askConfirms, every 10 minutes): notes kept by a Worker that could not send are claimed and sent now, and
-// a claimed note whose email is missing or held is sent again (five minutes' grace for one still being written; a month at most).
+// a claimed note whose email is missing, or held and never to be tried again (next_try_at NULL: written while mail was off), is sent
+// again (five minutes' grace for one still being written; a month at most). A held row with a retry booked belongs to retryEmails, so it
+// is never written a second time beside it, and the new email reuses the old row's send key, as askAgain does (review 2, 2026-12-16).
 export async function releaseNotes(env) {
   if (!canSend(env) || !strictAddr(env.DIJJI_EMAIL)) return 0;
   const db = env.DB, site = env.SITE_NAME || "One Stop Shop", MONTH = "strftime('%Y-%m-%dT%H:%M:%SZ','now','-30 days')";
@@ -319,16 +321,16 @@ export async function releaseNotes(env) {
     }
     await db.prepare("UPDATE emails SET status = 'failed', detail = ?2 WHERE id = ?1 AND status = 'held'").bind(e.id, `dijji copy handed to the live Worker: ${op}${sent ? `, sent as email #${sent}` : ", already sent"}`.slice(0, 200)).run();
   }
-  const stuck = (await db.prepare(`SELECT n.op, n.order_id, n.email_id, e.subject, e.html, e.body FROM dijji_notes n LEFT JOIN emails e ON e.id = n.email_id
-    WHERE n.at <= strftime('%Y-%m-%dT%H:%M:%SZ','now','-5 minutes') AND n.at >= ${MONTH} AND (n.email_id IS NULL OR e.status = 'held') ORDER BY n.at LIMIT ${ASK_BATCH}`).all()).results;
+  const stuck = (await db.prepare(`SELECT n.op, n.order_id, n.email_id, e.subject, e.html, e.body, e.send_key AS old_key FROM dijji_notes n LEFT JOIN emails e ON e.id = n.email_id
+    WHERE n.at <= strftime('%Y-%m-%dT%H:%M:%SZ','now','-5 minutes') AND n.at >= ${MONTH} AND (n.email_id IS NULL OR (e.status = 'held' AND e.next_try_at IS NULL)) ORDER BY n.at LIMIT ${ASK_BATCH}`).all()).results;
   for (const x of stuck) {
     const what = `${x.op} (sent late)`, rows = [["Event", esc(x.op)], ["Order", esc(x.order_id || "")]];
     const mail = x.subject ? { kind: "new_order", subject: x.subject, html: x.html, body: x.body }
       : { kind: "new_order", subject: `Dijji copy: ${site}, FLAG, ${what}`.slice(0, 180), html: frame(site, `Flag: ${esc(what)}`, "A Dijji copy whose email could not be written when it happened.", rows, "Sent to Dijji only."), body: plain(`Flag: ${what}`, "A Dijji copy whose email could not be written when it happened.", rows, "") };
-    const sent = await writeEmail(env, null, env.DIJJI_EMAIL, mail);
+    const sent = await writeEmail(env, null, env.DIJJI_EMAIL, { ...mail, ...(x.old_key ? { send_key: x.old_key } : {}) });
     if (!sent) continue;
     await db.prepare("UPDATE dijji_notes SET email_id = ?2 WHERE op = ?1").bind(x.op, sent).run();
-    if (x.email_id) await db.prepare("UPDATE emails SET detail = ?2 WHERE id = ?1 AND status = 'held'").bind(x.email_id, `replaced by email #${sent}`).run();
+    if (x.email_id) await db.prepare("UPDATE emails SET detail = ?2 WHERE id = ?1 AND status = 'held' AND next_try_at IS NULL").bind(x.email_id, `replaced by email #${sent}`).run();
     n++;
   }
   return n;
