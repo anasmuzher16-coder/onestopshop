@@ -272,8 +272,11 @@ document.addEventListener("submit", async e => {
   const body = {}, name = f.name.value.trim(), stock = f.stock.value.trim(), price = f.price.value.trim().replace(/^\$\s*/, "").replace(/,/g, "");
   if (!name) { err.textContent = "Give it a name."; return f.name.focus(); }
   if (name !== p.name) body.name = name;
-  if (f.checked && f.checked.checked) body.checked = true;
-  if (f.length && f.length.value.trim() && f.length.value.trim() !== (pj(p.details).length || "")) body.length = f.length.value.trim();
+  // by name through f.elements: f.length on a form with no "length" field is the form's own count of fields (a number), and
+  // reading .value off it threw, so Save did nothing on every item without a length row (owner report, 2026-12-16)
+  const chk = f.elements.namedItem("checked"), len = f.elements.namedItem("length");
+  if (chk && chk.checked) body.checked = true;
+  if (len && len.value.trim() && len.value.trim() !== (pj(p.details).length || "")) body.length = len.value.trim();
   // no weight field and no light-weight guard (owner, 2026-12-13): staff never enter weights
   // no colours (owner, 2026-11-30): each colour is its own listing; the editor never shows or sends colours
   if (stock !== "" && stock !== f.stock.dataset.was) { if (!/^\d{1,5}$/.test(stock)) { err.textContent = "Stock is a whole number, like 4. Type 0 if there are none."; f.stock.setAttribute("aria-invalid", "true"); return f.stock.focus(); } body.stock = { counted: +stock, seen: +f.stock.dataset.seen }; }
