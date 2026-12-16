@@ -258,6 +258,11 @@ export function mountApp({ api, main, onMore, onSignOut }) {
   async function settingsView() {
     let r; try { r = await api("/app/settings"); } catch (e) { strip(e.message, null, 6, true); return; }
     const s = r.settings, days = new Set(s.delivery_days.split(",")), D = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    // who drives each delivery day ("me" is the owner); who else can send orders comes from the team (not an owner: they send already)
+    let drv = {}; try { drv = JSON.parse(s.delivery_drivers || "{}") || {}; } catch {}
+    const team = r.staff.filter(p => p.role !== "owner"), backup = s.orders_backup || "";
+    const onTeam = team.find(p => p.name.toLowerCase() === backup.toLowerCase()), backupCur = onTeam ? onTeam.name : backup;
+    const opt = (v, t, cur) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(t)}</option>`;
     clearInterval(st.poll);
     main.innerHTML = `<div class="app" data-app><div class="app__top"><a class="app__mark" href="/admin">ONE STOP <b>SHOP</b></a><button class="slip__alt" type="button" data-a="home">Back</button></div>
       <header class="app__head"><h1 class="app__h">App settings</h1><p class="app__sub">Each one is a default. Change what's wrong for the shop.</p></header>
@@ -266,13 +271,21 @@ export function mountApp({ api, main, onMore, onSignOut }) {
           <label class="switch"><span>Take delivery orders on the site</span><input type="checkbox" name="delivery_requests" ${s.delivery_requests === "1" ? "checked" : ""}></label>
           <label class="field"><span>E-transfer email</span><input class="input" name="etransfer_email" type="email" value="${esc(s.etransfer_email)}" placeholder="Empty: cash only"></label>
           <p class="hint">Until this is filled in, customers can only pick cash at the door.</p>
+          <label class="field"><span>E-transfer Autodeposit is on</span><select class="input" name="etransfer_autodeposit">${opt("", "Not sure yet", s.etransfer_autodeposit)}${opt("yes", "Yes, it's on", s.etransfer_autodeposit)}${opt("no", "Not yet", s.etransfer_autodeposit)}</select></label>
+          <p class="hint">With Autodeposit on, e-transfers land by themselves, so an email asking you to accept a payment is fake.</p>
           <div><p class="field"><span>Delivery days</span></p><div class="days">${D.map((n, i) => `<label><input type="checkbox" name="day" value="${i}" ${days.has(String(i)) ? "checked" : ""}><span>${n}</span></label>`).join("")}</div></div>
+          <div class="drivers"><p class="field"><span>Who drives deliveries</span></p>${D.map((n, i) => `<label class="drivers__row" data-drv="${i}"${days.has(String(i)) ? "" : " hidden"}><span>${n}</span><input class="input" name="drv${i}" list="drv-names" autocapitalize="words" maxlength="30" value="${drv[i] === "me" ? "Me" : esc(drv[i] || "")}" placeholder="Not set"></label>`).join("")}
+            <datalist id="drv-names"><option value="Me">${team.map(p => `<option value="${esc(p.name)}">`).join("")}</datalist>
+            <p class="hint">Me, or their first name. The run card says who has the car that day.</p></div>
           <label class="field"><span>Delivery window</span><input class="input" name="delivery_window" value="${esc(s.delivery_window)}"></label>
           <label class="field"><span>Smallest order, before tax ($)</span><input class="input num" name="min_order" inputmode="decimal" value="${(+s.min_order_cents / 100).toFixed(2)}"></label>
           <label class="field"><span>Bowls shown online, at most</span><input class="input num" name="cap_bowls" inputmode="numeric" value="${esc(s.cap_bowls)}"></label></fieldset>
         <fieldset><legend>The shop</legend>
           <label class="switch"><span>Shisha can go by delivery</span><input type="checkbox" name="shisha_delivery" ${s.shisha_delivery === "1" ? "checked" : ""}></label>
           <label class="field"><span>Change the driver carries ($)</span><input class="input num" name="cash_float" inputmode="decimal" value="${s.cash_float_cents === "" ? "" : (+s.cash_float_cents / 100).toFixed(2)}" placeholder="Not sure yet"></label>
+          <label class="field"><span>Who puts door cash in the till</span><select class="input" name="till_cash">${opt("", "Not sure yet", s.till_cash)}${opt("driver_till", "The driver, after the run", s.till_cash)}${opt("ring_in", "I do", s.till_cash)}</select></label>
+          <label class="field"><span>Who else can send orders when you are out</span><select class="input" name="orders_backup">${opt("", "Not sure yet", backupCur)}${opt("none", "Only me: orders wait for me", backupCur)}${team.map(p => opt(p.name, p.name, backupCur)).join("")}${backup && backup !== "none" && !onTeam ? opt(backup, backup + " (no longer on the team)", backupCur) : ""}</select></label>
+          <p class="hint">They send orders from their own sign-in. Add people under More, Office.</p>
           <label class="field"><span>Legal business name</span><input class="input" name="legal_name" value="${esc(s.legal_name)}" placeholder="For the terms page"></label>
           <label class="field"><span>HST number</span><input class="input num" name="hst_number" value="${esc(s.hst_number)}" placeholder="123456789 RT0001"></label>
           <label class="field"><span>Pickup hours</span><input class="input" name="pickup_hours" value="${esc(s.pickup_hours)}"></label>
@@ -305,12 +318,19 @@ export function mountApp({ api, main, onMore, onSignOut }) {
   async function saveSettings(f) {
     const v = n => f.elements[n].value.trim(), min = Math.round(parseFloat(v("min_order").replace(/[$,\s]/g, "")) * 100);
     const days = [...f.querySelectorAll('input[name="day"]:checked')].map(i => i.value).join(",");
+    const err = f.querySelector("[data-set-err]"); err.textContent = "";
+    // who drives: only on the days ticked above; "Me" (any case) is the owner, anything else a first name, as the server checks
+    const drivers = {}, NAME = /^[\p{L}\p{M}][\p{L}\p{M} .'-]{0,29}$/u;
+    for (const d of days ? days.split(",") : []) { const n = v("drv" + d).replace(/\s+/g, " "); if (!n) continue;
+      if (/^me$/i.test(n)) drivers[d] = "me"; else if (NAME.test(n)) drivers[d] = n; else { err.textContent = "Who drives: type Me or a first name, letters only."; f.elements["drv" + d].focus(); return; } }
     const body = { delivery_requests: f.delivery_requests.checked ? "1" : "0", alerts_on: f.alerts_on.checked ? "1" : "0", etransfer_email: v("etransfer_email"), delivery_days: days, delivery_window: v("delivery_window"),
       min_order_cents: Number.isFinite(min) ? String(min) : "x", cap_bowls: v("cap_bowls"), owner_phone: v("owner_phone"), shop_email: v("shop_email"), text_cutoff_hour: v("text_cutoff_hour"),
       shisha_delivery: f.shisha_delivery.checked ? "1" : "0", cash_float_cents: v("cash_float") === "" ? "" : (c => Number.isFinite(c) ? String(c) : "x")(Math.round(parseFloat(v("cash_float").replace(/[$,\s]/g, "")) * 100)),
       legal_name: v("legal_name"), hst_number: v("hst_number").toUpperCase(), pickup_hours: v("pickup_hours"), shop_phone: v("shop_phone"),
-      count_reminders: f.count_reminders.checked ? "1" : "0", store_location: v("store_location") };
-    const err = f.querySelector("[data-set-err]"); err.textContent = "";
+      count_reminders: f.count_reminders.checked ? "1" : "0", store_location: v("store_location"),
+      delivery_drivers: Object.keys(drivers).length ? JSON.stringify(drivers) : "", till_cash: f.till_cash.value, orders_backup: f.orders_backup.value,
+      // Autodeposit only means something for an e-transfer email; without one it is kept as not sure
+      etransfer_autodeposit: v("etransfer_email") ? f.etransfer_autodeposit.value : "" };
     try { await api("/app/settings", { method: "PUT", body }); strip("Saved.", null, 3); } catch (e) { if (e.message !== "signed out") err.textContent = e.message; }
   }
 
@@ -396,7 +416,9 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     if (el.closest("[data-app]") || el.closest("[data-asheet]") || el.closest(".appbar")) { e.preventDefault(); await act(el.dataset.a, el); }
   };
   const onKey = e => { const pick = e.target.closest && e.target.closest("[data-pick]"); if (pick && (e.key === " " || e.key === "Enter")) { e.preventDefault(); pick.click(); } };
-  const onInput = e => { const i = e.target.closest && e.target.closest("[data-find]"); if (i) find(i); };
+  const onInput = e => { const i = e.target.closest && e.target.closest("[data-find]"); if (i) find(i);
+    // ticking a delivery day shows its "who drives" line; unticking hides it (and it is not saved)
+    if (e.target.name === "day" && e.target.closest("[data-settings]")) { const row = main.querySelector(`[data-drv="${e.target.value}"]`); if (row) row.hidden = !e.target.checked; } };
   const onSubmit = async e => {
     const less = e.target.closest("[data-less]"), set = e.target.closest("[data-settings]"); if (!less && !set) return; e.preventDefault();
     if (set) return saveSettings(set);

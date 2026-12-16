@@ -464,9 +464,20 @@ export async function appRoute(c) {
     const bad = changes.filter(([k, v]) => v === null || !VALID[k](v)).map(([k]) => k);
     if (!changes.length) return json({ error: "Nothing to save." }, 400);
     if (bad.length) return json({ error: "Check: " + bad.join(", ").replace(/_/g, " ") + ".", fields: bad }, 400);
-    await db.batch(changes.flatMap(([k, v]) => [
+    // orders_backup names the one other person who may send orders, so a new name must be someone on the team (not an owner, who
+    // can send already); it is stored as the team list spells it, and that person gets "Can send orders" (can_confirm) in the same
+    // batch, their sign-ins ended so it applies from the next one, as a change on the People list does. Unchanged, it is left alone.
+    const extra = [], bi = changes.findIndex(([k]) => k === "orders_backup"), bv = bi < 0 ? "" : changes[bi][1];
+    if (bi >= 0 && bv !== "" && bv !== "none" && bv.toLowerCase() !== String(settings.orders_backup || "").toLowerCase()) {
+      const p = await db.prepare("SELECT id, name, role, can_confirm FROM staff WHERE lower(name) = lower(?) AND active = 1 AND role = 'staff'").bind(bv).first();
+      if (!p) return json({ error: "Pick who else can send orders from the people on the team.", fields: ["orders_backup"] }, 400);
+      changes[bi] = ["orders_backup", p.name];
+      if (!p.can_confirm) extra.push(db.prepare("UPDATE staff SET can_confirm = 1 WHERE id = ?").bind(p.id), db.prepare("DELETE FROM sessions WHERE staff_id = ?").bind(p.id),
+        audit("staff.rights", `staff #${p.id}`, { role: p.role, can_confirm: p.can_confirm }, { role: p.role, can_confirm: 1 }));
+    }
+    await db.batch([...extra, ...changes.flatMap(([k, v]) => [
       db.prepare(`INSERT INTO settings (key, value, updated_by, updated_at) VALUES (?1, ?2, ?3, ${NOW}) ON CONFLICT(key) DO UPDATE SET value = ?2, updated_by = ?3, updated_at = ${NOW}`).bind(k, v, actor),
-      audit("settings." + k, "settings", { value: settings[k] }, { value: v })]));
+      audit("settings." + k, "settings", { value: settings[k] }, { value: v })])]);
     onCache = { at: 0, v: null };
     return json({ ok: true, settings: await appSettings(db) });
   }

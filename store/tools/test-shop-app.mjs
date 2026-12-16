@@ -211,6 +211,40 @@ const day = (await order(id)).deliver_on;
   const hist = (await A("/products/OSS-3003/history", { cookie: O })).data;
   ok(g.status === 200 && g.data.stock === 0 && hist.moves[0].ref === "gone" && hist.changes.some(c => /"gone":true/.test(c.after || "")), "Gone / can't find it sets the count to 0 and logs it", g.t.slice(0, 160)); }
 
+// roadmap 1.18: the four answers only the old sign-up page set, now saved from App settings, with the server's own checks
+{ const put = body => A("/app/settings", { method: "PUT", cookie: O, body }), get = async () => (await A("/app/settings", { cookie: O })).data;
+  // who drives deliveries: "me" or a first name per delivery day
+  const dr = await put({ delivery_drivers: JSON.stringify({ 1: "me", 6: "Sam" }) });
+  ok(dr.status === 200 && JSON.parse(dr.data.settings.delivery_drivers)[6] === "Sam" && JSON.parse(dr.data.settings.delivery_drivers)[1] === "me", "the owner saves who drives deliveries", dr.t.slice(0, 160));
+  for (const bad of [JSON.stringify({ 9: "Sam" }), JSON.stringify({ 1: "Sam2" }), JSON.stringify(["me"]), "me"]) { const r = await put({ delivery_drivers: bad });
+    ok(r.status === 400 && r.data.fields.includes("delivery_drivers"), `who drives is refused when it is not a day and a first name: ${bad}`, r.t.slice(0, 160)); }
+  ok(JSON.parse((await get()).settings.delivery_drivers)[6] === "Sam", "a refused save leaves who drives as it was");
+  ok((await put({ delivery_drivers: "" })).data.settings.delivery_drivers === "", "who drives can be cleared to not set");
+  // e-transfer Autodeposit is on: yes, no, or not sure
+  const ad = await put({ etransfer_autodeposit: "yes" }); ok(ad.status === 200 && ad.data.settings.etransfer_autodeposit === "yes", "the owner saves that Autodeposit is on", ad.t.slice(0, 160));
+  const adBad = await put({ etransfer_autodeposit: "maybe" }); ok(adBad.status === 400 && adBad.data.fields.includes("etransfer_autodeposit"), "Autodeposit takes only yes, no or not sure");
+  ok((await put({ etransfer_autodeposit: "no" })).data.settings.etransfer_autodeposit === "no", "Autodeposit can be set back to not yet");
+  // who puts door cash in the till
+  const tc = await put({ till_cash: "driver_till" }); ok(tc.status === 200 && tc.data.settings.till_cash === "driver_till", "the owner saves who puts door cash in the till", tc.t.slice(0, 160));
+  const tcBad = await put({ till_cash: "the safe" }); ok(tcBad.status === 400 && tcBad.data.fields.includes("till_cash"), "door cash takes only the driver, the owner or not sure");
+  ok((await put({ till_cash: "ring_in" })).data.settings.till_cash === "ring_in", "door cash can be changed to the owner rings it in");
+  // who else can send orders: someone on the team, who then can send orders; never a name that is not on the team
+  const lee = await A("/staff", { method: "POST", cookie: O, body: { name: "Lee", pin: "593017" } }), leeId = lee.data && lee.data.id;
+  ok(lee.status === 201, "the owner adds Lee", lee.t.slice(0, 100));
+  const leeIn = await login({ name: "Lee", pin: "593017" });
+  ok(leeIn.r.status === 200 && (await A("/me", { cookie: leeIn.cookie })).data.can_confirm === false, "Lee starts without send rights");
+  const nobody = await put({ orders_backup: "Nobody" });
+  ok(nobody.status === 400 && nobody.data.fields.includes("orders_backup") && /people on the team/.test(nobody.data.error), "who else can send orders must be on the team", nobody.t.slice(0, 160));
+  const bk = await put({ orders_backup: "lee" });
+  ok(bk.status === 200 && bk.data.settings.orders_backup === "Lee", "the owner picks Lee as who else can send orders, spelled as the team list has it", bk.t.slice(0, 160));
+  const set1 = await get(); ok(set1.staff.find(p => p.name === "Lee").can_confirm === 1, "picking Lee gives Lee send rights");
+  ok((await A("/me", { cookie: leeIn.cookie })).status === 401, "Lee's old sign-in ends, so the new rights apply from the next one");
+  const leeAgain = await login({ name: "Lee", pin: "593017" }); ok((await A("/me", { cookie: leeAgain.cookie })).data.can_confirm === true, "Lee signs in again able to send orders");
+  ok((await put({ orders_backup: "Lee" })).status === 200 && (await A("/me", { cookie: leeAgain.cookie })).status === 200, "saving the same pick again changes nothing and keeps Lee signed in");
+  ok((await put({ orders_backup: "none" })).data.settings.orders_backup === "none", "the owner can say only he sends orders");
+  ok((await put({ orders_backup: "" })).data.settings.orders_backup === "", "who else can send orders can go back to not sure");
+  await A(`/staff/${leeId}`, { method: "DELETE", cookie: O, body: {} }); }
+
 // deep link from a text, and sign-out of kept phones
 { const r = await fetch(B + "/admin/o/" + id, { redirect: "manual" }); ok(r.status === 302 && r.headers.get("location").endsWith("/admin?o=" + id), "a text's link opens the app on that order");
   const f = await A("/app/home?focus=" + id, { cookie: O }); ok(f.data.focus && f.data.focus.id === id && f.data.focus.delivered_by === "Sam", "a finished order opened from a link says who did it");
