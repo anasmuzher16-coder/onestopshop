@@ -274,9 +274,8 @@ export function mountApp({ api, main, onMore, onSignOut }) {
           <label class="field"><span>E-transfer Autodeposit is on</span><select class="input" name="etransfer_autodeposit">${opt("", "Not sure yet", s.etransfer_autodeposit)}${opt("yes", "Yes, it's on", s.etransfer_autodeposit)}${opt("no", "Not yet", s.etransfer_autodeposit)}</select></label>
           <p class="hint">With Autodeposit on, e-transfers land by themselves, so an email asking you to accept a payment is fake.</p>
           <div><p class="field"><span>Delivery days</span></p><div class="days">${D.map((n, i) => `<label><input type="checkbox" name="day" value="${i}" ${days.has(String(i)) ? "checked" : ""}><span>${n}</span></label>`).join("")}</div></div>
-          <div class="drivers"><p class="field"><span>Who drives deliveries</span></p>${D.map((n, i) => `<label class="drivers__row" data-drv="${i}"${days.has(String(i)) ? "" : " hidden"}><span>${n}</span><input class="input" name="drv${i}" list="drv-names" autocapitalize="words" maxlength="30" value="${drv[i] === "me" ? "Me" : esc(drv[i] || "")}" placeholder="Not set"></label>`).join("")}
-            <datalist id="drv-names"><option value="Me">${team.map(p => `<option value="${esc(p.name)}">`).join("")}</datalist>
-            <p class="hint">Me, or their first name. The run card says who has the car that day.</p></div>
+          <div class="drivers"><p class="field"><span>Who drives deliveries</span></p>${D.map((n, i) => driverPick(n, i, drv[i] || "", days.has(String(i)), r.staff, opt)).join("")}
+            <p class="hint">Anyone on the team can drive, with their own sign-in. The run card says who has the car that day.</p></div>
           <label class="field"><span>Delivery window</span><input class="input" name="delivery_window" value="${esc(s.delivery_window)}"></label>
           <label class="field"><span>Smallest order, before tax ($)</span><input class="input num" name="min_order" inputmode="decimal" value="${(+s.min_order_cents / 100).toFixed(2)}"></label>
           <label class="field"><span>Bowls shown online, at most</span><input class="input num" name="cap_bowls" inputmode="numeric" value="${esc(s.cap_bowls)}"></label></fieldset>
@@ -308,6 +307,11 @@ export function mountApp({ api, main, onMore, onSignOut }) {
         <fieldset><legend>Outbox</legend><ul class="ledger outbox">${r.outbox.map(a => `<li><span>${esc(a.body)}<small>${esc(a.audience)} &middot; ${esc(outboxSays(a))} &middot; ${esc(placed(a.at))}</small></span></li>`).join("") || `<li class="app__sub">Nothing yet.</li>`}</ul></fieldset></section>
       <div class="more"><button class="slip__alt" type="button" data-a="home">Back to the app</button></div></div>`;
   }
+  // one delivery day's "who drives": Not set, Me (the owner), or anyone active on the team; a pick whose person has gone stays shown
+  function driverPick(day, i, cur, shown, staff, opt) {
+    const on = staff.find(p => p.name.toLowerCase() === String(cur).toLowerCase()), val = cur === "me" ? "me" : on ? on.name : cur;
+    return `<label class="drivers__row" data-drv="${i}"${shown ? "" : " hidden"}><span>${day}</span><select class="input" name="drv${i}">${opt("", "Not set", val)}${opt("me", "Me", val)}${staff.map(p => opt(p.name, p.name, val)).join("")}${val && val !== "me" && !on ? opt(val, val + " (no longer on the team)", val) : ""}</select></label>`;
+  }
   function outboxSays(a) {
     if (a.status === "dry_run") return "not sent (dry run)";
     if (a.status === "waiting") return a.audience === "customer" ? "to text from the shop's phone" : /^try \d+:/.test(a.detail || "") ? "trying again soon" : "waiting for the alert app";
@@ -320,9 +324,8 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     const days = [...f.querySelectorAll('input[name="day"]:checked')].map(i => i.value).join(",");
     const err = f.querySelector("[data-set-err]"); err.textContent = "";
     // who drives: only on the days ticked above; "Me" (any case) is the owner, anything else a first name, as the server checks
-    const drivers = {}, NAME = /^[\p{L}\p{M}][\p{L}\p{M} .'-]{0,29}$/u;
-    for (const d of days ? days.split(",") : []) { const n = v("drv" + d).replace(/\s+/g, " "); if (!n) continue;
-      if (/^me$/i.test(n)) drivers[d] = "me"; else if (NAME.test(n)) drivers[d] = n; else { err.textContent = "Who drives: type Me or a first name, letters only."; f.elements["drv" + d].focus(); return; } }
+    // who drives: picked from the team (or Me) for each day ticked above; a day left on Not set is not saved
+    const drivers = {}; for (const d of days ? days.split(",") : []) { const n = f.elements["drv" + d].value; if (n) drivers[d] = n; }
     const body = { delivery_requests: f.delivery_requests.checked ? "1" : "0", alerts_on: f.alerts_on.checked ? "1" : "0", etransfer_email: v("etransfer_email"), delivery_days: days, delivery_window: v("delivery_window"),
       min_order_cents: Number.isFinite(min) ? String(min) : "x", cap_bowls: v("cap_bowls"), owner_phone: v("owner_phone"), shop_email: v("shop_email"), text_cutoff_hour: v("text_cutoff_hour"),
       shisha_delivery: f.shisha_delivery.checked ? "1" : "0", cash_float_cents: v("cash_float") === "" ? "" : (c => Number.isFinite(c) ? String(c) : "x")(Math.round(parseFloat(v("cash_float").replace(/[$,\s]/g, "")) * 100)),
@@ -391,7 +394,8 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     if (a === "cant-open") { st.cantFor = el.dataset.id; return paint(); }
     if (a === "cant-close") { st.cantFor = null; return paint(); }
     if (a === "cant") { el.disabled = true; try { const r = await call(`/orders/${el.dataset.id}/cant`, { why: el.dataset.why, op: key() }); st.cantFor = null; strip(`Kept for the next run, ${r.day}. They get a text.`, null, 5); } catch {} return load(true); }
-    if (a === "can") { el.disabled = true; try { await api(`/app/staff/${el.dataset.id}`, { method: "PUT", body: { can_confirm: el.dataset.on === "1" } }); } catch (e) { if (e.message !== "signed out") strip(e.message, null, 5, true); } return settingsView(); }
+    // signed out (a kept phone past its fresh window): the sign-in is showing, so nothing is painted over it
+    if (a === "can") { el.disabled = true; try { await api(`/app/staff/${el.dataset.id}`, { method: "PUT", body: { can_confirm: el.dataset.on === "1" } }); } catch (e) { if (e.message === "signed out") return; strip(e.message, null, 5, true); } return settingsView(); }
     // the owner's test push: sent straight through Pushover; the answer (sent, Pushover's error, or no keys) shows under the button
     if (a === "test-push") { const out = document.querySelector("[data-test-push-out]"); el.disabled = true; if (out) out.textContent = "Sending...";
       try { const r = await api("/app/settings/test-push", { method: "POST", body: { op: key() } }); if (out) out.textContent = r.message || "Sent."; } catch (e) { if (out && e.message !== "signed out") out.textContent = e.message; }

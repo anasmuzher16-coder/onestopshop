@@ -91,6 +91,27 @@ if (!/<meta name="oss-pay" content="card">/.test(await (await fetch(B + "/")).te
     ok(r.status === 503 && r.data.pay_off === true && /519-255-2222/.test(r.data.error || "") && !r.data.order, `no keys: ${what} is refused with the shop's number: ${r.status} ${r.data.error || ""}`);
   }
   ok((await (await fetch(B + "/api/catalog")).json()).products.find(p => p.sku === "OSS-8004").stock === stock0, "no keys: refused delivery orders hold no stock");
+  // NO CARD KEYS, delivery switched on in the shop app (cash or e-transfer, src/shopapp.js deliveryWays): this is how the live site
+  // takes delivery orders without card payment, so the 25 km limit and the fee checks run here too (review 2026-12-16: this suite is a
+  // ship gate, and before it exited here without them). If delivery cannot be switched on, the suite fails; it never passes without them.
+  const lg = await fetch(B + "/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json", "X-OSS-Admin": "1" }, body: JSON.stringify({ passcode: KEY }) }), oc = (lg.headers.get("set-cookie") || "").split(";")[0];
+  const setOn = v => fetch(B + "/api/admin/app/settings", { method: "PUT", headers: { "Content-Type": "application/json", "X-OSS-Admin": "1", Cookie: oc }, body: JSON.stringify({ delivery_requests: v }) });
+  ok(lg.status === 200 && (await setOn("1")).ok, "no keys: the owner switches delivery orders on (cash at the door)");
+  let on = false; for (let i = 0; i < 40 && !on; i++) { on = (await post("/api/delivery", { postal: "N9A 1A1" })).data.status === "ok"; if (!on) await new Promise(r => setTimeout(r, 1000)); }
+  ok(on, "no keys, delivery on: the delivery check answers (the 409 checks below cannot run without it)");
+  try {
+    let k = 0; const cash = (extra) => post("/api/orders", { ...base, email: `dee${run}x${++k}@example.com`, phone: `519-555-${String(1000 + k).slice(-4)}`, pay: "cash", ...extra });
+    const far = await cash({ address: at(`7 D25000_1 ${run} St`), delivery_fee_cents: 1500 });
+    ok(far.status === 409 && far.data.delivery === "far" && !far.data.order, "no keys, cash: past 25 km cannot be ordered (409): " + far.status + " " + (far.data.error || ""));
+    const freeForged = await cash({ address: at(`7 D3000 ${run} St`), delivery_fee_cents: 0 });
+    ok(freeForged.status === 409 && freeForged.data.fee_cents === 1000 && !freeForged.data.order, "no keys, cash: a forged free delivery is refused and the real fee returned: " + JSON.stringify(freeForged.data).slice(0, 160));
+    const lower = await cash({ address: at(`7 D12500 ${run} St`), delivery_fee_cents: 1000 });
+    ok(lower.status === 409 && lower.data.fee_cents === 1500 && !lower.data.order, "no keys, cash: a forged lower fee is refused and the real one returned");
+    ok((await cash({ postal: "M5V 2T6", address: at(`7 D5000 ${run} St`), delivery_fee_cents: 1000 })).status === 409, "no keys, cash: a Toronto postal code cannot get local delivery");
+    ok((await cash({ phone: "", address: at(`7 D5000 ${run} St`), delivery_fee_cents: 1000 })).data.field === "phone", "no keys, cash: delivery needs a phone number");
+    const good = await cash({ address: at(`7 D12500 ${run} St`), delivery_fee_cents: 1500 });
+    ok(good.status === 201 && good.data.order.shipping_cents === 1500 && good.data.order.service === "Local delivery", "no keys, cash: the right fee places the order: " + good.status + " " + (good.data.error || ""));
+  } finally { await setOn("0"); }
   console.log(f ? `FAIL ${f} of ${n} checks (no card keys)` : `PASS ${n} checks (no card keys)`); process.exit(f ? 1 : 0);
 }
 const good = await post("/api/orders", { ...base, address: at(`7 D12500 ${run} St`), delivery_fee_cents: 1500 });

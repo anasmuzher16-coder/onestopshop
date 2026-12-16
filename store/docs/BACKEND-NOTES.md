@@ -78,7 +78,11 @@ the place in the code that follows it. "Follow-up" items are known gaps left for
   nothing more about owners: it cannot change, re-PIN or remove another owner, and nobody changes their own access, so the last
   owner-level person can never demote themselves. Every change is audited (`staff.rights`, before and after) and ends that person's
   sign-ins; as an owner-only route it asks a kept phone for a fresh sign-in. Picking "Who else can send orders" in App settings
-  (orders_backup) must name an active staff member and gives them can_confirm the same way.
+  (orders_backup) must name an active staff member and gives them can_confirm the same way; changing the pick takes it from the
+  person named before, and turning a person's can_confirm off clears the pick (`backupDropped`), so the two never disagree.
+- Who drives (delivery_drivers, App settings, 2026-12-16): per delivery day, "me" (the owner, any case) or any active staff member,
+  picked from the team. There is no driver list, role or login: a driver uses their own staff sign-in, and whoever taps Delivered
+  is named on the order (delivered_by). A new name must be on the team; one left unchanged is kept even if that person has gone.
 - "Keep me signed in on this phone" is on both sign-in forms, because an owner-level staff row (role `owner`) signs in with a
   name and PIN. The server keeps only the owner (`sessions.long`, 30 days); the login answer says `long`. When the box was
   ticked and `long` is false, the back office says so in a note: "Only the owner stays signed in for 30 days. You'll be signed

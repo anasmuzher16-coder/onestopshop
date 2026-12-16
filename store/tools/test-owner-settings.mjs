@@ -61,6 +61,8 @@ if (OPEN === "items") {
 }
 
 // ---- what his answers drive (set here through the shop app, as he does now that the sign-up page is gone) ----
+// Sam is on the team first: who drives and who else can send orders are picked from the people on the team (roadmap 1.18)
+sql("INSERT INTO staff (name, pin_hash, active, created_by, role, can_confirm) VALUES ('Sam', 'unset', 1, 'test', 'staff', 0)");
 const put = body => A("/app/settings", { method: "PUT", body, headers: { Cookie: OC } });
 const GOOD = { owner_phone: "519-555-0142", etransfer_email: "pay@shop.test", etransfer_autodeposit: "yes", shop_email: "", delivery_days: "1,2,3,4,5,6", delivery_window: "4 to 8 pm",
   delivery_drivers: '{"1":"me","2":"me","3":"me","4":"me","5":"Sam","6":"Sam"}', cash_float_cents: "10000", till_cash: "driver_till", min_order_cents: "2500", cap_bowls: "3", shisha_delivery: "1", orders_backup: "Sam",
@@ -105,7 +107,7 @@ const deliverMeta = t => (t.match(/<meta name="oss-deliver" content="([^"]*)">/)
 const { hashPin } = await import(new URL("../src/staff.js", import.meta.url));
 const PIN = "482917", PEP = process.env.PIN_PEPPER || "";
 ok(!!PEP, "the store runs with a PIN pepper, as production does");
-sql(`INSERT INTO staff (name, pin_hash, active, created_by, role, can_confirm) VALUES ('Anjel', '${await hashPin({ PIN_PEPPER: PEP }, PIN)}', 1, 'test', 'owner', 1), ('Sam', 'unset', 1, 'test', 'staff', 1), ('Lee', '${await hashPin({ ADMIN_KEY: KEY }, PIN)}', 1, 'test', 'staff', 0)`);
+sql(`INSERT INTO staff (name, pin_hash, active, created_by, role, can_confirm) VALUES ('Anjel', '${await hashPin({ PIN_PEPPER: PEP }, PIN)}', 1, 'test', 'owner', 1), ('Lee', '${await hashPin({ ADMIN_KEY: KEY }, PIN)}', 1, 'test', 'staff', 0)`);
 const pinIn = (name, pin, extra = {}) => A("/login", { method: "POST", body: { name, pin, ...extra }, from: nextIp() });
 const me = await pinIn("Anjel", PIN, { keep: true }), MC = cookie(me);
 ok(me.status === 200 && me.data.owner === true && me.data.long === true && /Max-Age=2592000/.test(me.r.headers.get("set-cookie") || ""), "his PIN signs him in as the owner, kept 30 days on his phone", me.t.slice(0, 160));

@@ -9,7 +9,7 @@ import { hideLinks, dijjiNote, linkSecret } from "./ledger.js";
 import { isSample } from "./samples.js";
 import { sourceOf, TAKEN_SQL, keyedHash, normEmailSql, normEmail, phoneKey } from "./guard.js";
 import { openScope, openActor } from "./preview.js";
-import { appRoute, appReady } from "./shopapp.js";
+import { appRoute, appReady, backupDropped } from "./shopapp.js";
 import { queueAlert } from "./alerts.js";
 import { cancelAlert, bulkCancelAlert } from "./team.js";
 // The shop's back office: sign-in, shop numbers, stock and orders. Every route here needs the admin cookie,
@@ -874,7 +874,7 @@ export async function admin(request, env, url) {
     const no = teamProblem(session, st, "rights", { role, can_confirm: can }); if (no) { log("forbidden", { actor, path }); return json({ error: no }, 403); }
     if (role === st.role && can === st.can_confirm) return json({ ok: true, role, can_confirm: can, changed: false });
     await db.batch([db.prepare("UPDATE staff SET role = ?2, can_confirm = ?3 WHERE id = ?1 AND active = 1").bind(st.id, role, can), db.prepare("DELETE FROM sessions WHERE staff_id = ?").bind(st.id),
-      audit("staff.rights", `staff #${st.id}`, { role: st.role, can_confirm: st.can_confirm }, { role, can_confirm: can })]);
+      audit("staff.rights", `staff #${st.id}`, { role: st.role, can_confirm: st.can_confirm }, { role, can_confirm: can }), ...backupDropped(db, st, can, actor)]);
     return json({ ok: true, role, can_confirm: can, changed: true });
   }
   // on the open preview, only the studio share (no phone, emails or other owner settings)

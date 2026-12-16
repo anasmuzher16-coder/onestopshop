@@ -59,6 +59,11 @@ export const APP_DEFAULTS = { delivery_requests: "0", etransfer_email: "", deliv
   // team pushes (src/team.js, owner 2026-12-13): one Pushover account per store. store_location names the store in the push title
   // ("One Stop Shop Wyandotte"); a second store later gets its own keys (alerts.js pushKeys). count_reminders "0" stops the morning count push
   store_location: "Wyandotte", count_reminders: "1" };
+// Someone losing "Can send orders" stops being the named "who else can send orders" (orders_backup), so the setting never names a
+// person who cannot send. Statements for the same batch as the rights change (Office > Team and the People list both use it).
+export const backupDropped = (db, st, can, actor) => can || !st.can_confirm ? [] : [
+  db.prepare(`UPDATE settings SET value = '', updated_by = ?2, updated_at = ${NOW} WHERE key = 'orders_backup' AND lower(value) = lower(?1)`).bind(st.name, actor),
+  db.prepare("INSERT INTO audit_log (actor, action, target, before, after) SELECT ?1, 'settings.orders_backup', 'settings', ?2, ?3 WHERE changes() = 1").bind(actor, JSON.stringify({ value: st.name }), JSON.stringify({ value: "" }))];
 export const phoneish = v => /^\+?[\d\s().-]{10,20}$/.test(v) && v.replace(/\D/g, "").length >= 10;
 export const VALID = {
   delivery_requests: v => v === "0" || v === "1", alerts_on: v => v === "0" || v === "1",
@@ -68,7 +73,7 @@ export const VALID = {
   text_cutoff_hour: v => /^\d{1,2}$/.test(v) && +v >= 12 && +v <= 23, min_order_cents: v => /^\d{1,6}$/.test(v) && +v <= 100000,
   cap_bowls: v => /^[1-9]\d?$/.test(v),   // at least 1: a cap of 0 would show every bowl sold out online while the page data says in stock (breaker, 2026-12-04)
   owner_phone: v => v === "" || phoneish(v),
-  delivery_drivers: v => { if (v === "") return true; if (v.length > 400) return false; let o; try { o = JSON.parse(v); } catch { return false; } return !!o && typeof o === "object" && !Array.isArray(o) && Object.entries(o).every(([d, n]) => /^[0-6]$/.test(d) && typeof n === "string" && (n === "me" || /^[\p{L}\p{M}][\p{L}\p{M} .'-]{0,29}$/u.test(n))); },
+  delivery_drivers: v => { if (v === "") return true; if (v.length > 400) return false; let o; try { o = JSON.parse(v); } catch { return false; } return !!o && typeof o === "object" && !Array.isArray(o) && Object.entries(o).every(([d, n]) => /^[0-6]$/.test(d) && typeof n === "string" && (/^me$/i.test(n) || /^[\p{L}\p{M}][\p{L}\p{M} .'-]{0,29}$/u.test(n))); },
   cash_float_cents: v => v === "" || (/^\d{1,6}$/.test(v) && +v <= 100000),
   etransfer_autodeposit: v => v === "" || v === "yes" || v === "no",
   shisha_delivery: v => v === "0" || v === "1",
@@ -467,20 +472,40 @@ export async function appRoute(c) {
   }
   if (path === "/settings" && method === "PUT") {
     if (!session.owner) return json({ error: "Only the owner can change settings." }, 403);
-    const changes = Object.entries(body || {}).filter(([k]) => k in VALID).map(([k, v]) => [k, typeof v === "number" ? String(v) : typeof v === "string" ? v.trim() : null]);
+    const changes = Object.entries(body || {}).filter(([k]) => Object.hasOwn(VALID, k)).map(([k, v]) => [k, typeof v === "number" ? String(v) : typeof v === "string" ? v.trim() : null]);
     const bad = changes.filter(([k, v]) => v === null || !VALID[k](v)).map(([k]) => k);
     if (!changes.length) return json({ error: "Nothing to save." }, 400);
     if (bad.length) return json({ error: "Check: " + bad.join(", ").replace(/_/g, " ") + ".", fields: bad }, 400);
     // orders_backup names the one other person who may send orders, so a new name must be someone on the team (not an owner, who
     // can send already); it is stored as the team list spells it, and that person gets "Can send orders" (can_confirm) in the same
     // batch, their sign-ins ended so it applies from the next one, as a change on the People list does. Unchanged, it is left alone.
-    const extra = [], bi = changes.findIndex(([k]) => k === "orders_backup"), bv = bi < 0 ? "" : changes[bi][1];
-    if (bi >= 0 && bv !== "" && bv !== "none" && bv.toLowerCase() !== String(settings.orders_backup || "").toLowerCase()) {
-      const p = await db.prepare("SELECT id, name, role, can_confirm FROM staff WHERE lower(name) = lower(?) AND active = 1 AND role = 'staff'").bind(bv).first();
-      if (!p) return json({ error: "Pick who else can send orders from the people on the team.", fields: ["orders_backup"] }, 400);
-      changes[bi] = ["orders_backup", p.name];
-      if (!p.can_confirm) extra.push(db.prepare("UPDATE staff SET can_confirm = 1 WHERE id = ?").bind(p.id), db.prepare("DELETE FROM sessions WHERE staff_id = ?").bind(p.id),
-        audit("staff.rights", `staff #${p.id}`, { role: p.role, can_confirm: p.can_confirm }, { role: p.role, can_confirm: 1 }));
+    // The person it named before loses "Can send orders" when the pick changes (to someone else, "Only me" or not sure), so the
+    // setting and the People list never disagree; a change on the People list clears the setting the same way (backupDropped).
+    const extra = [], bi = changes.findIndex(([k]) => k === "orders_backup"), bv = bi < 0 ? "" : changes[bi][1], was = String(settings.orders_backup || "");
+    const rights = (p, can) => p.can_confirm === can ? [] : [db.prepare("UPDATE staff SET can_confirm = ?2 WHERE id = ?1").bind(p.id, can), db.prepare("DELETE FROM sessions WHERE staff_id = ?").bind(p.id),
+      audit("staff.rights", `staff #${p.id}`, { role: p.role, can_confirm: p.can_confirm }, { role: p.role, can_confirm: can })];
+    if (bi >= 0 && bv.toLowerCase() !== was.toLowerCase()) {
+      if (bv !== "" && bv !== "none") {
+        const p = await db.prepare("SELECT id, name, role, can_confirm FROM staff WHERE lower(name) = lower(?) AND active = 1 AND role = 'staff'").bind(bv).first();
+        if (!p) return json({ error: "Pick who else can send orders from the people on the team.", fields: ["orders_backup"] }, 400);
+        changes[bi] = ["orders_backup", p.name]; extra.push(...rights(p, 1));
+      }
+      const old = was && was !== "none" ? await db.prepare("SELECT id, name, role, can_confirm FROM staff WHERE lower(name) = lower(?) AND active = 1 AND role = 'staff'").bind(was).first() : null;
+      if (old) extra.push(...rights(old, 0));
+    }
+    // Who drives each delivery day (owner 2026-12-16): any active person on the team, using their own staff sign-in (no driver list or
+    // login of its own), or "me" (the owner, any case). A name new for its day must be on the team and is stored as the team spells it;
+    // one left as it was is kept even if that person has since gone, so saving the rest of the form never fails on it.
+    const di = changes.findIndex(([k]) => k === "delivery_drivers");
+    if (di >= 0 && changes[di][1] !== "") {
+      let before = {}; try { before = JSON.parse(settings.delivery_drivers || "{}") || {}; } catch {}
+      const team = (await db.prepare("SELECT name FROM staff WHERE active = 1").all()).results.map(r => r.name), out = {};
+      for (const [d, n] of Object.entries(JSON.parse(changes[di][1]))) {
+        if (/^me$/i.test(n)) { out[d] = "me"; continue; }
+        const t = team.find(x => x.toLowerCase() === n.toLowerCase());
+        if (t) out[d] = t; else if (before[d] === n) out[d] = n; else return json({ error: "Pick who drives from the people on the team.", fields: ["delivery_drivers"] }, 400);
+      }
+      changes[di] = ["delivery_drivers", JSON.stringify(out)];
     }
     await db.batch([...extra, ...changes.flatMap(([k, v]) => [
       db.prepare(`INSERT INTO settings (key, value, updated_by, updated_at) VALUES (?1, ?2, ?3, ${NOW}) ON CONFLICT(key) DO UPDATE SET value = ?2, updated_by = ?3, updated_at = ${NOW}`).bind(k, v, actor),
@@ -499,13 +524,14 @@ export async function appRoute(c) {
     if (!session.owner) return json({ error: "Only the owner can change who does what." }, 403);
     const st = await db.prepare("SELECT id, name, role, can_confirm FROM staff WHERE id = ? AND active = 1").bind(+m[1]).first(); if (!st) return json({ error: "No such person." }, 404);
     const role = body.role === undefined ? st.role : ["owner", "staff"].includes(body.role) ? body.role : null, can = body.can_confirm === undefined ? st.can_confirm : body.can_confirm === true ? 1 : body.can_confirm === false ? 0 : null;
-    if (role === null || can === null) return json({ error: "Send role (owner or staff) and can_confirm (true or false)." }, 400);
+    if (role === null || can === null || (body.role === undefined && body.can_confirm === undefined)) return json({ error: "Send role (owner or staff) or can_confirm (true or false)." }, 400);
     // the same rule as Office > Team: only the passcode gives or takes owner powers, nobody changes their own (src/staff.js)
     const no = teamProblem(session, st, "rights", { role, can_confirm: can }); if (no) return json({ error: no }, 403);
+    if (role === st.role && can === st.can_confirm) return json({ ok: true, changed: false });   // nothing to change: no sign-out, no log line
     // a change of rights ends that person's sign-ins, so the new rights apply from their next sign-in
     await db.batch([db.prepare("UPDATE staff SET role = ?2, can_confirm = ?3 WHERE id = ?1").bind(st.id, role, can), db.prepare("DELETE FROM sessions WHERE staff_id = ?").bind(st.id),
-      audit("staff.rights", `staff #${st.id}`, { role: st.role, can_confirm: st.can_confirm }, { role, can_confirm: can })]);
-    return json({ ok: true });
+      audit("staff.rights", `staff #${st.id}`, { role: st.role, can_confirm: st.can_confirm }, { role, can_confirm: can }), ...backupDropped(db, st, can, actor)]);
+    return json({ ok: true, changed: true });
   }
   if (path === "/sessions/revoke-all" && method === "POST") {
     if (!session.owner) return json({ error: "Only the owner can do this." }, 403);

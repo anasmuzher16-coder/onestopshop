@@ -230,6 +230,10 @@ const day = (await order(id)).deliver_on;
   for (const bad of [JSON.stringify({ 9: "Sam" }), JSON.stringify({ 1: "Sam2" }), JSON.stringify(["me"]), "me"]) { const r = await put({ delivery_drivers: bad });
     ok(r.status === 400 && r.data.fields.includes("delivery_drivers"), `who drives is refused when it is not a day and a first name: ${bad}`, r.t.slice(0, 160)); }
   ok(JSON.parse((await get()).settings.delivery_drivers)[6] === "Sam", "a refused save leaves who drives as it was");
+  // anyone on the team drives with their own sign-in (no driver list): a name not on the team is refused, Me and names in any case are stored plainly
+  const nob = await put({ delivery_drivers: JSON.stringify({ 1: "Nobody" }) }); ok(nob.status === 400 && nob.data.fields.includes("delivery_drivers") && /people on the team/.test(nob.data.error), "who drives must be someone on the team", nob.t.slice(0, 160));
+  const cs = await put({ delivery_drivers: JSON.stringify({ 1: "ME", 2: "sam" }) }); ok(cs.status === 200 && cs.data.settings.delivery_drivers === JSON.stringify({ 1: "me", 2: "Sam" }), "Me in any case is the owner, and a name is stored as the team spells it", cs.t.slice(0, 160));
+  { const ts = await put({ toString: "x" }); ok(ts.status === 400 && ts.data.error === "Nothing to save.", "a key that is not a setting (even an object's own built-in name) saves nothing"); }
   ok((await put({ delivery_drivers: "" })).data.settings.delivery_drivers === "", "who drives can be cleared to not set");
   // e-transfer Autodeposit is on: yes, no, or not sure
   const ad = await put({ etransfer_autodeposit: "yes" }); ok(ad.status === 200 && ad.data.settings.etransfer_autodeposit === "yes", "the owner saves that Autodeposit is on", ad.t.slice(0, 160));
@@ -253,6 +257,14 @@ const day = (await order(id)).deliver_on;
   const leeAgain = await login({ name: "Lee", pin: "593017" }); ok((await A("/me", { cookie: leeAgain.cookie })).data.can_confirm === true, "Lee signs in again able to send orders");
   ok((await put({ orders_backup: "Lee" })).status === 200 && (await A("/me", { cookie: leeAgain.cookie })).status === 200, "saving the same pick again changes nothing and keeps Lee signed in");
   ok((await put({ orders_backup: "none" })).data.settings.orders_backup === "none", "the owner can say only he sends orders");
+  ok((await get()).staff.find(p => p.name === "Lee").can_confirm === 0 && (await A("/me", { cookie: leeAgain.cookie })).status === 401, "Only me takes Lee's send rights away, and ends Lee's sign-in");
+  // the other way: Lee picked again, then "Can send orders" turned off on the People list clears the pick
+  ok((await put({ orders_backup: "Lee" })).status === 200 && (await get()).staff.find(p => p.name === "Lee").can_confirm === 1, "Lee picked again can send orders");
+  const empty = await A(`/app/staff/${leeId}`, { method: "PUT", cookie: O, body: {} }); ok(empty.status === 400, "the People list refuses a change that says nothing", empty.t.slice(0, 120));
+  const lee3 = await login({ name: "Lee", pin: "593017" }), same = await A(`/app/staff/${leeId}`, { method: "PUT", cookie: O, body: { can_confirm: true } });
+  ok(same.status === 200 && same.data.changed === false && (await A("/me", { cookie: lee3.cookie })).status === 200, "a change to what is already so writes nothing and keeps Lee signed in");
+  const off = await A(`/app/staff/${leeId}`, { method: "PUT", cookie: O, body: { can_confirm: false } }), after = await get();
+  ok(off.status === 200 && after.staff.find(p => p.name === "Lee").can_confirm === 0 && after.settings.orders_backup === "", "turning Lee's sending off clears who else can send orders", JSON.stringify([off.status, after.settings.orders_backup]));
   ok((await put({ orders_backup: "" })).data.settings.orders_backup === "", "who else can send orders can go back to not sure");
   await A(`/staff/${leeId}`, { method: "DELETE", cookie: O, body: {} }); }
 
