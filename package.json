@@ -9,6 +9,7 @@
     "ship": "node store/tools/ship.mjs",
     "d1-remote": "node store/tools/d1-remote.mjs",
     "test:alerts": "node --experimental-sqlite --no-warnings store/tools/test-alerts.mjs",
+    "test:ledger": "node --experimental-sqlite --no-warnings store/tools/test-ledger.mjs",
     "test:ship": "node store/tools/test-ship.mjs",
     "test:promise": "node store/tools/test-promise.mjs"
   },

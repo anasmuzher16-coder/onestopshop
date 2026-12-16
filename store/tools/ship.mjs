@@ -6,7 +6,7 @@
 //   2. the tree is clean after `git update-index --really-refresh` (untracked files count: they would be deployed too)
 //   3. HEAD is exactly origin/shop-quality (fetched now), so what goes live is what everyone can see
 //   4. every suite in tools/ship-marks.mjs REQUIRED passed on this SHA (marks written by tools/ci-suites.mjs on a clean tree)
-//   5. the node-only unit suites (tools/test-alerts.mjs, tools/test-promise.mjs) pass now
+//   5. the node-only unit suites (tools/test-alerts.mjs, tools/test-promise.mjs, tools/test-ledger.mjs) pass now
 //   6. the photo list (src/img-versions.json) has at least as many entries as the last shipped one
 // A deploy that went through is logged with its SHA and photo count in <repo>/.git/oss-ship/shipped.log.
 // Deploying is the owner's call: this script never runs on its own, and agents never run it without --check.
@@ -38,7 +38,7 @@ const ignored = git(REPO, ["status", "--porcelain", "--ignored", "--untracked-fi
 check(!ignored.length, "no ignored files in store/public", `ignored files in store/public would be uploaded: ${ignored.slice(0, 5).map(l => l.slice(3)).join(" | ")}`);
 const passes = readPasses(REPO, tree.head), missing = REQUIRED.filter(s => !(passes[s] && passes[s].ok));
 check(!missing.length, `all ${REQUIRED.length} required suites passed on ${tree.head.slice(0, 7)}`, `suites not passed on ${tree.head.slice(0, 7) || "this SHA"}: ${missing.join(", ")} (run: node store/tools/ci-suites.mjs ${missing.join(" ")})`);
-if (!NO_UNIT) for (const t of ["test-alerts", "test-promise"]) {
+if (!NO_UNIT) for (const t of ["test-alerts", "test-promise", "test-ledger"]) {
   const u = spawnSync(process.execPath, ["--experimental-sqlite", "--no-warnings", join(STORE, "tools", t + ".mjs")], { cwd: REPO, encoding: "utf8" });
   check(u.status === 0, `${t} passes`, `${t} fails: ${(u.stdout + u.stderr).split(/\r?\n/).filter(l => /FAIL/.test(l)).slice(0, 3).join(" | ") || "exit " + u.status}`);
 }
