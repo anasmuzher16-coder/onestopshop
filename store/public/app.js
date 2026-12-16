@@ -290,6 +290,8 @@ const isCharcoal = p => !!(p && p.details && p.details.charcoal);
 // shisha the owner lets go by our local delivery (DELIVER.shisha) is never shipped by a carrier: pickup or local delivery, like charcoal
 const localOnly = p => !!p && (p.ship === "pickup_only" || isCharcoal(p) || (SHISHA_DELIVERS && (p.cat === "shisha" || !!p.details?.tobacco)));
 const carried = lines => !lines.some(l => localOnly(l.product));
+// shipping can be offered for these lines right now: only with card payment on (local delivery and pickup only until then)
+const canShip = lines => CARD_ON && carried(lines);
 // No shipping to Quebec until the site has a French version (Charter of the French Language; plan section 8). The server refuses it too.
 const toQuebec = () => !!(state.dest && state.dest.prov === "QC");
 const QC_NOTE = "<b>Not shipping to Quebec yet.</b> The site is in English only for now. Pickup in Windsor is free, or call <a class=\"link tel\" href=\"tel:+15192552222\">519-255-2222</a>.";
@@ -1101,7 +1103,7 @@ function viewCart() {
     return `${band("cart", "gilt", "Your cart", `<span class="num">${n}</span> ${n === 1 ? "piece" : "pieces"} in your cart`)}<section class="cart">${news}${pausedTop()}<ul class="lines">${lines.map(({ product: p, qty }) => cartLine(p, qty, true, false)).join("")}</ul><div class="cart__sum">${pausedBuy()}</div></section>`; }
   const was = shipChoice(lines); if (state.ship === "local" && !was.canLocal && !was.checking) { state.ship = null; store.set("ship", null); }   // the cart is where a new way of sending it is shown and chosen
   const { parcels, opts, canLocal, checking, localFee, status, pickup, local, chosen, counter, mixed, mix } = shipChoice(lines), apart = mix && !pickup && (local || checking || canLocal), sent = apart ? sentLines(lines) : lines, held = apart ? heldLines(lines) : [], sub = sent.reduce((a, l) => a + l.product.price * l.qty, 0), dealC = cartDeal(sent), paid = sub - dealC / 100;
-  const shishaIn = counterPayIn(lines).length > 0, atCounter = (shishaIn && !mix) || PICKUP_ONLY, overUnits = (PICKUP_ONLY || LOCAL_ONLY) && cartCount() > PICKUP_UNITS, ready = !overUnits && (pickup || local || !!chosen), inShop = pickup && (!CARD_ON || atCounter), otherWay = carried(lines) ? "You can still ship it or pick it up free." : "You can still pick it up free.";
+  const shishaIn = counterPayIn(lines).length > 0, atCounter = (shishaIn && !mix) || PICKUP_ONLY, overUnits = (PICKUP_ONLY || LOCAL_ONLY) && cartCount() > PICKUP_UNITS, ready = !overUnits && (pickup || local || !!chosen), inShop = pickup && (!CARD_ON || atCounter), otherWay = canShip(lines) ? "You can still ship it or pick it up free." : "You can still pick it up free.";
   const localNote = !state.dest ? "" : !state.dest.complete && localArea(state.dest) ? `<p class="note">Add your full postal code to see your delivery price. <button class="link" type="button" data-open-postal>Add it</button></p>`
     : checking ? `<p class="note" role="status">Checking delivery to ${esc(state.dest.full)}.</p>`
     : status === "far" || (state.dest.complete && !localArea(state.dest) && state.dest.prov === "ON" && /^N[089]/.test(state.dest.fsa)) ? `<p class="note">${esc(state.dest.full)} is past our 25 km delivery area. ${otherWay}</p>`
@@ -1271,7 +1273,8 @@ function syncChrome() {
 const sheet = $("[data-postal-sheet]"), postalInput = $("#postal"), postalErr = $("#postal-err");
 const sheetH = $("#sheet-h"), sheetP = $(".sheet__p", sheet), sheetGo = $('button[type="submit"]', sheet), postalBad = postalErr.textContent;
 const SHEET_WORDS = {
-  plain: { h: sheetH.textContent, p: sheetP.textContent, go: sheetGo.textContent },
+  // the page's own words say local delivery and "Shipping across Canada is coming."; carrier shipping is offered only once card is on
+  plain: { h: sheetH.textContent, p: CARD_ON ? "Local delivery near Windsor is $10 or $15, free on orders of $200 or more. Enter your postal code for your exact price, or your shipping options anywhere in Canada except Quebec." : sheetP.textContent, go: sheetGo.textContent },
   local: { h: "Where should we deliver?", p: "Local delivery is $10 up to 10 km and $15 up to 25 km from our Windsor shop. Free on orders of $200 or more before tax.", go: "Check local delivery" },
   nationwide: { h: "Where should we ship it?", p: "We ship across Canada by Canada Post, except to Quebec for now. Enter your postal code to see the prices.", go: "See shipping prices" },
 };
@@ -1281,7 +1284,8 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-strip-close]")) { store.set("strip-off", true); if ($("[data-delivery-strip]").dataset.mode === "choose") store.set("choose-off", true); syncDelivery(); $("#main").focus({ preventScroll: true }); return; }
   const reach = e.target.closest("[data-reach]"); if (reach) { openSheet(reach.dataset.reach); return; }
   if (e.target.closest("[data-open-postal]")) openSheet();
-  if (e.target.closest("[data-local-off]")) { const o = cpQuote(cartLines())[0] || null; if (state.farFor === state.dest?.full) state.localOff = state.farFor; state.delivery = null; state.ship = o ? o.id : "pickup"; store.set("ship", state.ship); navigate("/cart"); }
+  if (e.target.closest("[data-local-off]")) { const o = CARD_ON ? cpQuote(cartLines())[0] || null : null;   // no carrier until card payment opens: back to pickup
+    if (state.farFor === state.dest?.full) state.localOff = state.farFor; state.delivery = null; state.ship = o ? o.id : "pickup"; store.set("ship", state.ship); navigate("/cart"); }
   else if (e.target.closest("[data-close-postal]") || e.target === sheet) sheet.close();
   const add = e.target.closest("[data-add]"); if (add) { addToCart(add.dataset.add); render(); }
   const rm = e.target.closest("[data-remove]"); if (rm) { state.cart = state.cart.filter(l => l.sku !== rm.dataset.remove); saveCart(); render(); }   // a paused cart is cleared line by line (round 8)
@@ -1622,7 +1626,7 @@ function viewCheckout() {
   if (!lines.length) return viewCart();
   if (ORDERS_OFF) return `${band("checkout", "emerald", "Checkout")}<section class="empty">${pausedLine()}<p><a class="link" href="/cart">Back to your cart</a></p></section>`;
   const sc = shipChoice(lines), { pickup, local, chosen } = sc;
-  if (!state.ship && !chosen && (sc.status === "far" || sc.status === "down")) return `${band("checkout", "emerald", "One step back.")}<section class="empty"><p class="lead">${sc.status === "far" ? `${esc(state.dest.full)} is past our 25 km delivery area.` : "We cannot check delivery right now."} You can still <a class="link" href="/cart">${carried(lines) ? "ship it or pick it up free" : "pick it up free"}</a>.</p></section>`;
+  if (!state.ship && !chosen && (sc.status === "far" || sc.status === "down")) return `${band("checkout", "emerald", "One step back.")}<section class="empty"><p class="lead">${sc.status === "far" ? `${esc(state.dest.full)} is past our 25 km delivery area.` : "We cannot check delivery right now."} You can still <a class="link" href="/cart">${canShip(lines) ? "ship it or pick it up free" : "pick it up free"}</a>.</p></section>`;
   if (sc.checking && !pickup && !chosen && !local) return `${band("checkout", "emerald", "Checkout")}<section class="empty"><p class="lead" role="status">Checking delivery to ${esc(state.dest.full)}.</p></section>`;
   if (!pickup && !local && !chosen) return `${band("checkout", "emerald", "One step back.")}<section class="empty"><p class="lead">Choose shipping or pickup in <a class="link" href="/cart">your cart</a> first.</p></section>`;
   if (!state.form?.name) try { const kept = JSON.parse(sessionStorage.getItem("oss:co-form")); if (kept) state.form = { ...kept, ...(state.form || {}) }; } catch {}
@@ -1824,7 +1828,7 @@ function refreshDelivery(f, msg) {
   btn.textContent = payLabel(sc, shownTotals(lines, sc).total);
 }
 const deliveryMsg = status => {
-  const can = carried(cartLines()), way = can ? "See shipping and pickup" : "See pickup", btn = w => `<button class="link" type="button" data-local-off>${w}</button>`, other = can ? "You can still ship it or pick it up free." : "You can still pick it up free.";
+  const can = canShip(cartLines()), way = can ? "See shipping and pickup" : "See pickup", btn = w => `<button class="link" type="button" data-local-off>${w}</button>`, other = can ? "You can still ship it or pick it up free." : "You can still pick it up free.";
   return status === "far" ? `${esc(state.dest.full)} is past our 25 km delivery area. ${other} ${btn(way)}`
     : status === "down" ? `We cannot check delivery right now. ${other} ${btn(way)}`
     : `We could not confirm that address. Check the street number and postal code, or ${btn(way[0].toLowerCase() + way.slice(1))}.`;
@@ -1966,7 +1970,7 @@ const viewTerms = () => doc("Terms of sale", "The plain rules for buying from us
   ...(ORDERS_OFF ? [["For now", ["Online orders are paused. Call 519-255-2222 or come in to the shop at 760 Wyandotte St E to buy. The rules below apply once online orders open again."]]] : PICKUP_ONLY ? [["For now", ["Online orders are picked up at 760 Wyandotte St E and paid at the counter. Local delivery is switched off for the moment. The rules below apply once it is on."]]] : []),
   ...(LOCAL_ONLY ? [["Local delivery", [`We deliver ${esc(runDays())}, ${esc(RUN.window || "4 to 8 pm")}, within 25 km by road of our Windsor shop: $10 up to 10 km and $15 from there to 25 km, per order, plus tax. Orders with $200 or more in items before tax deliver free. ${esc(localWhen())} Your order is a request until we text you to confirm it, with the day it comes. Orders in by ${cutWords()} are confirmed the same day; later ones the next morning. You pay ${payHow()}.${SHISHA_DELIVERS ? "" : " Shisha is not delivered: it is picked up and paid in the shop."}`]],
     ["Shipping", ["We do not ship by carrier yet. When we do, this page will say so before you order."]]] : []),
-  ...(ORDERS_OFF ? [["Shipping, later", ["Shipping across Canada is coming."]], ["Local delivery, once online orders open", ["Local delivery will reach addresses within 25 km by road of our Windsor shop. This page will set out its prices and times before it opens."]]] : LOCAL_ONLY ? [] : [[PICKUP_ONLY ? "Shipping, later" : "Shipping", ["We ship within Canada, except to Quebec for now: the site is in English only, and we will ship there once it is also in French. Anyone can pick up in Windsor. The price at checkout is the price you pay for shipping. Delivery times are the carrier's estimates. Cologne ships by ground only."]],
+  ...(ORDERS_OFF ? [["Shipping, later", ["Shipping across Canada is coming."]], ["Local delivery, once online orders open", ["Local delivery will reach addresses within 25 km by road of our Windsor shop. This page will set out its prices and times before it opens."]]] : LOCAL_ONLY ? [] : [CARD_ON ? ["Shipping", ["We ship within Canada, except to Quebec for now: the site is in English only, and we will ship there once it is also in French. Anyone can pick up in Windsor. The price at checkout is the price you pay for shipping. Delivery times are the carrier's estimates. Cologne ships by ground only."]] : ["Shipping, later", ["Shipping across Canada is coming."]],
   [PICKUP_ONLY ? "Local delivery, when it is on" : "Local delivery", [`We deliver within 25 km by road of our Windsor shop: $10 up to 10 km and $15 from there to 25 km, per order, plus tax. Orders with $200 or more in items before tax deliver free. Arrival times are estimates. ${PICKUP_ONLY ? "We text to confirm the day, and you pay by e-transfer before delivery or cash at the door." : "Local delivery is paid by card when you order."}`]]]),
   ["Pickup", [`Pickup at 760 Wyandotte St E, Windsor, ON N9A 3J4 is free. An order you pay for at the counter is a request: we check the shelf and ${TELL} when it is ready, and nothing is set aside before ${TOLD}, so please wait for it before you come in. From then we hold it for 14 days. A request we have not confirmed within ${REQ_SPAN} closes by itself.`]],
   ["Charcoal", [`Charcoal is sold for pickup${PICKUP_ONLY ? "" : " or local delivery"} only. It is not shipped by Canada Post or any other carrier.`]],

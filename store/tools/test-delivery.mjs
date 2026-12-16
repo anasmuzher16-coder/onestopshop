@@ -103,6 +103,7 @@ if (!/<meta name="oss-pay" content="card">/.test(await (await fetch(B + "/")).te
     let k = 0; const cash = (extra) => post("/api/orders", { ...base, email: `dee${run}x${++k}@example.com`, phone: `519-555-${String(1000 + k).slice(-4)}`, pay: "cash", ...extra });
     const far = await cash({ address: at(`7 D25000_1 ${run} St`), delivery_fee_cents: 1500 });
     ok(far.status === 409 && far.data.delivery === "far" && !far.data.order, "no keys, cash: past 25 km cannot be ordered (409): " + far.status + " " + (far.data.error || ""));
+    ok(/You can still pick it up free\./.test(far.data.error || "") && !/ship/i.test(far.data.error || ""), "no keys: the far answer offers pickup only, never shipping: " + (far.data.error || ""));
     const freeForged = await cash({ address: at(`7 D3000 ${run} St`), delivery_fee_cents: 0 });
     ok(freeForged.status === 409 && freeForged.data.fee_cents === 1000 && !freeForged.data.order, "no keys, cash: a forged free delivery is refused and the real fee returned: " + JSON.stringify(freeForged.data).slice(0, 160));
     const lower = await cash({ address: at(`7 D12500 ${run} St`), delivery_fee_cents: 1000 });

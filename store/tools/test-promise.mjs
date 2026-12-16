@@ -48,4 +48,19 @@ const items = [{ sku: "OSS-8004", name: "Coconut charcoal, 1 kg", qty: 1, unit_c
 const src = ["../public/app.js", "../src/email.js", "../src/worker.js", "../src/seo.js", "../public/index.html"].map(p => readFileSync(new URL(p, import.meta.url), "utf8")).join("\n");
 for (const [re, what] of [[/paid online/i, "paid online"], [/every province/i, "ship to every province"], [/cancelled after/i, "cancelled after N days"]]) {
   const m = src.match(re); ok(!m, `no "${what}" anywhere in the customer pages`, m && src.slice(Math.max(0, m.index - 80), m.index + 80)); }
+// local delivery and pickup only until card payment opens (owner 2026-12-16): no shipping offer a customer can see while card is off.
+// Every line that offers shipping by carrier carries the card gate (CARD_ON in the page, cardReady on the server), and the page's
+// own postal sheet says "Shipping across Canada is coming."
+{ const read = p => readFileSync(new URL(p, import.meta.url), "utf8").replace(/\r\n/g, "\n"), app = read("../public/app.js"), co = read("../src/checkout.js"), html = read("../public/index.html");
+  const linesWith = (s, re) => s.split("\n").filter(l => re.test(l));
+  const appShip = linesWith(app, /ship it or pick it up free|See shipping and pickup/);
+  ok(appShip.length >= 3 && appShip.every(l => /canShip\(/.test(l)) && /const canShip = lines => CARD_ON && carried\(lines\);/.test(app), "the cart's far and down messages offer shipping only with card on", appShip.join("\n").slice(0, 300));
+  const coShip = linesWith(co, /ship it or pick it up free/);
+  ok(coShip.length === 1 && /!cardReady\(env\) \|\|/.test(coShip[0]), "the checkout's far and down answers offer shipping only with card on", coShip.join("\n").slice(0, 200));
+  const sheet = (html.match(/<p class="sheet__p">([^<]*)<\/p>/) || [])[1] || "";
+  ok(sheet && !/ship(ping)? (options )?anywhere|except Quebec/i.test(sheet) && /Shipping across Canada is coming\./.test(sheet), "the postal sheet's own words do not offer shipping today", sheet);
+  ok(/plain: \{ h: sheetH\.textContent, p: CARD_ON \? /.test(app), "the sheet offers shipping options only once card is on");
+  const terms = linesWith(app, /We ship within Canada/);
+  ok(terms.length === 1 && /LOCAL_ONLY \? \[\] : \[CARD_ON \? \["Shipping", /.test(terms[0]) && /: \["Shipping, later", \["Shipping across Canada is coming\."\]\]/.test(terms[0]), "the terms say we ship within Canada only with card on; pickup only says shipping is coming", terms.join("").slice(0, 200));
+  ok(/const o = CARD_ON \? cpQuote\(cartLines\(\)\)\[0\] \|\| null : null;/.test(app), "the far message's button falls back to pickup, never a carrier, while card is off"); }
 console.log(f ? `FAILED ${f} of ${n}` : `PASS ${n}/${n}`); process.exit(f ? 1 : 0);
