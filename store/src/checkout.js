@@ -16,6 +16,7 @@ import { cleanSource } from "./source.js";
 import { nameOk, phoneOk, callable, ORDER_CAPS, PICKUP_CAPS, SHOP_BRAKE_PER_MIN, orderLimits, orderWho, orderAttempt, pickupRequestHours, statusToken, READY_HOLD_DAYS } from "./guard.js";
 import { mailReady } from "./email.js";
 import { deliveryWays, newRequestAlerts, local as shopLocal, dayWords, shopNow } from "./shopapp.js";
+import { orderPlacedNote } from "./ledger.js";
 import { flushAlerts } from "./alerts.js";
 import { newPickupAlert } from "./team.js";
 import { splitReady, pickupCol } from "./split.js";
@@ -303,8 +304,13 @@ export async function placeOrder(request, env, url) {
     await db.batch([db.prepare("DELETE FROM loyalty_ledger WHERE order_id = ?").bind(id), db.prepare("DELETE FROM order_items WHERE order_id = ?").bind(id), db.prepare("DELETE FROM orders WHERE id = ? AND status = 'pending' AND release_op IS NULL").bind(id), ...unattempt(id)]);
     return json({ error: after.words, limited: after.why }, 429);
   }
+  // Dijji's copy of the order, the moment it is kept (src/ledger.js, 2026-12-16): written before the shop can touch the order, and
+  // the day's order count for the funnel. Never fails the order.
+  const dijjiCopy = async () => { try { const row = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(id).first(); if (row) await orderPlacedNote(env, row, lines.reduce((t, l) => t + l.qty, 0)); }
+    catch (e) { console.error(JSON.stringify({ at: "checkout", order: id, problem: "Dijji copy not written", message: String(e && e.message || e) })); } };
   // A pay-at-the-counter pickup is a request: nothing is taken or held now. The shop takes the stock when it marks it ready.
   if (pay === "at_pickup" || deliv) {
+    await dijjiCopy();
     await receipt(env, id, "at_pickup");
     // a pickup request: a normal push to the owner's phone (src/team.js), sent after the answer like the delivery alert below
     if (!deliv) { try { if (await newPickupAlert(env, { id, name, total_cents: total, units: lines.reduce((t, l) => t + l.qty, 0) }, url.origin)) {
@@ -347,6 +353,7 @@ export async function placeOrder(request, env, url) {
       return json({ error: "The payment page did not open. Nothing was charged. Try again in a minute.", pay_down: true }, 503);
     }
   }   // a card receipt waits for the webhook
+  await dijjiCopy();
   return json({ ok: true, pay: payInfo, order: { id, method, name, email, ...(await follow(env, id, phone)), service, province, subtotal_cents: subtotal, deal_cents: deal, reward_cents: loy.reward_cents, points: loy.earn, account: !!customer, shipping_cents: shipping, tax_cents: tax, total_cents: total,
     tax_label: rates.taxLabel(province), days: quote.days ?? null, eta, address: method === "ship" ? address : null,
     items: lines.map(l => ({ sku: l.product.sku, name: l.product.name, qty: l.qty, unit_cents: cents(l.product.price) })) } }, 201);

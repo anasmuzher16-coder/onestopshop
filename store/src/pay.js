@@ -9,6 +9,7 @@
 import * as rates from "../public/rates-core.js";
 import { pickupCol } from "./split.js";
 import { orderPlaced, newOrder, lowStock, writeEmail, strictAddr } from "./email.js";
+import { moneyNote } from "./ledger.js";
 import { pruneGuards, READY_HOLD_DAYS } from "./guard.js";
 import { cancelAlert } from "./team.js";
 
@@ -255,7 +256,7 @@ export async function sweep(env) {
 
 // ---------- 7. the back office: refunds, and pay-at-pickup taken at the counter ----------
 // Reached only through admin(), after its sign-in, same-origin and request-marker checks.
-export async function adminPay(request, env, id, what, actor) {
+export async function adminPay(request, env, id, what, actor, owner = false) {
   const db = env.DB, body = await request.json().catch(() => ({}));
   const o = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(id).first();
   if (!o) return json({ error: "No such order." }, 404);
@@ -270,6 +271,8 @@ export async function adminPay(request, env, id, what, actor) {
       db.prepare("INSERT INTO audit_log (actor, action, target, before, after) SELECT ?, 'order.paid_at_counter', ?, ?, ? WHERE changes() = 1").bind(actor, id, JSON.stringify({ pay_status: o.pay_status, status: o.status }), JSON.stringify({ pay_status: "paid", paid_cents: o.total_cents })),
     ]);
     if (!res[0].meta.changes) return json({ error: "That order changed. Refresh and try again." }, 409);
+    // marked paid by the owner rather than at a handover: Dijji hears it as it happens (src/ledger.js), once per order
+    if (owner) await moneyNote(env, { id, key: "counter", by: actor, owner: true, amount_cents: o.total_cents, total_cents: o.total_cents, how: "marked paid at the counter" });
     return json({ ok: true, pay_status: "paid" });
   }
   if (what === "counter-refund") return counterRefund(db, o, body, actor);

@@ -2013,6 +2013,12 @@ function putMain(html) {
   if (held) { for (const n of [...main.childNodes]) if (!isHeld(n)) n.remove(); held.insertAdjacentHTML("beforebegin", html); return; }
   main.innerHTML = html;
 }
+// The shop's funnel (src/ledger.js beaconRoute, 2026-12-16): a cart view and a checkout start once per tab, and every tap on a tel:
+// link. Only the event's name is sent: no cart, no order, no cookie (credentials omitted); the server keeps one count per day.
+const beatSent = new Set();
+const beat = e => { try { fetch("/api/beacon", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ e }), keepalive: true, credentials: "omit" }).catch(() => {}); } catch {} };
+const funnelBeat = a => { const e = a === "cart" ? "cart" : a === "checkout" ? "checkout" : null; if (e && !beatSent.has(e) && !document.querySelector('meta[name="oss-staff"]')) { beatSent.add(e); beat(e); } };
+document.addEventListener("click", e => { if (e.target.closest?.('a[href^="tel:"]')) beat("call"); }, true);
 function render({ chunk = false } = {}) {
   const keep = focusKey(document.activeElement);
   const [a, b, more] = route().replace(/^#\/?/, "").split("/").filter(Boolean), real = realPage(a, b, more);
@@ -2028,6 +2034,7 @@ function render({ chunk = false } = {}) {
   let html, q, kr; try { html = !real ? viewMissing() : a === "shop" ? viewShop(b) : a === "p" ? viewProduct(b) : a === "cart" ? viewCart() : a === "shipping" ? viewShipping() : a === "set" ? viewSet() : a === "search" ? viewSearch() : a === "privacy" ? viewPrivacy() : a === "terms" ? viewTerms() : a === "checkout" ? viewCheckout() : a === "order" ? viewOrder(b) : a === "account" ? accountView(band) : !a ? viewHome() : viewMissing(); } finally { q = queue; queue = null; kr = reuse; reuse = null; }
   putMain(html); putKept($("#main"), kr); ownNumber($("#main")); keptBack = !!kr && !(q && q.q.some(x => x.sku)); laterStart(q);   // every card came back as it was
   document.body.dataset.route = a || "home";
+  funnelBeat(a);   // the shop's funnel counts (src/ledger.js beaconRoute)
   syncChrome();
   centreChip();
   if (keep) { const el = document.querySelector(keep); if (el) { if (el.matches("img.shot:not(.shot--drawn)") && !el.hasAttribute("tabindex")) el.tabIndex = 0; el.focus({ preventScroll: true }); } }   // the photo: fx-zoom.js arms it a moment later

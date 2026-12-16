@@ -16,6 +16,7 @@ import { queueAlert, UNDO_S, smsReady, pushReady, optOut, testPush } from "./ale
 import { mailReady } from "./email.js";
 import { strictAddr } from "./email.js";
 import { IMG_VERSIONS } from "./catalog.js";
+import { moneyNote, dijjiNote } from "./ledger.js";
 
 const NOW = "strftime('%Y-%m-%dT%H:%M:%SZ','now')";
 const LOCAL = "Local delivery", TZ = "America/Toronto";
@@ -344,6 +345,8 @@ export async function appRoute(c) {
           auditIf("order.etransfer_in", id, { paid_cents: o.paid_cents, pay_status: o.pay_status }, { amount_cents: amt, op }),
         ]);
         if (!res[0].meta.changes) return done();
+        // ticked in by the owner (not collected by a driver at the door), or short of the total: Dijji hears it now (src/ledger.js)
+        await moneyNote(env, { id, key: op, by: actor, owner: !!session.owner, amount_cents: amt, total_cents: o.total_cents, paid_before: o.paid_cents, how: "e-transfer ticked in" });
         return json({ ok: true, amount_cents: amt, short_cents: owed - amt });
       }
       if (!Number.isInteger(amt) || amt < 1) return json({ error: "Which amount?" }, 400);
@@ -381,7 +384,10 @@ export async function appRoute(c) {
         db.prepare("UPDATE alerts SET status = 'undone' WHERE order_id = ? AND op = ? AND kind = 'delivered' AND status = 'waiting' AND changes() = 1").bind(id, op),
         auditIf("order.delivered_undo", id, null, { op }),
         db.prepare("UPDATE alerts SET status = 'undone' WHERE order_id = ?1 AND op = ?2 AND kind = 'handed_over' AND status = 'waiting' AND EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status = 'ready')").bind(id, op)]);
-      return res[0].meta.changes ? json({ ok: true }) : json({ error: "Too late to undo here. Open the order under More." }, 409);
+      if (!res[0].meta.changes) return json({ error: "Too late to undo here. Open the order under More." }, 409);
+      // a handover taken back is a red flag for Dijji, as it happens (src/ledger.js); the customer is asked after a day if it is not redone
+      await dijjiNote(env, `takeback:${id}:${op}`, id, `order ${id}: a handover was taken back by ${who(actor)}`, [["Order", id], ["Total", money(o.total_cents)], ["Taken back by", who(actor).replace(/[<>&"']/g, "")]]);
+      return json({ ok: true });
     }
     if (act === "cant") {   // kept for the next run; the customer hears when
       const why = ["no_id", "no_answer", "pay_other"].includes(body.why) ? body.why : null; if (!why) return json({ error: "Pick what happened." }, 400);
