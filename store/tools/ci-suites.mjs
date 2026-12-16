@@ -9,7 +9,8 @@
 // Each suite's line says how it ended and whether the store was still up afterwards, so a crash is never mistaken for a
 // failed check: "store DIED" means the store process went away during the suite, "CRASH" names what crashed.
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, rmSync, mkdirSync, writeFileSync, existsSync, openSync, closeSync, renameSync } from "node:fs";
+import { cpSync, rmSync, mkdirSync, writeFileSync, existsSync, openSync, closeSync, renameSync, readFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { connect } from "node:net";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { join } from "node:path";
@@ -79,9 +80,23 @@ const START = GH ? null : treeState(join(STORE, ".."));
 // the seeded database, built once: migrations, then the seed files in order
 rmSync(WORK, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); mkdirSync(OUT, { recursive: true });
 writeFileSync(join(STORE, ".dev.vars"), "ADMIN_KEY=int-local-only" + NL);
-let r = npx(["wrangler", "d1", "migrations", "apply", "onestopshop", "--local", "--persist-to", GOLD]);
-if (r.status) { console.error("migrations failed" + NL + r.stdout + r.stderr); process.exit(1); }
-for (const f of SEED_FILES) { r = npx(["wrangler", "d1", "execute", "onestopshop", "--local", "--persist-to", GOLD, "--file", seedPath(f)]); if (r.status) { console.error("seed failed: " + f + NL + (r.stdout + r.stderr).slice(-800)); process.exit(1); } }
+// The seeded database is a pure function of the migrations, the seed files and the wrangler version, so a built one is kept,
+// keyed by a hash of all three, and copied in when nothing changed (2026-12-16: building it ran 143 wrangler calls, about an hour
+// per run on this laptop). OSS_CI_FRESH=1 always rebuilds. A failed build never leaves a cache entry behind.
+const MIG = join(STORE, "migrations"), goldKey = (() => { const h = createHash("sha256");
+  for (const f of readdirSync(MIG).filter(f => f.endsWith(".sql")).sort()) h.update(f + "\0").update(readFileSync(join(MIG, f)));
+  for (const f of SEED_FILES) h.update(f + "\0").update(readFileSync(seedPath(f)));
+  try { h.update(readFileSync(join(STORE, "node_modules", "wrangler", "package.json"))); } catch { h.update("no-wrangler-pkg"); }
+  return h.digest("hex").slice(0, 16); })();
+const CACHE = join(process.env.RUNNER_TEMP || tmpdir(), "oss-ci-gold-cache", goldKey);
+let r;
+if (!process.env.OSS_CI_FRESH && existsSync(join(CACHE, ".done"))) { cpSync(CACHE, GOLD, { recursive: true }); rmSync(join(GOLD, ".done"), { force: true }); console.log("seeded database: reused " + goldKey); }
+else {
+  r = npx(["wrangler", "d1", "migrations", "apply", "onestopshop", "--local", "--persist-to", GOLD]);
+  if (r.status) { console.error("migrations failed" + NL + r.stdout + r.stderr); process.exit(1); }
+  for (const f of SEED_FILES) { r = npx(["wrangler", "d1", "execute", "onestopshop", "--local", "--persist-to", GOLD, "--file", seedPath(f)]); if (r.status) { console.error("seed failed: " + f + NL + (r.stdout + r.stderr).slice(-800)); process.exit(1); } }
+  if (!GH) { rmSync(CACHE, { recursive: true, force: true }); cpSync(GOLD, CACHE, { recursive: true }); writeFileSync(join(CACHE, ".done"), goldKey); console.log("seeded database: built and kept " + goldKey); }
+}
 
 const geo = spawn(process.execPath, [join(STORE, "tools", "fake-geoapify.mjs")], { stdio: "ignore", detached: !WIN });
 
