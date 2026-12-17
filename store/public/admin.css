@@ -337,3 +337,5 @@ span.month__b{border-color:transparent}
 .office .team > *{max-width:760px}
 .office .fineprint{font-size:var(--t-14);max-width:65ch}
 .office .empty{text-align:left}
+/* review r9: an empty Office list sits close under its heading, like the rest of the page */
+.office .empty{padding:var(--s-3) 0}
