@@ -352,3 +352,10 @@ span.month__b{border-color:transparent}
 .office .empty{font-size:var(--t-14);max-width:65ch}
 .addstaff__h{grid-column:1 / -1;margin:0;font-size:var(--t-14);font-weight:600;color:var(--color-strong)}
 @media (max-width:599px){.staff__act{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:0 var(--s-4)}.staff__act [role=switch]{flex-basis:100%}.staff__rm{margin-left:auto}}
+/* review r14: one Office block. The add form keeps 640 px at every width and leaves room above the note; a field at fault turns red with its message under it on phones; focus draws a 2px ring; every heading sits the same distance over its text; the month figure's rule runs the column width */
+.office .team > .addstaff{max-width:640px;margin-bottom:var(--s-6)}
+.office .input:focus-visible{outline:2px solid var(--white);outline-offset:2px}
+.office .input[aria-invalid=true]{border-color:var(--ruby)}
+@media (max-width:599px){.addstaff .err{order:1}.addstaff .btn{order:2}}
+.office .empty{padding:0}
+.office>.hero{width:100%;max-width:760px}
