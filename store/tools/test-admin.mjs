@@ -83,7 +83,7 @@ await call("/products/OSS-8004", { method: "PUT", body: { price_cents: 5400, not
 // sale without a size. Remove the entry once the shop gives the size.
 const SIZE_UNKNOWN = { "OSS-180055": "Lattafa Victoria: the photo shows no size, asked of the shop 2026-12-16" };
 // the size is OSS-180055 Lattafa Victoria: its photo shows no size ("size and kind not shown"), so there is no size to set until the shop says.
-{ const col = m.PRODUCTS.filter(x => x.cat === "cologne" && !/^OSS-16\d{4}$/.test(x.sku)), printed = x => +((x.name.match(/, (\d+) ml$/) || [])[1] || 0);
+{ const col = m.PRODUCTS.filter(x => x.cat === "cologne" && !/^OSS-16\d{4}$/.test(x.sku)), printed = x => +((x.name.match(/, (\d+) ml(?:,|$)/) || [])[1] || 0);
   const bad = col.filter(x => !(x.ship === "ground_only" || (x.ship === "pickup_only" && x.weightTbd)) || !(x.details.ml > 0 || (SIZE_UNKNOWN[x.sku] && !(x.price > 0))) || (printed(x) && x.details.ml !== printed(x)));
   ok(col.length >= 19 && !bad.length, `cologne is ground only, or pickup or local only with no weight, and has its size (the printed one where the name prints it): ${col.length} colognes, wrong: ${bad.map(x => x.sku + " " + x.ship + " " + x.details.ml).join(", ")}`); }
 // batch 4's colognes (batch4-colognes-2026-12-03.sql): Price TBD, weight unknown, so pickup or local until weighed; the size is a printed fact
