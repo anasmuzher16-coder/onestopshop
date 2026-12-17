@@ -367,3 +367,12 @@ span.month__b{border-color:transparent}
 .ledger--qa th:first-child,.ledger--qa td:first-child{width:34%;overflow-wrap:break-word;hyphens:none}
 .ledger--qa td:last-child{overflow-wrap:anywhere}
 @media (hover:none){.btn--ghost:hover{background:none}.btn--danger:hover{background:none}}
+/* review r15: the Office column is 760 px at every width (one rule); the field at fault draws its ring in red; the iPad keeps staff actions beside the name from 768 px; the share line runs the column width; Remove is a quiet link (it already asks to confirm), red stays for the main action and errors */
+.office{max-width:760px}
+.office .input[aria-invalid=true]{border-width:2px}
+.office .input[aria-invalid=true]:focus-visible{outline-color:var(--ruby)}
+@media (min-width:768px) and (max-width:859px){.office .staff{grid-template-columns:minmax(0,1fr) auto}.office .staff__act{justify-content:flex-end}}
+.office .share{max-width:none}
+.office .staff__rm{color:var(--color-muted)}
+.office .staff__rm:hover{color:var(--color-strong);text-decoration:underline;text-underline-offset:.2em}
+.ledger--qa td,.ledger--qa th{padding-right:var(--s-6)}
