@@ -446,7 +446,7 @@ function viewOffice(r, staff, settings, intake, team = {}) {
     <section><h2 class="h2">Where orders came from</h2><p class="fineprint office__note">Where the customer first came from: the business card, Google, or another site.</p>${r.sources.map(x => `<div class="prov src"><b>${esc(x.source)}</b><span style="--w:${Math.round(Math.max(0, x.subtotal) / smax * 100)}"></span><i class="num">${x.orders}</i><i class="num">${money(x.subtotal, true)}</i></div>`).join("") || `<p class="empty">No paid online orders yet in ${monthName(mo)}.</p>`}</section>
     <section class="wide team"><h2 class="h2">Team</h2>
       <div class="rows">${staff.map(p => staffRow(p, team)).join("") || `<p class="empty">No staff yet. Add the first person below; they sign in with their name and PIN.</p>`}</div>
-      <form class="addstaff" data-addstaff novalidate><h3 class="addstaff__h">Add someone</h3><label class="field"><span>First name</span><input class="input" name="sname" maxlength="30" autocomplete="off" required></label>
+      <form class="addstaff" data-addstaff novalidate><h3 class="addstaff__h">Add someone</h3><label class="field"><span>First name</span><input class="input" name="sname" aria-describedby="addstaff-err" maxlength="30" autocomplete="off" required></label>
         <label class="field"><span>PIN, 6 digits</span><input class="input num" name="spin" aria-describedby="addstaff-err" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" required></label>
         <button class="btn" type="submit">Add</button><p class="err" id="addstaff-err" role="alert" data-err></p></form>
       <p class="fineprint">Every stock count, price change and order step is saved with the name of whoever made it. Removing someone, or changing what they can do, ends their sign-in at once.${team.passcode ? " A full owner can do everything you can, except give or take owner powers." : ""}</p></section>
@@ -617,7 +617,8 @@ document.addEventListener("submit", async e => {
   try { const r = await api("/staff", { method: "POST", body: { name: f.sname.value, pin: f.spin.value } }); toast(`${r.name} can sign in now.`); render(); }
   catch (er) { err.textContent = er.message; btn.disabled = false;
     // review r14: the field at fault is marked and focused, so the message reads as its own
-    const bad = /pin/i.test(er.message) ? f.spin : f.sname; [f.sname, f.spin].forEach(i => i.removeAttribute("aria-invalid")); bad.setAttribute("aria-invalid", "true"); err.dataset.for = bad === f.spin ? "pin" : "name"; bad.focus(); }
+    const field = er.data && er.data.field, bad = field === "pin" ? f.spin : field === "name" ? f.sname : null;   // T3 job 33: the server names the field; no field, nothing is marked
+    [f.sname, f.spin].forEach(i => i.removeAttribute("aria-invalid")); delete err.dataset.for; if (bad) { bad.setAttribute("aria-invalid", "true"); err.dataset.for = field; bad.focus(); } }
 });
 
 api("/products").then(() => boot()).catch(() => { if (!state.in) gate(); });
