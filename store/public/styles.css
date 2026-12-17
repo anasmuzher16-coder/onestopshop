@@ -1343,3 +1343,4 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 .card__name{text-wrap:balance}
 .sheet h2,.sheet__h{text-wrap:balance}
 @media (min-width:640px){.pdp__tile .shot__tag{left:var(--s-8);bottom:var(--s-8)}}
+@media (max-width:959px){.cart,.empty{max-width:none}}   /* review r3: one column on iPad runs to the same right edge as the header and footer */
