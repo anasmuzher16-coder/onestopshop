@@ -426,7 +426,7 @@ function staffRow(p, team) {
     mayTouch || self ? `<button class="bar__link" type="button" data-repin="${p.id}" data-name="${esc(p.name)}" aria-expanded="false">New PIN</button>` : "",
     team.passcode && !self ? `<button class="bar__link" type="button" data-rights="${p.id}" data-name="${esc(p.name)}" data-role="${owner ? "staff" : "owner"}">${owner ? "Take owner powers" : "Make owner"}</button>` : "",
     mayTouch && !self ? `<button class="bar__link staff__rm" type="button" data-unstaff="${p.id}" data-name="${esc(p.name)}">Remove</button>` : ""].join("");
-  return `<div class="row staff"><span class="row__main"><span class="row__name">${esc(p.name)}</span><span class="row__meta">${what} &middot; ${p.last_in ? "last in " + when(p.last_in) : "not signed in yet"} &middot; added ${when(p.created_at).replace(/^(Today|Yesterday)/, w => w.toLowerCase())}</span></span><span class="staff__act">${acts}</span></div>`;
+  return `<div class="row staff"><span class="row__main"><span class="row__name">${esc(p.name)}</span><span class="row__meta">${what} &middot; ${p.last_in ? "last in " + when(p.last_in).replace(/^(Today|Yesterday)/, w => w.toLowerCase()) : "not signed in yet"} &middot; added ${when(p.created_at).replace(/^(Today|Yesterday)/, w => w.toLowerCase())}</span></span><span class="staff__act">${acts}</span></div>`;
 }
 function viewOffice(r, staff, settings, intake, team = {}) {
   const s = r.studio, mo = r.month, thisMonth = new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 7), pct = (s.rate_bp / 100).toLocaleString("en-CA");
@@ -464,9 +464,9 @@ function intakeView(q) {
   // the oldest kept send with a tag is most likely the shop's own: a send from that same place says so, so a stranger's cannot pass for it
   const first = [...list].reverse().find(s => s.from)?.from;
   const label = s => `${when(s.at)}${s.shop ? ", sent from a shop device" : ""}${s.from ? `, from place ${s.from}${s.country ? " (" + s.country + ")" : ""}${s.from === first ? ", the same place as the first send" : ", a different place from the first send"}, ${s.from_n === 1 ? "its only send" : s.from_n + " sends from there"}` : ", place not recorded"}`;
-  return `<section class="wide"><h2 class="h2">Shop answers</h2><p class="fineprint">${list.length} sends. Showing ${cur && cur.key === list[0].key ? "the newest" : "an earlier one"}: ${cur ? esc(label(cur)) : ""}.</p>
+  return `<section class="wide"><h2 class="h2">Shop answers</h2><p class="fineprint">${list.length} ${list.length === 1 ? "send" : "sends"}. Showing ${cur && cur.key === list[0].key ? "the newest" : "an earlier one"}: ${cur ? esc(label(cur)) : ""}.</p>
     ${list.length > 1 ? `<label class="field"><span>Read another send</span><select class="input" data-intake>${list.slice(0, 300).map(s => `<option value="${esc(s.key)}" ${cur && s.key === cur.key ? "selected" : ""}>${esc(label(s))}</option>`).join("")}</select></label>` : ""}
-    <table class="ledger"><thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead><tbody>${rows || `<tr><td colspan="2">The newest send could not be read.</td></tr>`}</tbody></table>
+    <table class="ledger ledger--qa"><thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead><tbody>${rows || `<tr><td colspan="2">The newest send could not be read.</td></tr>`}</tbody></table>
     ${cur ? `<p><button class="btn btn--ghost" type="button" data-intakedel="${esc(cur.key)}">Remove this send</button></p><p class="fineprint">The link takes up to 300 kept sends; removing old or stranger's sends makes room. This cannot be undone.</p><p class="err" data-intakeerr role="alert"></p>` : ""}</section>`;
 }
 // ---------- shell ----------
@@ -617,7 +617,7 @@ document.addEventListener("submit", async e => {
   try { const r = await api("/staff", { method: "POST", body: { name: f.sname.value, pin: f.spin.value } }); toast(`${r.name} can sign in now.`); render(); }
   catch (er) { err.textContent = er.message; btn.disabled = false;
     // review r14: the field at fault is marked and focused, so the message reads as its own
-    const bad = /pin/i.test(er.message) ? f.spin : f.sname; [f.sname, f.spin].forEach(i => i.removeAttribute("aria-invalid")); bad.setAttribute("aria-invalid", "true"); bad.focus(); }
+    const bad = /pin/i.test(er.message) ? f.spin : f.sname; [f.sname, f.spin].forEach(i => i.removeAttribute("aria-invalid")); bad.setAttribute("aria-invalid", "true"); err.dataset.for = bad === f.spin ? "pin" : "name"; bad.focus(); }
 });
 
 api("/products").then(() => boot()).catch(() => { if (!state.in) gate(); });

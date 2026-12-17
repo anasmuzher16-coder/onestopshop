@@ -359,3 +359,11 @@ span.month__b{border-color:transparent}
 @media (max-width:599px){.addstaff .err{order:1}.addstaff .btn{order:2}}
 .office .empty{padding:0}
 .office>.hero{width:100%;max-width:760px}
+/* review r14 follow-up: the add-staff message sits under the field it is about; shop answers give the question a real column; a tapped ghost or danger button keeps its own look on touch screens (T3 job 31) */
+.addstaff .err[data-for=pin]{grid-column:2 / -1}
+.addstaff .err[data-for=name]{grid-column:1 / -1}
+@media (min-width:600px){.addstaff .err[data-for=name]{grid-column:1}}
+.ledger--qa{table-layout:fixed;width:100%}
+.ledger--qa th:first-child,.ledger--qa td:first-child{width:34%;overflow-wrap:break-word;hyphens:none}
+.ledger--qa td:last-child{overflow-wrap:anywhere}
+@media (hover:none){.btn--ghost:hover{background:none}.btn--danger:hover{background:none}}
