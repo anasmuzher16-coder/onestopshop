@@ -145,7 +145,7 @@ main:has(.app){padding:0;max-width:none}
 .drivers__row>span{color:var(--color-muted);font-size:var(--t-14)}
 select.input{-webkit-appearance:none;appearance:none;background-color:var(--coal-1);color:var(--color-strong);padding-right:calc(var(--s-3) * 2 + 12px);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23d8d0c6' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right var(--s-3) center}   /* WebKit drew its own light box under the light text (design review, 2026-12-17) */
 .switch{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);min-height:48px}
-.switch input{-webkit-appearance:none;appearance:none;flex:none;width:28px;height:28px;margin:0;border:2px solid var(--color-muted);border-radius:6px;background:none;cursor:pointer}
+.switch input{-webkit-appearance:none;appearance:none;flex:none;width:28px;height:28px;margin:0;border:2px solid var(--color-muted);border-radius:var(--radius);background:none;cursor:pointer}
 .switch input:checked{border-color:var(--bone);background:var(--bone) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12' viewBox='0 0 16 12'%3E%3Cpath d='M1.5 6l4.5 4.5L14.5 1.5' fill='none' stroke='%23110b08' stroke-width='2.4'/%3E%3C/svg%3E") center/16px 12px no-repeat}
 .switch input:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}   /* unticked was near-black on coal, invisible (design review, 2026-12-17) */
 .people li{display:grid;grid-template-columns:1fr auto;gap:var(--s-2);align-items:center}
