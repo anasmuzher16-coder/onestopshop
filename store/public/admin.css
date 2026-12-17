@@ -376,3 +376,4 @@ span.month__b{border-color:transparent}
 .office .staff__rm{color:var(--color-muted)}
 .office .staff__rm:hover{color:var(--color-strong);text-decoration:underline;text-underline-offset:.2em}
 .ledger--qa td,.ledger--qa th{padding-right:var(--s-6)}
+@media (hover:none){.btn--danger:hover{color:var(--ruby)}}   /* T3 job 34: a tapped danger button keeps its red text */

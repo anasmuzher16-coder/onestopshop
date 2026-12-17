@@ -457,9 +457,9 @@ function intakeView(q) {
   if (!q || !q.sends) return "";
   if (!q.sends.length) return `<section class="wide"><h2 class="h2">Shop answers</h2><p class="empty">No answers sent yet. When the shop sends its setup questionnaire, every answer shows here to read.</p></section>`;
   // what was stored is never trusted: a row that is not a plain object with a text key is skipped, never allowed to break the tab
-  const rows = (q.latest && Array.isArray(q.latest.rows) ? q.latest.rows : []).filter(r => r && typeof r === "object" && typeof r.key === "string").slice(0, 500).map(r => { const k = r.key.slice(0, 80), v = Array.isArray(r.value) ? r.value.map(String).join(", ") : r.value === true ? "yes" : String(r.value ?? ""); return `<tr><td>${esc(typeof r.item === "string" ? r.item.slice(0, 120) + " (" + k.replace(/-OSS-\d+$/, "") + ")" : ask(k))}</td><td>${esc(v.slice(0, 2000))}</td></tr>`; }).join("");
   // a question key as the form asked it: "pickup-hold-days" reads "Pickup hold days" (review r15)
   const ask = k => { const t = k.replace(/[-_]+/g, " ").trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const rows = (q.latest && Array.isArray(q.latest.rows) ? q.latest.rows : []).filter(r => r && typeof r === "object" && typeof r.key === "string").slice(0, 500).map(r => { const k = r.key.slice(0, 80), v = Array.isArray(r.value) ? r.value.map(String).join(", ") : r.value === true ? "yes" : String(r.value ?? ""); return `<tr><td>${esc(typeof r.item === "string" ? r.item.slice(0, 120) + " (" + k.replace(/-OSS-\d+$/, "") + ")" : ask(k))}</td><td>${esc(v.slice(0, 2000))}</td></tr>`; }).join("");
   // every send is listed by when it came and the place it came from (a short tag, never the address), so a stranger's send can
   // never pass for the shop's: a place seen once, or a new country, reads differently from the counter's usual one
   const list = q.sends.filter(x => x.key !== "intake/latest.json"), shown = q.shownKey || q.sends[0].newest || list[0]?.key, cur = list.find(x => x.key === shown) || list[0];
