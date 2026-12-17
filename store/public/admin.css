@@ -339,3 +339,7 @@ span.month__b{border-color:transparent}
 .office .empty{text-align:left}
 /* review r9: an empty Office list sits close under its heading, like the rest of the page */
 .office .empty{padding:var(--s-3) 0}
+/* review r11: one right edge in the Office at desktop (Team sits in the first column with the sales table); the add-staff form keeps one row from 600 px; no lone last words */
+@media (min-width:860px){.office>.team{grid-column:1}.office .team > *{max-width:none}}
+@media (min-width:600px) and (max-width:859px){.addstaff{grid-template-columns:minmax(0,1fr) 9rem auto}.addstaff .btn{grid-column:auto}}
+.office p,.office .fineprint{text-wrap:pretty}
