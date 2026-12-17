@@ -19,6 +19,10 @@ const DONE = new Set(["shipped", "collected"]);
 const MAIL_ON = document.querySelector('meta[name="oss-mail"]')?.content === "on";
 // online orders paused (meta oss-orders "off"; breaker, round 7): nothing here puts anything in the cart; the counter takes the order
 const ORDERS_OFF = document.querySelector('meta[name="oss-orders"]')?.content === "off";
+// the card gate, as app.js has it (account.js cannot import app.js: app.js imports this file). With card off nothing ships, so no
+// customer line here names shipping (tools/test-promise.mjs scans this file too)
+const CARD_ON = !ORDERS_OFF && document.querySelector('meta[name="oss-pay"]')?.content === "card";
+const shipSay = (on, off = "") => CARD_ON ? on : off;
 const CALL = `<a class="btn btn--wide btn--call" href="tel:+15192552222">Call the counter,<span class="nowrap">&nbsp;519-255-2222</span></a><p class="label__p">Online orders are paused. Call or come in to buy.</p>`;
 
 // ---------- talking to the shop ----------
@@ -61,7 +65,7 @@ function pointsWords(l) {
   const left = Math.max(0, l.reward_points - l.points);
   return `${l.can_redeem ? `<p class="label__big">You have a ${money(l.reward_cents)} reward.</p><p class="label__p">It comes off your next order at checkout.</p>`
     : `<p class="label__big"><span class="num">${Math.max(0, l.points)}</span> of <span class="num">${l.reward_points}</span> points</p><p class="label__p"><span class="num">${left}</span> more for ${money(l.reward_cents)} off.</p>`}
-    ${l.coming ? `<p class="label__p"><span class="num">${l.coming}</span> on the way. They count once your order is picked up or shipped.</p>` : ""}`;
+    ${l.coming ? `<p class="label__p"><span class="num">${l.coming}</span> on the way. They count once your order is picked up or ${shipSay("shipped", "delivered")}.</p>` : ""}`;
 }
 function usualLabel(o) {
   const l = L();

@@ -123,6 +123,7 @@ for (const [re, what] of [[/paid online/i, "paid online"], [/every province/i, "
     ["public/app.js", /nationwide: \{ h: "Where should we ship it\?"|We can ship it to you anywhere in Canada except Quebec/, "the nationwide sheet: opened only from data-reach, drawn only while choosing (shipsNow())"],
     ["public/app.js", /The tracking number follows when it ships|Shipping by \$\{o\.service \|\| "carrier"\}|o\.service === "Local delivery" \? "Delivery" : "Shipping"\}<\/dt>/, "an order's own page: a carrier order exists only if it was paid by card"],
     ["public/app.js", /: "We sell for pickup in Windsor, local delivery and shipping within Canada|: "Tax is added at checkout, based on the province the order ships to/, "privacy and terms: the last branch after ORDERS_OFF, PICKUP_ONLY and LOCAL_ONLY is card on"],
+    ["public/account.js", /localStorage\.setItem\("oss:ship", JSON\.stringify\("pickup"\)\)/, "the cart's remembered pickup choice, a storage key, never shown"],
     ["public/search-core.js", /words: \[.*"canada post"/, "words a shopper types into search, never shown"],
     ["src/worker.js", /at our Windsor counter, shipped across Canada except Quebec, for now\.`/, "describe() for a section: counterOnly and local return above, so this last branch is card on"],
     ["src/worker.js", / Shipped across Canada except Quebec, or free pickup in Windsor\."/, "describe() for an item: paused, counterOnly and local come first, so Not shipped and Shipped are card on"],
@@ -130,7 +131,7 @@ for (const [re, what] of [[/paid online/i, "paid online"], [/every province/i, "
     ["src/checkout.js", /it cannot be shipped by Canada Post\./, "carrier refusals: a non-local ship needs pay card, refused with pay_off above while !cardReady(env)"],
     ["src/checkout.js", /We do not ship to Quebec yet|Canada Post fuel rate is out of date|too big for the carrier|That shipping service is not available/, "the carrier branch of the order API, reachable only with pay card (refused while !cardReady(env)); the fuel line is a server log"]];
   const used = new Set(), phraseUsed = new Set(), loose = [];
-  for (const f of ["public/app.js", "public/search-core.js", "public/index.html", "src/worker.js", "src/seo.js", "src/checkout.js"]) {
+  for (const f of ["public/app.js", "public/account.js", "public/search-core.js", "public/index.html", "src/worker.js", "src/seo.js", "src/checkout.js"]) {
     read("../" + f).split("\n").forEach((l, i) => {
       const noComment = l.replace(CODE[0], "$1").replace(CODE[3], "");
       let s = noComment; for (const re of CODE.slice(1)) s = s.replace(re, "");
