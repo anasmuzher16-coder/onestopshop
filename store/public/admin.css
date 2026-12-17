@@ -343,3 +343,7 @@ span.month__b{border-color:transparent}
 @media (min-width:860px){.office>.team{grid-column:1}.office .team > *{max-width:none}}
 @media (min-width:600px) and (max-width:859px){.addstaff{grid-template-columns:minmax(0,1fr) 9rem auto}.addstaff .btn{grid-column:auto}}
 .office p,.office .fineprint{text-wrap:pretty}
+/* review r12: back to one composition at desktop: sales beside where orders came from, then Team full width so each row keeps its whole line; staff details wrap instead of cutting off; a tapped button never keeps its pressed colour on touch screens */
+@media (min-width:860px){.office>.team{grid-column:1 / -1}.office .team > *{max-width:none}}
+.office .row__meta{white-space:normal;overflow:visible;text-overflow:clip}
+@media (hover:none){.btn:hover{background:var(--color-action)}}

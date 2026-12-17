@@ -443,7 +443,7 @@ function viewOffice(r, staff, settings, intake, team = {}) {
       ${line("<b>Net</b>", r.net.orders, r.net.subtotal, "net")}</tbody></table>
       <dl class="facts"><div><dt>Delivery charged, net</dt><dd class="num">${money(r.net.delivery)}</dd></div><div><dt>Tax collected, net</dt><dd class="num">${money(r.net.tax)}</dd></div><div><dt>Total paid by customers, net</dt><dd class="num">${money(r.net.total)}</dd></div></dl>
       <p class="fineprint"><a href="/api/admin/report.csv?month=${mo}" download>Download ${monthName(mo)} as a spreadsheet (CSV)</a>: every order and refund line, the totals and the share.</p></section>
-    <section><h2 class="h2">Where orders came from</h2>${r.sources.map(x => `<div class="prov src"><b>${esc(x.source)}</b><span style="--w:${Math.round(Math.max(0, x.subtotal) / smax * 100)}"></span><i class="num">${x.orders}</i><i class="num">${money(x.subtotal, true)}</i></div>`).join("") || `<p class="empty">No paid online orders yet in ${monthName(mo)}. Open orders are under Orders.</p>`}
+    <section><h2 class="h2">Where orders came from</h2>${r.sources.map(x => `<div class="prov src"><b>${esc(x.source)}</b><span style="--w:${Math.round(Math.max(0, x.subtotal) / smax * 100)}"></span><i class="num">${x.orders}</i><i class="num">${money(x.subtotal, true)}</i></div>`).join("") || `<p class="empty">No paid online orders yet in ${monthName(mo)}. Each paid order shows here by where the customer came from. Open orders are under Orders.</p>`}
       <p class="fineprint">Where the customer first came from: the business card, Google, or another site.</p></section>
     <section class="wide team"><h2 class="h2">Team</h2>
       <div class="rows">${staff.map(p => staffRow(p, team)).join("") || `<p class="empty">No staff yet. Add the first person below; they sign in with their name and PIN.</p>`}</div>
@@ -456,7 +456,7 @@ function viewOffice(r, staff, settings, intake, team = {}) {
 // the shop's questionnaire (the private /intake page): the newest send, read here so nobody digs through storage
 function intakeView(q) {
   if (!q || !q.sends) return "";
-  if (!q.sends.length) return `<section class="wide"><h2 class="h2">Shop answers</h2><p class="empty">No answers sent yet.</p></section>`;
+  if (!q.sends.length) return `<section class="wide"><h2 class="h2">Shop answers</h2><p class="empty">No answers sent yet. When the shop sends its setup questionnaire, every answer shows here to read.</p></section>`;
   // what was stored is never trusted: a row that is not a plain object with a text key is skipped, never allowed to break the tab
   const rows = (q.latest && Array.isArray(q.latest.rows) ? q.latest.rows : []).filter(r => r && typeof r === "object" && typeof r.key === "string").slice(0, 500).map(r => { const k = r.key.slice(0, 80), v = Array.isArray(r.value) ? r.value.map(String).join(", ") : r.value === true ? "yes" : String(r.value ?? ""); return `<tr><td>${esc(typeof r.item === "string" ? r.item.slice(0, 120) + " (" + k.replace(/-OSS-\d+$/, "") + ")" : k)}</td><td>${esc(v.slice(0, 2000))}</td></tr>`; }).join("");
   // every send is listed by when it came and the place it came from (a short tag, never the address), so a stranger's send can
