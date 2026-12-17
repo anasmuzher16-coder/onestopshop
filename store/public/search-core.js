@@ -2,7 +2,7 @@
 // say when nothing matches. Used by search.js (the page) and tools/test-find.mjs (node).
 import { groupsFor, labelOf, optionsOf, apply, cards, writeSel, heatKind, shapeOf, madeOf, kindOf, colourOf, flavourOf, brandOf, slug } from "./find-core.js";
 
-export const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/&/g, " and ")
+export const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/&/g, " and ").replace(/(\d)\s*[x×]\s*(?=\d)/g, "$1 ")
   .replace(/(\d)(mm|cm|g|kg|in|mic)\b/g, "$1 $2").replace(/['’]/g, "").replace(/[^a-z0-9.]+/g, " ").replace(/\s+/g, " ").trim();
 const stem = w => w.length > 3 && w.endsWith("ies") ? w.slice(0, -3) + "y" : w.length > 3 && w.endsWith("es") && /(sh|ch|x|ss)es$/.test(w) ? w.slice(0, -2) : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w;
 const toks = s => norm(s).split(" ").filter(Boolean).map(stem);

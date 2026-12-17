@@ -217,7 +217,7 @@ export async function payStatus(request, env, url) {
 // (releaseHeld gives back only what an order's own stock moves show it took; an order placed before 2026-11-27 that took
 // stock at placement gets exactly that back, once). One the shop marked ready took its stock then and is held as the ready
 // email says, 14 days from ready, then let go the same way. Paid or cancelled ends it. Orders with no pay_expires_at never expire.
-export async function expirePickups(env) {
+export async function expirePickups(env, now = new Date()) {   // now: tests pass a fixed daytime clock (quiet hours)
   // A delivery order never lapses (it waits on us, not the customer), and nothing with money in ever lapses (PLAN.md section 6A).
   const keep = `paid_cents = 0 AND COALESCE(ship_service, '') <> 'Local delivery'`;
   const db = env.DB, list = (await db.prepare(`SELECT id, 'pay_at_pickup' AS hold FROM orders WHERE status = 'pending' AND pay_status = 'pay_at_pickup' AND release_op IS NULL AND pay_expires_at IS NOT NULL AND pay_expires_at <= ${NOW} AND ${keep}
@@ -225,7 +225,7 @@ export async function expirePickups(env) {
   let released = 0;
   for (const o of list) { try { const won = await releaseHeld(db, o.id, "expired", o.hold); released += +won;
     // the owner's phone hears it (src/team.js): a request nobody confirmed in time, or a ready order nobody picked up
-    if (won) await cancelAlert(env, { id: o.id, auto: o.hold }).catch(e => console.error(JSON.stringify({ at: "team-alerts", order: o.id, problem: "expiry push not written", message: String(e && e.message || e) })));
+    if (won) await cancelAlert(env, { id: o.id, auto: o.hold }, undefined, now).catch(e => console.error(JSON.stringify({ at: "team-alerts", order: o.id, problem: "expiry push not written", message: String(e && e.message || e) })));
   } catch (e) { console.error(JSON.stringify({ at: "pickup-expiry", order: o.id, message: String(e && e.message || e) })); } }
   if (released) console.log(JSON.stringify({ at: "pickup-expiry", released }));
   return released;

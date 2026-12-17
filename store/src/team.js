@@ -95,7 +95,7 @@ export async function pickupNudges(env, s, now = new Date(), origin = "") {
   const quiet = quietUntil(s, now); let n = 0;
   for (const o of rows) {
     const r = Date.parse(String(o.r).replace(/Z?$/, "Z")), age = t - r, held = o.pay_status === "pay_at_pickup" && !(o.paid_cents > 0) && !!o.pay_expires_at;
-    const call = o.phone ? `Call ${clip(String(o.name || "").split(" ")[0], 20) || "them"} at ${clip(o.phone, 24)}.` : "Call the customer.", link = linkTo(env, origin, `/admin/o/${o.id}`);
+    const ph = String(o.phone || "").trim(), call = ph ? `Call ${clip(String(o.name || "").trim().split(/\s+/)[0], 20) || "the customer"} at ${clip(ph, 24)}.` : "Call the customer.", link = linkTo(env, origin, `/admin/o/${o.id}`);
     if (held && age >= warnAt) { if (r + warnAt >= since) n += +(await write(db, { kind: "not_collected", op: `hold2:${o.id}:${o.r}`, order_id: o.id, at_iso: quiet, recipient: s.owner_phone,
       body: `Order ${o.id}: last day to pick it up is ${day(r + (READY_HOLD_DAYS - 1) * 864e5)}. ${call}${link}` })); }
     else if (r + NUDGE_DAYS * 864e5 >= since) n += +(await write(db, { kind: "not_collected", op: `ready3:${o.id}:${o.r}`, order_id: o.id, at_iso: quiet, recipient: s.owner_phone,

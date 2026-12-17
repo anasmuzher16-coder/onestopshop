@@ -74,7 +74,7 @@ const id = first.data.order.id;
 const a11 = b => /^Sent for delivery /.test(b) && /\d+ items? \(/.test(b) && /, to [^,]+, /.test(b) && /Sent by the owner\./.test(b);
 const stockOf = async sku => (await A("/products", { cookie: O })).data.products.find(p => p.sku === sku).stock;
 const s0 = await stockOf("OSS-8004");
-ok((await A("/app/settings", { cookie: O })).data.outbox.some(a => a.order_id === id && a.audience === "owner" && /^New delivery order: .*Check the shelf, then confirm it\./.test(a.body) && a.status !== "sent"), "the new-order text to the owner is in the outbox, not sent");
+ok((await A("/app/settings", { cookie: O })).data.outbox.some(a => a.order_id === id && a.audience === "owner" && /^New delivery order: .*Find the items, then tap Got it, set aside\./.test(a.body) && a.status !== "sent"), "the new-order text to the owner is in the outbox, not sent");
 // roadmap 1.3: without alert keys nothing is filed as a dry run; rows wait for a Worker that has the keys, or for the shop phone
 { await new Promise(r => setTimeout(r, 800)); const set = await A("/app/settings", { cookie: O }), mine = set.data.outbox.filter(a => a.order_id === id);
   ok(!set.data.outbox.some(a => a.status === "dry_run"), "no outbox row is ever a dry run", JSON.stringify(set.data.outbox.map(a => [a.kind, a.status])));

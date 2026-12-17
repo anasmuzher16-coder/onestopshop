@@ -28,7 +28,7 @@ function chime() {
   return true;
 }
 
-export function mountApp({ api, main, onMore, onSignOut }) {
+export function mountApp({ api, main, onMore, onSignOut, onOrder }) {
   const st = { data: null, picking: null, lessFor: null, cantFor: null, stripT: null, poll: null, sold: null, offline: false, focus: new URLSearchParams(location.search).get("o") };
   document.documentElement.classList.add("app-on");
 
@@ -60,6 +60,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
     if (!quiet) paintClock("Checking");
     try { st.data = await api("/app/home" + (st.focus ? "?focus=" + encodeURIComponent(st.focus) : "")); st.offline = false; heard(st.data); }
     catch (e) { if (e.message === "signed out") return; if (e.status === 503 && e.data && e.data.needs_migration) { st.data = { needs_migration: true }; } else { st.offline = !e.status; if (!st.data) { main.innerHTML = `<div class="app"><p class="app__sub">That didn't load. <button class="slip__alt" type="button" data-a="reload">Try again</button></p></div>`; return; } } }
+    if (st.focus && onOrder && st.data && st.data.focus && st.data.focus.pickup) { const id = st.focus; st.focus = null; history.replaceState(history.state, "", location.pathname); stop(); onOrder(id); return; }
     paint();
   }
   // a new order since the last look: chime, and say it in the tab title until the screen is looked at

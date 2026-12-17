@@ -483,7 +483,7 @@ function chrome() {
   $$("[data-tab]").forEach(b => { b.toggleAttribute("aria-current", false); if (b.dataset.tab === state.tab) b.setAttribute("aria-current", "page"); if (b.dataset.tab === "orders") b.innerHTML = "Orders" + (todo ? `<i class="num">${todo}</i>` : ""); });
 }
 async function render() {
-  if (state.tab === "app") { $("[data-tabs]").hidden = true; if (state.app) state.app.start(); else state.app = mountApp({ api, main, onMore: tab => { state.tab = tab; $("[data-tabs]").hidden = false; render(); scrollTo(0, 0); }, onSignOut: () => $("[data-logout]").click() }); return; }
+  if (state.tab === "app") { $("[data-tabs]").hidden = true; if (state.app) state.app.start(); else state.app = mountApp({ api, main, onMore: tab => { state.tab = tab; $("[data-tabs]").hidden = false; render(); scrollTo(0, 0); }, onOrder: id => { state.tab = "orders"; $("[data-tabs]").hidden = false; loadOrders().then(() => { render(); scrollTo(0, 0); return orderSheet(id); }).catch(er => toast(er.message)); }, onSignOut: () => $("[data-logout]").click() }); return; }
   if (state.app) state.app.stop();
   $("[data-tabs]").hidden = false;
   chrome();

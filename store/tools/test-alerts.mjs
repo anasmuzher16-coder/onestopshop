@@ -201,7 +201,7 @@ const pickupOrder = (id, extra = {}) => { const o = { status: "pending", pay_sta
   pickupOrder("W2EXP03", { pay_expires_at: isoAt(Date.now() + H) });
   // the earlier blocks' orders expire 72 hours after the fixed DAY; once the real clock passes that (from 2026-12-17) they would lapse too, so keep them open here
   sqlite.prepare("UPDATE orders SET pay_expires_at = ? WHERE id NOT LIKE 'W2EXP%'").run(isoAt(Date.now() + 30 * D));
-  const released = await expirePickups(env(TEAM)); await expirePickups(env(TEAM));
+  const released = await expirePickups(env(TEAM), DAY); await expirePickups(env(TEAM), DAY);   // review 7: the real clock after 19:00 is quiet hours, so the pushes would wait
   const cans = owner("cancelled_order"), b1 = (cans.find(a => a.order_id === "W2EXP01") || {}).body || "", b2 = (cans.find(a => a.order_id === "W2EXP02") || {}).body || "";
   ok(released === 2 && cans.length === 2, "the sweep cancels the 2 lapsed orders and writes one push each, even run twice", JSON.stringify({ released, cans: cans.map(a => a.order_id) }));
   ok(/^Order W2EXP01 cancelled: nobody confirmed it in time\. If you set it aside, put it back on the shelf\./.test(b1), "a request nobody confirmed says so", b1);

@@ -161,7 +161,7 @@ export async function newRequestAlerts(env, o, origin) {
   const pays = payWords(o), what = itemsWords(o.items);
   const stmts = [
     queueAlert(db, { audience: "customer", recipient: o.phone || "", kind: "order_placed", order_id: o.id, body: `One Stop Shop: order ${o.id} is in. We check the shelf, then text you to confirm. Nothing is paid yet.` }),
-    queueAlert(db, { audience: "owner", recipient: s.owner_phone, kind: "new_order", order_id: o.id, at_iso: quiet, body: `New delivery order: ${what ? what + ", " : ""}${money(o.total_cents)}. Check the shelf, then confirm it. ${link}` }),   // owner 2026-12-17: one thing to do
+    queueAlert(db, { audience: "owner", recipient: s.owner_phone, kind: "new_order", order_id: o.id, at_iso: quiet, body: `New delivery order: ${what ? what + ", " : ""}${money(o.total_cents)}. Find the items, then tap Got it, set aside. ${link}` }),   // owner 2026-12-17: one thing to do
     queueAlert(db, { audience: "shop", recipient: "shop device", kind: "look", order_id: o.id, body: `Look for order ${o.id}` }),
   ];
   // the shop inbox (shop_email, else OWNER_EMAIL) already gets the full new-order email (src/pay.js receipt); the push falls back to email by itself (src/alerts.js)
@@ -622,8 +622,8 @@ async function home(db, session, settings, today, focus, env = {}) {
   const counter = waiting.map(o => ({ id: o.id, first: first(o.name), counter_cents: o.counter_cents, delivered: o.status === "collected", items: waitItems.filter(i => i.order_id === o.id).map(i => ({ name: i.name, qty: i.qty })) }));
   let focusOrder = null;
   if (focus && /^[A-Z0-9]{3,12}$/.test(focus) && !ids.includes(focus)) {
-    const f = await db.prepare("SELECT id, name, status, confirmed_at, confirmed_by, delivered_at, delivered_by, cancelled_by, deliver_on FROM orders WHERE id = ?").bind(focus).first();
-    if (f) focusOrder = { id: f.id, first: first(f.name), status: f.status, confirmed_by: f.confirmed_by ? who(f.confirmed_by) : null, confirmed_at: f.confirmed_at, delivered_by: f.delivered_by ? who(f.delivered_by) : null, delivered_at: f.delivered_at, cancelled_by: f.cancelled_by ? who(f.cancelled_by) : null, deliver_on: f.deliver_on };
+    const f = await db.prepare("SELECT id, name, status, confirmed_at, confirmed_by, delivered_at, delivered_by, cancelled_by, deliver_on, COALESCE(ship_service, '') = 'Local delivery' AS local FROM orders WHERE id = ?").bind(focus).first();
+    if (f) focusOrder = { id: f.id, pickup: !f.local, first: first(f.name), status: f.status, confirmed_by: f.confirmed_by ? who(f.confirmed_by) : null, confirmed_at: f.confirmed_at, delivered_by: f.delivered_by ? who(f.delivered_by) : null, delivered_at: f.delivered_at, cancelled_by: f.cancelled_by ? who(f.cancelled_by) : null, deliver_on: f.deliver_on };
   }
   const q = quiet.results[0], next = later.results[0];
   // customer texts due now that no text service sends: each is a "Text them" button (sms: link) for whoever holds the shop phone
