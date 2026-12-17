@@ -339,9 +339,9 @@ function shot(p, { small = false, eager = false, use = small ? "card" : "pdp", c
   // charcoal still waiting for the shop's photo: the drawn box stands in, so the grid never shows a broken picture
   if (!p.img && isCharcoal(p)) return `<img class="shot shot--drawn ${cls}" src="img/pc/coming-charcoal.svg" alt="${esc(alt ? alt + ", drawing until the photo is ready" : "")}" width="720" height="900" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"><span class="shot__tag" aria-hidden="true">Photo coming</span>`;
   // a hookah or a shisha flavour still waiting for its photo: the drawn stand-in, in the same style as the charcoal box
-  const drawn = !p.img && ((p.cat === "heat" ? (p.sub !== "tools" && !/foil|glass|tong|tool/i.test(p.name) ? "coming-heat" : "") : ({ hookahs: "coming-hookah", shisha: "coming-shisha", cologne: "coming-cologne" })[p.cat] || "")   /* the heat manager drawing only on heat managers, never foil or glass (review r3) */);
+  const drawn = !p.img && ((p.cat === "heat" ? (p.sub === "foil" || /foil/i.test(p.name) ? "coming-foil" : p.sub === "tools" || /tong|tool/i.test(p.name) ? "coming-tools" : /glass/i.test(p.name) ? "" : "coming-heat") : ({ hookahs: "coming-hookah", shisha: "coming-shisha", cologne: "coming-cologne" })[p.cat] || "")   /* the heat manager drawing only on heat managers, never foil or glass (review r3) */);
   if (drawn) return `<img class="shot shot--drawn ${cls}" src="img/pc/${drawn}.svg" alt="${esc(alt ? alt + ", drawing until the photo is ready" : "")}" width="720" height="900" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"><span class="shot__tag" aria-hidden="true">Photo coming</span>`;
-  if (!p.img) return `<span class="shot shot--none ${cls}" role="img" aria-label="${esc(alt || "See it at the counter")}">See it at the counter</span>`; // added in the back office, no photo yet
+  if (!p.img) return `<span class="shot shot--none ${cls}" role="img" aria-label="${esc(alt || "Photo coming")}">Photo coming</span>`; // added in the back office, no photo yet
   const plain = fullTile(p);
   return `<img class="${plain ? "shot shot--photo" : "shot"} ${cls}" src="${imgSrc(p, small)}" ${srcset(p)} ${p.photo ? "" : `sizes="${SIZES[use]}"`} alt="${esc(alt)}" width="${p.dark ? 1080 : 720}" height="${p.dark ? 1080 : 900}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 }
@@ -824,7 +824,7 @@ function counterSpec(p) {
           ${rolls.map(r => `<div><dt>One roll</dt><dd><a class="link" href="/p/${r.sku}">Single roll</a>, ${whole(r.price)}</dd></div>`).join("")}
           ${p.facts && "length" in p.facts ? lengthRow(p) : (isCharcoal(p) || p.weightTbd) && sizeOf(p) ? `<div><dt>Size</dt><dd>${escN(sizeOf(p))}</dd></div>` : ""}
           ${p.facts && "count" in p.facts && p.facts.count ? `<div><dt>${isCharcoal(p) ? "Pieces" : "Sheets"}</dt><dd><span class="num">${p.facts.count}</span></dd></div>` : ""}
-          ${!p.img && !p.photo ? `<div><dt>Photo</dt><dd>${box && box.img ? "Shows the box this roll comes from." : "No photo online. See it at our Windsor counter."}</dd></div>` : ""}
+          ${!p.img && !p.photo ? `<div><dt>Photo</dt><dd>${box && box.img ? "Shows the box this roll comes from." : "Photo coming. See it at our Windsor counter."}</dd></div>` : ""}
         </dl>
       </section>`;
 }
@@ -849,7 +849,7 @@ function factsSpec(p, fam) {
 ` : ""}
           ${p.acc ? `${f.item_weight_g > 0 ? `<div><dt>Weight</dt><dd><span class="num">${f.item_weight_g < 1000 ? `${Math.round(f.item_weight_g)}&nbsp;g` : `${+(f.item_weight_g / 1000).toFixed(2)}&nbsp;kg`}</span></dd></div>` : ""}${f.material ? `<div><dt>Material</dt><dd>${esc(f.material)}</dd></div>` : ""}${f.features ? `<div><dt>Features</dt><dd>${esc(f.features)}</dd></div>` : ""}` : ""}
           ${catItem(p) && ticked(p) ? `<div><dt>Availability</dt><dd>In the shop</dd></div>` : ""}
-          ${!p.img ? `<div><dt>Photo</dt><dd>No photo online. See it at our Windsor counter.</dd></div>` : p.family && f.photo === "family" ? `<div><dt>Photo</dt><dd>Shows a similar piece.</dd></div>` : ""}
+          ${!p.img ? `<div><dt>Photo</dt><dd>Photo coming. See it at our Windsor counter.</dd></div>` : p.family && f.photo === "family" ? `<div><dt>Photo</dt><dd>Shows a similar piece.</dd></div>` : ""}
           ${aceItem(p) ? `<div><dt>Supplier</dt><dd>Ace Hookah</dd></div>` : ""}
           <div><dt>Item</dt><dd class="num">${p.sku}</dd></div>
         </dl>
@@ -882,11 +882,11 @@ function viewProduct(sku) {
       ${p.details?.description ? `<p class="pdp__desc">${escN(p.details.description)}</p>` : ""}
       ${chips}
       ${p.details && p.details.notes ? `<p class="pdp__notes"><span>Notes</span> ${esc(p.details.notes)}</p>` : ""}
-      ${localOnly(p) && !PICKUP_ONLY && !ORDERS_OFF && !shipsLater(p) && !(sale && LOCAL_ONLY) ? counterLine(p) : ""}
+      ${localOnly(p) && !PICKUP_ONLY && !ORDERS_OFF && !shipsLater(p) && !LOCAL_ONLY ? counterLine(p) : ""}
       ${!sale ? `${p.hidden ? "" : p.state === "tbd" ? `<p class="pdp__avail">Ask the counter for the price.${catItem(p) ? " In the shop now." : ""}</p>` : `<p class="soldline">${p.price ? `<span class="num">${whole(p.price)}</span> at our Windsor counter. ` : "At our Windsor counter. "}Not sold online yet.</p>`}<a class="btn btn--ghost btn--call btn--ask" href="tel:+15192552222">Ask the counter, 519-255-2222</a>`
         : sold ? `<p class="soldline">${p.dark ? "This one has sold. Each resin stem is poured once." : "Sold out for now."}</p><a class="btn btn--ghost btn--call" href="tel:+15192552222">Call the counter</a>`
         : `<p class="pdp__price num">${whole(p.price)}</p>${p.cat === DEAL_CAT && DEAL_WORDS.head ? `<p class="pdp__deal"><span class="sticker deal__tag deal__tag--s" style="--r:-3deg" aria-hidden="true"><span class="deal__hd">Deal</span><span class="deal__k">on cologne</span></span><span class="pdp__dealh">Buy${N}1, get the${N}2nd 50%${N}off.</span> <span class="pdp__dealh">Or buy${N}2, get the${N}3rd${N}free.</span> <span class="pdp__dealsub">It comes off the cheaper bottles in your cart, whichever way saves you more. <a class="link" href="/shop/${DEAL_CAT}">Shop all${N}cologne</a></span></p>` : ""}${multibuyOf(p.sku) ? hoseDeal(multibuyOf(p.sku)) : ""}${ORDERS_OFF ? pausedBuy() : inCart ? `<a class="btn btn--wide" href="/cart">In your cart. View cart</a>` : `<button class="btn btn--wide" type="button" data-add="${p.sku}">Add to cart</button>`}`}
-      ${sale && LOCAL_ONLY && localOnly(p) && !PICKUP_ONLY && !ORDERS_OFF && !shipsLater(p) ? counterLine(p) : ""}${sale && !ORDERS_OFF ? deliveryLine(p, opts) : ""}
+      ${sale && !ORDERS_OFF ? deliveryLine(p, opts) : ""}
       ${!sale ? factsSpec(p, fam) : ORDERS_OFF || counterPay(p) || PICKUP_ONLY || (localOnly(p) && !state.dest) ? "" : `<section class="ways" aria-labelledby="ways-h">
         <h2 class="h3" id="ways-h">${shipSay("Delivery, shipping and pickup", "Delivery and pickup")}</h2>
         ${opts.length || (state.dest && (localOnly(p) || LOCAL_ONLY)) ? `<p class="ways__to">To ${esc(state.dest.full)}${state.dest.city ? ", " + esc(state.dest.city) : ""}. <button class="link" type="button" data-open-postal>Change</button></p>
@@ -1035,6 +1035,7 @@ function deliveryLine(p, opts) {
   else if (CARD_ON && state.dest && !opts.length && (s.key === "far" || s.key === "ship" || s.key === "down")) s = { msg: `We cannot price shipping to ${state.dest.full} here`, sub: "Call 519-255-2222, or pickup is free", act: "Change" };
   // while orders are confirmed by hand, the one delivery promise sits under the price, the same words as the cart, checkout and Shipping page
   if (LOCAL_ONLY && !s.sub && s.key !== "far" && runNow()) s = { ...s, sub: nbTime(runNow().line) };   // a whole sentence, its full stop kept (design review, 2026-12-14)
+  if (LOCAL_ONLY && s.key === "none") s = { ...s, sub: `${s.sub ? s.sub + " " : ""}Pickup at our counter is free.` };   // one block says both ways (review r4)
   const later = shipsLater(p) ? `<span class="dline__sub">${SHIP_LATER}</span>` : "";
   return `<button class="dline${later && s.sub ? " dline--3" : ""}" type="button" data-open-postal><span class="dline__msg">${esc(s.msg)}</span>${later}${s.sub ? `<span class="dline__sub">${esc(s.sub)}</span>` : ""}<span class="dline__act">${esc(s.act)}</span></button>`;
 }
@@ -1098,7 +1099,7 @@ const dropOpt = lines => { const c = lines.filter(l => localOnly(l.product)), n 
 const cartLine = (p, qty, atCounter, apart) => `
       <li class="line" data-tone="${toneOf(p)}">
         <a class="line__tile tile ${fullTile(pictured(p)) ? "tile--photo" : ""}" href="/p/${p.sku}" aria-label="${esc(p.name)}">${colourShot(p, { small: true, use: "thumb" })}</a>
-        <div class="line__body"><a class="line__name" href="/p/${p.sku}">${esc(p.name)}</a><p class="line__meta num">${p.sku}${PICKUP_ONLY || ORDERS_OFF ? "" : ` &middot; ${counterPay(p) ? (apart ? "" : `<b class="line__pick">Pickup only, paid in the shop</b>`) : localOnly(p) ? `<b class="line__pick">${atCounter ? "Pickup with this order" : "Pickup or local delivery only"}</b>` : CARD_ON ? "Ships across Canada" : "Pickup or local delivery"}`}${stockShort(p, qty) ? ` &middot; only ${stockFor(p)} in stock` : qty >= LINE_MAX && PICKUP_ONLY && !ORDERS_OFF ? ` &middot; ${LINE_MAX} is the most for one online order` : ""}</p>
+        <div class="line__body"><a class="line__name" href="/p/${p.sku}">${esc(p.name)}</a><p class="line__meta num">${p.sku}${PICKUP_ONLY || ORDERS_OFF ? "" : ` &middot; ${counterPay(p) ? (apart ? "" : `<b class="line__pick">Pickup only, paid in the shop</b>`) : localOnly(p) ? (atCounter ? `<b class="line__pick">Pickup with this order</b>` : LOCAL_ONLY ? "Pickup or local delivery" : `<b class="line__pick">Pickup or local delivery only</b>`) : CARD_ON ? "Ships across Canada" : "Pickup or local delivery"}`}${stockShort(p, qty) ? ` &middot; only ${stockFor(p)} in stock` : qty >= LINE_MAX && PICKUP_ONLY && !ORDERS_OFF ? ` &middot; ${LINE_MAX} is the most for one online order` : ""}</p>
           ${ORDERS_OFF ? `<p class="qty qty--fixed num">Quantity ${qty} <button class="link line__x" type="button" data-remove="${p.sku}" aria-label="Remove ${esc(p.name)} from your cart">Remove</button></p>` : `<div class="qty"><button type="button" aria-label="One less ${esc(p.name)}" data-qty="${p.sku}" data-n="${qty - 1}">&minus;</button><span class="num" aria-live="polite">${qty}</span><button type="button" aria-label="One more ${esc(p.name)}" data-qty="${p.sku}" data-n="${qty + 1}" ${qty >= stockFor(p) ? "disabled" : ""}>+</button></div>`}</div>
         <p class="line__price num">${money(p.price * qty)}</p>
       </li>`;

@@ -1344,3 +1344,8 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 .sheet h2,.sheet__h{text-wrap:balance}
 @media (min-width:640px){.pdp__tile .shot__tag{left:var(--s-8);bottom:var(--s-8)}}
 @media (max-width:959px){.cart,.empty{max-width:none}}   /* review r3: one column on iPad runs to the same right edge as the header and footer */
+
+/* review r4: cart on a tablet in two columns, the totals beside the lines (one column there put prices ~600 px from their names) */
+@media (min-width:768px) and (max-width:1199px){.cart:has(> .cart__sum){display:grid;grid-template-columns:minmax(0,1fr) minmax(256px,312px);column-gap:var(--s-8);align-items:start}.cart:has(> .cart__sum) > :not(.cart__sum){grid-column:1}.cart > .cart__sum{grid-column:2;grid-row:1 / span 8;position:sticky;top:96px;margin-top:var(--s-6)}.cart__sum .totals{margin-top:0}}
+.shot__tag{letter-spacing:0;text-transform:none}   /* "Photo coming" in sentence case, the same words as the plain tile (review r4) */
+#postal::placeholder{letter-spacing:0;font-size:.8em}

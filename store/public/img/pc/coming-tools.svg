@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900" width="720" height="900">
+<!-- Stand-in for coal tongs whose photo is still coming. The shop's flat object style (coming-charcoal.svg): one light
+     from the top left, no outlines, no brand. Long tongs on the diagonal, dark grips, pinching one coal cube. -->
+<ellipse cx="420" cy="792" rx="220" ry="20" fill="#1b1410" opacity=".16"/>
+<g transform="translate(150 128) rotate(57)">
+<circle cx="-22" cy="0" r="36" fill="none" stroke="#c9bea9" stroke-width="18"/>
+<path d="M-52 -12 A36 36 0 0 1 -24 -36" fill="none" stroke="#ebe2d1" stroke-width="5" stroke-linecap="round"/>
+<path d="M0 -20 L650 -70 L730 -62" fill="none" stroke="#c9bea9" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M310 -47.8 L630 -72.5" stroke="#ebe2d1" stroke-width="6" stroke-linecap="round"/>
+<path d="M40 -23.1 L290 -42.3" stroke="#2b2622" stroke-width="38" stroke-linecap="round"/>
+<path d="M52 -34 L278 -51.4" stroke="#5e5650" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<path d="M664 -69 L728 -62" stroke="#c9bea9" stroke-width="30" stroke-linecap="round"/>
+</g>
+<path d="M488 688 H584 V784 H488 Z" fill="#b9411d"/><path d="M488 688 L520 667 H616 L584 688 Z" fill="#e35a2a"/><path d="M584 688 L616 667 V763 L584 784 Z" fill="#8f3215"/>
+<g transform="translate(150 128) rotate(57)">
+<path d="M0 20 L650 70 L730 62" fill="none" stroke="#c9bea9" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M310 39.8 L630 64.5" stroke="#ebe2d1" stroke-width="6" stroke-linecap="round"/>
+<path d="M40 23.1 L290 42.3" stroke="#3a3430" stroke-width="38" stroke-linecap="round"/>
+<path d="M52 14 L278 31.4" stroke="#5e5650" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<path d="M664 69 L728 62" stroke="#c9bea9" stroke-width="30" stroke-linecap="round"/>
+</g>
+</svg>

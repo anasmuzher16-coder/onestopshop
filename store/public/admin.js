@@ -420,7 +420,7 @@ const monthName = mo => new Date(mo + "-15T12:00:00Z").toLocaleDateString("en-CA
 // without buttons, and nobody gets buttons for their own access (the server says the same: src/staff.js teamProblem)
 function staffRow(p, team) {
   const self = team.me === p.id, mayTouch = team.passcode || (p.role !== "owner" && !self), owner = p.role === "owner";
-  const what = owner ? "Full owner" : p.can_confirm ? "Can send orders" : "Shop";
+  const what = owner ? "Owner" : "Staff";
   const acts = [   // the daily switch first, Remove last and apart (design review r2, 2026-12-17)
     mayTouch && !owner && !self ? `<button class="bar__link" type="button" data-rights="${p.id}" data-name="${esc(p.name)}" data-can="${p.can_confirm ? "0" : "1"}" role="switch" aria-checked="${p.can_confirm ? "true" : "false"}"><span class="tog" aria-hidden="true"></span>Sends orders</button>` : "",
     mayTouch || self ? `<button class="bar__link" type="button" data-repin="${p.id}" data-name="${esc(p.name)}" aria-expanded="false">New PIN</button>` : "",

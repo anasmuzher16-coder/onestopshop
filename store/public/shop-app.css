@@ -163,3 +163,7 @@ select.input{-webkit-appearance:none;appearance:none;background-color:var(--coal
 
 .set .ledger{width:100%}
 section.set{margin-top:var(--s-12)}
+
+/* review r4: the day row spans its field; the label sits as close as other labels; letters keep room on a small phone */
+.days{max-width:none;margin-top:var(--s-3)}
+@media (max-width:399px){.days label{font-size:.8125rem}}
