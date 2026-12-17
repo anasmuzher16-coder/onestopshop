@@ -1366,3 +1366,10 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 .line__each{display:block;font:400 var(--t-12)/1.4 var(--font-ui);color:var(--color-muted)}
 #note::placeholder{font-style:italic}
 @media (min-width:768px) and (max-width:1023px){.shelf--rel:not(.shelf--few) .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* review r10: line totals right-aligned in figures that do not jump; notes wrap without a lone word; the cart notice hangs its text past the ! */
+.line__price{text-align:right;font-variant-numeric:tabular-nums}
+.line__meta,.cart .note{text-wrap:pretty}
+.cartnews p{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:var(--s-2);align-items:start}
+.cartnews p::before{margin-right:0;margin-top:1px}
+.cartnews__undo{min-height:44px;padding:0;display:inline-flex;align-items:center}
+.qty span,.qty output{display:inline-block;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
