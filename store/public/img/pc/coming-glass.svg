@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900" width="720" height="900">
+<!-- Stand-in for an HMD glass part (cover / chimney) whose photo is still coming. The shop's flat object style
+     (coming-charcoal.svg): one light from the top left, no outlines, no brand. The only see-through piece: the suite's
+     glass tones at part opacity so the tile shows through, one lit coal cube seen inside so it reads as a heat cover. -->
+<ellipse cx="360" cy="790" rx="214" ry="20" fill="#1b1410" opacity=".16"/>
+<!-- back rim, seen through the glass -->
+<ellipse cx="360" cy="770" rx="180" ry="22" fill="#a9b9bf" opacity=".55"/>
+<!-- glass body: wide chimney mouth, shoulder, walls -->
+<path d="M180 770 C182 690 196 606 214 556 C236 494 288 458 300 446 V392 H420 V446 C432 458 484 494 506 556 C524 606 538 690 540 770 A180 22 0 0 1 180 770 Z" fill="#c8d6da" opacity=".34"/>
+<path d="M180 770 C182 690 196 606 214 556 C236 494 288 458 300 446 V392 H360 V792 A180 22 0 0 1 180 770 Z" fill="#ffffff" opacity=".2"/>
+<!-- one lit coal inside, the charcoal suite's cube, warm light on the floor around it -->
+<ellipse cx="368" cy="772" rx="96" ry="12" fill="#e35a2a" opacity=".3"/>
+<path d="M310 684 H400 V774 H310 Z" fill="#b9411d"/><path d="M310 684 L340 664 H430 L400 684 Z" fill="#e35a2a"/><path d="M400 684 L430 664 V754 L400 774 Z" fill="#8f3215"/>
+<!-- glass edges and highlights -->
+<path d="M414 454 C448 478 488 512 498 562 C512 622 520 700 522 764" fill="none" stroke="#a9b9bf" stroke-width="14" stroke-linecap="round" opacity=".9"/>
+<path d="M314 402 V440" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+<path d="M240 530 C254 504 276 482 294 468" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".85"/>
+<path d="M206 744 C206 670 214 612 228 572" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+<!-- front rim, crossing in front of the coal -->
+<path d="M186 774 A176 20 0 0 0 534 774" fill="none" stroke="#c8d6da" stroke-width="10" stroke-linecap="round" opacity=".95"/>
+<path d="M186 774 A176 20 0 0 0 330 793" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+<!-- lip and open top -->
+<path d="M290 380 H430 V396 C430 404 290 404 290 396 Z" fill="#c8d6da" opacity=".9"/>
+<ellipse cx="360" cy="380" rx="70" ry="10" fill="#a9b9bf"/>
+<ellipse cx="360" cy="380" rx="56" ry="7" fill="#5e5650" opacity=".45"/>
+</svg>

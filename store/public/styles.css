@@ -1349,3 +1349,10 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 @media (min-width:768px) and (max-width:1199px){.cart:has(> .cart__sum){display:grid;grid-template-columns:minmax(0,1fr) minmax(256px,312px);column-gap:var(--s-8);align-items:start}.cart:has(> .cart__sum) > :not(.cart__sum){grid-column:1}.cart > .cart__sum{grid-column:2;grid-row:1 / span 8;position:sticky;top:96px;margin-top:var(--s-6)}.cart__sum .totals{margin-top:0}}
 .shot__tag{letter-spacing:0;text-transform:none}   /* "Photo coming" in sentence case, the same words as the plain tile (review r4) */
 #postal::placeholder{letter-spacing:0;font-size:.8em}
+
+/* review r5: stand-ins vary per item, sit below the price sticker, label at a readable size; postal example not in caps; totals rule level with the notice rule */
+.shot--drawn{transform-origin:50% 100%}.shot--v1{transform:scaleX(-1)}.shot--v2{transform:scale(.9)}.shot--v3{transform:scaleX(-1) scale(.9)}
+.card .tile > .shot--drawn{padding-top:22%}
+.shot__tag{font-size:1rem}
+#postal::placeholder{text-transform:none}
+@media (min-width:768px){.cart:has(> .cartnews) > .cart__sum{margin-top:0}}

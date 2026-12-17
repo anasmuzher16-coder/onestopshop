@@ -1,25 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900" width="720" height="900">
-<!-- Stand-in for a heat manager whose photo is still coming. The shop's flat object style (coming-charcoal.svg): one light
-     from the top left, no outlines, no brand. The ember shows only through the vents, as the lit coals sit inside. -->
-<g transform="translate(-103 -90) scale(1.15)">
-<ellipse cx="370" cy="712" rx="250" ry="20" fill="#1b1410" opacity=".16"/>
-<!-- handle: rod and bone grip -->
-<path d="M500 486 H572" stroke="#5e5650" stroke-width="16" stroke-linecap="round"/>
-<path d="M590 486 H666" stroke="#c9bea9" stroke-width="34" stroke-linecap="round"/>
-<path d="M590 478 H662" stroke="#ebe2d1" stroke-width="12" stroke-linecap="round"/>
-<!-- body: metal drum -->
-<path d="M140 468 V646 A180 54 0 0 0 500 646 V468 Z" fill="#c9bea9"/>
-<path d="M140 468 V646 A180 54 0 0 0 320 700 V468 Z" fill="#ebe2d1"/>
-<!-- dark middle band -->
-<path d="M140 548 A180 54 0 0 0 500 548 V606 A180 54 0 0 1 140 606 Z" fill="#2b2622"/>
-<path d="M140 548 A180 54 0 0 0 320 602 V660 A180 54 0 0 1 140 606 Z" fill="#3a3430"/>
-<path d="M156 640 C176 664 220 680 262 688" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
-<!-- lid: bone rim, dark plate, vents glowing -->
-<ellipse cx="320" cy="468" rx="180" ry="54" fill="#f6efe2"/>
-<ellipse cx="320" cy="470" rx="158" ry="44" fill="#2b2622"/>
-<path d="M364 472 L438 479 M347 479 L393 498 M320 482 L320 505 M293 479 L247 498 M276 472 L202 479 M276 464 L202 457 M293 457 L247 438 M320 454 L320 431 M347 457 L393 438 M364 464 L438 457" stroke="#e35a2a" stroke-width="9" stroke-linecap="round"/>
-<ellipse cx="320" cy="468" rx="30" ry="10" fill="#c9bea9"/>
-<ellipse cx="314" cy="466" rx="18" ry="6" fill="#ebe2d1"/>
-<path d="M176 444 C214 426 262 418 304 416" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
-</g>
+<!-- Stand-in for a heat management device (HMD) whose photo is still coming. The shop's flat object style
+     (coming-charcoal.svg): one light from the top left, no outlines, no brand. A steel vented cap seated on a dark clay
+     hookah bowl; the coals show only as red through the side vents and the lid gap. -->
+<ellipse cx="360" cy="790" rx="190" ry="20" fill="#1b1410" opacity=".16"/>
+<!-- the hookah's top: stem stub, collar, foot ring, tray (the hookah stand-in's parts) -->
+<path d="M342 660 H378 V772 H342 Z" fill="#c9bea9"/><path d="M342 660 H360 V772 H342 Z" fill="#ebe2d1"/>
+<path d="M330 706 H390 V728 H330 Z" fill="#5e5650"/><path d="M330 706 H360 V728 H330 Z" fill="#6b625b"/>
+<path d="M314 762 H406 V782 C406 790 314 790 314 782 Z" fill="#5e5650"/><path d="M314 762 H360 V788 C334 788 314 786 314 782 Z" fill="#6b625b"/>
+<path d="M226 650 C226 672 494 672 494 650 C494 638 226 638 226 650 Z" fill="#c9bea9"/>
+<path d="M226 650 C226 638 494 638 494 650 C494 657 226 657 226 650 Z" fill="#f6efe2"/>
+<!-- clay bowl: funnel cup, spigot in its grommet, lit half on the left -->
+<path d="M340 596 H380 V636 H340 Z" fill="#2b2622"/><path d="M340 596 H360 V636 H340 Z" fill="#3a3430"/>
+<path d="M332 620 H388 V646 H332 Z" fill="#5e5650"/>
+<path d="M226 488 H494 C488 540 424 582 388 604 H332 C296 582 232 540 226 488 Z" fill="#2b2622"/>
+<path d="M226 488 H360 V604 H332 C296 582 232 540 226 488 Z" fill="#3a3430"/>
+<path d="M244 512 C256 540 280 562 308 580" fill="none" stroke="#6b625b" stroke-width="6" stroke-linecap="round"/>
+<!-- bowl rim lip -->
+<path d="M216 474 H504 V490 C504 500 216 500 216 490 Z" fill="#5e5650"/>
+<path d="M216 474 H360 V497 C280 497 216 495 216 490 Z" fill="#6b625b"/>
+<!-- HMD body: steel drum with vent slots, lit from the left -->
+<path d="M206 404 V474 A154 22 0 0 0 514 474 V404 Z" fill="#a9b9bf"/>
+<path d="M206 404 V474 A154 22 0 0 0 360 496 V404 Z" fill="#c8d6da"/>
+<g fill="#2b2622"><rect x="221" y="424" width="13" height="46" rx="6.5"/><rect x="274" y="426" width="20" height="48" rx="10"/><rect x="349" y="428" width="22" height="48" rx="11"/><rect x="426" y="426" width="20" height="48" rx="10"/><rect x="486" y="424" width="13" height="46" rx="6.5"/></g>
+<g fill="#e35a2a"><rect x="224" y="430" width="7" height="34" rx="3.5"/><rect x="278" y="432" width="12" height="36" rx="6"/></g>
+<g fill="#b9411d"><rect x="354" y="434" width="12" height="36" rx="6"/><rect x="430" y="432" width="12" height="36" rx="6"/><rect x="489" y="430" width="7" height="34" rx="3.5"/></g>
+<path d="M216 414 V462" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+<!-- side knob -->
+<path d="M512 434 H548 V448 H512 Z" fill="#5e5650"/>
+<ellipse cx="562" cy="441" rx="18" ry="16" fill="#2b2622"/><path d="M562 425 A18 16 0 0 0 562 457 Z" fill="#3a3430"/>
+<!-- coal glow in the gap under the lid -->
+<ellipse cx="360" cy="404" rx="154" ry="22" fill="#e35a2a"/>
+<!-- lid: steel dome, knob -->
+<path d="M200 396 C200 352 270 330 360 330 C450 330 520 352 520 396 A160 22 0 0 1 200 396 Z" fill="#a9b9bf"/>
+<path d="M200 396 C200 352 270 330 360 330 V418 A160 22 0 0 1 200 396 Z" fill="#c8d6da"/>
+<path d="M222 382 C232 360 274 344 318 339" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+<path d="M340 302 H380 V334 C380 340 340 340 340 334 Z" fill="#2b2622"/><path d="M340 302 H360 V338 C348 338 340 337 340 334 Z" fill="#3a3430"/>
+<ellipse cx="360" cy="302" rx="20" ry="6" fill="#5e5650"/>
 </svg>
