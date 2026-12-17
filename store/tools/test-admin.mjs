@@ -79,9 +79,12 @@ const sp = m.PRODUCTS.find(x => x.sku === "OSS-8004"); ok(sp.price === 5.49 && s
 await call("/products/OSS-8004", { method: "PUT", body: { price_cents: 5400, note: "Soy candle, salted caramel, 50 hour burn" } });
 // colognes outside batch 4 carry their size (details.ml; the printed "NN ml" set by cologne-ml-2026-12-16.sql). Owner 2026-12-13 (d8392684):
 // no weights, so a cologne with no weight goes by pickup or local delivery only; one with a weight is ground only. The one exception to
+// Named data gaps: a cologne whose size the shop has not given yet. The pass lasts only while it is unpriced, so it can never go on
+// sale without a size. Remove the entry once the shop gives the size.
+const SIZE_UNKNOWN = { "OSS-180055": "Lattafa Victoria: the photo shows no size, asked of the shop 2026-12-16" };
 // the size is OSS-180055 Lattafa Victoria: its photo shows no size ("size and kind not shown"), so there is no size to set until the shop says.
 { const col = m.PRODUCTS.filter(x => x.cat === "cologne" && !/^OSS-16\d{4}$/.test(x.sku)), printed = x => +((x.name.match(/, (\d+) ml$/) || [])[1] || 0);
-  const bad = col.filter(x => !(x.ship === "ground_only" || (x.ship === "pickup_only" && x.weightTbd)) || !(x.details.ml > 0 || x.sku === "OSS-180055") || (printed(x) && x.details.ml !== printed(x)));
+  const bad = col.filter(x => !(x.ship === "ground_only" || (x.ship === "pickup_only" && x.weightTbd)) || !(x.details.ml > 0 || (SIZE_UNKNOWN[x.sku] && !(x.price > 0))) || (printed(x) && x.details.ml !== printed(x)));
   ok(col.length >= 19 && !bad.length, `cologne is ground only, or pickup or local only with no weight, and has its size (the printed one where the name prints it): ${col.length} colognes, wrong: ${bad.map(x => x.sku + " " + x.ship + " " + x.details.ml).join(", ")}`); }
 // batch 4's colognes (batch4-colognes-2026-12-03.sql): Price TBD, weight unknown, so pickup or local until weighed; the size is a printed fact
 ok(m.PRODUCTS.filter(x => x.cat === "cologne" && /^OSS-16\d{4}$/.test(x.sku)).every(x => x.ship === "pickup_only" && x.weightTbd && x.state === "tbd"), "batch 4's colognes: Price TBD, pickup or local until weighed");
