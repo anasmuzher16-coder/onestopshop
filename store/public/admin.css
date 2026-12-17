@@ -332,3 +332,8 @@ span.month__b{border-color:transparent}
 .keep input{width:22px;height:22px;accent-color:var(--bone)}
 /* review r3: on phones the four actions sit in two even rows, Remove at the end of the second, never alone */
 @media (max-width:599px){.staff__act{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:center}.staff__rm{margin-left:0;justify-self:end}}
+
+/* review r7: Office reads as one column: team rows, form and notes stop at 760px so actions sit beside their names; notes at 14px on a reading line; empty states start at the left like everything else */
+.office .team > *{max-width:760px}
+.office .fineprint{font-size:var(--t-14);max-width:65ch}
+.office .empty{text-align:left}
