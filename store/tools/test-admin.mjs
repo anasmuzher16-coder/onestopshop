@@ -77,7 +77,12 @@ ok((await call("/products/OSS-8004", { method: "PUT", body: { price_cents: 549, 
 const mod = await (await fetch(B + "/api/catalog-module")).text(), m = await import("data:text/javascript;base64," + Buffer.from(mod).toString("base64"));
 const sp = m.PRODUCTS.find(x => x.sku === "OSS-8004"); ok(sp.price === 5.49 && sp.note === 'Clips <b>on</b> "tight"', "storefront sees the edit");
 await call("/products/OSS-8004", { method: "PUT", body: { price_cents: 5400, note: "Soy candle, salted caramel, 50 hour burn" } });
-ok(m.PRODUCTS.filter(x => x.cat === "cologne" && !/^OSS-16\d{4}$/.test(x.sku)).every(x => x.ship === "ground_only" && x.details.ml > 0), "cologne is ground only with a size");
+// colognes outside batch 4 carry their size (details.ml; the printed "NN ml" set by cologne-ml-2026-12-16.sql). Owner 2026-12-13 (d8392684):
+// no weights, so a cologne with no weight goes by pickup or local delivery only; one with a weight is ground only. The one exception to
+// the size is OSS-180055 Lattafa Victoria: its photo shows no size ("size and kind not shown"), so there is no size to set until the shop says.
+{ const col = m.PRODUCTS.filter(x => x.cat === "cologne" && !/^OSS-16\d{4}$/.test(x.sku)), printed = x => +((x.name.match(/, (\d+) ml$/) || [])[1] || 0);
+  const bad = col.filter(x => !(x.ship === "ground_only" || (x.ship === "pickup_only" && x.weightTbd)) || !(x.details.ml > 0 || x.sku === "OSS-180055") || (printed(x) && x.details.ml !== printed(x)));
+  ok(col.length >= 19 && !bad.length, `cologne is ground only, or pickup or local only with no weight, and has its size (the printed one where the name prints it): ${col.length} colognes, wrong: ${bad.map(x => x.sku + " " + x.ship + " " + x.details.ml).join(", ")}`); }
 // batch 4's colognes (batch4-colognes-2026-12-03.sql): Price TBD, weight unknown, so pickup or local until weighed; the size is a printed fact
 ok(m.PRODUCTS.filter(x => x.cat === "cologne" && /^OSS-16\d{4}$/.test(x.sku)).every(x => x.ship === "pickup_only" && x.weightTbd && x.state === "tbd"), "batch 4's colognes: Price TBD, pickup or local until weighed");
 const made = await call("/products", { method: "POST", body: { name: "Test bottle", category_id: "cologne", price_cents: 4200, weight_g: 300, box_id: "XS", ship_class: "ground_only", details: { ml: 50, kind: "Eau de parfum", notes: "Test" }, stock: 2, active: false } });
@@ -155,11 +160,14 @@ if (paid) {
   ok((await info(hk.sku, { colours: ["Black", "Gold"] })).status === 200, "a hookah colour row takes its colours");
   const mod2 = await (await fetch(B + "/api/catalog-module")).text(), m2 = await import("data:text/javascript;base64," + Buffer.from(mod2).toString("base64"));
   const sp2 = m2.PRODUCTS.find(x => x.sku === t.sku), hp = m2.PRODUCTS.find(x => x.sku === hk.sku);
-  ok(sp2 && sp2.state === "sale" && sp2.price === 24.99 && sp2.stock === 4 && sp2.counted === true && JSON.stringify(sp2.details.colours) === '["Black","Rose gold","Teal"]' && sp2.name === t.name + " (shop)", "storefront shows the new price, colours, count and name: " + JSON.stringify(sp2 && { state: sp2.state, price: sp2.price, stock: sp2.stock }));
-  ok(hp && hp.colour === "Black and Gold" && hp.named === true && JSON.stringify(hp.details.colours) === '["Black","Gold"]', "storefront names the hookah colour from the shop's pick: " + (hp && hp.colour));
+    // owner 2026-11-30 (8735cbed): each colour is its own listing and no colour name, chip or list is shown on the storefront
+  // (src/catalog.js drops details.colour/colours/colour_hex); the colours saved above stay in the database untouched
+  ok(sp2 && sp2.state === "sale" && sp2.price === 24.99 && sp2.stock === 4 && sp2.counted === true && sp2.name === t.name + " (shop)" && !("colours" in sp2.details) && !("colour_hex" in sp2.details), "storefront shows the new price, count and name, and no colours (owner 2026-11-30): " + JSON.stringify(sp2 && { state: sp2.state, price: sp2.price, stock: sp2.stock, details: Object.keys(sp2.details) }));
+  { const hd = JSON.parse((await row(hk.sku)).details || "{}");
+    ok(hp && hd.colour === "Black and Gold" && JSON.stringify(hd.colours) === '["Black","Gold"]' && hp.colour === "" && hp.named === false && hp.chip === null && !("colours" in hp.details) && !("colour" in hp.details), "the shop's hookah colour pick is kept in the database and never named on the storefront (owner 2026-11-30): " + JSON.stringify(hp && { colour: hp.colour, named: hp.named, saved: hd.colour })); }
   ok(!sp2.weightTbd || sp2.ship === "pickup_only", "an item with no known weight is pickup or local only once on sale");
   // clearing colours takes the item back to "colours unknown"; an unchanged save writes nothing
-  ok((await info(hk.sku, { colours: [] })).status === 200 && !JSON.parse((await row(hk.sku)).details || "{}").colour && (await row(hk.sku)).needs?.includes("colours"), "clearing the colours puts them back on the needs list");
+  ok((await info(hk.sku, { colours: [] })).status === 200 && !JSON.parse((await row(hk.sku)).details || "{}").colour && !(await row(hk.sku)).needs?.includes("colours"), "clearing the colours clears the saved colour name, and colours never go on the needs list (owner 2026-11-30)");
   // a name the shop typed in the full form is kept; a priced item that is switched off stays off when its price changes
   ok((await call(`/products/${hk.sku}`, { method: "PUT", body: { variant_label: "Midnight Blue" } })).status === 200 && (await info(hk.sku, { colours: ["Blue"] })).status === 200, "a hookah row named in the full form takes colours");
   const hk2 = JSON.parse((await row(hk.sku)).details); ok(hk2.colour === "Midnight Blue" && JSON.stringify(hk2.colours) === '["Blue"]' && !(await row(hk.sku)).needs?.includes("colours"), "the full form's colour name is kept: " + hk2.colour);
