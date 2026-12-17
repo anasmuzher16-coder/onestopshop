@@ -421,12 +421,12 @@ const monthName = mo => new Date(mo + "-15T12:00:00Z").toLocaleDateString("en-CA
 function staffRow(p, team) {
   const self = team.me === p.id, mayTouch = team.passcode || (p.role !== "owner" && !self), owner = p.role === "owner";
   const what = owner ? "Full owner" : p.can_confirm ? "Can send orders" : "Shop";
-  const acts = [
-    team.passcode && !self ? `<button class="bar__link" type="button" data-rights="${p.id}" data-name="${esc(p.name)}" data-role="${owner ? "staff" : "owner"}">${owner ? "Take owner powers" : "Make owner"}</button>` : "",
+  const acts = [   // the daily switch first, Remove last and apart (design review r2, 2026-12-17)
     mayTouch && !owner && !self ? `<button class="bar__link" type="button" data-rights="${p.id}" data-name="${esc(p.name)}" data-can="${p.can_confirm ? "0" : "1"}" role="switch" aria-checked="${p.can_confirm ? "true" : "false"}"><span class="tog" aria-hidden="true"></span>Sends orders</button>` : "",
     mayTouch || self ? `<button class="bar__link" type="button" data-repin="${p.id}" data-name="${esc(p.name)}" aria-expanded="false">New PIN</button>` : "",
-    mayTouch && !self ? `<button class="bar__link" type="button" data-unstaff="${p.id}" data-name="${esc(p.name)}">Remove</button>` : ""].join("");
-  return `<div class="row staff"><span class="row__main"><span class="row__name">${esc(p.name)}</span><span class="row__meta">${what} &middot; ${p.last_in ? "last in " + when(p.last_in) : "not signed in yet"} &middot; added ${when(p.created_at)}</span></span><span class="staff__act">${acts}</span></div>`;
+    team.passcode && !self ? `<button class="bar__link" type="button" data-rights="${p.id}" data-name="${esc(p.name)}" data-role="${owner ? "staff" : "owner"}">${owner ? "Take owner powers" : "Make owner"}</button>` : "",
+    mayTouch && !self ? `<button class="bar__link staff__rm" type="button" data-unstaff="${p.id}" data-name="${esc(p.name)}">Remove</button>` : ""].join("");
+  return `<div class="row staff"><span class="row__main"><span class="row__name">${esc(p.name)}</span><span class="row__meta">${what} &middot; ${p.last_in ? "last in " + when(p.last_in) : "not signed in yet"} &middot; added ${when(p.created_at).replace(/^(Today|Yesterday)/, w => w.toLowerCase())}</span></span><span class="staff__act">${acts}</span></div>`;
 }
 function viewOffice(r, staff, settings, intake, team = {}) {
   const s = r.studio, mo = r.month, thisMonth = new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 7), pct = (s.rate_bp / 100).toLocaleString("en-CA");

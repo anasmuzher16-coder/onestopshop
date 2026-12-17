@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900" width="720" height="900">
+<!-- Stand-in for a cologne whose photo is still coming. The shop's flat object style (coming-charcoal.svg): one light
+     from the top left, no outlines, no brand or name on bottle or box, so it never passes for the real pack. -->
+<ellipse cx="380" cy="790" rx="262" ry="20" fill="#1b1410" opacity=".16"/>
+<!-- the box, standing behind -->
+<path d="M352 262 L412 226 H604 L544 262 Z" fill="#3a3430"/>
+<path d="M544 262 L604 226 V740 L544 776 Z" fill="#1f1b18"/>
+<path d="M352 262 H544 V776 H352 Z" fill="#2b2622"/>
+<path d="M366 276 H530" stroke="#5e5650" stroke-width="3" stroke-linecap="round"/>
+<path d="M432 610 H520" stroke="#5e5650" stroke-width="10" stroke-linecap="round"/>
+<path d="M458 638 H520" stroke="#5e5650" stroke-width="10" stroke-linecap="round"/>
+<!-- the bottle: cap, collar, glass -->
+<circle cx="266" cy="334" r="44" fill="#2b2622"/>
+<path d="M266 290 A44 44 0 0 0 266 378 Z" fill="#3a3430"/>
+<path d="M240 312 C246 302 256 296 266 294" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+<path d="M234 374 H298 V420 H234 Z" fill="#5e5650"/><path d="M234 374 H266 V420 H234 Z" fill="#6b625b"/>
+<path d="M150 440 C150 424 162 416 178 416 H354 C370 416 382 424 382 440 V764 C382 778 370 784 354 784 H178 C162 784 150 778 150 764 Z" fill="#a9b9bf"/>
+<path d="M150 440 C150 424 162 416 178 416 H266 V784 H178 C162 784 150 778 150 764 Z" fill="#c8d6da"/>
+<!-- the scent inside, the same tint as the hookah water -->
+<path d="M166 500 H366 V756 C366 764 360 768 352 768 H180 C172 768 166 764 166 756 Z" fill="#8f8780" opacity=".35"/>
+<!-- blank label -->
+<path d="M190 560 H342 V700 H190 Z" fill="#ebe2d1"/><path d="M190 560 H266 V700 H190 Z" fill="#f6efe2"/>
+<path d="M214 606 H300" stroke="#d8ccb6" stroke-width="10" stroke-linecap="round"/>
+<path d="M214 634 H266" stroke="#d8ccb6" stroke-width="10" stroke-linecap="round"/>
+<path d="M170 452 V530" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity=".7"/>
+</svg>

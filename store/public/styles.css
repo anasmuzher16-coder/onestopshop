@@ -289,6 +289,7 @@ body:not([data-route]) .foot{visibility:hidden}
 /* no postal code yet: local delivery as the second choice, a button that opens the postal sheet (design review, 2026-12-17) */
 button.opt.opt--ask{width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font:inherit;text-align:left}
 .opt__ring{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--color-muted)}
+.opt__link{color:var(--color-strong);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
 .opt__name small{display:block;color:var(--color-muted);font-size:var(--t-12)}
 .why{margin-top:var(--s-3);font-size:var(--t-14)}
 .why summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--color-muted)}
@@ -326,7 +327,7 @@ button.opt.opt--ask{width:100%;background:none;border-left:0;border-right:0;bord
 .foot__ar{margin:0;font-size:var(--t-d2);color:var(--gilt);text-align:left}
 .foot__en{margin:0 0 var(--s-8);font:400 var(--t-d2)/1.05 var(--font-display);color:var(--gilt);text-wrap:balance}
 .foot__list{margin:0;display:grid;gap:var(--s-4)}
-.foot__list a{display:inline-block;padding:10px 4px;margin:-6px -4px}
+.foot__list a{display:inline-block;padding:12px 4px;margin:-8px -4px}   /* hit area 44px+ around each link (review r2) */
 .foot__list dt{font-size:var(--t-12);color:var(--color-muted)} .foot__list dd{margin:0;color:var(--color-strong);text-wrap:balance}
 .foot__run{display:block;margin-top:2px;color:var(--color-text);text-wrap:pretty}.foot__run:empty{display:none}   /* the delivery row's next run (app.js syncChrome) */
 
@@ -942,7 +943,7 @@ html.restoring .grid--shop :is(.card,.cardrun){content-visibility:visible}
 /* Charcoal (2026-11-24): pickup or local delivery only. The rule reads as a word in the meta register with a
    square glyph and weight, never as a coloured box edge. The drawn stand-in carries a quiet "Photo coming" tag. */
 .shot--drawn{object-position:50% 100%}
-.shot__tag{position:absolute;left:var(--s-2);bottom:var(--s-2);z-index:1;font:600 var(--t-12)/1 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--color-on-tile);opacity:.62;pointer-events:none}
+.shot__tag{position:absolute;left:var(--s-2);bottom:var(--s-2);z-index:1;font:600 var(--t-12)/1 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--color-on-tile);opacity:.86;pointer-events:none}
 .pdp__tile .shot__tag{left:var(--s-4);bottom:var(--s-4)}
 .line__tile .shot__tag,.pick__opt .shot__tag,.cat .shot__tag,.gift .shot__tag{display:none}
 .card__pick,.line__pick{margin:2px 0 0;font:600 var(--t-12)/1.4 var(--font-ui);color:var(--color-strong);letter-spacing:.02em}
@@ -953,6 +954,7 @@ html.restoring .grid--shop :is(.card,.cardrun){content-visibility:visible}
 [data-pickup-choice]:focus{outline:none}
 [data-pickup-choice]:focus-visible{outline:2px solid var(--color-focus);outline-offset:6px}
 .dline--above{margin:0 0 var(--s-4)}
+.dline--above:has(+ .dline){margin-bottom:var(--s-2)}
 .shophead:is([data-cat="heat"],[data-cat="charcoal"]) ~ .grid .card__pick{display:none}   /* the section head already says it; mixed grids (search, everything) keep it */
 .cartnews__undo{display:inline-block;min-height:44px;padding:var(--s-2) 0;font-weight:600}
 .dock .dock__buy--ask,.dock .dock__buy--ask:active{background:var(--color-raised);color:var(--color-strong);box-shadow:inset 0 0 0 1px var(--color-field)}   /* asks for a choice; turns ember (Check out) once one is made */
@@ -1051,11 +1053,11 @@ html.restoring .grid--shop :is(.card,.cardrun){content-visibility:visible}
 .card__a:hover .sticker--tbd,.card__a:active .sticker--tbd,.piece:active .sticker--tbd{transform:none}
 /* one Price TBD everywhere (design review, 2026-11-27: cards, search and the product page each had their own): the same dashed
    label in a search result row; the product page's line drops its own label, as the photo's label says it on the same screen */
-.row .sticker.sticker--tbd{display:inline-flex;gap:.4em;align-items:baseline;width:auto;height:auto;min-width:0;padding:5px 8px;border:1px dashed var(--color-muted);border-radius:var(--radius);
+.row .sticker:is(.sticker--tbd,.sticker--ask){display:inline-flex;gap:.4em;align-items:baseline;width:auto;height:auto;min-width:0;padding:5px 8px;border:1px dashed var(--color-muted);border-radius:var(--radius);
   background:transparent;box-shadow:none;transform:none;color:var(--color-muted);font-size:12px;overflow:visible}
-.row .sticker.sticker--tbd::before,.row .sticker.sticker--tbd::after{content:none}
-.row .sticker.sticker--tbd .sticker__k,.row .sticker.sticker--tbd .sticker__v{display:inline;max-width:none;padding:0;font:600 12px/1.25 var(--font-ui);letter-spacing:.06em;text-transform:uppercase;color:inherit;opacity:1}
-.row .sticker.sticker--tbd .sticker__v::first-letter{font-size:inherit;vertical-align:baseline;margin:0}@keyframes tbd-in{from{opacity:0}}
+.row .sticker:is(.sticker--tbd,.sticker--ask)::before,.row .sticker:is(.sticker--tbd,.sticker--ask)::after{content:none}
+.row .sticker:is(.sticker--tbd,.sticker--ask) .sticker__k,.row .sticker:is(.sticker--tbd,.sticker--ask) .sticker__v{display:inline;max-width:none;padding:0;font:600 12px/1.25 var(--font-ui);letter-spacing:.06em;text-transform:uppercase;color:inherit;opacity:1}
+.row .sticker:is(.sticker--tbd,.sticker--ask) .sticker__v::first-letter{font-size:inherit;vertical-align:baseline;margin:0}@keyframes tbd-in{from{opacity:0}}
 .tile[data-stick=go] .sticker--tbd{animation:tbd-in var(--dur-state) var(--ease-state) var(--stick-d,0ms) backwards}
 
 /* design review (polish): the photo labels get the same tile fill as Price TBD, so glass behind them never runs through the words;
@@ -1332,3 +1334,8 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 @media (max-width:959px){.hero__p:has(.hero__tel){margin-bottom:var(--s-6)}}
 /* round 8: a paused cart's line can be removed (a 44px target beside the quantity) */
 .qty--fixed .line__x{display:inline-flex;align-items:center;width:auto;height:auto;min-height:44px;padding:0 var(--s-2);margin-left:var(--s-4);background:none;box-shadow:none;font-size:inherit}   /* not the 44px square of .qty button (design review, round 8) */
+
+/* unpriced: the real sticker, Ask in the price slot (review r2) */
+.sticker--ask .sticker__v{font-size:.86em}
+.sticker--ask .sticker__v::first-letter{font-size:inherit;vertical-align:baseline;margin:0}
+.row .sticker--ask .sr{position:static;width:auto;height:auto;clip-path:none;overflow:visible}

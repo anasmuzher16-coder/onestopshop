@@ -271,19 +271,20 @@ export function mountApp({ api, main, onMore, onSignOut }) {
         <fieldset><legend>Delivery orders</legend>
           <label class="switch"><span>Take delivery orders on the site</span><input type="checkbox" name="delivery_requests" ${s.delivery_requests === "1" ? "checked" : ""}></label>
           <label class="field"><span>E-transfer email</span><input class="input" name="etransfer_email" type="email" value="${esc(s.etransfer_email)}" placeholder="Empty: cash only"></label>
-          <p class="hint">Until this is filled in, customers can only pick cash at the door.</p>
-          <label class="field"><span>E-transfer Autodeposit is on</span><select class="input" name="etransfer_autodeposit">${opt("", "Not sure yet", s.etransfer_autodeposit)}${opt("yes", "Yes, it's on", s.etransfer_autodeposit)}${opt("no", "Not yet", s.etransfer_autodeposit)}</select></label>
+          ${s.etransfer_email ? "" : `<p class="hint">Until this is filled in, customers can only pick cash at the door.</p>`}
+          <label class="field"><span>Is e-transfer Autodeposit on?</span><select class="input" name="etransfer_autodeposit">${opt("", "Not sure yet", s.etransfer_autodeposit)}${opt("yes", "Yes, it's on", s.etransfer_autodeposit)}${opt("no", "Not yet", s.etransfer_autodeposit)}</select></label>
           <p class="hint">With Autodeposit on, e-transfers land by themselves, so an email asking you to accept a payment is fake.</p>
           <div><p class="field"><span>Delivery days</span></p><div class="days">${D.map((n, i) => `<label><input type="checkbox" name="day" value="${i}" ${days.has(String(i)) ? "checked" : ""}><span>${n}</span></label>`).join("")}</div></div>
           <div class="drivers"><p class="field"><span>Who drives deliveries</span></p>${D.map((n, i) => driverPick(n, i, drv[i] || "", days.has(String(i)), r.staff, opt)).join("")}
             <p class="hint">Anyone on the team can drive, with their own sign-in. The run card says who has the car that day.</p></div>
           <label class="field"><span>Delivery window</span><input class="input" name="delivery_window" value="${esc(s.delivery_window)}"></label>
+          <label class="switch"><span>Shisha can go by delivery</span><input type="checkbox" name="shisha_delivery" ${s.shisha_delivery === "1" ? "checked" : ""}></label>
+          <p class="hint">Off: shisha is pickup only, paid in the shop.</p>
+          <label class="field"><span>Change the driver carries ($)</span><input class="input num" name="cash_float" inputmode="decimal" value="${s.cash_float_cents === "" ? "" : (+s.cash_float_cents / 100).toFixed(2)}" placeholder="Not sure yet"></label>
+          <label class="field"><span>Who puts door cash in the till</span><select class="input" name="till_cash">${opt("", "Not sure yet", s.till_cash)}${opt("driver_till", "The driver, after the run", s.till_cash)}${opt("ring_in", "I do", s.till_cash)}</select></label>
           <label class="field"><span>Smallest order, before tax ($)</span><input class="input num" name="min_order" inputmode="decimal" value="${(+s.min_order_cents / 100).toFixed(2)}"></label>
           <label class="field"><span>Bowls shown online, at most</span><input class="input num" name="cap_bowls" inputmode="numeric" value="${esc(s.cap_bowls)}"></label></fieldset>
         <fieldset><legend>The shop</legend>
-          <label class="switch"><span>Shisha can go by delivery</span><input type="checkbox" name="shisha_delivery" ${s.shisha_delivery === "1" ? "checked" : ""}></label>
-          <label class="field"><span>Change the driver carries ($)</span><input class="input num" name="cash_float" inputmode="decimal" value="${s.cash_float_cents === "" ? "" : (+s.cash_float_cents / 100).toFixed(2)}" placeholder="Not sure yet"></label>
-          <label class="field"><span>Who puts door cash in the till</span><select class="input" name="till_cash">${opt("", "Not sure yet", s.till_cash)}${opt("driver_till", "The driver, after the run", s.till_cash)}${opt("ring_in", "I do", s.till_cash)}</select></label>
           <label class="field"><span>Who else can send orders when you are out</span><select class="input" name="orders_backup">${opt("", "Not sure yet", backupCur)}${opt("none", "Only me: orders wait for me", backupCur)}${team.map(p => opt(p.name, p.name, backupCur)).join("")}${backup && backup !== "none" && !onTeam ? opt(backup, backup + " (no longer on the team)", backupCur) : ""}</select></label>
           <p class="hint">They send orders from their own sign-in. Add people under More, Office.</p>
           <label class="field"><span>Legal business name</span><input class="input" name="legal_name" value="${esc(s.legal_name)}" placeholder="For the terms page"></label>
@@ -303,7 +304,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
         <button class="tap tap--yes" type="submit">Save</button>
       </form>
       <section class="set"><fieldset><legend>People</legend><ul class="ledger people">${r.staff.map(p => `<li><span class="ledger__who">${esc(p.name)}<span class="ledger__sub">${p.role === "owner" ? "Owner" : p.can_confirm ? "Can send orders" : "Shop"}</span></span>
-          <span class="ledger__acts">${p.role === "owner" ? "" : `<button class="tap tap--line tap--sm" type="button" data-a="can" data-id="${p.id}" data-on="${p.can_confirm ? 0 : 1}">${p.can_confirm ? "Stop sending" : "Can send orders"}</button>`}</span></li>`).join("") || `<li class="app__sub">Add people under More, Office.</li>`}</ul>
+          <span class="ledger__acts">${p.role === "owner" ? "" : `<button class="tap tap--line tap--sm" type="button" data-a="can" data-id="${p.id}" data-on="${p.can_confirm ? 0 : 1}">${p.can_confirm ? "Stop sending" : "Let them send orders"}</button>`}</span></li>`).join("") || `<li class="app__sub">Add people under More, Office.</li>`}</ul>
         <p class="hint">${r.long_sessions} phone${r.long_sessions === 1 ? "" : "s"} kept signed in.</p><button class="tap tap--line" type="button" data-a="revoke">Sign out every kept phone</button></fieldset>
         <fieldset><legend>Outbox</legend><ul class="ledger outbox">${r.outbox.map(a => `<li><span>${esc(a.body)}<small>${esc(a.audience)} &middot; ${esc(outboxSays(a))} &middot; ${esc(placed(a.at))}</small></span></li>`).join("") || `<li class="app__sub">Nothing yet.</li>`}</ul></fieldset></section>
       <div class="more"><button class="slip__alt" type="button" data-a="home">Back to the app</button></div></div>`;

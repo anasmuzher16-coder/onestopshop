@@ -131,10 +131,10 @@ main:has(.app){padding:0;max-width:none}
 /* settings */
 .set{display:grid;gap:var(--s-5);margin-top:var(--s-4)}
 .set fieldset{border:0;margin:0;padding:0;display:grid;gap:var(--s-3)}
-.set legend{font:400 1.5rem/1.1 var(--font-display);color:var(--color-strong);margin-bottom:var(--s-2)}
+.set legend{font:400 1.5rem/1.1 var(--font-display);color:var(--color-strong);margin-bottom:var(--s-2);padding:0;margin-left:-.02em}   /* WebKit pads a legend 2px: headings sat right of the labels (review r2) */
 .set .hint{font-size:var(--t-14);color:var(--color-muted)}
-.days{display:flex;flex-wrap:wrap;gap:var(--s-2)}
-.days label{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;border:1px solid var(--color-field);border-radius:var(--radius);cursor:pointer}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--s-1);max-width:28rem}   /* one row of seven, no lone Sat */
+.days label{display:inline-flex;align-items:center;justify-content:center;min-width:0;min-height:48px;border:1px solid var(--color-field);border-radius:var(--radius);cursor:pointer}
 .days input{position:absolute;opacity:0;pointer-events:none}
 .days input:checked+span{color:var(--ink)}
 .days label:has(input:checked){background:var(--bone);border-color:var(--bone);color:var(--ink)}
@@ -160,3 +160,6 @@ select.input{-webkit-appearance:none;appearance:none;background-color:var(--coal
 .slip__where+.slip__total{margin-top:var(--s-4)}
 .slip--texts{margin-bottom:var(--s-4)}
 .slip--texts .app__sub{margin:var(--s-2) 0 0}
+
+.set .ledger{width:100%}
+section.set{margin-top:var(--s-12)}
