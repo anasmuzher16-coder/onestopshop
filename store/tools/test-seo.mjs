@@ -13,6 +13,12 @@ const B = (process.env.BASE || "http://127.0.0.1:4494").replace(/\/$/, ""), BL =
 const STORE = new URL("../", import.meta.url);
 let n = 0, f = 0; const ok = (c, msg) => { n++; if (!c) { f++; console.log("FAIL", msg); } };
 const get = async (p, base = B, opt = {}) => { const r = await fetch(base + p, { redirect: "manual", ...opt }); return { r, t: await r.text() }; };
+// photo versions are hashed here, before the first request: hashing every photo blocks for seconds, and done mid-run (section 5)
+// it let wrangler dev close the idle kept-alive connection, which Node's fetch then reused: ECONNRESET at the next page read
+// (gates ship-ci34 and fix-ci35, the store still answering). Section 5 checks the result.
+const vers = JSON.parse(readFileSync(new URL("../src/img-versions.json", import.meta.url), "utf8"));
+const { stems: photoStems, version } = await import(new URL("./photo-versions.mjs", import.meta.url));
+const stems = photoStems(), stale = stems.filter(s => vers[s] !== version(s));
 const SCHEMA = JSON.parse(readFileSync(new URL("fixtures/schema-org-subset.json", import.meta.url), "utf8"));
 const lds = html => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
 const mainOf = html => (html.match(/<main id="main"[^>]*>([\s\S]*?)<\/main>/) || ["", ""])[1];
@@ -183,9 +189,6 @@ for (const c of C) {
 }
 
 // ---------- 5 share images and per-photo versions ----------
-const vers = JSON.parse(readFileSync(new URL("../src/img-versions.json", import.meta.url), "utf8"));
-const { stems: photoStems, version } = await import(new URL("./photo-versions.mjs", import.meta.url));
-const stems = photoStems(), stale = stems.filter(s => vers[s] !== version(s));
 ok(stale.length === 0, `every photo's version matches its files (run node store/tools/photo-versions.mjs after changing photos): ${stale.slice(0, 5).join(", ")}`);
 ok(P.filter(p => p.img && !p.photo && vers[p.img]).every(p => p.iv === vers[p.img]), "the catalogue hands the page each photo's own version");
 ok(!existsSync(fileURLToPath(new URL("../public/img/share/", import.meta.url))) && !existsSync(fileURLToPath(new URL("../tools/build-share.py", import.meta.url))), "no generated share cards in the build (parked until the owner approves a still)");
