@@ -177,7 +177,7 @@ const pickupOrder = (id, extra = {}) => { const o = { status: "pending", pay_sta
   ok(await newPickupAlert(env(TEAM), { id: "W2PICK1", name: "Sara Haddad", total_cents: 4520, units: 3 }, "", DAY) === false && owner("new_pickup").length === 1, "the same request twice writes one push (op new:<id>)", JSON.stringify(owner("new_pickup")));
   await flushAlerts(env(TEAM)); const b = pushOf(0);
   ok(pushes().length === 1 && b.get("priority") === "0" && !b.get("retry"), "a pickup request is a normal push, never an emergency", pushes()[0] && pushes()[0].body);
-  ok(b.get("message") === "New pickup request: Sara Haddad, 3 items, $45.20, pays at pickup." && b.get("url") === ORIGIN + "/admin/o/W2PICK1" && b.get("url_title") === "Open the order", "the push says who, 3 items, $45.20, and links to /admin/o/<id>", pushes()[0] && pushes()[0].body);
+  ok(b.get("message") === "New pickup order: 3 items, $45.20. Set it aside and mark it ready." && b.get("url") === ORIGIN + "/admin/o/W2PICK1" && b.get("url_title") === "Open the order", "the push says who, 3 items, $45.20, and links to /admin/o/<id>", pushes()[0] && pushes()[0].body);
   reset(); const night = new Date("2026-12-14T04:30:00Z");   // 11:30 pm in Toronto
   await newPickupAlert(env(TEAM), { id: "W2PICK1", name: "Sara", total_cents: 100, units: 1 }, "", night);
   ok(owner("new_pickup")[0] && owner("new_pickup")[0].send_after === "2026-12-14T14:00:00Z", "a request placed at 11:30 pm waits for 9 am (quiet hours)", JSON.stringify(owner("new_pickup")));
@@ -189,21 +189,23 @@ const pickupOrder = (id, extra = {}) => { const o = { status: "pending", pay_sta
 { reset(); pickupOrder("W2CAN01");
   await cancelAlert(env(TEAM), { id: "W2CAN01", by: "Anjel #3", reason: "other", note: "Customer called, wrong flavour" }, "", DAY);
   ok(await cancelAlert(env(TEAM), { id: "W2CAN01", by: "owner", reason: "no_show" }, "", DAY) === false && owner("cancelled_order").length === 1, "an order's cancel push is written once (op cancel:<id>)", JSON.stringify(owner("cancelled_order")));
-  ok(owner("cancelled_order")[0].body === `Order W2CAN01 cancelled by Anjel: Customer called, wrong flavour (Sara Haddad, $45.20). ${ORIGIN}/admin/o/W2CAN01`, "a staff cancel says who and the reason", owner("cancelled_order")[0].body);
+  ok(owner("cancelled_order")[0].body === `Order W2CAN01 cancelled. Put its items back on the shelf. ${ORIGIN}/admin/o/W2CAN01`, "a staff cancel says who and the reason", owner("cancelled_order")[0].body);
   pickupOrder("W2CAN02"); await cancelAlert(env(TEAM), { id: "W2CAN02", by: "owner", reason: "no_show" }, "", DAY);
-  ok(/^Order W2CAN02 cancelled by The owner: they never came for it/.test(owner("cancelled_order")[1].body), "a no-show cancel by the owner says so", owner("cancelled_order")[1].body);
+  ok(/^Order W2CAN02 cancelled\. Put its items back on the shelf\./.test(owner("cancelled_order")[1].body), "a no-show cancel by the owner says so", owner("cancelled_order")[1].body);
   await bulkCancelAlert(env(TEAM), { ids: ["W2CAN03", "W2CAN04"], by: "Anjel #3", note: "Cleared as junk", op: "op-bulk-1" }, "", DAY);
   await bulkCancelAlert(env(TEAM), { ids: ["W2CAN03", "W2CAN04"], by: "Anjel #3", note: "Cleared as junk", op: "op-bulk-1" }, "", DAY);
-  ok(owner("cancelled_order").filter(a => /^Anjel cancelled 2 pickup requests: W2CAN03, W2CAN04/.test(a.body)).length === 1, "clearing junk in one tap is one push, once", JSON.stringify(owner("cancelled_order").map(a => a.body)));
+  ok(owner("cancelled_order").filter(a => /^2 junk pickup requests cleared: W2CAN03, W2CAN04\. Nothing to do\./.test(a.body)).length === 1, "clearing junk in one tap is one push, once", JSON.stringify(owner("cancelled_order").map(a => a.body)));
   // the sweep itself (src/pay.js expirePickups): a request past its 72 hours, and a ready order past its 14 days
   reset(); pickupOrder("W2EXP01", { pay_expires_at: isoAt(Date.now() - H) });
   pickupOrder("W2EXP02", { status: "ready", ready_at: isoAt(Date.now() - 15 * D), pay_expires_at: isoAt(Date.now() - 12 * D) });
   pickupOrder("W2EXP03", { pay_expires_at: isoAt(Date.now() + H) });
+  // the earlier blocks' orders expire 72 hours after the fixed DAY; once the real clock passes that (from 2026-12-17) they would lapse too, so keep them open here
+  sqlite.prepare("UPDATE orders SET pay_expires_at = ? WHERE id NOT LIKE 'W2EXP%'").run(isoAt(Date.now() + 30 * D));
   const released = await expirePickups(env(TEAM)); await expirePickups(env(TEAM));
   const cans = owner("cancelled_order"), b1 = (cans.find(a => a.order_id === "W2EXP01") || {}).body || "", b2 = (cans.find(a => a.order_id === "W2EXP02") || {}).body || "";
   ok(released === 2 && cans.length === 2, "the sweep cancels the 2 lapsed orders and writes one push each, even run twice", JSON.stringify({ released, cans: cans.map(a => a.order_id) }));
-  ok(/^Order W2EXP01 cancelled by itself: the pickup request was not confirmed within 72 hours/.test(b1), "a request nobody confirmed says so", b1);
-  ok(/^Order W2EXP02 cancelled by itself: it was ready 14 days and nobody picked it up/.test(b2), "a ready order nobody picked up says so", b2);
+  ok(/^Order W2EXP01 cancelled: nobody confirmed it in time\. Nothing to do\./.test(b1), "a request nobody confirmed says so", b1);
+  ok(/^Order W2EXP02 cancelled: nobody picked it up\. Put its items back on the shelf\./.test(b2), "a ready order nobody picked up says so", b2);
   await flushAlerts(env(TEAM)); ok(pushes().length === 2 && [0, 1].every(i => pushOf(i).get("priority") === "0"), "cancel pushes are normal priority", String(pushes().length)); }
 
 // 15. not picked up yet: 3 days after ready, and 2 days before the 14-day hold ends; once each
@@ -221,9 +223,9 @@ const pickupOrder = (id, extra = {}) => { const o = { status: "pending", pay_sta
   ok(await pickupNudges(env(TEAM), S, DAY) === 3, "three orders are due a reminder now");
   ok(await pickupNudges(env(TEAM), S, new Date(t + 10 * 60e3)) === 0, "the next run writes nothing again (deduped)", JSON.stringify(owner("not_collected").map(a => a.op)));
   const nc = id => owner("not_collected").filter(a => a.order_id === id);
-  ok(nc("W2RDY01").length === 1 && /^Not picked up yet: order W2RDY01 \(Sara Haddad, 519-555-0123, \$45.20\) has been ready 3 days\./.test(nc("W2RDY01")[0].body), "3 days after ready: one reminder with who, their number and the total", JSON.stringify(nc("W2RDY01")));
+  ok(nc("W2RDY01").length === 1 && /^Order W2RDY01 still not picked up\. Call Sara at 519-555-0123\./.test(nc("W2RDY01")[0].body), "3 days after ready: one reminder with who, their number and the total", JSON.stringify(nc("W2RDY01")));
   ok(nc("W2RDY02").length === 0 && nc("W2RDY05").length === 0, "nothing for an order ready 2 days, nor for a delivery order");
-  ok(nc("W2RDY03").length === 1 && /^Hold ends in 2 days: order W2RDY03 .* is let go on Wednesday, Dec\.? 16 if nobody picks it up/.test(nc("W2RDY03")[0].body) && /^hold2:/.test(nc("W2RDY03")[0].op), "first seen in the last 2 days: only the hold warning, naming the day it is let go", JSON.stringify(nc("W2RDY03")));
+  ok(nc("W2RDY03").length === 1 && /^Order W2RDY03 goes back on the shelf Wednesday, Dec\.? 16\. Call /.test(nc("W2RDY03")[0].body) && /^hold2:/.test(nc("W2RDY03")[0].op), "first seen in the last 2 days: only the hold warning, naming the day it is let go", JSON.stringify(nc("W2RDY03")));
   ok(nc("W2RDY04").length === 1 && /^ready3:/.test(nc("W2RDY04")[0].op), "a paid ready order gets the reminder but never a hold warning", JSON.stringify(nc("W2RDY04")));
   const later = new Date(t + 9 * D);   // W2RDY01 now 12 days ready: the hold warning, once
   await pickupNudges(env(TEAM), S, later); await pickupNudges(env(TEAM), S, later);
@@ -233,31 +235,28 @@ const pickupOrder = (id, extra = {}) => { const o = { status: "pending", pay_sta
   sqlite.prepare("UPDATE orders SET ready_at = ? WHERE id = 'W2RDY01'").run(isoAt(t + 9 * D - 3 * D - H));   // taken back and made ready again: reminded again
   await pickupNudges(env(TEAM), S, later); ok(nc("W2RDY01").length === 3, "made ready again, the order is reminded again", JSON.stringify(nc("W2RDY01").map(a => a.op))); }
 
-// 16. low or out of stock: one push per crossing, items crossed in one go in one push; a warn level raised is no stock move
+// 16. out of stock only (owner 2026-12-17: "only be notified when stock is out ... told to add as many as they can"):
+// one push per item running out, items out together in one push; low counts never push
 { reset(); sqlite.prepare(`DELETE FROM settings WHERE key = '${LOW_KEY}'`).run();
   product("OSS-90001", "Mint shisha 250g", "t-coal", 5, 2); product("OSS-90002", "Coconut coals 1kg", "t-coal", 3, 2); product("OSS-90003", "Clay bowl", "t-bowl", 0, 1);
   product("OSS-90004", "Silicone hose", "t-hose", 4, 1); product("OSS-90005", "Old hose (off)", "t-hose", 0, 1, 0);
   const watch = () => lowStockWatch(env(TEAM), "", DAY);
-  ok(await watch() === 0 && owner("low_stock").length === 0, "the first run only notes what is already low (the clay bowl at 0): no flood on the day it ships");
-  move("OSS-90001", 2); ok(await watch() === 1, "a sale to the warn level (5 -> 2, warn 2) is a crossing");
-  ok(owner("low_stock").length === 1 && owner("low_stock")[0].body === `Low stock: Mint shisha 250g (2 left). ${ORIGIN}/admin`, "the push names it, how many are left, and links to the back office", JSON.stringify(owner("low_stock")));
-  ok(await watch() === 0 && owner("low_stock").length === 1, "running again writes nothing (one push per crossing)");
-  move("OSS-90001", 1); ok(await watch() === 0 && owner("low_stock").length === 1, "a further sale while already low is not a new crossing");
-  move("OSS-90001", 0); await watch(); ok(owner("low_stock").length === 2 && /^Out of stock: Mint shisha 250g \(none left\)/.test(owner("low_stock")[1].body), "going on to 0 is its own crossing: out of stock", JSON.stringify(owner("low_stock").map(a => a.body)));
-  move("OSS-90002", 1); move("OSS-90004", 0); await watch();
-  ok(owner("low_stock").length === 3 && /^Low stock: Silicone hose \(none left\); Coconut coals 1kg \(1 left\)/.test(owner("low_stock")[2].body), "two items crossed in one go: one push naming both", JSON.stringify(owner("low_stock").map(a => a.body)));
-  sqlite.prepare("UPDATE products SET low_stock_at = 6 WHERE sku = 'OSS-90001'").run(); move("OSS-90001", 5, "received"); await watch();
-  ok(owner("low_stock").length === 3, "a restock that stays at or under a raised warn level is no new crossing");
-  product("OSS-90006", "Tongs", "t-hose", 3, 1); sqlite.prepare("UPDATE products SET low_stock_at = 5 WHERE sku = 'OSS-90006'").run(); await watch();
-  ok(owner("low_stock").length === 3, "a warn level raised over the count (no stock move) is noted, not pushed");
-  move("OSS-90002", 6, "received"); await watch(); move("OSS-90002", 2); await watch();
-  ok(owner("low_stock").length === 4 && /^Low stock: Coconut coals 1kg \(2 left\)/.test(owner("low_stock")[3].body), "back above the warn level and down again: a new crossing", JSON.stringify(owner("low_stock").map(a => a.body)));
-  sqlite.prepare("UPDATE products SET active = 1 WHERE sku = 'OSS-90005'").run(); await watch(); ok(owner("low_stock").length === 4, "an item switched on while at 0 is noted, not pushed");
-  move("OSS-90004", 5, "received"); await watch(); move("OSS-90004", 1); await Promise.all([watch(), watch(), watch()]);
-  ok(owner("low_stock").length === 5, "three looks at once after one crossing push once", JSON.stringify(owner("low_stock").map(a => a.body)));
+  ok(await watch() === 0 && owner("low_stock").length === 0, "the first run only notes what is already out (the clay bowl at 0): no flood on the day it ships");
+  move("OSS-90001", 2); ok(await watch() === 0 && owner("low_stock").length === 0, "a sale down to the old warn level (5 -> 2, warn 2) pushes nothing: low is not a push any more");
+  move("OSS-90001", 1); ok(await watch() === 0 && owner("low_stock").length === 0, "still not out: nothing");
+  move("OSS-90001", 0); ok(await watch() === 1, "reaching 0 is the push");
+  ok(owner("low_stock").length === 1 && owner("low_stock")[0].body === `Out of stock: Mint shisha 250g. Add as many as you can in the back office. ${ORIGIN}/admin`, "the push names it, says what to do, and links to the back office (no counts to read)", JSON.stringify(owner("low_stock")));
+  ok(await watch() === 0 && owner("low_stock").length === 1, "running again writes nothing (one push per item running out)");
+  move("OSS-90002", 0); move("OSS-90004", 0); await watch();
+  ok(owner("low_stock").length === 2 && owner("low_stock")[1].body.startsWith("Out of stock: Coconut coals 1kg; Silicone hose. Add as many as you can"), "two items out in one go: one push naming both", JSON.stringify(owner("low_stock").map(a => a.body)));
+  move("OSS-90001", 4, "received"); await watch(); ok(owner("low_stock").length === 2, "a restock pushes nothing");
+  move("OSS-90001", 0); await watch(); ok(owner("low_stock").length === 3 && /^Out of stock: Mint shisha 250g\./.test(owner("low_stock")[2].body), "restocked and out again: a new push", JSON.stringify(owner("low_stock").map(a => a.body)));
+  sqlite.prepare("UPDATE products SET active = 1 WHERE sku = 'OSS-90005'").run(); await watch(); ok(owner("low_stock").length === 3, "an item switched on while at 0 is noted, not pushed");
+  move("OSS-90004", 5, "received"); await watch(); move("OSS-90004", 0); await Promise.all([watch(), watch(), watch()]);
+  ok(owner("low_stock").length === 4, "three looks at once after one item runs out push once", JSON.stringify(owner("low_stock").map(a => a.body)));
   for (let i = 0; i < 30; i++) product(`OSS-9${String(100 + i)}`, `Long named flavour number ${i} with a long name`, "t-bowl", 3, 1);
   await watch(); for (let i = 0; i < 30; i++) move(`OSS-9${String(100 + i)}`, 0); await watch(); const big = owner("low_stock").at(-1).body;
-  ok(big.length <= 640 && /and \d+ more\. https:\/\/theonestopshop\.ca\/admin$/.test(big), "thirty items crossed at once: one push that fits, ends 'and N more' and keeps its link", big);
+  ok(big.length <= 640 && /and \d+ more\. Add as many as you can in the back office\. https:\/\/theonestopshop\.ca\/admin$/.test(big), "thirty items out at once: one push that fits, ends 'and N more' and keeps its instruction and link", big);
   reset(); move("OSS-90004", 5, "received"); await watch(); move("OSS-90004", 0); await watch(); await flushAlerts(env(TEAM));
   ok(pushes().length === 1 && pushOf(0).get("priority") === "0" && pushOf(0).get("url") === ORIGIN + "/admin" && pushOf(0).get("url_title") === "Open the back office", "a stock push is normal priority and opens the back office", pushes()[0] && pushes()[0].body); }
 
@@ -276,6 +275,7 @@ const pickupOrder = (id, extra = {}) => { const o = { status: "pending", pay_sta
   ok(await countReminder(env(TEAM), S, new Date("2026-12-17T18:00:00Z")) === false, "a first run after noon does not push in the afternoon");
   ok(await countReminder(env(TEAM), { ...S, count_reminders: "0" }, new Date("2026-12-18T14:05:00Z")) === false, "count_reminders 0: no morning count");
   // the cron's part runs all three and honours the setting from the database
+  reset(); { const r0 = await teamSweep(env(TEAM), new Date("2026-12-19T14:05:00Z")); ok(r0.count === false && owner("count_reminder").length === 0, "owner 2026-12-17: the morning count is off unless switched on (no setting stored)", JSON.stringify(r0)); }
   reset(); sqlite.prepare("INSERT INTO settings (key, value) VALUES ('count_reminders', '0') ON CONFLICT(key) DO UPDATE SET value = '0'").run();
   let r = await teamSweep(env(TEAM), new Date("2026-12-19T14:05:00Z")); ok(r.count === false && owner("count_reminder").length === 0, "teamSweep skips the count when count_reminders is 0", JSON.stringify(r));
   sqlite.prepare("UPDATE settings SET value = '1' WHERE key = 'count_reminders'").run();

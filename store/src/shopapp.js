@@ -59,7 +59,7 @@ export const APP_DEFAULTS = { delivery_requests: "0", etransfer_email: "", deliv
   delivery_drivers: "", cash_float_cents: "", etransfer_autodeposit: "", shisha_delivery: "0", legal_name: "", hst_number: "", till_cash: "", orders_backup: "", pickup_hours: "", shop_phone: "",
   // team pushes (src/team.js, owner 2026-12-13): one Pushover account per store. store_location names the store in the push title
   // ("One Stop Shop Wyandotte"); a second store later gets its own keys (alerts.js pushKeys). count_reminders "0" stops the morning count push
-  store_location: "Wyandotte", count_reminders: "1" };
+  store_location: "Wyandotte", count_reminders: "0" };   // owner 2026-12-17: no counting pushes by default
 // Someone who stops qualifying as the named "who else can send orders" (orders_backup) is cleared from it, so the setting never names
 // a person who cannot send or is gone: losing "Can send orders", being made an owner (who sends already), or being removed. keeps is
 // true while they still qualify (can_confirm on, role staff, still on the team). Statements for the same batch as the change (Office >
@@ -161,7 +161,7 @@ export async function newRequestAlerts(env, o, origin) {
   const pays = payWords(o), what = itemsWords(o.items);
   const stmts = [
     queueAlert(db, { audience: "customer", recipient: o.phone || "", kind: "order_placed", order_id: o.id, body: `One Stop Shop: order ${o.id} is in. We check the shelf, then text you to confirm. Nothing is paid yet.` }),
-    queueAlert(db, { audience: "owner", recipient: s.owner_phone, kind: "new_order", order_id: o.id, at_iso: quiet, body: `New order: ${first(o.name)}${what ? ", " + what : ""}, to ${area}, ${money(o.total_cents)}, ${pays}. ${link}` }),
+    queueAlert(db, { audience: "owner", recipient: s.owner_phone, kind: "new_order", order_id: o.id, at_iso: quiet, body: `New delivery order: ${what ? what + ", " : ""}${money(o.total_cents)}. Check the shelf, then confirm it. ${link}` }),   // owner 2026-12-17: one thing to do
     queueAlert(db, { audience: "shop", recipient: "shop device", kind: "look", order_id: o.id, body: `Look for order ${o.id}` }),
   ];
   // the shop inbox (shop_email, else OWNER_EMAIL) already gets the full new-order email (src/pay.js receipt); the push falls back to email by itself (src/alerts.js)

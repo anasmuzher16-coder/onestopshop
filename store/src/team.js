@@ -5,7 +5,8 @@
 //   cancelled_order  an order cancelled by staff (who, why) or by the expiry sweep        src/admin.js cancel, src/pay.js expirePickups
 //   not_collected    a ready pickup still waiting 3 days after ready, and 2 days before   teamSweep (the 10-minute cron)
 //                    the 14-day hold ends: once each per time it was made ready
-//   low_stock        an item crossing to its warn level (low_stock_at) or to 0             lowStockWatch: after every back office write,
+//   low_stock        an item running out (stock 0): owner 2026-12-17 "only be notified    lowStockWatch: after every back office write,
+//                    when stock is out ... told to add as many as they can"
 //                    by any stock move: one push per crossing, items crossed together       and in the 10-minute cron
 //                    in one push
 //   count_reminder   each morning about 9:00 shop time, one section to count, rotating     teamSweep, once a day
@@ -50,7 +51,7 @@ const write = async (db, row) => (await queueOnce(db, row).run()).meta.changes >
 // ---- 1. a new pickup request (pay at pickup). Delivery orders keep their own emergency push (shopapp.js newRequestAlerts). ----
 export async function newPickupAlert(env, o, origin, now = new Date()) {
   const db = env.DB, s = await teamOn(db); if (!s) return false;
-  const body = `New pickup request: ${clip(o.name, 40)}, ${plural(+o.units || 0, "item")}, ${money(o.total_cents)}, pays at pickup.${linkTo(env, origin, `/admin/o/${o.id}`)}`;
+  const body = `New pickup order: ${plural(+o.units || 0, "item")}, ${money(o.total_cents)}. Set it aside and mark it ready.${linkTo(env, origin, `/admin/o/${o.id}`)}`;   // owner 2026-12-17
   return write(db, { kind: "new_pickup", op: `new:${o.id}`, order_id: o.id, body, at_iso: quietUntil(s, now), recipient: s.owner_phone, cap: HOURLY_CAP });
 }
 
@@ -60,9 +61,9 @@ export async function cancelAlert(env, { id, by = null, reason = null, note = ""
   const db = env.DB, s = await teamOn(db); if (!s) return false;
   const o = await db.prepare("SELECT id, name, total_cents FROM orders WHERE id = ?").bind(id).first(); if (!o) return false;
   const what = `${clip(o.name, 40)}, ${money(o.total_cents)}`;
-  const body = auto === "pay_at_pickup" ? `Order ${id} cancelled by itself: the pickup request was not confirmed within ${pickupRequestHours(env)} hours (${what}).`
-    : auto === "ready_unpaid" ? `Order ${id} cancelled by itself: it was ready ${READY_HOLD_DAYS} days and nobody picked it up (${what}). Its items are back on the count.`
-    : `Order ${id} cancelled by ${who(by) || "someone"}: ${reason === "other" ? clip(note, 120) || "no reason given" : REASON[reason] || clip(note, 120) || "no reason given"} (${what}).`;
+  const body = auto === "pay_at_pickup" ? `Order ${id} cancelled: nobody confirmed it in time. Nothing to do.`
+    : auto === "ready_unpaid" ? `Order ${id} cancelled: nobody picked it up. Put its items back on the shelf.`
+    : `Order ${id} cancelled. Put its items back on the shelf.`;   // owner 2026-12-17: who and why stay on the order page
   // a pickup or reminder push still waiting (quiet hours) for this order is taken back: it would ring about a closed order
   await db.prepare("UPDATE alerts SET status = 'undone', detail = 'order cancelled' WHERE order_id = ?1 AND audience = 'owner' AND status = 'waiting' AND kind IN ('new_pickup','not_collected')").bind(id).run();
   return write(db, { kind: "cancelled_order", op: `cancel:${id}`, order_id: id, body: body + linkTo(env, origin, `/admin/o/${id}`), at_iso: quietUntil(s, now), recipient: s.owner_phone, actor: by || "store", cap: auto ? HOURLY_CAP : 0 });
@@ -71,7 +72,7 @@ export async function cancelAlert(env, { id, by = null, reason = null, note = ""
 export async function bulkCancelAlert(env, { ids, by, note, op }, origin, now = new Date()) {
   const db = env.DB, s = await teamOn(db); if (!s || !ids.length) return false;
   const list = ids.length > 6 ? ids.slice(0, 6).join(", ") + ` and ${ids.length - 6} more` : ids.join(", ");
-  const body = `${who(by) || "Someone"} cancelled ${plural(ids.length, "pickup request")}: ${list} (${clip(note, 80) || "cleared as junk"}).${linkTo(env, origin, "/admin")}`;
+  const body = `${plural(ids.length, "junk pickup request")} cleared: ${list}. Nothing to do.${linkTo(env, origin, "/admin")}`;   // owner 2026-12-17
   return write(db, { kind: "cancelled_order", op: `bulk:${op}`, body, at_iso: quietUntil(s, now), recipient: s.owner_phone, actor: by || "store" });
 }
 
@@ -93,16 +94,17 @@ export async function pickupNudges(env, s, now = new Date(), origin = "") {
   const quiet = quietUntil(s, now); let n = 0;
   for (const o of rows) {
     const r = Date.parse(String(o.r).replace(/Z?$/, "Z")), age = t - r, held = o.pay_status === "pay_at_pickup" && !(o.paid_cents > 0) && !!o.pay_expires_at;
-    const about = `${clip(o.name, 40)}${o.phone ? ", " + clip(o.phone, 24) : ""}, ${money(o.total_cents)}`, link = linkTo(env, origin, `/admin/o/${o.id}`);
+    const call = o.phone ? `Call ${clip(String(o.name || "").split(" ")[0], 20) || "them"} at ${clip(o.phone, 24)}.` : "Call the customer.", link = linkTo(env, origin, `/admin/o/${o.id}`);
     if (held && age >= warnAt) { if (r + warnAt >= since) n += +(await write(db, { kind: "not_collected", op: `hold2:${o.id}:${o.r}`, order_id: o.id, at_iso: quiet, recipient: s.owner_phone,
-      body: `Hold ends in ${HOLD_WARN_DAYS} days: order ${o.id} (${about}) is let go on ${day(r + READY_HOLD_DAYS * 864e5)} if nobody picks it up.${link}` })); }
+      body: `Order ${o.id} goes back on the shelf ${day(r + READY_HOLD_DAYS * 864e5)}. ${call}${link}` })); }
     else if (r + NUDGE_DAYS * 864e5 >= since) n += +(await write(db, { kind: "not_collected", op: `ready3:${o.id}:${o.r}`, order_id: o.id, at_iso: quiet, recipient: s.owner_phone,
-      body: `Not picked up yet: order ${o.id} (${about}) has been ready ${Math.floor(age / 864e5)} days.${link}` }));
+      body: `Order ${o.id} still not picked up. ${call}${link}` }));
   }
   return n;
 }
 
-// ---- 4. low or out of stock: one push per crossing, items crossed together in one push ----
+// ---- 4. out of stock: one push per item running out, items out together in one push ----
+// Owner 2026-12-17: no low-stock warnings and no counts to read; a push only when an item reaches 0, telling them to add stock.
 // The state lives in settings (LOW_KEY): {"m": the last stock move seen, "s": {sku: "low"|"out"}} for every item on sale at or
 // below its warn level. A run reads the state, the newest move id and the items at or below their level in one batch (one
 // snapshot), then: an item newly low (or newly at 0) that has a stock move since the last run has crossed; an item that got there
@@ -116,25 +118,24 @@ export async function lowStockWatch(env, origin = "", now = new Date()) {
     const [st, mx, low] = await db.batch([
       db.prepare(`SELECT value FROM settings WHERE key = '${LOW_KEY}'`),
       db.prepare("SELECT COALESCE(MAX(id), 0) AS m FROM stock_moves"),
-      db.prepare(`SELECT p.sku, p.name, p.stock, p.low_stock_at, EXISTS (SELECT 1 FROM stock_moves sm WHERE sm.sku = p.sku AND sm.id > ${M}) AS moved FROM products p WHERE p.active = 1 AND p.stock <= p.low_stock_at ORDER BY p.stock, p.name`),
+      db.prepare(`SELECT p.sku, p.name, p.stock, p.low_stock_at, EXISTS (SELECT 1 FROM stock_moves sm WHERE sm.sku = p.sku AND sm.id > ${M}) AS moved FROM products p WHERE p.active = 1 AND p.stock <= 0 ORDER BY p.name`),
     ]);
     const old = st.results[0] ? st.results[0].value : null, m = mx.results[0].m, next = {}, crossed = [];
     let prev = {}; try { prev = (JSON.parse(old || "{}") || {}).s || {}; } catch {}
     for (const p of low.results) {
-      const now_ = p.stock <= 0 ? "out" : "low"; next[p.sku] = now_;
-      if (old !== null && p.moved && (prev[p.sku] === undefined || (prev[p.sku] === "low" && now_ === "out"))) crossed.push(p);
+      const now_ = "out"; next[p.sku] = now_;
+      if (old !== null && p.moved && prev[p.sku] !== "out") crossed.push(p);
     }
     const value = JSON.stringify({ m, s: next });
     if (old === null) { await db.prepare(`INSERT INTO settings (key, value, updated_by, updated_at) VALUES ('${LOW_KEY}', ?1, 'alerts', ${NOW}) ON CONFLICT(key) DO NOTHING`).bind(value).run(); return 0; }
     if (value === old) return 0;
     const stmts = [db.prepare(`UPDATE settings SET value = ?2, updated_by = 'alerts', updated_at = ${NOW} WHERE key = '${LOW_KEY}' AND value = ?1`).bind(old, value)];
     if (crossed.length) {
-      const words = crossed.map(p => `${clip(p.name, 48)} (${p.stock <= 0 ? "none left" : p.stock + " left"})`), link = linkTo(env, origin, "/admin");
+      const words = crossed.map(p => clip(p.name, 48)), link = linkTo(env, origin, "/admin");
       let list = words[0];   // as many names as fit, then "and N more", so the link at the end is never cut off
-      for (let i = 1; i < words.length; i++) { if ((list + "; " + words[i]).length > 520 - link.length) { list += `; and ${words.length - i} more`; break; } list += "; " + words[i]; }
-      const head = crossed.every(p => p.stock <= 0) ? "Out of stock" : "Low stock";
-      stmts.push(db.prepare(`INSERT INTO alerts (channel, audience, recipient, kind, body, send_after, op, actor) SELECT 'sms', 'owner', ?1, 'low_stock', ?2, COALESCE(?3, ${NOW}), ?4, 'store' WHERE changes() = 1`)
-        .bind(String(s.owner_phone || ""), `${head}: ${list}.${link}`.slice(0, 640), quietUntil(s, now), `low:${m}:${crossed.map(p => p.sku).join(",")}`.slice(0, 200)));
+      for (let i = 1; i < words.length; i++) { if ((list + "; " + words[i]).length > 480 - link.length) { list += `; and ${words.length - i} more`; break; } list += "; " + words[i]; }
+            stmts.push(db.prepare(`INSERT INTO alerts (channel, audience, recipient, kind, body, send_after, op, actor) SELECT 'sms', 'owner', ?1, 'low_stock', ?2, COALESCE(?3, ${NOW}), ?4, 'store' WHERE changes() = 1`)
+        .bind(String(s.owner_phone || ""), `Out of stock: ${list}. Add as many as you can in the back office.${link}`.slice(0, 640), quietUntil(s, now), `low:${m}:${crossed.map(p => p.sku).join(",")}`.slice(0, 200)));
     }
     const res = await db.batch(stmts);
     if (res[0].meta.changes) return crossed.length;
@@ -152,7 +153,7 @@ export async function countSections(db) {
 }
 export const sectionFor = (sections, date) => sections.length ? sections[Math.floor(Date.parse(date + "T00:00:00Z") / 864e5) % sections.length] : null;
 export async function countReminder(env, s, now = new Date(), origin = "") {
-  if (s.count_reminders === "0") return false;
+  if (s.count_reminders !== "1") return false;
   const l = local(now); if (l.hour < COUNT_FROM_HOUR || l.hour >= COUNT_UNTIL_HOUR) return false;
   const db = env.DB, sec = sectionFor(await countSections(db), l.date); if (!sec) return false;
   return write(env.DB, { kind: "count_reminder", op: `count:${l.date}`, recipient: s.owner_phone,

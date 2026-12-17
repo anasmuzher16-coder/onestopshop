@@ -74,7 +74,7 @@ const id = first.data.order.id;
 const a11 = b => /^Sent for delivery /.test(b) && /\d+ items? \(/.test(b) && /, to [^,]+, /.test(b) && /Sent by the owner\./.test(b);
 const stockOf = async sku => (await A("/products", { cookie: O })).data.products.find(p => p.sku === sku).stock;
 const s0 = await stockOf("OSS-8004");
-ok((await A("/app/settings", { cookie: O })).data.outbox.some(a => a.order_id === id && a.audience === "owner" && /New order: Ahmed/.test(a.body) && a.status !== "sent"), "the new-order text to the owner is in the outbox, not sent");
+ok((await A("/app/settings", { cookie: O })).data.outbox.some(a => a.order_id === id && a.audience === "owner" && /^New delivery order: .*Check the shelf, then confirm it\./.test(a.body) && a.status !== "sent"), "the new-order text to the owner is in the outbox, not sent");
 // roadmap 1.3: without alert keys nothing is filed as a dry run; rows wait for a Worker that has the keys, or for the shop phone
 { await new Promise(r => setTimeout(r, 800)); const set = await A("/app/settings", { cookie: O }), mine = set.data.outbox.filter(a => a.order_id === id);
   ok(!set.data.outbox.some(a => a.status === "dry_run"), "no outbox row is ever a dry run", JSON.stringify(set.data.outbox.map(a => [a.kind, a.status])));
@@ -181,7 +181,7 @@ const day = (await order(id)).deliver_on;
   ok((await A(`/app/orders/${cid}/refund-sent`, { method: "POST", cookie: O, body: { op: op() } })).status === 200 && !(await A("/app/home", { cookie: O })).data.refunds.some(x => x.id === cid), "ticked as sent back, it leaves the card");
   ok((await A("/app/settings", { cookie: O })).data.outbox.some(a => a.order_id === cid && /cancel order/.test(a.body) && /back by e-transfer/.test(a.body)), "the customer's cancel text says the money comes back");
   const cp = (await A("/app/settings", { cookie: O })).data.outbox.filter(a => a.order_id === cid && a.audience === "owner" && a.kind === "cancelled_order");
-  ok(cp.length === 1 && new RegExp(`^Order ${cid} cancelled by The owner: the customer asked`).test(cp[0].body), "the owner's phone gets one push saying who cancelled it and why", JSON.stringify(cp)); }
+  ok(cp.length === 1 && new RegExp(`^Order ${cid} cancelled\\. Put its items back on the shelf\\.`).test(cp[0].body), "the owner's phone gets one push saying who cancelled it and why", JSON.stringify(cp)); }
 
 // something missing: send the rest, the total is redone
 { await A("/products/OSS-3003/count", { method: "POST", cookie: O, body: { counted: 10, seen: await stockOf("OSS-3003") } });
@@ -200,7 +200,7 @@ const day = (await order(id)).deliver_on;
   // a pickup request rings the owner's phone as a normal push (src/team.js new_pickup): who, how many items, the total, its link
   const two = await req("/api/orders", { method: "POST", body: { method: "pickup", pay: "at_pickup", lines: [{ sku: "OSS-3003", qty: 2 }], name: "Pick Up Test", email: "pick@example.com", phone: "519-555-0101" }, headers: { "CF-Connecting-IP": "10.77.3.2" } });
   const pid = two.data && two.data.order && two.data.order.id, outbox = (await A("/app/settings", { cookie: O })).data.outbox, push = outbox.find(a => a.order_id === pid && a.audience === "owner" && a.kind === "new_pickup");
-  ok(two.status === 201 && push && /^New pickup request: Pick Up Test, 2 items, \$\d+\.\d\d, pays at pickup\. https?:\/\/\S+\/admin\/o\/[A-Z0-9]+$/.test(push.body) && push.status !== "sent", "a pickup request writes the owner's pickup push (not sent: no Pushover here)", JSON.stringify([two.status, push, outbox.map(a => [a.kind, a.order_id])]).slice(0, 400)); }
+  ok(two.status === 201 && push && /^New pickup order: 2 items, \$\d+\.\d\d\. Set it aside and mark it ready\. https?:\/\/\S+\/admin\/o\/[A-Z0-9]+$/.test(push.body) && push.status !== "sent", "a pickup request writes the owner's pickup push (not sent: no Pushover here)", JSON.stringify([two.status, push, outbox.map(a => [a.kind, a.order_id])]).slice(0, 400)); }
 
 // "Send a test push" (App settings): the owner only; with no Pushover keys here it says so and sends nothing
 { const st = await A("/app/settings/test-push", { method: "POST", cookie: S, body: { op: op() } });

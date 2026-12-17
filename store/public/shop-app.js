@@ -295,7 +295,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
           <label class="switch"><span>Alert my phone about new orders</span><input type="checkbox" name="alerts_on" ${s.alerts_on === "1" ? "checked" : ""}></label>
           <label class="field"><span>Your phone</span><input class="input num" name="owner_phone" type="tel" value="${esc(s.owner_phone)}" placeholder="519-555-0144"></label>
           <label class="field"><span>Shop email for every order</span><input class="input" name="shop_email" type="email" value="${esc(s.shop_email)}"></label>
-          <label class="switch"><span>Morning push: one section to count</span><input type="checkbox" name="count_reminders" ${s.count_reminders === "0" ? "" : "checked"}></label>
+          <label class="switch"><span>Morning push: one section to count</span><input type="checkbox" name="count_reminders" ${s.count_reminders === "1" ? "checked" : ""}></label>
           <label class="field"><span>Store name in pushes</span><input class="input" name="store_location" value="${esc(s.store_location || "Wyandotte")}"></label>
           <label class="field"><span>Orders after this hour hear back next morning</span><input class="input num" name="text_cutoff_hour" inputmode="numeric" value="${esc(s.text_cutoff_hour)}"></label>
           <p class="hint">${r.push_live ? "New orders ring your phone through the Pushover app until you open them." : "Phone alerts start once the Pushover app is set up. Until then, keep this screen open: it chimes for every new order."}${r.mail_live ? " If an alert can't reach your phone, the shop email gets it." : ""} Texts to customers go from the shop's phone: the app gives you a button for each.</p>
