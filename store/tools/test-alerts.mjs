@@ -162,7 +162,7 @@ const DAY = new Date("2026-12-14T14:05:00Z"), ORIGIN = "https://theonestopshop.c
 const H = 3600e3, D = 864e5, isoAt = ms => new Date(ms).toISOString().slice(0, 19) + "Z";
 sqlite.exec("INSERT OR IGNORE INTO boxes (id, label, l_cm, w_cm, h_cm, tare_g) VALUES ('S', 'Small', 20, 15, 10, 100)");
 for (const [id, name, sort] of [["t-coal", "Charcoal", 1], ["t-bowl", "Bowls", 2], ["t-hose", "Hoses", 3], ["t-empty", "Empty shelf", 4]]) sqlite.prepare("INSERT OR IGNORE INTO categories (id, name, sort) VALUES (?, ?, ?)").run(id, name, sort);
-const product = (sku, name, cat, stock, warn, active = 1) => sqlite.prepare("INSERT OR REPLACE INTO products (sku, name, category_id, price_cents, weight_g, box_id, stock, low_stock_at, active) VALUES (?, ?, ?, 1000, 100, 'S', ?, ?, ?)").run(sku, name, cat, stock, warn, active);
+const product = (sku, name, cat, stock, warn, active = 1) => sqlite.prepare("INSERT OR REPLACE INTO products (sku, name, category_id, price_cents, weight_g, box_id, stock, low_stock_at, active, photo_ok) VALUES (?, ?, ?, 1000, 100, 'S', ?, ?, ?, 1)").run(sku, name, cat, stock, warn, active);
 // a stock move the way the routes write one: the count changes and a move row says so
 const move = (sku, to, reason = "sale") => { const p = sqlite.prepare("SELECT stock FROM products WHERE sku = ?").get(sku); sqlite.prepare("UPDATE products SET stock = ? WHERE sku = ?").run(to, sku); if (to !== p.stock) sqlite.prepare("INSERT INTO stock_moves (sku, delta, reason, ref, actor) VALUES (?, ?, ?, 'floor', 'test')").run(sku, to - p.stock, reason); };
 const owner = kind => all().filter(a => a.audience === "owner" && a.kind === kind);
@@ -189,9 +189,9 @@ const pickupOrder = (id, extra = {}) => { const o = { status: "pending", pay_sta
 { reset(); pickupOrder("W2CAN01");
   await cancelAlert(env(TEAM), { id: "W2CAN01", by: "Anjel #3", reason: "other", note: "Customer called, wrong flavour" }, "", DAY);
   ok(await cancelAlert(env(TEAM), { id: "W2CAN01", by: "owner", reason: "no_show" }, "", DAY) === false && owner("cancelled_order").length === 1, "an order's cancel push is written once (op cancel:<id>)", JSON.stringify(owner("cancelled_order")));
-  ok(owner("cancelled_order")[0].body === `Order W2CAN01 cancelled. Put its items back on the shelf. ${ORIGIN}/admin/o/W2CAN01`, "a staff cancel says who and the reason", owner("cancelled_order")[0].body);
+  ok(owner("cancelled_order")[0].body === `Order W2CAN01 cancelled. Nothing to do. ${ORIGIN}/admin/o/W2CAN01`, "a staff cancel of a request that took no stock says there is nothing to do (breaker 2026-12-17)", owner("cancelled_order")[0].body);
   pickupOrder("W2CAN02"); await cancelAlert(env(TEAM), { id: "W2CAN02", by: "owner", reason: "no_show" }, "", DAY);
-  ok(/^Order W2CAN02 cancelled\. Put its items back on the shelf\./.test(owner("cancelled_order")[1].body), "a no-show cancel by the owner says so", owner("cancelled_order")[1].body);
+  ok(/^Order W2CAN02 cancelled\. Nothing to do\./.test(owner("cancelled_order")[1].body), "a no-show cancel by the owner says so", owner("cancelled_order")[1].body);
   await bulkCancelAlert(env(TEAM), { ids: ["W2CAN03", "W2CAN04"], by: "Anjel #3", note: "Cleared as junk", op: "op-bulk-1" }, "", DAY);
   await bulkCancelAlert(env(TEAM), { ids: ["W2CAN03", "W2CAN04"], by: "Anjel #3", note: "Cleared as junk", op: "op-bulk-1" }, "", DAY);
   ok(owner("cancelled_order").filter(a => /^2 junk pickup requests cleared: W2CAN03, W2CAN04\. Nothing to do\./.test(a.body)).length === 1, "clearing junk in one tap is one push, once", JSON.stringify(owner("cancelled_order").map(a => a.body)));
@@ -204,7 +204,7 @@ const pickupOrder = (id, extra = {}) => { const o = { status: "pending", pay_sta
   const released = await expirePickups(env(TEAM)); await expirePickups(env(TEAM));
   const cans = owner("cancelled_order"), b1 = (cans.find(a => a.order_id === "W2EXP01") || {}).body || "", b2 = (cans.find(a => a.order_id === "W2EXP02") || {}).body || "";
   ok(released === 2 && cans.length === 2, "the sweep cancels the 2 lapsed orders and writes one push each, even run twice", JSON.stringify({ released, cans: cans.map(a => a.order_id) }));
-  ok(/^Order W2EXP01 cancelled: nobody confirmed it in time\. Nothing to do\./.test(b1), "a request nobody confirmed says so", b1);
+  ok(/^Order W2EXP01 cancelled: nobody confirmed it in time\. If you set it aside, put it back on the shelf\./.test(b1), "a request nobody confirmed says so", b1);
   ok(/^Order W2EXP02 cancelled: nobody picked it up\. Put its items back on the shelf\./.test(b2), "a ready order nobody picked up says so", b2);
   await flushAlerts(env(TEAM)); ok(pushes().length === 2 && [0, 1].every(i => pushOf(i).get("priority") === "0"), "cancel pushes are normal priority", String(pushes().length)); }
 
@@ -225,7 +225,7 @@ const pickupOrder = (id, extra = {}) => { const o = { status: "pending", pay_sta
   const nc = id => owner("not_collected").filter(a => a.order_id === id);
   ok(nc("W2RDY01").length === 1 && /^Order W2RDY01 still not picked up\. Call Sara at 519-555-0123\./.test(nc("W2RDY01")[0].body), "3 days after ready: one reminder with who, their number and the total", JSON.stringify(nc("W2RDY01")));
   ok(nc("W2RDY02").length === 0 && nc("W2RDY05").length === 0, "nothing for an order ready 2 days, nor for a delivery order");
-  ok(nc("W2RDY03").length === 1 && /^Order W2RDY03 goes back on the shelf Wednesday, Dec\.? 16\. Call /.test(nc("W2RDY03")[0].body) && /^hold2:/.test(nc("W2RDY03")[0].op), "first seen in the last 2 days: only the hold warning, naming the day it is let go", JSON.stringify(nc("W2RDY03")));
+  ok(nc("W2RDY03").length === 1 && /^Order W2RDY03: last day to pick it up is Tuesday, Dec\.? 15\. Call /.test(nc("W2RDY03")[0].body) && /^hold2:/.test(nc("W2RDY03")[0].op), "first seen in the last 2 days: only the hold warning, naming the day it is let go", JSON.stringify(nc("W2RDY03")));
   ok(nc("W2RDY04").length === 1 && /^ready3:/.test(nc("W2RDY04")[0].op), "a paid ready order gets the reminder but never a hold warning", JSON.stringify(nc("W2RDY04")));
   const later = new Date(t + 9 * D);   // W2RDY01 now 12 days ready: the hold warning, once
   await pickupNudges(env(TEAM), S, later); await pickupNudges(env(TEAM), S, later);
@@ -245,18 +245,21 @@ const pickupOrder = (id, extra = {}) => { const o = { status: "pending", pay_sta
   move("OSS-90001", 2); ok(await watch() === 0 && owner("low_stock").length === 0, "a sale down to the old warn level (5 -> 2, warn 2) pushes nothing: low is not a push any more");
   move("OSS-90001", 1); ok(await watch() === 0 && owner("low_stock").length === 0, "still not out: nothing");
   move("OSS-90001", 0); ok(await watch() === 1, "reaching 0 is the push");
-  ok(owner("low_stock").length === 1 && owner("low_stock")[0].body === `Out of stock: Mint shisha 250g. Add as many as you can in the back office. ${ORIGIN}/admin`, "the push names it, says what to do, and links to the back office (no counts to read)", JSON.stringify(owner("low_stock")));
+  ok(owner("low_stock").length === 1 && owner("low_stock")[0].body === `Out of stock: Mint shisha 250g. Add as many as you can: Stock, then Receive. ${ORIGIN}/admin`, "the push names it, says what to do, and links to the back office (no counts to read)", JSON.stringify(owner("low_stock")));
   ok(await watch() === 0 && owner("low_stock").length === 1, "running again writes nothing (one push per item running out)");
   move("OSS-90002", 0); move("OSS-90004", 0); await watch();
-  ok(owner("low_stock").length === 2 && owner("low_stock")[1].body.startsWith("Out of stock: Coconut coals 1kg; Silicone hose. Add as many as you can"), "two items out in one go: one push naming both", JSON.stringify(owner("low_stock").map(a => a.body)));
+  ok(owner("low_stock").length === 2 && owner("low_stock")[1].body.startsWith("Out of stock: Coconut coals 1kg; Silicone hose. Add as many as you can: Stock, then Receive."), "two items out in one go: one push naming both", JSON.stringify(owner("low_stock").map(a => a.body)));
   move("OSS-90001", 4, "received"); await watch(); ok(owner("low_stock").length === 2, "a restock pushes nothing");
   move("OSS-90001", 0); await watch(); ok(owner("low_stock").length === 3 && /^Out of stock: Mint shisha 250g\./.test(owner("low_stock")[2].body), "restocked and out again: a new push", JSON.stringify(owner("low_stock").map(a => a.body)));
+  move("OSS-90001", 3, "received"); await watch(); move("OSS-90001", 0, "count"); await watch(); ok(owner("low_stock").length === 3, "a count or Gone to 0 is staff reporting it missing: no push (breaker 2026-12-17)");
+  move("OSS-90001", 3, "received"); await watch(); sqlite.prepare("UPDATE products SET photo_ok = 0 WHERE sku = 'OSS-90001'").run(); move("OSS-90001", 0); await watch(); ok(owner("low_stock").length === 3, "an item hidden on the site (no approved photo) pushes nothing");
+  sqlite.prepare("UPDATE products SET photo_ok = 1 WHERE sku = 'OSS-90001'").run();
   sqlite.prepare("UPDATE products SET active = 1 WHERE sku = 'OSS-90005'").run(); await watch(); ok(owner("low_stock").length === 3, "an item switched on while at 0 is noted, not pushed");
   move("OSS-90004", 5, "received"); await watch(); move("OSS-90004", 0); await Promise.all([watch(), watch(), watch()]);
   ok(owner("low_stock").length === 4, "three looks at once after one item runs out push once", JSON.stringify(owner("low_stock").map(a => a.body)));
   for (let i = 0; i < 30; i++) product(`OSS-9${String(100 + i)}`, `Long named flavour number ${i} with a long name`, "t-bowl", 3, 1);
   await watch(); for (let i = 0; i < 30; i++) move(`OSS-9${String(100 + i)}`, 0); await watch(); const big = owner("low_stock").at(-1).body;
-  ok(big.length <= 640 && /and \d+ more\. Add as many as you can in the back office\. https:\/\/theonestopshop\.ca\/admin$/.test(big), "thirty items out at once: one push that fits, ends 'and N more' and keeps its instruction and link", big);
+  ok(big.length <= 640 && /and \d+ more\. Add as many as you can: Stock, then Receive\. https:\/\/theonestopshop\.ca\/admin$/.test(big), "thirty items out at once: one push that fits, ends 'and N more' and keeps its instruction and link", big);
   reset(); move("OSS-90004", 5, "received"); await watch(); move("OSS-90004", 0); await watch(); await flushAlerts(env(TEAM));
   ok(pushes().length === 1 && pushOf(0).get("priority") === "0" && pushOf(0).get("url") === ORIGIN + "/admin" && pushOf(0).get("url_title") === "Open the back office", "a stock push is normal priority and opens the back office", pushes()[0] && pushes()[0].body); }
 

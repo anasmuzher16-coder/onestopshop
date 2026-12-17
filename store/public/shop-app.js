@@ -288,7 +288,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
           <label class="field"><span>Who else can send orders when you are out</span><select class="input" name="orders_backup">${opt("", "Not sure yet", backupCur)}${opt("none", "Only me: orders wait for me", backupCur)}${team.map(p => opt(p.name, p.name, backupCur)).join("")}${backup && backup !== "none" && !onTeam ? opt(backup, backup + " (no longer on the team)", backupCur) : ""}</select></label>
           <p class="hint">They send orders from their own sign-in. Add people under More, Office.</p>
           <label class="field"><span>Legal business name</span><input class="input" name="legal_name" value="${esc(s.legal_name)}" placeholder="For the terms page"></label>
-          <label class="field"><span>HST number</span><input class="input num" name="hst_number" value="${esc(s.hst_number)}" placeholder="123456789 RT0001"></label>
+          <label class="field"><span>HST number</span><input class="input num" name="hst_number" value="${esc(s.hst_number)}" placeholder="e.g. 123456789 RT0001"></label>
           <label class="field"><span>Pickup hours</span><input class="input" name="pickup_hours" value="${esc(s.pickup_hours)}"></label>
           <label class="field"><span>Shop phone</span><input class="input num" name="shop_phone" type="tel" value="${esc(s.shop_phone)}"></label></fieldset>
         <fieldset><legend>Texts</legend>

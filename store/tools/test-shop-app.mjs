@@ -181,7 +181,7 @@ const day = (await order(id)).deliver_on;
   ok((await A(`/app/orders/${cid}/refund-sent`, { method: "POST", cookie: O, body: { op: op() } })).status === 200 && !(await A("/app/home", { cookie: O })).data.refunds.some(x => x.id === cid), "ticked as sent back, it leaves the card");
   ok((await A("/app/settings", { cookie: O })).data.outbox.some(a => a.order_id === cid && /cancel order/.test(a.body) && /back by e-transfer/.test(a.body)), "the customer's cancel text says the money comes back");
   const cp = (await A("/app/settings", { cookie: O })).data.outbox.filter(a => a.order_id === cid && a.audience === "owner" && a.kind === "cancelled_order");
-  ok(cp.length === 1 && new RegExp(`^Order ${cid} cancelled\\. Put its items back on the shelf\\.`).test(cp[0].body), "the owner's phone gets one push saying who cancelled it and why", JSON.stringify(cp)); }
+  ok(cp.length === 1 && new RegExp(`^Order ${cid} cancelled\\. If its items were set aside, put them back on the shelf\\.`).test(cp[0].body), "the owner's phone gets one push: a sent order took stock, so it says to put the items back (owner 2026-12-17)", JSON.stringify(cp)); }
 
 // something missing: send the rest, the total is redone
 { await A("/products/OSS-3003/count", { method: "POST", cookie: O, body: { counted: 10, seen: await stockOf("OSS-3003") } });

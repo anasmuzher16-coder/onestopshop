@@ -1362,3 +1362,7 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 .shelf--rel .card__pick{display:none}
 .line__pick::before{content:none}
 @media (max-width:440px){.shophead--page[data-fx="cart"]{padding-block:var(--s-5) var(--s-4)}.shophead--page[data-fx="cart"] .shophead__h{font-size:var(--t-d2)}}
+/* review r8: unit price under a line of 2 or more; the gift-note example reads as an example; related shelves fill whole rows at tablet width */
+.line__each{display:block;font:400 var(--t-12)/1.4 var(--font-ui);color:var(--color-muted)}
+#note::placeholder{font-style:italic}
+@media (min-width:768px) and (max-width:1023px){.shelf--rel:not(.shelf--few) .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}

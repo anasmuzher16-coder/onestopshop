@@ -5,8 +5,8 @@
 //   cancelled_order  an order cancelled by staff (who, why) or by the expiry sweep        src/admin.js cancel, src/pay.js expirePickups
 //   not_collected    a ready pickup still waiting 3 days after ready, and 2 days before   teamSweep (the 10-minute cron)
 //                    the 14-day hold ends: once each per time it was made ready
-//   low_stock        an item running out (stock 0): owner 2026-12-17 "only be notified    lowStockWatch: after every back office write,
-//                    when stock is out ... told to add as many as they can"
+//   low_stock        an item on the site sold to 0: owner 2026-12-17 "only be notified    lowStockWatch: after every back office write,
+//                    when stock is out ... told to add as many as they can"            and in the 10-minute cron
 //                    by any stock move: one push per crossing, items crossed together       and in the 10-minute cron
 //                    in one push
 //   count_reminder   each morning about 9:00 shop time, one section to count, rotating     teamSweep, once a day
@@ -59,11 +59,12 @@ export async function newPickupAlert(env, o, origin, now = new Date()) {
 const REASON = { no_show: "they never came for it", customer: "the customer asked" };
 export async function cancelAlert(env, { id, by = null, reason = null, note = "", auto = null }, origin, now = new Date()) {
   const db = env.DB, s = await teamOn(db); if (!s) return false;
-  const o = await db.prepare("SELECT id, name, total_cents FROM orders WHERE id = ?").bind(id).first(); if (!o) return false;
-  const what = `${clip(o.name, 40)}, ${money(o.total_cents)}`;
-  const body = auto === "pay_at_pickup" ? `Order ${id} cancelled: nobody confirmed it in time. Nothing to do.`
+  // breaker 2026-12-17: "put it back" only when the order took stock (a sale move); a request never confirmed held nothing
+  const o = await db.prepare("SELECT id, EXISTS (SELECT 1 FROM stock_moves WHERE ref = ?1 AND reason = 'sale') AS took FROM orders WHERE id = ?1").bind(id).first(); if (!o) return false;
+  const back = o.took ? "If its items were set aside, put them back on the shelf." : "Nothing to do.";
+  const body = auto === "pay_at_pickup" ? `Order ${id} cancelled: nobody confirmed it in time. ${o.took ? back : "If you set it aside, put it back on the shelf."}`
     : auto === "ready_unpaid" ? `Order ${id} cancelled: nobody picked it up. Put its items back on the shelf.`
-    : `Order ${id} cancelled. Put its items back on the shelf.`;   // owner 2026-12-17: who and why stay on the order page
+    : `Order ${id} cancelled. ${back}`;   // owner 2026-12-17: who and why stay on the order page
   // a pickup or reminder push still waiting (quiet hours) for this order is taken back: it would ring about a closed order
   await db.prepare("UPDATE alerts SET status = 'undone', detail = 'order cancelled' WHERE order_id = ?1 AND audience = 'owner' AND status = 'waiting' AND kind IN ('new_pickup','not_collected')").bind(id).run();
   return write(db, { kind: "cancelled_order", op: `cancel:${id}`, order_id: id, body: body + linkTo(env, origin, `/admin/o/${id}`), at_iso: quietUntil(s, now), recipient: s.owner_phone, actor: by || "store", cap: auto ? HOURLY_CAP : 0 });
@@ -96,7 +97,7 @@ export async function pickupNudges(env, s, now = new Date(), origin = "") {
     const r = Date.parse(String(o.r).replace(/Z?$/, "Z")), age = t - r, held = o.pay_status === "pay_at_pickup" && !(o.paid_cents > 0) && !!o.pay_expires_at;
     const call = o.phone ? `Call ${clip(String(o.name || "").split(" ")[0], 20) || "them"} at ${clip(o.phone, 24)}.` : "Call the customer.", link = linkTo(env, origin, `/admin/o/${o.id}`);
     if (held && age >= warnAt) { if (r + warnAt >= since) n += +(await write(db, { kind: "not_collected", op: `hold2:${o.id}:${o.r}`, order_id: o.id, at_iso: quiet, recipient: s.owner_phone,
-      body: `Order ${o.id} goes back on the shelf ${day(r + READY_HOLD_DAYS * 864e5)}. ${call}${link}` })); }
+      body: `Order ${o.id}: last day to pick it up is ${day(r + (READY_HOLD_DAYS - 1) * 864e5)}. ${call}${link}` })); }
     else if (r + NUDGE_DAYS * 864e5 >= since) n += +(await write(db, { kind: "not_collected", op: `ready3:${o.id}:${o.r}`, order_id: o.id, at_iso: quiet, recipient: s.owner_phone,
       body: `Order ${o.id} still not picked up. ${call}${link}` }));
   }
@@ -118,12 +119,14 @@ export async function lowStockWatch(env, origin = "", now = new Date()) {
     const [st, mx, low] = await db.batch([
       db.prepare(`SELECT value FROM settings WHERE key = '${LOW_KEY}'`),
       db.prepare("SELECT COALESCE(MAX(id), 0) AS m FROM stock_moves"),
-      db.prepare(`SELECT p.sku, p.name, p.stock, p.low_stock_at, EXISTS (SELECT 1 FROM stock_moves sm WHERE sm.sku = p.sku AND sm.id > ${M}) AS moved FROM products p WHERE p.active = 1 AND p.stock <= 0 ORDER BY p.name`),
+      // breaker 2026-12-17: only items customers can see (priced, not a REMOVE marker, photo approved: catalog.js liveShown), and only
+      // when a sale took the last one; "Gone" or a count to 0 is staff saying it is missing, not a reason to tell them to restock
+      db.prepare(`SELECT p.sku, p.name, EXISTS (SELECT 1 FROM stock_moves sm WHERE sm.sku = p.sku AND sm.id > ${M} AND sm.reason = 'sale') AS moved FROM products p WHERE p.active = 1 AND p.stock <= 0 AND p.price_cents > 0 AND p.price_cents <> 999900 AND COALESCE(p.photo_ok, 0) = 1 AND LOWER(TRIM(p.name)) <> 'remove' ORDER BY p.name`),
     ]);
     const old = st.results[0] ? st.results[0].value : null, m = mx.results[0].m, next = {}, crossed = [];
     let prev = {}; try { prev = (JSON.parse(old || "{}") || {}).s || {}; } catch {}
     for (const p of low.results) {
-      const now_ = "out"; next[p.sku] = now_;
+      next[p.sku] = "out";
       if (old !== null && p.moved && prev[p.sku] !== "out") crossed.push(p);
     }
     const value = JSON.stringify({ m, s: next });
@@ -134,8 +137,8 @@ export async function lowStockWatch(env, origin = "", now = new Date()) {
       const words = crossed.map(p => clip(p.name, 48)), link = linkTo(env, origin, "/admin");
       let list = words[0];   // as many names as fit, then "and N more", so the link at the end is never cut off
       for (let i = 1; i < words.length; i++) { if ((list + "; " + words[i]).length > 480 - link.length) { list += `; and ${words.length - i} more`; break; } list += "; " + words[i]; }
-            stmts.push(db.prepare(`INSERT INTO alerts (channel, audience, recipient, kind, body, send_after, op, actor) SELECT 'sms', 'owner', ?1, 'low_stock', ?2, COALESCE(?3, ${NOW}), ?4, 'store' WHERE changes() = 1`)
-        .bind(String(s.owner_phone || ""), `Out of stock: ${list}. Add as many as you can in the back office.${link}`.slice(0, 640), quietUntil(s, now), `low:${m}:${crossed.map(p => p.sku).join(",")}`.slice(0, 200)));
+      stmts.push(db.prepare(`INSERT INTO alerts (channel, audience, recipient, kind, body, send_after, op, actor) SELECT 'sms', 'owner', ?1, 'low_stock', ?2, COALESCE(?3, ${NOW}), ?4, 'store' WHERE changes() = 1`)
+        .bind(String(s.owner_phone || ""), `Out of stock: ${list}. Add as many as you can: Stock, then Receive.${link}`.slice(0, 640), quietUntil(s, now), `low:${m}:${crossed.map(p => p.sku).join(",")}`.slice(0, 200)));
     }
     const res = await db.batch(stmts);
     if (res[0].meta.changes) return crossed.length;
