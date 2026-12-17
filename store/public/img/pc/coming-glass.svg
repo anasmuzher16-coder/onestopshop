@@ -1,26 +1,49 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900" width="720" height="900">
-<!-- Stand-in for an HMD glass part (cover / chimney) whose photo is still coming. The shop's flat object style
-     (coming-charcoal.svg): one light from the top left, no outlines, no brand. The only see-through piece: the suite's
-     glass tones at part opacity so the tile shows through, one lit coal cube seen inside so it reads as a heat cover. -->
-<ellipse cx="360" cy="790" rx="214" ry="20" fill="#1b1410" opacity=".16"/>
-<!-- back rim, seen through the glass -->
-<ellipse cx="360" cy="770" rx="180" ry="22" fill="#a9b9bf" opacity=".55"/>
-<!-- glass body: wide chimney mouth, shoulder, walls -->
-<path d="M180 770 C182 690 196 606 214 556 C236 494 288 458 300 446 V392 H420 V446 C432 458 484 494 506 556 C524 606 538 690 540 770 A180 22 0 0 1 180 770 Z" fill="#c8d6da" opacity=".34"/>
-<path d="M180 770 C182 690 196 606 214 556 C236 494 288 458 300 446 V392 H360 V792 A180 22 0 0 1 180 770 Z" fill="#ffffff" opacity=".2"/>
-<!-- one lit coal inside, the charcoal suite's cube, warm light on the floor around it -->
-<ellipse cx="368" cy="772" rx="96" ry="12" fill="#e35a2a" opacity=".3"/>
-<path d="M310 684 H400 V774 H310 Z" fill="#b9411d"/><path d="M310 684 L340 664 H430 L400 684 Z" fill="#e35a2a"/><path d="M400 684 L430 664 V754 L400 774 Z" fill="#8f3215"/>
-<!-- glass edges and highlights -->
-<path d="M414 454 C448 478 488 512 498 562 C512 622 520 700 522 764" fill="none" stroke="#a9b9bf" stroke-width="14" stroke-linecap="round" opacity=".9"/>
-<path d="M314 402 V440" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
-<path d="M240 530 C254 504 276 482 294 468" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".85"/>
-<path d="M206 744 C206 670 214 612 228 572" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity=".8"/>
-<!-- front rim, crossing in front of the coal -->
-<path d="M186 774 A176 20 0 0 0 534 774" fill="none" stroke="#c8d6da" stroke-width="10" stroke-linecap="round" opacity=".95"/>
-<path d="M186 774 A176 20 0 0 0 330 793" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
-<!-- lip and open top -->
-<path d="M290 380 H430 V396 C430 404 290 404 290 396 Z" fill="#c8d6da" opacity=".9"/>
-<ellipse cx="360" cy="380" rx="70" ry="10" fill="#a9b9bf"/>
-<ellipse cx="360" cy="380" rx="56" ry="7" fill="#5e5650" opacity=".45"/>
+<!-- Stand-in for an HMD glass wind cover whose photo is still coming. The shop's flat object style
+     (coming-charcoal.svg): one light from the top left, no brand. r6: drawn as what it is, a clear glass dome
+     seated on the hookah tray over a small bowl and heat cap (coming-heat.svg's own parts at 0.7). The glass is a
+     cool blue-grey tint so it never takes the tile's hue, with a dark slate rim (8 units = ~2 px at card size,
+     >=3.4:1 against every tile, computed) and one strong white highlight. Glass colours: atelier/r6-color.md. -->
+<defs>
+  <path id="dome" d="M150 700 C150 568 162 466 214 404 C254 356 306 334 360 334 C414 334 466 356 506 404 C558 466 570 568 570 700 A210 16 0 0 1 150 700 Z"/>
+</defs>
+<ellipse cx="360" cy="790" rx="232" ry="20" fill="#1b1410" opacity=".16"/>
+<!-- the hookah's top under the dome: foot ring, stem stub, collar, tray (the hookah stand-in's parts) -->
+<path d="M346 704 H374 V772 H346 Z" fill="#c9bea9"/><path d="M346 704 H360 V772 H346 Z" fill="#ebe2d1"/>
+<path d="M334 732 H386 V750 H334 Z" fill="#5e5650"/><path d="M334 732 H360 V750 H334 Z" fill="#6b625b"/>
+<path d="M318 764 H402 V782 C402 790 318 790 318 782 Z" fill="#5e5650"/><path d="M318 764 H360 V788 C336 788 318 786 318 782 Z" fill="#6b625b"/>
+<path d="M128 704 C128 728 592 728 592 704 C592 690 128 690 128 704 Z" fill="#c9bea9"/>
+<path d="M128 704 C128 690 592 690 592 704 C592 712 128 712 128 704 Z" fill="#f6efe2"/>
+<!-- back half of the glass rim, seen through the dome -->
+<path d="M150 700 A210 16 0 0 1 570 700" fill="none" stroke="#394a56" stroke-width="4" opacity=".45"/>
+<!-- glass back wall: cool tint, the tile shows through -->
+<use href="#dome" fill="#dfeef7" opacity=".45"/>
+<!-- inside: the heat cap on its bowl, coming-heat.svg's parts at 0.7, spigot seated on the tray -->
+<g transform="matrix(.7 0 0 .7 108 246)">
+  <path d="M340 596 H380 V636 H340 Z" fill="#2b2622"/><path d="M340 596 H360 V636 H340 Z" fill="#3a3430"/>
+  <path d="M332 620 H388 V646 H332 Z" fill="#5e5650"/>
+  <path d="M226 488 H494 C488 540 424 582 388 604 H332 C296 582 232 540 226 488 Z" fill="#2b2622"/>
+  <path d="M226 488 H360 V604 H332 C296 582 232 540 226 488 Z" fill="#3a3430"/>
+  <path d="M216 474 H504 V490 C504 500 216 500 216 490 Z" fill="#5e5650"/>
+  <path d="M216 474 H360 V497 C280 497 216 495 216 490 Z" fill="#6b625b"/>
+  <path d="M206 404 V474 A154 22 0 0 0 514 474 V404 Z" fill="#a9b9bf"/>
+  <path d="M206 404 V474 A154 22 0 0 0 360 496 V404 Z" fill="#c8d6da"/>
+  <g fill="#2b2622"><rect x="221" y="424" width="13" height="46" rx="6.5"/><rect x="274" y="426" width="20" height="48" rx="10"/><rect x="349" y="428" width="22" height="48" rx="11"/><rect x="426" y="426" width="20" height="48" rx="10"/><rect x="486" y="424" width="13" height="46" rx="6.5"/></g>
+  <g fill="#e35a2a"><rect x="224" y="430" width="7" height="34" rx="3.5"/><rect x="278" y="432" width="12" height="36" rx="6"/></g>
+  <g fill="#b9411d"><rect x="354" y="434" width="12" height="36" rx="6"/><rect x="430" y="432" width="12" height="36" rx="6"/><rect x="489" y="430" width="7" height="34" rx="3.5"/></g>
+  <path d="M512 434 H548 V448 H512 Z" fill="#5e5650"/>
+  <ellipse cx="562" cy="441" rx="18" ry="16" fill="#2b2622"/><path d="M562 425 A18 16 0 0 0 562 457 Z" fill="#3a3430"/>
+  <ellipse cx="360" cy="404" rx="154" ry="22" fill="#e35a2a"/>
+  <path d="M200 396 C200 352 270 330 360 330 C450 330 520 352 520 396 A160 22 0 0 1 200 396 Z" fill="#a9b9bf"/>
+  <path d="M200 396 C200 352 270 330 360 330 V418 A160 22 0 0 1 200 396 Z" fill="#c8d6da"/>
+  <path d="M340 302 H380 V334 C380 340 340 340 340 334 Z" fill="#2b2622"/><path d="M340 302 H360 V338 C348 338 340 337 340 334 Z" fill="#3a3430"/>
+  <ellipse cx="360" cy="302" rx="20" ry="6" fill="#5e5650"/>
+</g>
+<!-- glass front wall: a thin second tint over what is inside, lit half a touch brighter -->
+<use href="#dome" fill="#dfeef7" opacity=".28"/>
+<path d="M150 700 C150 568 162 466 214 404 C254 356 306 334 360 334 V716 A210 16 0 0 1 150 700 Z" fill="#ffffff" opacity=".12"/>
+<!-- glass edge: dark slate outline and the front rim -->
+<use href="#dome" fill="none" stroke="#394a56" stroke-width="8" stroke-linejoin="round"/>
+<!-- the one strong highlight, top left -->
+<path d="M190 600 C190 520 204 462 240 418 C262 392 290 372 318 362" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round"/>
 </svg>

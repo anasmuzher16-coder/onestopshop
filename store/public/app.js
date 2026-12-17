@@ -1151,7 +1151,7 @@ function viewCart() {
     <dl class="totals">
       <div><dt>Items</dt><dd class="num">${money(sub)}</dd></div>
       ${dealRow(dealC, sentLines(lines))}
-      <div><dt>${pickup ? "Pickup" : local ? "Delivery" : counter || !CARD_ON ? "Pickup or delivery" : "Shipping"}</dt><dd class="num">${pickup ? "Free" : local ? (localFee !== null ? feeText(localFee) : "At checkout") : chosen ? money(chosen.total) : checking ? "Checking" : counter ? "Choose above" : "add postal code"}</dd></div>
+      <div><dt>${pickup ? "Pickup" : local ? "Delivery" : counter || !CARD_ON ? "Pickup or delivery" : "Shipping"}</dt><dd class="num">${pickup ? "Free" : local ? (localFee !== null ? feeText(localFee) : "At checkout") : chosen ? money(chosen.total) : checking ? "Checking" : counter ? "Not chosen yet" : "add postal code"}</dd></div>
       <div class="totals__door"><dt>${local && localFee === null ? "Total before delivery and tax" : "Total before tax"}</dt><dd class="num">${local ? money(paid + (localFee || 0)) : chosen ? money(paid + chosen.total) : money(paid)}</dd></div>
       ${held.length ? `<div class="totals__held"><dt>Shisha at the counter, before tax</dt><dd class="num">${money(cartCents(held) / 100)}</dd></div>` : ""}
     </dl>

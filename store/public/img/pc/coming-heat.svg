@@ -1,8 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900" width="720" height="900">
 <!-- Stand-in for a heat management device (HMD) whose photo is still coming. The shop's flat object style
      (coming-charcoal.svg): one light from the top left, no outlines, no brand. A steel vented cap seated on a dark clay
-     hookah bowl; the coals show only as red through the side vents and the lid gap. -->
-<ellipse cx="360" cy="790" rx="190" ry="20" fill="#1b1410" opacity=".16"/>
+     hookah bowl; the coals show only as red through the side vents and the lid gap.
+     r6: drawn 1.18x wide, 1.08x tall about the stem axis (x 360) and the floor (y 790) so it fills ~62% of the
+     card width like the photos beside it; top stays below y 252 (sticker), feet on the floor line. -->
+<ellipse cx="360" cy="790" rx="224" ry="20" fill="#1b1410" opacity=".16"/>
+<g transform="matrix(1.18 0 0 1.08 -64.8 -63.2)">
 <!-- the hookah's top: stem stub, collar, foot ring, tray (the hookah stand-in's parts) -->
 <path d="M342 660 H378 V772 H342 Z" fill="#c9bea9"/><path d="M342 660 H360 V772 H342 Z" fill="#ebe2d1"/>
 <path d="M330 706 H390 V728 H330 Z" fill="#5e5650"/><path d="M330 706 H360 V728 H330 Z" fill="#6b625b"/>
@@ -36,4 +39,5 @@
 <path d="M222 382 C232 360 274 344 318 339" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
 <path d="M340 302 H380 V334 C380 340 340 340 340 334 Z" fill="#2b2622"/><path d="M340 302 H360 V338 C348 338 340 337 340 334 Z" fill="#3a3430"/>
 <ellipse cx="360" cy="302" rx="20" ry="6" fill="#5e5650"/>
+</g>
 </svg>

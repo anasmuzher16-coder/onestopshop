@@ -1352,7 +1352,8 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 
 /* review r5: stand-ins vary per item, sit below the price sticker, label at a readable size; postal example not in caps; totals rule level with the notice rule */
 .shot--drawn{transform-origin:50% 100%}.shot--v1{transform:scaleX(-1)}.shot--v2{transform:scale(.9)}.shot--v3{transform:scaleX(-1) scale(.9)}
-.card .tile > .shot--drawn{padding-top:22%}
+.card .tile > .shot--drawn{padding-top:10%}
 .shot__tag{font-size:1rem}
 #postal::placeholder{text-transform:none}
 @media (min-width:768px){.cart:has(> .cartnews) > .cart__sum{margin-top:0}}
+.card .shot__tag{font-size:.875rem;font-weight:500;opacity:.75}   /* review r6: on shelf cards the product name outranks "Photo coming" (computed AA: 4.90 lowest, ruby) */
