@@ -1339,3 +1339,7 @@ img.shot,.gal__t img,.lu__img,.zoom__img{-webkit-touch-callout:none;-webkit-user
 .sticker--ask .sticker__v{font-size:.86em}
 .sticker--ask .sticker__v::first-letter{font-size:inherit;vertical-align:baseline;margin:0}
 .row .sticker--ask .sr{position:static;width:auto;height:auto;clip-path:none;overflow:visible}
+/* review r3: no lone "6" or "13" on card names; photo tag lines up with the item text at 960+ */
+.card__name{text-wrap:balance}
+.sheet h2,.sheet__h{text-wrap:balance}
+@media (min-width:640px){.pdp__tile .shot__tag{left:var(--s-8);bottom:var(--s-8)}}

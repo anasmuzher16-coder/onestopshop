@@ -330,3 +330,5 @@ span.month__b{border-color:transparent}
 .keep{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center;min-height:44px;color:var(--color-text)}
 .keep .fineprint{flex-basis:100%;padding-left:30px}
 .keep input{width:22px;height:22px;accent-color:var(--bone)}
+/* review r3: on phones the four actions sit in two even rows, Remove at the end of the second, never alone */
+@media (max-width:859px){.staff__act{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:center}.staff__rm{margin-left:0;justify-self:end}}

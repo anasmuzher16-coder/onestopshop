@@ -279,7 +279,7 @@ export function mountApp({ api, main, onMore, onSignOut }) {
             <p class="hint">Anyone on the team can drive, with their own sign-in. The run card says who has the car that day.</p></div>
           <label class="field"><span>Delivery window</span><input class="input" name="delivery_window" value="${esc(s.delivery_window)}"></label>
           <label class="switch"><span>Shisha can go by delivery</span><input type="checkbox" name="shisha_delivery" ${s.shisha_delivery === "1" ? "checked" : ""}></label>
-          <p class="hint">Off: shisha is pickup only, paid in the shop.</p>
+          <p class="hint">On: shisha can go in a local delivery. Off: shisha is pickup only, paid in the shop.</p>
           <label class="field"><span>Change the driver carries ($)</span><input class="input num" name="cash_float" inputmode="decimal" value="${s.cash_float_cents === "" ? "" : (+s.cash_float_cents / 100).toFixed(2)}" placeholder="Not sure yet"></label>
           <label class="field"><span>Who puts door cash in the till</span><select class="input" name="till_cash">${opt("", "Not sure yet", s.till_cash)}${opt("driver_till", "The driver, after the run", s.till_cash)}${opt("ring_in", "I do", s.till_cash)}</select></label>
           <label class="field"><span>Smallest order, before tax ($)</span><input class="input num" name="min_order" inputmode="decimal" value="${(+s.min_order_cents / 100).toFixed(2)}"></label>
