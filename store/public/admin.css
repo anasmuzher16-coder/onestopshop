@@ -347,3 +347,8 @@ span.month__b{border-color:transparent}
 @media (min-width:860px){.office>.team{grid-column:1 / -1}.office .team > *{max-width:none}}
 .office .row__meta{white-space:normal;overflow:visible;text-overflow:clip}
 @media (hover:none){.btn:hover{background:var(--color-action)}}
+/* review r13 (two rounds disagreed on the desktop grid, so the fix goes up a level): the Office is one reading column at every width, 760 px at most, so every section ends on one edge; forms and notes keep their own measures; Team reads as its own block with a heading on the form */
+@media (min-width:860px){.office{grid-template-columns:minmax(0,760px)}.office>*,.office>.wide,.office>.team{grid-column:1}.office .team > *{max-width:none}.office .team > .addstaff{max-width:640px}.office .team > .fineprint{max-width:65ch}}
+.office .empty{font-size:var(--t-14);max-width:65ch}
+.addstaff__h{grid-column:1 / -1;margin:0;font-size:var(--t-14);font-weight:600;color:var(--color-strong)}
+@media (max-width:599px){.staff__act{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:0 var(--s-4)}.staff__act [role=switch]{flex-basis:100%}.staff__rm{margin-left:auto}}
