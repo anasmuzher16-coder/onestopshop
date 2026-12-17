@@ -423,7 +423,7 @@ function staffRow(p, team) {
   const what = owner ? "Full owner" : p.can_confirm ? "Can send orders" : "Shop";
   const acts = [
     team.passcode && !self ? `<button class="bar__link" type="button" data-rights="${p.id}" data-name="${esc(p.name)}" data-role="${owner ? "staff" : "owner"}">${owner ? "Take owner powers" : "Make owner"}</button>` : "",
-    mayTouch && !owner && !self ? `<button class="bar__link" type="button" data-rights="${p.id}" data-name="${esc(p.name)}" data-can="${p.can_confirm ? "0" : "1"}" aria-pressed="${p.can_confirm ? "true" : "false"}">Can send orders: ${p.can_confirm ? "on" : "off"}</button>` : "",
+    mayTouch && !owner && !self ? `<button class="bar__link" type="button" data-rights="${p.id}" data-name="${esc(p.name)}" data-can="${p.can_confirm ? "0" : "1"}" role="switch" aria-checked="${p.can_confirm ? "true" : "false"}"><span class="tog" aria-hidden="true"></span>Sends orders</button>` : "",
     mayTouch || self ? `<button class="bar__link" type="button" data-repin="${p.id}" data-name="${esc(p.name)}" aria-expanded="false">New PIN</button>` : "",
     mayTouch && !self ? `<button class="bar__link" type="button" data-unstaff="${p.id}" data-name="${esc(p.name)}">Remove</button>` : ""].join("");
   return `<div class="row staff"><span class="row__main"><span class="row__name">${esc(p.name)}</span><span class="row__meta">${what} &middot; ${p.last_in ? "last in " + when(p.last_in) : "not signed in yet"} &middot; added ${when(p.created_at)}</span></span><span class="staff__act">${acts}</span></div>`;
@@ -441,7 +441,7 @@ function viewOffice(r, staff, settings, intake, team = {}) {
       ${line("Paid orders", r.sales.orders, r.sales.subtotal)}
       ${line("Cancelled or refunded", r.refunds.orders, -r.refunds.subtotal, r.refunds.orders ? "minus" : "")}
       ${line("<b>Net</b>", r.net.orders, r.net.subtotal, "net")}</tbody></table>
-      <dl class="facts"><div><dt>Delivery and shipping charged, net</dt><dd class="num">${money(r.net.delivery)}</dd></div><div><dt>Tax collected, net</dt><dd class="num">${money(r.net.tax)}</dd></div><div><dt>Total paid by customers, net</dt><dd class="num">${money(r.net.total)}</dd></div></dl>
+      <dl class="facts"><div><dt>Delivery charged, net</dt><dd class="num">${money(r.net.delivery)}</dd></div><div><dt>Tax collected, net</dt><dd class="num">${money(r.net.tax)}</dd></div><div><dt>Total paid by customers, net</dt><dd class="num">${money(r.net.total)}</dd></div></dl>
       <p class="fineprint"><a href="/api/admin/report.csv?month=${mo}" download>Download ${monthName(mo)} as a spreadsheet (CSV)</a>: every order and refund line, the totals and the share.</p></section>
     <section><h2 class="h2">Where orders came from</h2>${r.sources.map(x => `<div class="prov src"><b>${esc(x.source)}</b><span style="--w:${Math.round(Math.max(0, x.subtotal) / smax * 100)}"></span><i class="num">${x.orders}</i><i class="num">${money(x.subtotal, true)}</i></div>`).join("") || `<p class="empty">No online orders in ${monthName(mo)}.</p>`}
       <p class="fineprint">Where the customer first came from: the business card, Google, or another site.</p></section>

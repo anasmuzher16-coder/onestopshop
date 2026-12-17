@@ -99,7 +99,7 @@ for (const [re, what] of [[/paid online/i, "paid online"], [/every province/i, "
   ok(row(pickP, "shipping").sub.startsWith("Shipping across Canada is coming. ") && !/deliver/i.test(row(pickP, "shipping").sub) && /off/.test(row(pickP, "delivery").label), "pickup only: shipping says it is coming with pickup only, delivery says it is off", JSON.stringify([row(pickP, "shipping"), row(pickP, "delivery")]));
   ok(row(cardP, "shipping").label === "Shipping across Canada", "card on: search still answers with shipping across Canada");
   for (const [name, pages] of [["local only", localP], ["pickup only", pickP], ["paused", pauseP]]) {
-    const words = pages.map(p => `${p.label} ${p.sub}`).join("\n").replace(/Shipping across Canada is coming\./g, "").replace(/Shipping and returns/g, "");
+    const words = pages.map(p => `${p.label} ${p.sub}`).join("\n").replace(/Shipping across Canada is coming\./g, "");   // the help page is "Delivery and returns" now (design review, 2026-12-17)
     ok(!/ship|canada post|carrier|once we take card|card payment/i.test(words), `search, ${name}: no shipping words but the allowed sentence, no "once we take card"`, words.match(/.*(ship|canada post|carrier|card).*/i)?.[0]); }
 
   // The guard: every customer string naming shipping, Canada Post or a carrier in these files sits behind the card gate (on its own
@@ -110,7 +110,7 @@ for (const [re, what] of [[/paid online/i, "paid online"], [/every province/i, "
   const WORD = /\bship(s|ping|ped)?\b|canada post|\bcarriers?\b/i;
   const CODE = [/(^|[\s;,(])\/\/.*$/, /^\s*\*.*$/, /^\s*\/\*.*$/, /<!--.*?-->/g, /["'`]\/?ship(ping|ped)?["'`]/g, /\/shipping\b/g, /\.ship\b/g, /\bship(ping|ped)?\s*:/g,
     /\bships?\b(?=\s*(\?|&&|\)|,|=[^=]))/g, /(&&|\|\||\?|=|\()\s*ships?\b/g, /\bshipping\b(?=\s*([,;)]|=[^=]))/g, /(\(|,\s*|=\s*)shipping\b/g];
-  const PHRASE = [[/Shipping across Canada is coming\.?/gi, "the one allowed sentence (owner, 2026-12-16)"], [/Shipping and returns/g, "the help page's name in links and titles, not an offer"]];
+  const PHRASE = [[/Shipping across Canada is coming\.?/gi, "the one allowed sentence (owner, 2026-12-16)"]];   // "Shipping and returns" no longer allowed: the page is "Delivery and returns" (design review, 2026-12-17)
   const ALLOW = [
     ["public/app.js", /^\s*(ships|shipsOne|groundOne): "/, "SAY lines, read only behind shipsNow() (homeLine) and the item page's localOnly(p) || LOCAL_ONLY branch inside a section hidden when PICKUP_ONLY"],
     ["public/app.js", /^const QC_NOTE = /, "the Quebec note, drawn only at CARD_ON && toQuebec() (asserted above)"],

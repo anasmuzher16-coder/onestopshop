@@ -69,7 +69,7 @@ function describe(path, cat, site, paused = false) {
   }
   if (a === "order") return b && /^W[A-Z0-9]{6}$/.test(b) ? { ...base, title: `Order ${b} | ${site}`, index: false } : null;
   if (b) return null;
-  const fixed = { account: "Your account", privacy: "Privacy", terms: "Terms of sale", checkout: "Checkout", cart: "Cart", shipping: "Shipping and returns", set: "Build a set", search: "Search" };
+  const fixed = { account: "Your account", privacy: "Privacy", terms: "Terms of sale", checkout: "Checkout", cart: "Cart", shipping: "Delivery and returns", set: "Build a set", search: "Search" };
   if (!Object.hasOwn(fixed, a)) return null;
   // online orders paused (settings orders_online = "0"): the shipping page says so, as public/app.js viewShipping does (breaker, 2026-12-14)
   if (a === "shipping" && paused) return { title: `${fixed[a]} | ${site}`, desc: "Online orders are paused for now. Come in to our Windsor counter or call 519-255-2222 to buy. Returns: all sales are final, except faulty, wrong, damaged or undelivered items.", index: true };

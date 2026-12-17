@@ -59,7 +59,7 @@ export const pagesFor = ({ card = false, local = false, paused = false } = {}) =
     { words: ["delivery", "deliver", "local", "driver"], ...delivery, href: "/shipping" },
     { words: ["pickup", "pick", "collect"], label: "Pickup", sub: card ? "Free at the counter, same day" : "Free at the counter, usually the same or the next day", href: "/shipping" },
     { words: ["ship", "shipping", "post", "canada post", "mail"], ...shipping, href: "/shipping" },
-    { words: ["return", "refund", "exchange", "broken"], label: "Returns and broken items", sub: "Shipping and returns", href: "/shipping" },
+    { words: ["return", "refund", "exchange", "broken"], label: "Returns and broken items", sub: "Delivery and returns", href: "/shipping" },
     { words: ["term", "condition"], label: "Terms of sale", sub: "", href: "/terms" },
     { words: ["privacy"], label: "Privacy", sub: "", href: "/privacy" },
     { words: ["phone", "call", "number", "contact"], label: "Call the counter", sub: "519-255-2222", href: "tel:+15192552222" },

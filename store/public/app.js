@@ -233,7 +233,7 @@ function ownNumber(root) {
 }
 if (OWN_NUMBER) new MutationObserver(ms => { for (const m of ms) { if (m.type === "characterData") ownNumber(m.target); else if (m.type === "attributes") ownNumber(m.target); else m.addedNodes.forEach(ownNumber); } })
   .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["aria-label", "href"] });
-const RETURNS_LINE = "All sales are final, except faulty, wrong, damaged or undelivered items.", AREA_LINE = "Local delivery within 25 km of our counter, by road.";
+const RETURNS_LINE = "All sales are final, except faulty, wrong, damaged or undelivered items.", AREA_LINE = "Local delivery within 25\u00a0km of our counter, by road.";
 // a time never splits from its am or pm, a range never splits at "to", and the hours print one day group per line, as a counter card does
 const nbTime = t => String(t).replace(/ (today|tomorrow)([.,])/g, " $1$2").replace(/(\d+) (am|pm|noon)\b/gi, "$1\u00a0$2").replace(/(\d+(?:\u00a0(?:am|pm))?) to (\d+)/gi, "$1\u00a0to\u00a0$2");
 // a day group without its own times ("Mon, Tue, Wed 10 am to 9 pm") stays on the line of the group that has them
@@ -246,7 +246,7 @@ const counterFacts = () => `<section class="co__facts" aria-labelledby="co-facts
     <div><dt>Call</dt><dd><a class="link" href="${COUNTER.tel}">${esc(COUNTER.phone)}</a></dd></div>
     <div><dt>Hours</dt><dd>${hoursLines(COUNTER.hours)}</dd></div>
     ${PICKUP_ONLY ? "" : `<div><dt>Delivery</dt><dd>${AREA_LINE}${(r => r ? ` <span data-run-line>${esc(nbTime(r.line))}</span>` : "")(runNow())}</dd></div>`}
-    <div><dt>Returns</dt><dd>${RETURNS_LINE} <a class="link" href="/shipping">Shipping and returns</a></dd></div>
+    <div><dt>Returns</dt><dd>${RETURNS_LINE} <a class="link" href="/shipping">Delivery and returns</a></dd></div>
   </dl></section>`;
 const cartLines = () => state.cart.map(l => ({ product: bySku[l.sku], qty: l.qty }));
 const cartCount = () => state.cart.reduce((a, l) => a + l.qty, 0);
@@ -807,7 +807,7 @@ const dealStrip = () => `<aside class="deal" aria-label="${DEAL_WORDS.row}"><div
 // delivery panel under the price, never as a separate note above it (design review, 2026-12-13: the fact was said three times).
 const shipsLater = p => !!p.weightTbd && !isCharcoal(p);
 const SHIP_LATER = CARD_ON ? "Shipping across Canada is coming for this item." : SHIP_COMING;   // card on, the rest is quoted by postal code: no flat-rate claim (breaker, 2026-12-14)
-const counterLine = p => `<div class="dline dline--fixed dline--above" role="note"><span class="dline__msg">Pickup or local delivery only</span><span class="dline__sub">${shipSay("Never shipped by Canada Post. ")}Free pickup at ${SHOP_STREET}, or local delivery from&nbsp;$10 near&nbsp;Windsor.</span></div>`;
+const counterLine = p => `<div class="dline dline--fixed dline--above" role="note"><span class="dline__msg">Pickup or local delivery only</span><span class="dline__sub">${shipSay("Never shipped by Canada Post. ")}Free pickup at ${SHOP_STREET}${LOCAL_ONLY ? "." : ", or local delivery from&nbsp;$10 near&nbsp;Windsor."}</span></div>`;   // local delivery on: the delivery box right under it gives the price, so it is said once (design review, 2026-12-17)
 // a hose's length as the shop says it; one not known yet says so, never a guess
 const lengthRow = p => p.facts.length ? `<div><dt>Length</dt><dd>${escN(p.facts.length)}</dd></div>` : "";   // an unknown length is left out, never "to confirm"
 // a charcoal box's size and count, read from the shop's own line; a size the list leaves blank says so
@@ -1124,7 +1124,7 @@ function viewCart() {
     <section class="cartship" data-pickup-choice tabindex="-1">
       <h2 class="h3">${counter || atCounter || !CARD_ON ? "How you get it" : "How we pack it"}</h2>
       ${counter || atCounter || !CARD_ON ? "" : `<ol class="boxes">${(apart ? pack(sent) : parcels).map(p => `<li><span class="num">${p.l} \u00d7 ${p.w} \u00d7 ${p.h} cm</span> ${esc(p.label.toLowerCase())}, ${p.items.length} ${p.items.length === 1 ? "item" : "items"}</li>`).join("")}</ol>`}
-      ${!state.dest && WIDE.matches && !atCounter ? `<button class="btn btn--wide" type="button" data-open-postal>Check delivery to my postal code</button>` : ""}
+      ${!state.dest && WIDE.matches && !atCounter && !(counter && LOCAL_ONLY) ? `<button class="btn btn--wide" type="button" data-open-postal>Check delivery to my postal code</button>` : ""}
       ${shishaIn && mix && pickup ? `<p class="note">Picked up together at our Windsor counter. Shisha is paid in the shop.</p>` : shishaIn && !mix ? `<p class="note">Shisha is pickup only and paid in the shop, so this order is a pickup.</p>` : atCounter ? `<p class="note">Online orders are picked up and paid at our Windsor counter for now.</p>` : localNote}
       ${overUnits ? `<p class="note" id="checkout-units">A pickup request takes up to ${PICKUP_UNITS} items, ${LINE_MAX} of any one item. Take some out, or call the counter at <a class="link tel" href="tel:+15192552222">519-255-2222</a> for more.</p>` : ""}
       ${counter && !atCounter ? `<p class="note">${canLocal ? "Choose local delivery or free pickup for the whole order" : "Choose free pickup for the whole order"}${mixed ? ", or leave the charcoal out to ship the rest" : ""}. Charcoal goes by pickup or local delivery only${shipSay(", never by Canada Post")}.${state.dest?.complete && !canLocal && !checking && !localArea(state.dest) ? ` Local delivery does not reach ${esc(state.dest.full)}.` : ""}</p>` : ""}
@@ -1140,7 +1140,7 @@ function viewCart() {
       ${chosen ? `<details class="why" ${state.whyOpen ? "open" : ""}><summary>What makes up ${money(chosen.total)}</summary><dl>
         ${chosen.perParcel.map((p, i) => `<div><dt>Box ${i + 1}</dt><dd class="num">${money(p.freight)}</dd></div>`).join("")}
         ${chosen.cover ? `<div><dt>Glass coverage and signature</dt><dd class="num">${money(chosen.cover)}</dd></div>` : ""}
-        <div><dt>Carrier fuel charge, ${(fuelOn().pct * 100).toFixed(1)}%, ${fuelOn().stale ? "the last rate we have, for" : "the rate posted for"} ${fuelOn().week}</dt><dd class="num">${money(chosen.fuel)}</dd></div></dl></details>` : ""}` : atCounter ? `<p class="pickline"><b>${PICKUP_ONLY ? "Pickup" : "Pick up at the Windsor counter"}</b> <span>${SHOP_STREET}, Windsor. ${pickupReady(true)}</span> <span class="num">Free</span></p>` : `<fieldset class="opts"><legend>${counter && state.dest ? `Getting it to ${esc(state.dest.full)} <button class="link" type="button" data-open-postal>Change</button>` : counter ? "Choose one" : shipSay("Or skip shipping", "Or pick it up")}</legend><label class="opt"><input type="radio" name="ship" value="pickup" ${pickup ? "checked" : ""}><span class="opt__name">Pick up at the Windsor counter<small>${SHOP_STREET}, Windsor. ${pickupReady()}</small></span><span class="num">Free</span></label>${mixed && !atCounter ? dropOpt(lines) : ""}</fieldset>`}
+        <div><dt>Carrier fuel charge, ${(fuelOn().pct * 100).toFixed(1)}%, ${fuelOn().stale ? "the last rate we have, for" : "the rate posted for"} ${fuelOn().week}</dt><dd class="num">${money(chosen.fuel)}</dd></div></dl></details>` : ""}` : atCounter ? `<p class="pickline"><b>${PICKUP_ONLY ? "Pickup" : "Pick up at the Windsor counter"}</b> <span>${SHOP_STREET}, Windsor. ${pickupReady(true)}</span> <span class="num">Free</span></p>` : `<fieldset class="opts"><legend>${counter && state.dest ? `Getting it to ${esc(state.dest.full)} <button class="link" type="button" data-open-postal>Change</button>` : counter ? "Choose one" : shipSay("Or skip shipping", "Or pick it up")}</legend><label class="opt"><input type="radio" name="ship" value="pickup" ${pickup ? "checked" : ""}><span class="opt__name">Pick up at the Windsor counter<small>${SHOP_STREET}, Windsor. ${pickupReady()}</small></span><span class="num">Free</span></label>${counter && !state.dest && LOCAL_ONLY && !pickup ? `<button class="opt opt--ask" type="button" data-open-postal><span class="opt__ring" aria-hidden="true"></span><span class="opt__name">Local delivery<small>Add your postal code to see the price</small></span><span class="num">From $10</span></button>` : ""}${mixed && !atCounter ? dropOpt(lines) : ""}</fieldset>`}
     </section>
     <div class="giftnote"><label class="field__label" for="note">Gift note <span class="fine">optional, written on a card with your order</span></label>
       <textarea class="field field--text field--area" id="note" data-note maxlength="240" rows="2" placeholder="Happy birthday, from all of us">${esc(state.note)}</textarea></div>
@@ -1986,7 +1986,7 @@ const viewTerms = () => doc("Terms of sale", "The plain rules for buying from us
   ["If it does not arrive", ["If we do not deliver within 30 days of the delivery date we gave you (or of your order, if we gave none), you can cancel for a full refund. We refund within 15 days of your cancelling, to the way you paid."]],
 ]);
 const viewMissing = () => `${band("missing", "ruby", "Nothing at this address.")}<section class="empty"><p class="lead">The link may be old. <a class="link" href="/shop">See what is on the counter</a>.</p></section>`;
-const SITE = "One Stop Shop", HOME_TITLE = document.title, PLAIN = { account: "Your account", cart: "Cart", shipping: "Shipping and returns", set: "Build a set", search: "Search", privacy: "Privacy", terms: "Terms of sale", checkout: "Checkout" };
+const SITE = "One Stop Shop", HOME_TITLE = document.title, PLAIN = { account: "Your account", cart: "Cart", shipping: "Delivery and returns", set: "Build a set", search: "Search", privacy: "Privacy", terms: "Terms of sale", checkout: "Checkout" };
 // The same addresses the server answers. Anything else is the missing page, never a page that merely looks right.
 function realPage(a, b, more) {
   if (more) return false; if (!a) return true;
