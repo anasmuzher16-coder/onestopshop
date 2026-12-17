@@ -245,10 +245,7 @@ span.month__b{border-color:transparent}
 .prov.src b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .prov i{font-style:normal;text-align:right}
 .basis{border:0;margin:0;padding:0;display:grid}
-.staff{grid-template-columns:minmax(0,1fr) auto}
-.staff__act{display:flex;flex-wrap:wrap;gap:0 var(--s-4)}
-.staff__act .bar__link{white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;gap:var(--s-2)}   /* 44px tap height, switch included (review r2) */
-.staff__rm{margin-left:auto;color:var(--ruby)}
+.staff__act .bar__link,.staff__sw .bar__link,[data-intakedel]{white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;gap:var(--s-2)}   /* 44px tap height, switch included (review r2) */
 /* "Sends orders" is a real switch: the track shows the state, the words never change (design review, 2026-12-17) */
 .bar__link[role="switch"]{gap:var(--s-2);text-decoration:none;color:var(--color-strong)}
 .tog{position:relative;flex:none;width:36px;height:20px;border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--color-muted)}
@@ -257,8 +254,6 @@ span.month__b{border-color:transparent}
 [aria-checked="true"]>.tog::after{transform:translateX(16px);background:var(--ink)}
 .bar__link[role="switch"]:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
 .bar__link[role="switch"]:disabled{opacity:.6;cursor:progress}   /* while the change is saving (el.disabled in the click handler) */
-/* narrow: the name and its facts on their own line, the actions under them (design review, 2026-12-17: four links left no room for the name) */
-@media (max-width:859px){.staff{grid-template-columns:minmax(0,1fr)}.staff__act{justify-content:flex-start}}
 .addstaff{display:grid;grid-template-columns:minmax(0,1fr) 9rem auto;gap:var(--s-3);align-items:end;margin-top:var(--s-4)}
 .addstaff .err{grid-column:1 / -1}
 .repin{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);align-items:end;padding:var(--s-3) 0 var(--s-4);border-bottom:1px solid var(--color-line)}
@@ -330,50 +325,44 @@ span.month__b{border-color:transparent}
 .keep{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center;min-height:44px;color:var(--color-text)}
 .keep .fineprint{flex-basis:100%;padding-left:30px}
 .keep input{width:22px;height:22px;accent-color:var(--bone)}
-/* review r3: on phones the four actions sit in two even rows, Remove at the end of the second, never alone */
-@media (max-width:599px){.staff__act{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:center}.staff__rm{margin-left:0;justify-self:end}}
 
-/* review r7: Office reads as one column: team rows, form and notes stop at 760px so actions sit beside their names; notes at 14px on a reading line; empty states start at the left like everything else */
-@media (min-width:860px){.office .team > *{max-width:760px}}
-.office .fineprint{font-size:var(--t-14);max-width:65ch}
-.office .empty{text-align:left}
-/* review r9: an empty Office list sits close under its heading, like the rest of the page */
-.office .empty{padding:var(--s-3) 0}
-/* review r11: one right edge in the Office at desktop (Team sits in the first column with the sales table); the add-staff form keeps one row from 600 px; no lone last words */
-@media (min-width:860px){.office>.team{grid-column:1}.office .team > *{max-width:none}}
-@media (min-width:600px) and (max-width:859px){.addstaff{grid-template-columns:minmax(0,1fr) 9rem auto}.addstaff .btn{grid-column:auto}}
-.office p,.office .fineprint{text-wrap:pretty}
-/* review r12: back to one composition at desktop: sales beside where orders came from, then Team full width so each row keeps its whole line; staff details wrap instead of cutting off; a tapped button never keeps its pressed colour on touch screens */
-@media (min-width:860px){.office>.team{grid-column:1 / -1}.office .team > *{max-width:none}}
-.office .row__meta{white-space:normal;overflow:visible;text-overflow:clip}
-@media (hover:none){.btn:hover{background:var(--color-action)}}
-/* review r13 (two rounds disagreed on the desktop grid, so the fix goes up a level): the Office is one reading column at every width, 760 px at most, so every section ends on one edge; forms and notes keep their own measures; Team reads as its own block with a heading on the form */
-@media (min-width:860px){.office{grid-template-columns:minmax(0,760px)}.office>*,.office>.wide,.office>.team{grid-column:1}.office .team > *{max-width:none}.office .team > .addstaff{max-width:640px}.office .team > .fineprint{max-width:65ch}}
-.office .empty{font-size:var(--t-14);max-width:65ch}
-.addstaff__h{grid-column:1 / -1;margin:0;font-size:var(--t-14);font-weight:600;color:var(--color-strong)}
-@media (max-width:599px){.staff__act{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:0 var(--s-4)}.staff__act [role=switch]{flex-basis:100%}.staff__rm{margin-left:auto}}
-/* review r14: one Office block. The add form keeps 640 px at every width and leaves room above the note; a field at fault turns red with its message under it on phones; focus draws a 2px ring; every heading sits the same distance over its text; the month figure's rule runs the column width */
-.office .team > .addstaff{max-width:640px;margin-bottom:var(--s-6)}
-.office .input:focus-visible{outline:2px solid var(--white);outline-offset:2px}
-.office .input[aria-invalid=true]{border-color:var(--ruby)}
-@media (max-width:599px){.addstaff .err{order:1}.addstaff .btn{order:2}}
-.office .empty{padding:0}
+/* The Office, one block (review r16 folded rounds r3 to r15 into this; nothing below overrides it).
+   One reading column, 760 px at most, at every width; the add form 640 px; notes and empty lines 65ch at 14 px. */
+.office{max-width:760px}
+@media (min-width:860px){.office{grid-template-columns:minmax(0,760px)}.office>*,.office>.wide,.office>.team{grid-column:1}.office .team>*{max-width:none}}
 .office>.hero{width:100%;max-width:760px}
-/* review r14 follow-up: the add-staff message sits under the field it is about; shop answers give the question a real column; a tapped ghost or danger button keeps its own look on touch screens (T3 job 31) */
+.office .share{max-width:none}
+.month__b:disabled{color:var(--color-muted);border-color:var(--color-line);opacity:.5;cursor:default}
+.office p,.office .fineprint{text-wrap:pretty}
+.office .fineprint,.office .team>.fineprint{font-size:var(--t-14);max-width:65ch}
+.office .empty{text-align:left;padding:0;font-size:var(--t-14);max-width:65ch}
+/* Team: name and the daily switch on line one, the other actions under them on phones; from 768 px one line with the switch in a fixed slot */
+.staff{grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s-4)}
+.staff>.row__main{grid-column:1;grid-row:1}
+.staff__sw{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:flex-end}
+.staff__act{grid-column:1 / -1;grid-row:2;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:0 var(--s-4)}
+.office .row__name{white-space:normal;overflow-wrap:anywhere}
+.office .row__meta{white-space:normal;overflow:visible;text-overflow:clip;font-size:var(--t-14)}
+.staff__rm,.office .staff__rm{margin-left:auto;color:var(--color-muted)}
+.staff__rm:hover{color:var(--color-strong);text-decoration:underline;text-underline-offset:.2em}
+@media (min-width:768px){.staff{grid-template-columns:minmax(0,1fr) 9.5rem auto}.staff__sw{justify-content:flex-start}.staff__act{grid-column:3;grid-row:1;flex-wrap:nowrap;justify-content:flex-end}.staff__rm,.office .staff__rm{margin-left:0}}
+/* Add someone: one row from 600 px; the field at fault turns red with a red ring and its message under it */
+.addstaff__h{grid-column:1 / -1;margin:0;font-size:var(--t-14);font-weight:600;color:var(--color-strong)}
+.office .team>.addstaff{max-width:640px;margin-bottom:var(--s-6)}
+@media (min-width:600px) and (max-width:859px){.addstaff{grid-template-columns:minmax(0,1fr) 9rem auto}.addstaff .btn{grid-column:auto}}
+@media (max-width:599px){.addstaff .err{order:1}.addstaff .btn{order:2}}
 .addstaff .err[data-for=pin]{grid-column:2 / -1}
 .addstaff .err[data-for=name]{grid-column:1 / -1}
 @media (min-width:600px){.addstaff .err[data-for=name]{grid-column:1}}
-.ledger--qa{table-layout:fixed;width:100%}
+.office .input:focus-visible{outline:2px solid var(--white);outline-offset:2px}
+.office .input[aria-invalid=true]{border-color:var(--ruby);border-width:2px}
+.office .input[aria-invalid=true]:focus-visible{outline-color:var(--ruby)}
+/* Shop answers: closed by a hairline, the note then the remove link apart below; on phones each answer runs the full width under its question */
+.ledger--qa{table-layout:fixed;width:100%;border-bottom:1px solid var(--color-line)}
 .ledger--qa th:first-child,.ledger--qa td:first-child{width:34%;overflow-wrap:break-word;hyphens:none}
 .ledger--qa td:last-child{overflow-wrap:anywhere}
-@media (hover:none){.btn--ghost:hover{background:none}.btn--danger:hover{background:none}}
-/* review r15: the Office column is 760 px at every width (one rule); the field at fault draws its ring in red; the iPad keeps staff actions beside the name from 768 px; the share line runs the column width; Remove is a quiet link (it already asks to confirm), red stays for the main action and errors */
-.office{max-width:760px}
-.office .input[aria-invalid=true]{border-width:2px}
-.office .input[aria-invalid=true]:focus-visible{outline-color:var(--ruby)}
-@media (min-width:768px) and (max-width:859px){.office .staff{grid-template-columns:minmax(0,1fr) auto}.office .staff__act{justify-content:flex-end}}
-.office .share{max-width:none}
-.office .staff__rm{color:var(--color-muted)}
-.office .staff__rm:hover{color:var(--color-strong);text-decoration:underline;text-underline-offset:.2em}
 .ledger--qa td,.ledger--qa th{padding-right:var(--s-6)}
-@media (hover:none){.btn--danger:hover{color:var(--ruby)}}   /* T3 job 34: a tapped danger button keeps its red text */
+.intake__note{margin-top:var(--s-6)}
+@media (max-width:599px){.ledger--qa thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.ledger--qa,.ledger--qa tbody,.ledger--qa tr,.ledger--qa td{display:block}.ledger--qa th:first-child,.ledger--qa td:first-child{width:auto}.ledger--qa td{padding-right:0}.ledger--qa td:first-child{color:var(--color-muted);font-size:var(--t-12);padding:10px 0 2px}.ledger--qa td:last-child{border-top:0;padding:0 0 10px}}
+/* touch screens: a tapped button never keeps its pressed look (T3 jobs 31 and 34) */
+@media (hover:none){.btn:hover{background:var(--color-action)}.btn--ghost:hover,.btn--danger:hover{background:none}.btn--danger:hover{color:var(--ruby)}}

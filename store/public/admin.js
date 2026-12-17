@@ -421,23 +421,23 @@ const monthName = mo => new Date(mo + "-15T12:00:00Z").toLocaleDateString("en-CA
 function staffRow(p, team) {
   const self = team.me === p.id, mayTouch = team.passcode || (p.role !== "owner" && !self), owner = p.role === "owner";
   const what = owner ? "Owner" : "Staff";
-  const acts = [   // the daily switch first, Remove last and apart (design review r2, 2026-12-17)
-    mayTouch && !owner && !self ? `<button class="bar__link" type="button" data-rights="${p.id}" data-name="${esc(p.name)}" data-can="${p.can_confirm ? "0" : "1"}" role="switch" aria-checked="${p.can_confirm ? "true" : "false"}"><span class="tog" aria-hidden="true"></span>Sends orders</button>` : "",
+  const sw = mayTouch && !owner && !self ? `<button class="bar__link" type="button" data-rights="${p.id}" data-name="${esc(p.name)}" data-can="${p.can_confirm ? "0" : "1"}" role="switch" aria-checked="${p.can_confirm ? "true" : "false"}"><span class="tog" aria-hidden="true"></span>Sends orders</button>` : "";   // the daily switch sits on the name line; owners keep an empty slot so every row lines up (review r16)
+  const acts = [   // Remove last and apart (design review r2, 2026-12-17)
     mayTouch || self ? `<button class="bar__link" type="button" data-repin="${p.id}" data-name="${esc(p.name)}" aria-expanded="false">New PIN</button>` : "",
     team.passcode && !self ? `<button class="bar__link" type="button" data-rights="${p.id}" data-name="${esc(p.name)}" data-role="${owner ? "staff" : "owner"}">${owner ? "Take owner powers" : "Make owner"}</button>` : "",
     mayTouch && !self ? `<button class="bar__link staff__rm" type="button" data-unstaff="${p.id}" data-name="${esc(p.name)}">Remove</button>` : ""].join("");
-  return `<div class="row staff"><span class="row__main"><span class="row__name">${esc(p.name)}</span><span class="row__meta">${what} &middot; ${p.last_in ? "last in " + when(p.last_in).replace(/^(Today|Yesterday)/, w => w.toLowerCase()) : "not signed in yet"} &middot; added ${when(p.created_at).replace(/^(Today|Yesterday)/, w => w.toLowerCase())}</span></span><span class="staff__act">${acts}</span></div>`;
+  return `<div class="row staff"><span class="row__main"><span class="row__name">${esc(p.name)}</span><span class="row__meta">${what} &middot; ${p.last_in ? "last in " + when(p.last_in).replace(/^(Today|Yesterday)/, w => w.toLowerCase()) : "not signed in yet"} &middot; added ${when(p.created_at).replace(/^(Today|Yesterday)/, w => w.toLowerCase())}</span></span><span class="staff__sw">${sw}</span><span class="staff__act">${acts}</span></div>`;
 }
 function viewOffice(r, staff, settings, intake, team = {}) {
   const s = r.studio, mo = r.month, thisMonth = new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 7), pct = (s.rate_bp / 100).toLocaleString("en-CA");
   const line = (label, n, c, cls = "") => `<tr class="${cls}"><td>${label}</td><td class="r num">${n}</td><td class="r num">${money(c)}</td></tr>`;
   const smax = Math.max(1, ...r.sources.map(x => x.subtotal));
   return `<div class="office">
-    <section class="hero wide"><div class="month"><button class="month__b" type="button" data-month="${shiftMonth(mo, -1)}" aria-label="Month before">&larr;</button><p class="meta" aria-live="polite">${monthName(mo)}</p>${mo < thisMonth ? `<button class="month__b" type="button" data-month="${shiftMonth(mo, 1)}" aria-label="Next month">&rarr;</button>` : `<span class="month__b" aria-hidden="true"></span>`}</div>
+    <section class="hero wide"><div class="month"><button class="month__b" type="button" data-month="${shiftMonth(mo, -1)}" aria-label="Month before">&larr;</button><p class="meta" aria-live="polite">${monthName(mo)}</p>${mo < thisMonth ? `<button class="month__b" type="button" data-month="${shiftMonth(mo, 1)}" aria-label="Next month">&rarr;</button>` : `<button class="month__b" type="button" disabled aria-label="Next month, not here yet">&rarr;</button>`}</div>
       <h1 class="hero__fig num">${r.net.subtotal < 0 ? "&minus;" : ""}<sup>$</sup>${money(Math.abs(r.net.subtotal), true).slice(1)}</h1>
       <p class="hero__sub">net online sales, before tax and delivery</p>
-      <div class="share"><p class="meta">Dijji's share (${pct}% of items, before tax and delivery)</p><b class="num">${money(s.share_cents)}</b><small>of ${money(s.basis_cents)} in items</small></div></section>
-    <section><h2 class="h2">Online sales</h2><p class="fineprint office__note">Subtotal is the items, before tax and delivery. Sales count on the order date, cancels on the day they happen.</p><table class="ledger"><thead><tr><th scope="col">${monthName(mo)}</th><th scope="col" class="r">Orders</th><th scope="col" class="r">Subtotal</th></tr></thead><tbody>
+      <div class="share"><p class="meta">Dijji's share</p><b class="num">${money(s.share_cents)}</b><small>${pct}% of ${money(s.basis_cents)} in items, before tax and delivery</small></div></section>
+    <section><h2 class="h2">Online sales</h2><p class="fineprint office__note">Subtotal is the items, before tax and delivery. Sales count on the order date, cancels on the day they happen.</p><table class="ledger"><thead><tr><th scope="col"><span class="sr">Line</span></th><th scope="col" class="r">Orders</th><th scope="col" class="r">Subtotal</th></tr></thead><tbody>
       ${line("Paid orders", r.sales.orders, r.sales.subtotal)}
       ${line("Cancelled or refunded", r.refunds.orders, -r.refunds.subtotal, r.refunds.orders ? "minus" : "")}
       ${line("<b>Net</b>", r.net.orders, r.net.subtotal, "net")}</tbody></table>
@@ -469,7 +469,7 @@ function intakeView(q) {
   return `<section class="wide"><h2 class="h2">Shop answers</h2><p class="fineprint">${list.length} ${list.length === 1 ? "send" : "sends"}. Showing ${cur && cur.key === list[0].key ? "the newest" : "an earlier one"}: ${cur ? esc(label(cur)) : ""}.</p>
     ${list.length > 1 ? `<label class="field"><span>Read another send</span><select class="input" data-intake>${list.slice(0, 300).map(s => `<option value="${esc(s.key)}" ${cur && s.key === cur.key ? "selected" : ""}>${esc(label(s))}</option>`).join("")}</select></label>` : ""}
     <table class="ledger ledger--qa"><thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead><tbody>${rows || `<tr><td colspan="2">The newest send could not be read.</td></tr>`}</tbody></table>
-    ${cur ? `<p><button class="btn btn--ghost" type="button" data-intakedel="${esc(cur.key)}">Remove this send</button></p><p class="fineprint">The link takes up to 300 kept sends; removing old or strangers' sends makes room. This cannot be undone.</p><p class="err" data-intakeerr role="alert"></p>` : ""}</section>`;
+    ${cur ? `<p class="fineprint intake__note">The link takes up to 300 kept sends; removing old or strangers' sends makes room. Removing cannot be undone.</p><p><button class="bar__link staff__rm" type="button" data-intakedel="${esc(cur.key)}">Remove this send</button></p><p class="err" data-intakeerr role="alert"></p>` : ""}</section>`;
 }
 // ---------- shell ----------
 async function loadProducts() { const r = await api("/products"); state.products = r.products; state.categories = r.categories; state.boxes = r.boxes; }
