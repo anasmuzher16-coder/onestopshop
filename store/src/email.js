@@ -64,7 +64,7 @@ export function agreement(o, how) {
     `Order ${o.id}${placed ? `, placed ${placed}` : ""}. The items, their prices, delivery and tax are listed above, in Canadian dollars. Total ${money(o.total_cents)}, tax included.`,
     `Getting it: ${way} Paying: ${pay}`,
     "Cancelling: if we do not deliver within 30 days of the delivery date we gave you (or of your order, if we gave none), you can cancel for a full refund. We refund within 15 days of your cancelling.",
-    "Returns: all sales are final, except faulty, wrong, damaged or undelivered items, which we repair, replace or refund. Nothing here takes away your rights under Ontario's Consumer Protection Act.",
+    "Returns: all sales are final, except faulty, wrong, damaged or undelivered items, which we repair or replace. No refunds. Nothing here takes away your rights under Ontario's Consumer Protection Act.",
     `Full terms of sale: ${terms ? terms + "/terms" : "the Terms of sale page on our site"}.`,
   ];
   return { lines, html: `<p style="margin:0 0 8px;font-size:15px;color:#1b1713"><b>Your agreement with us</b><br>Keep this copy for your records.</p>${lines.map(l => `<p style="margin:0 0 8px">${esc(l)}</p>`).join("")}`,
