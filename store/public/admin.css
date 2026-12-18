@@ -366,3 +366,4 @@ span.month__b{border-color:transparent}
 @media (max-width:599px){.ledger--qa thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.ledger--qa,.ledger--qa tbody,.ledger--qa tr,.ledger--qa td{display:block}.ledger--qa th:first-child,.ledger--qa td:first-child{width:auto}.ledger--qa td{padding-right:0}.ledger--qa td:first-child{color:var(--color-muted);font-size:var(--t-12);padding:10px 0 2px}.ledger--qa td:last-child{border-top:0;padding:0 0 10px}}
 /* touch screens: a tapped button never keeps its pressed look (T3 jobs 31 and 34) */
 @media (hover:none){.btn:hover{background:var(--color-action)}.btn--ghost:hover,.btn--danger:hover{background:none}.btn--danger:hover{color:var(--ruby)}}
+[data-intakedel][data-armed="1"]{color:var(--ruby)}   /* armed: the second tap deletes, so it turns red (T3 job 36) */
