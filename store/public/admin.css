@@ -345,7 +345,7 @@ span.month__b{border-color:transparent}
 .office .row__meta{white-space:normal;overflow:visible;text-overflow:clip;font-size:var(--t-14)}
 .staff__rm,.office .staff__rm{margin-left:auto;color:var(--color-muted)}
 .staff__rm:hover{color:var(--color-strong);text-decoration:underline;text-underline-offset:.2em}
-@media (min-width:768px){.staff{grid-template-columns:minmax(0,1fr) 9.5rem auto}.staff__sw{justify-content:flex-start}.staff__act{grid-column:3;grid-row:1;flex-wrap:nowrap;justify-content:flex-end}.staff__rm,.office .staff__rm{margin-left:0}}
+@media (min-width:768px){.staff{grid-template-columns:minmax(0,1fr) 9.5rem 18rem}.staff__sw{justify-content:flex-start}.staff__act{grid-column:3;grid-row:1;flex-wrap:nowrap;justify-content:flex-start}}   /* fixed action column: every row's first link starts on one x, Remove holds the right edge (review r17: owner rows were 47 px off) */
 /* Add someone: one row from 600 px; the field at fault turns red with a red ring and its message under it */
 .addstaff__h{grid-column:1 / -1;margin:0;font-size:var(--t-14);font-weight:600;color:var(--color-strong)}
 .office .team>.addstaff{max-width:640px;margin-bottom:var(--s-6)}
