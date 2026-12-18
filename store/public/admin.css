@@ -238,10 +238,9 @@ button.row__main:hover .row__name,.order:hover .row__name{text-decoration:underl
 .month{display:flex;align-items:center;gap:var(--s-3)}
 .month__b{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--color-field);border-radius:var(--radius);color:var(--color-strong)}
 span.month__b{border-color:transparent}
-.month .meta{min-width:10.5rem;text-align:center}
 .ledger tr.minus td{color:var(--color-muted)}
 .ledger tr.net td{border-top:2px solid var(--color-field);color:var(--color-strong)}
-.prov.src b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.prov.src b{overflow-wrap:anywhere;font-weight:500}
 .prov i{font-style:normal;text-align:right}
 .basis{border:0;margin:0;padding:0;display:grid}
 .staff__act .bar__link,.staff__sw .bar__link,[data-intakedel]{white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;gap:var(--s-2)}   /* 44px tap height, switch included (review r2) */
@@ -281,13 +280,16 @@ span.month__b{border-color:transparent}
 .check input[type=radio]:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
 .row.tally:focus-within{background:var(--color-raised);box-shadow:-8px 0 0 var(--color-raised),8px 0 0 var(--color-raised)}
 .tally__say.skip{color:var(--color-muted);text-transform:none;letter-spacing:0;font-weight:500}
-.share{display:grid;gap:2px;margin-top:var(--s-4);padding-top:var(--s-4);border-top:1px solid var(--color-line);max-width:34rem}
+.share{display:grid;gap:2px;margin-top:var(--s-4);padding-top:var(--s-4);border-top:1px solid var(--color-line)}
 .share b{font:400 clamp(1.75rem,7vw,2.6rem)/1 var(--font-display);color:var(--color-strong)}
 .share small{font-size:var(--t-14);color:var(--color-muted)}
 .month .meta{min-width:0;text-align:left}
 .sheet .rows.items{border-bottom:0}
 @media (max-width:859px){.sheet__act{flex-direction:column}.sheet__act .btn{flex:none;width:100%}}
-@media (min-width:860px){.rows:has(.tally){max-width:760px}.office .team{max-width:none}.addstaff{max-width:640px}.repin{max-width:640px}}
+@media (min-width:860px){.rows:has(.tally){max-width:760px}}
+.addstaff,.repin{max-width:640px}
+@media (min-width:600px){.repin .sheet__act{flex-direction:row}.repin .sheet__act .btn{flex:none;width:auto;min-width:9rem}}
+.repin .err:empty{min-height:0}
 /* the item editor: the colours the shop has, as a grid of named swatches. Picked is the bone plate, like the section chips */
 .row--need{grid-template-columns:52px minmax(0,1fr) auto}
 .row--need .row__main{gap:4px}
@@ -329,7 +331,6 @@ span.month__b{border-color:transparent}
 .office{max-width:760px}
 @media (min-width:860px){.office{grid-template-columns:minmax(0,760px)}.office>*,.office>.wide,.office>.team{grid-column:1}.office .team>*{max-width:none}}
 .office>.hero{width:100%;max-width:760px}
-.office .share{max-width:none}
 .month__b:disabled{color:var(--color-muted);border-color:var(--color-line);opacity:.5;cursor:default}
 .office p,.office .fineprint{text-wrap:pretty}
 .office .fineprint,.office .team>.fineprint{font-size:var(--t-14);max-width:65ch}
@@ -343,7 +344,7 @@ span.month__b{border-color:transparent}
 .office .row__meta{white-space:normal;overflow:visible;text-overflow:clip;font-size:var(--t-14)}
 .staff__rm,.office .staff__rm{margin-left:auto;color:var(--color-muted)}
 .staff__rm:hover{color:var(--color-strong);text-decoration:underline;text-underline-offset:.2em}
-@media (min-width:760px){.staff{grid-template-columns:minmax(0,1fr) 9.5rem 16rem}.staff__sw{justify-content:flex-start}.staff__act{grid-column:3;grid-row:1;flex-wrap:nowrap;justify-content:flex-start}}   /* fixed action column: every row's first link starts on one x, Remove holds the right edge (review r17: owner rows were 47 px off) */
+@media (min-width:640px){.staff{grid-template-columns:minmax(0,1fr) 9.5rem 16rem}.staff__sw{justify-content:flex-start}.staff__act{grid-column:3;grid-row:1;flex-wrap:nowrap;justify-content:flex-start}}   /* fixed action column: every row's first link starts on one x, Remove holds the right edge (review r17: owner rows were 47 px off) */
 /* Add someone: one row from 600 px; the field at fault turns red with a red ring and its message under it */
 .addstaff__h{grid-column:1 / -1;margin:0;font-size:var(--t-14);font-weight:600;color:var(--color-strong)}
 .office .team>.addstaff{max-width:640px;margin-bottom:var(--s-6)}
@@ -364,14 +365,14 @@ span.month__b{border-color:transparent}
 @media (max-width:599px){.ledger--qa thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.ledger--qa,.ledger--qa tbody,.ledger--qa tr,.ledger--qa td{display:block}.ledger--qa th:first-child,.ledger--qa td:first-child{width:auto}.ledger--qa td{padding-right:0}.ledger--qa td:first-child{color:var(--color-muted);font-size:var(--t-12);padding:10px 0 2px}.ledger--qa td:last-child{border-top:0;padding:0 0 10px}}
 /* touch screens: a tapped button never keeps its pressed look (T3 jobs 31 and 34) */
 @media (hover:none){.btn:hover{background:var(--color-action)}.btn--ghost:hover,.btn--danger:hover{background:none}.btn--danger:hover{color:var(--ruby)}}
-[data-intakedel][data-armed="1"]{color:var(--ruby)}   /* armed: the second tap deletes, so it turns red (T3 job 36) */
+[data-intakedel][data-armed="1"],[data-unstaff][data-armed="1"],[data-rights][data-armed="1"]{color:var(--ruby)}   /* armed: the second tap deletes, so it turns red (T3 job 36) */
 /* review r17: a staff fact never breaks inside itself (no lone p.m.); the action column fits New PIN, Make owner or Make staff, and Remove; Add reads as working while it saves */
 .row__meta .nw{white-space:nowrap}
 .addstaff[aria-busy=true] .btn{opacity:1;cursor:progress}
 .addstaff[aria-busy=true] .input{color:var(--color-muted)}
 /* review r18: "added" always on its own line (no dot left hanging); below 800 px the name sits beside the switch, the facts run the full row width, and the links sit right under them */
 .staff__added{display:block}
-@media (max-width:759px){.staff>.row__main{display:contents}.staff .row__name{grid-column:1;grid-row:1;align-self:center}.staff .row__meta{grid-column:1 / -1;grid-row:2}.staff__sw{grid-row:1}.staff__act{grid-row:3}.staff{row-gap:2px;padding-bottom:0}}
+@media (max-width:639px){.staff>.row__main{display:contents}.staff .row__name{grid-column:1;grid-row:1;align-self:center}.staff .row__meta{grid-column:1 / -1;grid-row:2}.staff__sw{grid-row:1}.staff__act{grid-row:3}.staff{row-gap:2px;padding-bottom:var(--s-2)}}
 .addstaff .btn{min-width:7rem}   /* "Adding…" fits, so nothing moves when it saves (review r18) */
 /* review r19 (harder data): the month arrows sit above the big figure so all of each 44 px target takes a press; long site names get room in the Office (the full name is in the tooltip); a 7-digit month fits a 375 px phone */
 .month{position:relative;z-index:1}
@@ -379,11 +380,13 @@ span.month__b{border-color:transparent}
 .prov.src>b{grid-area:name}.prov.src>i:first-of-type{grid-area:orders}.prov.src>span{grid-area:bar}.prov.src>i:last-of-type{grid-area:money}
 @media (min-width:560px){.prov.src{grid-template-columns:minmax(5rem,30%) 2.4rem minmax(4rem,1fr) 5rem;grid-template-areas:"name orders bar money"}}   /* review r20: on phones the bar gets its own full line, so 170 and 5 orders never look alike */
 /* review r20: every phone staff name line is as tall as the switch, so facts sit the same distance under every name */
-@media (max-width:759px){.staff .row__name{min-height:44px;display:flex;align-items:center}}
+@media (max-width:639px){.staff .row__name{min-height:44px;display:flex;align-items:center}}
 /* review r22: the send line breaks only between its parts; Add shows the pressed red while it saves */
 .office .fineprint .nw{white-space:nowrap}
 .addstaff[aria-busy=true] .btn{background:var(--color-action-press)}
 /* review r23: phones show a long site name whole (no tooltips there); the add form keeps no empty error gap on phones; the share figure hangs its grey $ like the month figure */
-@media (max-width:559px){.prov.src>b{white-space:normal;overflow-wrap:anywhere}}
 @media (max-width:599px){.addstaff .err:empty{min-height:0}}
 .share b sup{font-size:.5em;vertical-align:.7em;margin-right:.04em;color:var(--color-muted)}
+/* review r25: the switch label keeps one width so the control never moves while it saves; the knob holds still under reduced motion */
+.bar__link[role="switch"]{min-width:calc(36px + var(--s-2) + 13ch)}
+@media (prefers-reduced-motion:reduce){.tog::after{transition:none}}

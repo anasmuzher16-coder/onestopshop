@@ -505,6 +505,10 @@ async function boot() {
   state.in = true; $("[data-tabs]").hidden = false; $("[data-end]").hidden = false; $("[data-office]").hidden = !state.me.owner; $("[data-tabs]").classList.toggle("tabs--4", state.me.owner);
   $("[data-who]").textContent = who(state.me.actor); if (!state.me.owner && state.tab === "office") state.tab = "home"; await render();
 }
+// two presses for a change that is hard to take back (review r25): the first says what happens and turns red, the second does it; it goes back by itself after 6 s
+function armTwice(el, ask, what) { if (el.dataset.armed === "1") { clearTimeout(el._disarm); delete el.dataset.armed; return true; }
+  const was = el.textContent; el.dataset.armed = "1"; el.textContent = ask; toast(what + " Leave it and nothing changes.");
+  clearTimeout(el._disarm); el._disarm = setTimeout(() => { if (!el.isConnected || el.disabled) return; delete el.dataset.armed; el.textContent = was; }, 6000); return false; }
 document.addEventListener("click", async e => {
   const t = e.target;
   let el;
@@ -533,11 +537,11 @@ document.addEventListener("click", async e => {
   if ((el = t.closest("[data-smode]"))) { state.smode = el.dataset.smode; await render(); return; }
   if (t.closest("[data-gate-swap]")) { state.ownerGate = !state.ownerGate; return gate(); }
   if ((el = t.closest("[data-month]"))) { state.month = el.dataset.month; return render(); }
-  if ((el = t.closest("[data-unstaff]"))) { const n = el.dataset.name; if (!confirm(`Remove ${n}? Their sign-in stops now. Their past changes keep their name.`)) return; try { await api(`/staff/${el.dataset.unstaff}`, { method: "DELETE", body: {} }); toast(`${n} removed.`); render(); } catch (er) { toast(er.message); } return; }
+  if ((el = t.closest("[data-unstaff]"))) { const n = el.dataset.name; if (!armTwice(el, "Press again to remove", `Removing ${n} stops their sign-in now. Their past changes keep their name.`)) return; el.disabled = true; try { await api(`/staff/${el.dataset.unstaff}`, { method: "DELETE", body: {} }); toast(`${n} removed.`); render(); } catch (er) { el.disabled = false; toast(er.message); } return; }
   // owner powers and "Can send orders" (Office > Team): owner powers ask first; either change ends that person's sign-ins
   if ((el = t.closest("[data-rights]"))) { const n = el.dataset.name, body = el.dataset.role ? { role: el.dataset.role } : { can_confirm: el.dataset.can === "1" };
-    if (el.dataset.role === "owner" && !confirm(`Give ${n} full owner powers? They can change prices, people and settings. Only your passcode can take them back.`)) return;
-    if (el.dataset.role === "staff" && !confirm(`Take ${n}'s owner powers? They keep their PIN and work as staff.`)) return;
+    if (el.dataset.role === "owner" && !armTwice(el, "Press again to confirm", `${n} would get full owner powers: prices, people and settings. Only your passcode can take them back.`)) return;
+    if (el.dataset.role === "staff" && !armTwice(el, "Press again to confirm", `${n} would keep their PIN and work as staff.`)) return;
     el.disabled = true; const isSw = el.getAttribute("role") === "switch", lbl = isSw ? el.lastChild : null, was = isSw ? el.getAttribute("aria-checked") : null;
     if (isSw) { el.setAttribute("aria-checked", body.can_confirm ? "true" : "false"); el.setAttribute("aria-busy", "true"); lbl.textContent = "Saving…"; }
     try { await api(`/staff/${el.dataset.rights}/rights`, { method: "PUT", body }); toast(el.dataset.role === "owner" ? `${n} is a full owner now.` : el.dataset.role === "staff" ? `${n} works as staff now.` : body.can_confirm ? `${n} can send orders now.` : `${n} can no longer send orders.`); render(); }
