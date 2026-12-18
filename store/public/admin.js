@@ -424,9 +424,9 @@ function staffRow(p, team) {
   const sw = mayTouch && !owner && !self ? `<button class="bar__link" type="button" data-rights="${p.id}" data-name="${esc(p.name)}" data-can="${p.can_confirm ? "0" : "1"}" role="switch" aria-checked="${p.can_confirm ? "true" : "false"}"><span class="tog" aria-hidden="true"></span>Sends orders</button>` : "";   // the daily switch sits on the name line; owners keep an empty slot so every row lines up (review r16)
   const acts = [   // Remove last and apart (design review r2, 2026-12-17)
     mayTouch || self ? `<button class="bar__link" type="button" data-repin="${p.id}" data-name="${esc(p.name)}" aria-expanded="false">New PIN</button>` : "",
-    team.passcode && !self ? `<button class="bar__link" type="button" data-rights="${p.id}" data-name="${esc(p.name)}" data-role="${owner ? "staff" : "owner"}">${owner ? "Take owner powers" : "Make owner"}</button>` : "",
+    team.passcode && !self ? `<button class="bar__link" type="button" data-rights="${p.id}" data-name="${esc(p.name)}" data-role="${owner ? "staff" : "owner"}">${owner ? "Make staff" : "Make owner"}</button>` : "",
     mayTouch && !self ? `<button class="bar__link staff__rm" type="button" data-unstaff="${p.id}" data-name="${esc(p.name)}">Remove</button>` : ""].join("");
-  return `<div class="row staff"><span class="row__main"><span class="row__name">${esc(p.name)}</span><span class="row__meta">${what} &middot; ${p.last_in ? "last in " + when(p.last_in).replace(/^(Today|Yesterday)/, w => w.toLowerCase()) : "not signed in yet"} &middot; added ${when(p.created_at).replace(/^(Today|Yesterday)/, w => w.toLowerCase())}</span></span><span class="staff__sw">${sw}</span><span class="staff__act">${acts}</span></div>`;
+  return `<div class="row staff"><span class="row__main"><span class="row__name">${esc(p.name)}</span><span class="row__meta">${[what, p.last_in ? "last in " + when(p.last_in).replace(/^(Today|Yesterday)/, w => w.toLowerCase()) : "not signed in yet", "added " + when(p.created_at).replace(/^(Today|Yesterday)/, w => w.toLowerCase())].map(t => `<span class="nw">${t}</span>`).join(" &middot; ")}</span></span><span class="staff__sw">${sw}</span><span class="staff__act">${acts}</span></div>`;
 }
 function viewOffice(r, staff, settings, intake, team = {}) {
   const s = r.studio, mo = r.month, thisMonth = new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 7), pct = (s.rate_bp / 100).toLocaleString("en-CA");
@@ -458,7 +458,7 @@ function intakeView(q) {
   if (!q.sends.length) return `<section class="wide"><h2 class="h2">Shop answers</h2><p class="empty">No answers sent yet. When the shop sends its setup questionnaire, every answer shows here to read.</p></section>`;
   // what was stored is never trusted: a row that is not a plain object with a text key is skipped, never allowed to break the tab
   // a question key as the form asked it: "pickup-hold-days" reads "Pickup hold days" (review r15)
-  const ask = k => { const t = k.replace(/[-_]+/g, " ").trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const ask = k => { const t = k.replace(/[-_]+/g, " ").trim().replace(/\betransfer\b/gi, "e-transfer").replace(/\bok\b/gi, "OK"); return t.charAt(0).toUpperCase() + t.slice(1); };
   const rows = (q.latest && Array.isArray(q.latest.rows) ? q.latest.rows : []).filter(r => r && typeof r === "object" && typeof r.key === "string").slice(0, 500).map(r => { const k = r.key.slice(0, 80), v = Array.isArray(r.value) ? r.value.map(String).join(", ") : r.value === true ? "yes" : String(r.value ?? ""); return `<tr><td>${esc(typeof r.item === "string" ? r.item.slice(0, 120) + " (" + k.replace(/-OSS-\d+$/, "") + ")" : ask(k))}</td><td>${esc(v.slice(0, 2000))}</td></tr>`; }).join("");
   // every send is listed by when it came and the place it came from (a short tag, never the address), so a stranger's send can
   // never pass for the shop's: a place seen once, or a new country, reads differently from the counter's usual one
@@ -466,7 +466,7 @@ function intakeView(q) {
   // the oldest kept send with a tag is most likely the shop's own: a send from that same place says so, so a stranger's cannot pass for it
   const first = [...list].reverse().find(s => s.from)?.from;
   const label = s => `${when(s.at)}${s.shop ? ", sent from a shop device" : ""}${s.from ? `${s.from === first ? ", from the same place as the first send" : `, from a different place (${s.from.slice(0, 4)})`}${s.country ? " in " + s.country : ""}${s.from_n > 1 ? `, ${s.from_n} sends from there` : ", its only send from there"}` : ", place not recorded"}`;
-  return `<section class="wide"><h2 class="h2">Shop answers</h2><p class="fineprint">${list.length} ${list.length === 1 ? "send" : "sends"}. Showing ${cur && cur.key === list[0].key ? "the newest" : "an earlier one"}: ${cur ? esc(label(cur)) : ""}.</p>
+  return `<section class="wide"><h2 class="h2">Shop answers</h2><p class="fineprint">${list.length === 1 ? `1 send: ${cur ? esc(label(cur)) : ""}.` : `${list.length} sends. Showing ${cur && cur.key === list[0].key ? "the newest" : "an earlier one"}: ${cur ? esc(label(cur)) : ""}.`}</p>
     ${list.length > 1 ? `<label class="field"><span>Read another send</span><select class="input" data-intake>${list.slice(0, 300).map(s => `<option value="${esc(s.key)}" ${cur && s.key === cur.key ? "selected" : ""}>${esc(label(s))}</option>`).join("")}</select></label>` : ""}
     <table class="ledger ledger--qa"><thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead><tbody>${rows || `<tr><td colspan="2">The newest send could not be read.</td></tr>`}</tbody></table>
     ${cur ? `<p class="fineprint intake__note">The link takes up to 300 kept sends; removing old or strangers' sends makes room. Removing cannot be undone.</p><p><button class="bar__link staff__rm" type="button" data-intakedel="${esc(cur.key)}">Remove this send</button></p><p class="err" data-intakeerr role="alert"></p>` : ""}</section>`;
@@ -552,7 +552,7 @@ document.addEventListener("click", async e => {
   if (t.closest("[data-close]")) return sheet.close();
   if (t.closest("[data-logout]")) { await api("/logout", { method: "POST", body: {} }).catch(() => {}); state.in = false; state.tab = "app"; state.smode = "adjust"; state.counted = new Set(); state.month = null; sheet.open && sheet.close(); return gate(); }   // the next person starts fresh
   if ((el = t.closest("[data-intakedel]"))) {   // two taps: the first asks, the second removes (owner only, src/admin.js)
-    if (el.dataset.armed !== "1") { el.dataset.armed = "1"; el.textContent = "Tap again to remove it"; const m = $("[data-intakeerr]"); if (m) m.textContent = "Tap Remove again to delete this send for good."; return; }
+    if (el.dataset.armed !== "1") { el.dataset.armed = "1"; el.textContent = "Press again to remove it"; const m = $("[data-intakeerr]"); if (m) m.textContent = "Press Remove again to delete this send for good."; return; }
     el.disabled = true;
     try { await api("/intake", { method: "DELETE", body: { key: el.dataset.intakedel } }); state.intakeKey = null; await render(); toast("Send removed."); } catch (er) { const m = $("[data-intakeerr]"); if (m) m.textContent = er.message; el.disabled = false; } return; }
   if ((el = t.closest("[data-markpaid]"))) { const id = el.closest("[data-ordersheet]").dataset.ordersheet; el.disabled = true;
@@ -616,8 +616,9 @@ document.addEventListener("submit", async e => {
 document.addEventListener("submit", async e => {
   const f = e.target.closest("[data-addstaff]"); if (!f) return; e.preventDefault();
   const err = $("[data-err]", f), btn = $('button[type="submit"]', f); btn.disabled = true;
+  btn.textContent = "Adding…"; f.setAttribute("aria-busy", "true"); f.sname.readOnly = f.spin.readOnly = true;   // review r17: saving reads as working, like the switch
   try { const r = await api("/staff", { method: "POST", body: { name: f.sname.value, pin: f.spin.value } }); toast(`${r.name} can sign in now.`); render(); }
-  catch (er) { err.textContent = er.message; btn.disabled = false;
+  catch (er) { err.textContent = er.message; btn.disabled = false; btn.textContent = "Add"; f.removeAttribute("aria-busy"); f.sname.readOnly = f.spin.readOnly = false;
     // review r14: the field at fault is marked and focused, so the message reads as its own
     const field = er.data && er.data.field, bad = field === "pin" ? f.spin : field === "name" ? f.sname : null;   // T3 job 33: the server names the field; no field, nothing is marked
     [f.sname, f.spin].forEach(i => i.removeAttribute("aria-invalid")); delete err.dataset.for; if (bad) { bad.setAttribute("aria-invalid", "true"); err.dataset.for = field; bad.focus(); } }
