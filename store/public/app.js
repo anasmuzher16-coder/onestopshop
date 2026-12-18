@@ -1510,7 +1510,7 @@ $("[data-postal-form]").addEventListener("submit", e => {
   if (state.sheetMode === "local" && !d.complete) return refuse("Enter the full postal code, like N9A 1A1, so we can check the distance.");
   if (state.localQ?.status === "down") state.localQ = null;   // a new try after the map service was unavailable
   const chose = state.sheetMode;
-  if (chose) { state.reach = chose; store.set("reach", chose); state.ship = null; store.set("ship", null); }
+  if (chose) { const k = chose === "local" ? "local" : null; state.reach = chose; store.set("reach", chose); state.ship = k; store.set("ship", k); }   // asked for local delivery: it stays chosen once priced (owner, 2026-12-18: no feedback after the postal code)
   else if (d.full !== state.dest?.full && localArea(d)) {   // "nationwide" and a carrier were chosen for the old address: a Windsor shopper must see local delivery first
     if (state.reach === "nationwide") { state.reach = null; store.set("reach", null); }
     if (state.ship && state.ship !== "pickup") { state.ship = null; store.set("ship", null); }
