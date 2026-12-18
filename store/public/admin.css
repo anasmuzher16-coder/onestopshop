@@ -384,3 +384,7 @@ span.month__b{border-color:transparent}
 /* review r22: the send line breaks only between its parts; Add shows the pressed red while it saves */
 .office .fineprint .nw{white-space:nowrap}
 .addstaff[aria-busy=true] .btn{background:var(--color-action-press)}
+/* review r23: phones show a long site name whole (no tooltips there); the add form keeps no empty error gap on phones; the share figure hangs its grey $ like the month figure */
+@media (max-width:559px){.prov.src>b{white-space:normal;overflow-wrap:anywhere}}
+@media (max-width:599px){.addstaff .err:empty{min-height:0}}
+.share b sup{font-size:.5em;vertical-align:.7em;margin-right:.04em;color:var(--color-muted)}
