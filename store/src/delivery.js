@@ -100,12 +100,21 @@ async function cacheKey(line1, city, full) {
   return new Request("https://delivery.cache/v4/" + hash);
 }
 
+async function proxyQuote(env, body) {
+  try {
+    const r = await fetch(env.DELIVERY_PROXY.replace(/\/+$/, "") + "/api/delivery", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json();
+    if (j && j.status === "ok" && Number.isFinite(j.fee_cents) && Number.isFinite(j.metres) && typeof j.shop === "string") return { status: "ok", fee_cents: j.fee_cents, metres: j.metres, shop: j.shop, ...(j.confirm ? { confirm: true } : {}) };
+    return { status: j && (j.status === "far" || j.status === "unsure") ? j.status : "down" };
+  } catch (e) { console.error(JSON.stringify({ at: "delivery", proxy: String(e && e.message || e).slice(0, 120) })); return { status: "down" }; }
+}
 export async function deliveryQuote(env, { line1, city, postal }, ip = "local", gate = null) {
   const dest = parsePostal(postal);
   const byPostal = !line1 && !city;
   if (dest && dest.prov !== "ON" || dest && !localArea(dest)) return { status: "far" };
   if (!dest || !dest.complete || (!byPostal && (!line1 || !city))) return { status: "unsure" };
-  if (!env.GEOAPIFY_KEY) return { status: "down" };
+  // No map key on this Worker (live, 2026-12-18): ask the preview Worker, which has one and runs this same code, for the distance.
+  if (!env.GEOAPIFY_KEY) return env.DELIVERY_PROXY ? proxyQuote(env, { line1, city, postal: dest.full }) : { status: "down" };
   let key = null;
   try { key = await cacheKey(line1 || "", city || "", dest.full); const c = await caches.default.match(key); if (c) { const k = await c.json(); if (Number.isFinite(k.metres) && typeof k.shop === "string") return priced(k); } } catch { key = null; }
   if (gate && !(await gate())) return { status: "down", limited: true };   // the shared, database-backed count (deliveryRoute), first, so it is never skipped
@@ -154,5 +163,5 @@ export async function deliveryRoute(request, env, url) {
   // in login_attempts under "v:" (deleted after a day by the sweep). A cached address costs nothing and is never counted.
   const gate = await deliveryGate(env, request);
   const q = await deliveryQuote(env, { line1: clean(b && b.line1, 120), city: clean(b && b.city, 60), postal: b && b.postal }, request.headers.get("CF-Connecting-IP") || "local", gate);
-  return send(q.status === "ok" ? { status: "ok", fee_cents: q.fee_cents } : { status: q.status, ...(q.limited ? { limited: true } : {}) });
+  return send(q.status === "ok" ? { status: "ok", fee_cents: q.fee_cents, metres: q.metres, shop: q.shop, ...(q.confirm ? { confirm: true } : {}) } : { status: q.status, ...(q.limited ? { limited: true } : {}) });
 }
