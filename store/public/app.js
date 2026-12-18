@@ -1598,7 +1598,7 @@ function payBlock(sc, total) {
   if (!sc.pickup && LOCAL_ONLY && sc.local) {
     const way = payWay(sc), opt = (v, name, small) => `<label class="opt"><input type="radio" name="pay" value="${v}" ${way === v ? "checked" : ""}><span class="opt__name">${name}<small>${small}</small></span></label>`;
     return `<fieldset class="co__set co__pay"><legend class="h3">Payment</legend><div class="opts">
-      ${DELIVER.ways.includes("etransfer") ? opt("etransfer", "E-transfer", "Before we deliver. Our text has the details.") : ""}
+      ${DELIVER.ways.includes("etransfer") ? opt("etransfer", "E-transfer", "Before we deliver. Our text has the details. Write your order number in the e-transfer message.") : ""}
       ${opt("cash", "Cash at the door", "Exact change helps the driver")}</div>
       <p class="co__p" data-deliver-note>Nothing is paid now. We text you to confirm. Orders after ${DELIVER.cut > 12 ? DELIVER.cut - 12 : DELIVER.cut} pm hear back next morning.${DELIVER.solo ? " If we're away, your order waits and we text you when we're back." : ""}</p></fieldset>`;
   }
@@ -1691,7 +1691,7 @@ function payWords(o) {
   return {
     head: closed ? "This payment did not go through." : p.method === "card" && p.status !== "paid" ? `One moment, ${first}.` : `Thank you, ${first}.`,
     lead: closed ? `Nothing was charged. <a class="link" href="/cart">Your cart</a> is still here.`
-      : p.method === "etransfer" || p.method === "cash" ? `Order ${esc(o.id)} is in. We check the shelf, then text you at <b class="num">${esc(o.phone || "")}</b> to confirm. Nothing is paid yet: ${p.method === "etransfer" ? "you pay by e-transfer before we deliver, and our text has the details" : "you pay cash at the door"}.${o.counter ? ` ${SHISHA_NOTE}` : ""}`
+      : p.method === "etransfer" || p.method === "cash" ? `Order ${esc(o.id)} is in. We check the shelf, then text you at <b class="num">${esc(o.phone || "")}</b> to confirm. Nothing is paid yet: ${p.method === "etransfer" ? `you pay by e-transfer before we deliver, and our text has the details. <b>Write ${esc(o.id)} in the e-transfer message</b> so we can match your payment` : "you pay cash at the door"}.${o.counter ? ` ${SHISHA_NOTE}` : ""}`
       : p.method === "at_pickup" && byCall(o) ? `This is an order request. We check the shelf first. ${callLine(o)} ${askLine(o)} Please wait for our call before you come in: nothing is set aside until then. You pay at the counter.`
       : p.method === "at_pickup" ? `This is an order request. We check the shelf and email ${esc(o.email)} when it is ready. Please wait for that email before you come in: nothing is set aside until then. You pay at the counter.`
       : p.status === "paid" && byCall(o) ? `Paid. ${o.method === "pickup" ? `${callLine(o)} ${askLine(o)}` : o.service === "Local delivery" ? "Our driver calls before coming." : `For tracking, call <a class="link" href="tel:+15192552222">519-255-2222</a> with your order number, <b class="num">${esc(o.id)}</b>.`}`
@@ -1715,7 +1715,7 @@ const STATUS = {
   ready: s => ["It is ready for pickup.", `It is waiting at ${SHOP_ADDRESS}${s.held_until ? `, held until ${esc(new Date(s.held_until).toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric" }))}` : ""}. Bring your order number.${s.pay_at_counter ? " You pay at the counter." : ""} ${directions()}`],
   shipped: s => [s.local ? "It is out for delivery." : "It is on its way.", s.local ? "Our driver calls before coming." : "It left our Windsor shop."],
   collected: s => [`Picked up. Thank you, ${esc(s.first)}.`, "We hope you enjoy it."],
-  confirmed: s => [`It is on the way soon, ${esc(s.first)}.`, `We set it aside${s.deliver_words ? ` and bring it ${esc(s.deliver_words)}` : ""}. ${s.pay_choice === "etransfer" && !s.paid ? "Our text has the e-transfer details." : s.pay_choice === "cash" && !s.paid ? "You pay cash at the door." : ""}`],
+  confirmed: s => [`It is on the way soon, ${esc(s.first)}.`, `We set it aside${s.deliver_words ? ` and bring it ${esc(s.deliver_words)}` : ""}. ${s.pay_choice === "etransfer" && !s.paid ? "Our text has the e-transfer details. <b>Write your order number in the e-transfer message.</b>" : s.pay_choice === "cash" && !s.paid ? "You pay cash at the door." : ""}`],
   delivered: s => [`Delivered. Thank you, ${esc(s.first)}.`, "We hope you enjoy it."],
   cancelled: s => ["This order is cancelled.", "Nothing is held for it. To order again, visit the shop or call the counter."],
 };

@@ -313,7 +313,7 @@ export async function appRoute(c) {
       const fresh = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(id).first(), soonest = nextRun(settings, today);
       const promised = rates.nextDelivery({ days: settings.delivery_days, window: settings.delivery_window, cut: settings.text_cutoff_hour }, new Date(String(fresh.created_at).replace(/Z?$/, "Z")))?.run;
       const day = promised && promised > soonest ? promised : soonest;
-      const pay = fresh.pay_choice === "etransfer" && settings.etransfer_email ? `Please send ${money(fresh.total_cents)} by e-transfer to ${settings.etransfer_email} with ${id} in the message.` : `Pay ${money(fresh.total_cents)} cash at the door.`;
+      const pay = fresh.pay_choice === "etransfer" && settings.etransfer_email ? `Please send ${money(fresh.total_cents)} by e-transfer to ${settings.etransfer_email}. IMPORTANT: write ${id} in the e-transfer message, or we cannot match your payment.` : `Pay ${money(fresh.total_cents)} cash at the door.`;
       const gone = drop.length ? `${drop.map(s => items.find(i => i.sku === s).name).join(" and ")} ${drop.length > 1 ? "were" : "was"} not on the shelf, so we took ${drop.length > 1 ? "them" : "it"} off. ` : "";
       // shisha on the order stays at the counter (roadmap 1.5): the text says so, with what to pay there
       const heldNames = items.filter(i => i.pickup && !drop.includes(i.sku)).map(i => i.name), counterSay = heldNames.length && fresh.counter_cents > 0 ? ` Your shisha waits at the counter: pay ${money(fresh.counter_cents)} when you pick it up.` : "";
@@ -366,6 +366,9 @@ export async function appRoute(c) {
           auditIf("order.etransfer_in", id, { paid_cents: o.paid_cents, pay_status: o.pay_status }, { amount_cents: amt, op }),
         ]);
         if (!res[0].meta.changes) return done();
+        // owner 2026-12-18: an e-transfer ticked in pushes the team to check with Duraid that the money landed
+        if (settings.alerts_on === "1") await queueAlert(db, { audience: "owner", recipient: settings.owner_phone, kind: "etransfer_in", order_id: id, op, actor,
+          body: `E-transfer marked paid: order ${id}, ${money(amt)}${amt < owed ? ` of ${money(o.total_cents)}` : ""}, by ${who(actor).replace(/^The owner$/, "the owner")}. Check with Duraid that it landed in his account before it goes out.${teamLink(env, url, id)}` }).run();
         // ticked in by the owner (not collected by a driver at the door), or short of the total: Dijji hears it now (src/ledger.js)
         await moneyNote(env, { id, key: op, by: actor, owner: !!session.owner, amount_cents: amt, total_cents: o.total_cents, paid_before: o.paid_cents, how: "e-transfer ticked in" });
         return json({ ok: true, amount_cents: amt, short_cents: owed - amt });

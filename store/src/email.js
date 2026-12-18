@@ -93,7 +93,7 @@ function deliveryPlaced(site, o, items) {
   const first = esc(unlink(String(o.name).split(" ")[0])), et = o.pay_choice === "etransfer", held = counterRows(o, items);
   const rows = [...lines(items.filter(i => !i.pickup)), ["Items", money(o.subtotal_cents)], ...(dealOf(o) ? [[dealWord(items, dealOf(o)), "−" + money(dealOf(o))]] : []), ...(o.reward_cents ? [["Points reward", "−" + money(o.reward_cents)]] : []), ["Local delivery", o.shipping_cents ? money(o.shipping_cents) : "Free"],
     [taxRow(o.tax_province), money(o.tax_cents)], [et ? "To pay by e-transfer" : "To pay in cash at the door", money(o.total_cents), true], ...held];
-  const heading = `Order ${esc(o.id)} is in`, intro = `Thank you, ${first}. We check the shelf, then text you to confirm. Nothing is paid yet: ${et ? "you pay by e-transfer before we deliver, and our text has the details" : "you pay cash at the door"}.${held.length ? ` ${esc(SHISHA_NOTE)}` : ""}`;
+  const heading = `Order ${esc(o.id)} is in`, intro = `Thank you, ${first}. We check the shelf, then text you to confirm. Nothing is paid yet: ${et ? `you pay by e-transfer before we deliver, and our text has the details. <b>Write ${esc(o.id)} in the e-transfer message</b> so we can match your payment` : "you pay cash at the door"}.${held.length ? ` ${esc(SHISHA_NOTE)}` : ""}`;
   const foot = withAgreement(o, "at_pickup", "Questions? Reply to this email or call the counter at 519-255-2222.");
   return { kind: "order_placed", subject: `Your ${site} order ${o.id}`, html: frame(site, heading, intro, rows, foot.html), body: plain(heading, intro, rows, foot.text) };
 }
