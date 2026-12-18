@@ -556,7 +556,7 @@ document.addEventListener("click", async e => {
   if ((el = t.closest("[data-intakedel]"))) {   // two taps: the first asks, the second removes (owner only, src/admin.js)
     if (el.dataset.armed !== "1") { el.dataset.armed = "1"; el.textContent = "Press again to remove it for good"; const m = $("[data-intakeerr]"); if (m) m.textContent = "Leave it and it goes back in 6 seconds.";   // review r18: one instruction, and the way out
       clearTimeout(el._disarm); el._disarm = setTimeout(() => { if (!el.isConnected || el.disabled) return; delete el.dataset.armed; el.textContent = "Remove this send"; const n = $("[data-intakeerr]"); if (n) n.textContent = ""; }, 6000); return; }
-    el.disabled = true;
+    clearTimeout(el._disarm); el.disabled = true;   // T3 job 41: the second press stops the reset timer, so a slow or failed delete keeps its own message
     try { await api("/intake", { method: "DELETE", body: { key: el.dataset.intakedel } }); state.intakeKey = null; await render(); toast("Send removed."); } catch (er) { const m = $("[data-intakeerr]"); if (m) m.textContent = er.message; el.disabled = false; } return; }
   if ((el = t.closest("[data-markpaid]"))) { const id = el.closest("[data-ordersheet]").dataset.ordersheet; el.disabled = true;
     try { await api(`/orders/${id}/paid`, { method: "POST", body: {} }); await loadOrders(); await orderSheet(id); render(); toast("Marked paid."); } catch (er) { $("[data-err]", sheet).textContent = er.message; el.disabled = false; } return; }
