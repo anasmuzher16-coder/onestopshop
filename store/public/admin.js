@@ -538,14 +538,15 @@ document.addEventListener("click", async e => {
   if ((el = t.closest("[data-rights]"))) { const n = el.dataset.name, body = el.dataset.role ? { role: el.dataset.role } : { can_confirm: el.dataset.can === "1" };
     if (el.dataset.role === "owner" && !confirm(`Give ${n} full owner powers? They can change prices, people and settings. Only your passcode can take them back.`)) return;
     if (el.dataset.role === "staff" && !confirm(`Take ${n}'s owner powers? They keep their PIN and work as staff.`)) return;
-    el.disabled = true;
+    el.disabled = true; const isSw = el.getAttribute("role") === "switch", lbl = isSw ? el.lastChild : null, was = isSw ? el.getAttribute("aria-checked") : null;
+    if (isSw) { el.setAttribute("aria-checked", body.can_confirm ? "true" : "false"); el.setAttribute("aria-busy", "true"); lbl.textContent = "Saving…"; }
     try { await api(`/staff/${el.dataset.rights}/rights`, { method: "PUT", body }); toast(el.dataset.role === "owner" ? `${n} is a full owner now.` : el.dataset.role === "staff" ? `${n} works as staff now.` : body.can_confirm ? `${n} can send orders now.` : `${n} can no longer send orders.`); render(); }
-    catch (er) { el.disabled = false; if (er.message !== "signed out") toast(er.message); } return; }
+    catch (er) { el.disabled = false; if (isSw) { el.setAttribute("aria-checked", was); el.removeAttribute("aria-busy"); lbl.textContent = "Sends orders"; } if (er.message !== "signed out") toast(er.message); } return; }
   // New PIN (2026-12-13): a small form under the person's row, the PIN typed twice and hidden, in place of a browser prompt
   if ((el = t.closest("[data-repin]"))) { const row = el.closest(".staff"), had = row.nextElementSibling && row.nextElementSibling.matches("[data-repinform]");
     $$("[data-repinform]").forEach(x => x.remove()); $$("[data-repin]").forEach(b => b.setAttribute("aria-expanded", "false")); if (had) return;
     row.insertAdjacentHTML("afterend", `<form class="repin" data-repinform="${esc(el.dataset.repin)}" novalidate>
-      <label class="field"><span>New PIN for ${esc(el.dataset.name)}, 6 digits</span><input class="input num" name="pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" required></label>
+      <p class="repin__for">New PIN for <b>${esc(el.dataset.name)}</b></p><label class="field"><span>6 digits</span><input class="input num" name="pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" required></label>
       <label class="field"><span>Type it again</span><input class="input num" name="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" required></label>
       <p class="err" role="alert" data-err></p><div class="sheet__act"><button class="btn" type="submit">Save new PIN</button><button class="btn btn--ghost" type="button" data-repincancel>Cancel</button></div></form>`);
     el.setAttribute("aria-expanded", "true"); $("[name=pin1]", row.nextElementSibling).focus(); return; }

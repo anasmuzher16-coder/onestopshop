@@ -1,5 +1,5 @@
 /* Back office. Same tokens as the storefront (tokens.css). Layout idea: the counter's ledger. One column of
-   hairline rows on the phone, two zones on a desk. Numbers are the display; status is a word with a mark. */
+   hairline rows at every width. Numbers are the display; status is a word with a mark. */
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--color-bg);color:var(--color-text);font:400 var(--t-16)/1.5 var(--font-ui);min-height:100dvh;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
@@ -252,16 +252,15 @@ span.month__b{border-color:transparent}
 [aria-checked="true"]>.tog{background:var(--bone);box-shadow:none}
 [aria-checked="true"]>.tog::after{transform:translateX(16px);background:var(--ink)}
 .bar__link[role="switch"]:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
-.bar__link[role="switch"]:disabled{opacity:.6;cursor:progress}   /* while the change is saving (el.disabled in the click handler) */
+.bar__link[role="switch"]:disabled{opacity:.75;cursor:progress}   /* while the change is saving (el.disabled in the click handler) */
 .addstaff{display:grid;grid-template-columns:minmax(0,1fr) 9rem auto;gap:var(--s-3);align-items:end;margin-top:var(--s-4)}
 .addstaff .err{grid-column:1 / -1}
-.repin{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);align-items:end;padding:var(--s-3) 0 var(--s-4);border-bottom:1px solid var(--color-line)}
-.repin .err,.repin .sheet__act{grid-column:1 / -1}
+.repin{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);align-items:end;padding:var(--s-3) 0 var(--s-4)}
+.repin .err,.repin .sheet__act,.repin__for{grid-column:1 / -1}
+.repin__for{font-size:var(--t-14);color:var(--color-muted);overflow-wrap:anywhere}.repin__for b{color:var(--color-text);font-weight:600}
+[data-repin][aria-expanded="true"]{color:var(--color-text);text-decoration-thickness:2px}
 @media (min-width:860px){
-  .office{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:var(--s-16);align-items:start}
-  .office>.wide{grid-column:1 / -1}
   .row.tally{grid-template-columns:52px minmax(0,1fr) auto}
-  .team{max-width:720px}
 }
 @media (max-width:859px){
   .bar__store{display:none}
