@@ -426,7 +426,7 @@ function staffRow(p, team) {
     mayTouch || self ? `<button class="bar__link" type="button" data-repin="${p.id}" data-name="${esc(p.name)}" aria-expanded="false">New PIN</button>` : "",
     team.passcode && !self ? `<button class="bar__link" type="button" data-rights="${p.id}" data-name="${esc(p.name)}" data-role="${owner ? "staff" : "owner"}">${owner ? "Make staff" : "Make owner"}</button>` : "",
     mayTouch && !self ? `<button class="bar__link staff__rm" type="button" data-unstaff="${p.id}" data-name="${esc(p.name)}">Remove</button>` : ""].join("");
-  return `<div class="row staff"><span class="row__main"><span class="row__name">${esc(p.name)}</span><span class="row__meta">${[what, p.last_in ? "last in " + when(p.last_in).replace(/^(Today|Yesterday)/, w => w.toLowerCase()) : "not signed in yet", "added " + when(p.created_at).replace(/^(Today|Yesterday)/, w => w.toLowerCase())].map(t => `<span class="nw">${t}</span>`).join(" &middot; ")}</span></span><span class="staff__sw">${sw}</span><span class="staff__act">${acts}</span></div>`;
+  return `<div class="row staff"><span class="row__main"><span class="row__name">${esc(p.name)}</span><span class="row__meta"><span class="nw">${what}</span> &middot; <span class="nw">${p.last_in ? "last in " + when(p.last_in).replace(/^(Today|Yesterday)/, w => w.toLowerCase()) : "not signed in yet"}</span><span class="nw staff__added">added ${when(p.created_at).replace(/^(Today|Yesterday)/, w => w.toLowerCase())}</span></span></span><span class="staff__sw">${sw}</span><span class="staff__act">${acts}</span></div>`;
 }
 // the source codes src/source.js records, as people say them (T3 job 37); anything else is capitalised, domains stay as written
 const SOURCE_NAMES = { card: "Business card", google: "Google", bing: "Bing", instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", duckduckgo: "DuckDuckGo", yahoo: "Yahoo", "apple maps": "Apple Maps", direct: "Direct" };
@@ -554,7 +554,8 @@ document.addEventListener("click", async e => {
   if (t.closest("[data-close]")) return sheet.close();
   if (t.closest("[data-logout]")) { await api("/logout", { method: "POST", body: {} }).catch(() => {}); state.in = false; state.tab = "app"; state.smode = "adjust"; state.counted = new Set(); state.month = null; sheet.open && sheet.close(); return gate(); }   // the next person starts fresh
   if ((el = t.closest("[data-intakedel]"))) {   // two taps: the first asks, the second removes (owner only, src/admin.js)
-    if (el.dataset.armed !== "1") { el.dataset.armed = "1"; el.textContent = "Press again to remove it"; const m = $("[data-intakeerr]"); if (m) m.textContent = "Press Remove again to delete this send for good."; return; }
+    if (el.dataset.armed !== "1") { el.dataset.armed = "1"; el.textContent = "Press again to remove it for good"; const m = $("[data-intakeerr]"); if (m) m.textContent = "Leave it and it goes back in 6 seconds.";   // review r18: one instruction, and the way out
+      clearTimeout(el._disarm); el._disarm = setTimeout(() => { if (!el.isConnected || el.disabled) return; delete el.dataset.armed; el.textContent = "Remove this send"; const n = $("[data-intakeerr]"); if (n) n.textContent = ""; }, 6000); return; }
     el.disabled = true;
     try { await api("/intake", { method: "DELETE", body: { key: el.dataset.intakedel } }); state.intakeKey = null; await render(); toast("Send removed."); } catch (er) { const m = $("[data-intakeerr]"); if (m) m.textContent = er.message; el.disabled = false; } return; }
   if ((el = t.closest("[data-markpaid]"))) { const id = el.closest("[data-ordersheet]").dataset.ordersheet; el.disabled = true;

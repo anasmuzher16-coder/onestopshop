@@ -345,7 +345,7 @@ span.month__b{border-color:transparent}
 .office .row__meta{white-space:normal;overflow:visible;text-overflow:clip;font-size:var(--t-14)}
 .staff__rm,.office .staff__rm{margin-left:auto;color:var(--color-muted)}
 .staff__rm:hover{color:var(--color-strong);text-decoration:underline;text-underline-offset:.2em}
-@media (min-width:768px){.staff{grid-template-columns:minmax(0,1fr) 9.5rem 16rem}.staff__sw{justify-content:flex-start}.staff__act{grid-column:3;grid-row:1;flex-wrap:nowrap;justify-content:flex-start}}   /* fixed action column: every row's first link starts on one x, Remove holds the right edge (review r17: owner rows were 47 px off) */
+@media (min-width:800px){.staff{grid-template-columns:minmax(0,1fr) 9.5rem 16rem}.staff__sw{justify-content:flex-start}.staff__act{grid-column:3;grid-row:1;flex-wrap:nowrap;justify-content:flex-start}}   /* fixed action column: every row's first link starts on one x, Remove holds the right edge (review r17: owner rows were 47 px off) */
 /* Add someone: one row from 600 px; the field at fault turns red with a red ring and its message under it */
 .addstaff__h{grid-column:1 / -1;margin:0;font-size:var(--t-14);font-weight:600;color:var(--color-strong)}
 .office .team>.addstaff{max-width:640px;margin-bottom:var(--s-6)}
@@ -371,3 +371,7 @@ span.month__b{border-color:transparent}
 .row__meta .nw{white-space:nowrap}
 .addstaff[aria-busy=true] .btn{opacity:1;cursor:progress}
 .addstaff[aria-busy=true] .input{color:var(--color-muted)}
+/* review r18: "added" always on its own line (no dot left hanging); below 800 px the name sits beside the switch, the facts run the full row width, and the links sit right under them */
+.staff__added{display:block}
+@media (max-width:799px){.staff>.row__main{display:contents}.staff .row__name{grid-column:1;grid-row:1;align-self:center}.staff .row__meta{grid-column:1 / -1;grid-row:2}.staff__sw{grid-row:1}.staff__act{grid-row:3}.staff{row-gap:2px;padding-bottom:0}}
+.addstaff .btn{min-width:7rem}   /* "Adding…" fits, so nothing moves when it saves (review r18) */
