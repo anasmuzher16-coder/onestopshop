@@ -506,8 +506,8 @@ async function boot() {
   $("[data-who]").textContent = who(state.me.actor); if (!state.me.owner && state.tab === "office") state.tab = "home"; await render();
 }
 // two presses for a change that is hard to take back (review r25): the first says what happens and turns red, the second does it; it goes back by itself after 6 s
-function armTwice(el, ask, what) { if (el.dataset.armed === "1") { clearTimeout(el._disarm); delete el.dataset.armed; return true; }
-  const was = el.textContent; el.dataset.armed = "1"; el.textContent = ask; toast(what + " Leave it and nothing changes.");
+function armTwice(el, ask, what) { if (el.dataset.armed === "1") { clearTimeout(el._disarm); delete el.dataset.armed; if (el._was) el.textContent = el._was; return true; }
+  const was = el._was = el.textContent; el.dataset.armed = "1"; el.textContent = ask; toast(what + " Leave it and nothing changes.");
   clearTimeout(el._disarm); el._disarm = setTimeout(() => { if (!el.isConnected || el.disabled) return; delete el.dataset.armed; el.textContent = was; }, 6000); return false; }
 document.addEventListener("click", async e => {
   const t = e.target;
