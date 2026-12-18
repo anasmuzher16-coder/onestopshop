@@ -126,7 +126,9 @@ export async function orderStatus(request, env, url) {
 // can be placed (the server refuses, whatever the page says) and the cart and checkout say to call or come in. A missing row reads as on,
 // a failed read as off.
 export const ORDERS_OFF_WORDS = "Online orders are paused for now. Call the counter at 519-255-2222 or come in to the shop.";
-export async function ordersOff(env) { try { return (await env.DB.prepare("SELECT value FROM settings WHERE key = 'orders_online'").first("value")) === "0"; } catch { return true; } }   // a failed read keeps orders off: the owner said "make sure"
+// Test mode (owner, 2026-12-18: "only use the system for testing until I say so"): orders_online "0" and orders_test "1" keep the
+// live site paused while the preview Worker (LIVE "0", same database, same Pushover) still takes orders, and every push says TEST.
+export async function ordersOff(env) { try { const r = await env.DB.prepare("SELECT key, value FROM settings WHERE key IN ('orders_online', 'orders_test')").all(); const s = Object.fromEntries((r.results || []).map(x => [x.key, x.value])); return s.orders_online === "0" && !(s.orders_test === "1" && env.LIVE !== "1"); } catch { return true; } }   // a failed read keeps orders off: the owner said "make sure"
 export async function placeOrder(request, env, url) {
   if (!(request.headers.get("Content-Type") || "").startsWith("application/json")) return json({ error: "Send JSON." }, 415);
   const origin = request.headers.get("Origin"); if (origin && origin !== url.origin) return json({ error: "Wrong origin." }, 403);

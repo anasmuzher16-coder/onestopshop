@@ -52,7 +52,8 @@ const URL_TITLE = { low_stock: "Open the back office", count_reminder: "Open the
 // Only a new delivery order is urgent; every team push (src/team.js) is normal priority.
 async function sendPush(env, a, location = DEFAULT_LOCATION) {
   const urgent = a.kind === "new_order", link = linkOf(a.body), keys = pushKeys(env, location);
-  const form = new URLSearchParams({ token: keys.token, user: keys.user, title: `One Stop Shop ${location}`.trim(), message: textOf(a.body),
+  let test = false; try { test = (await env.DB.prepare("SELECT value FROM settings WHERE key = 'orders_test'").first("value")) === "1"; } catch {}   // test mode: every push says so
+  const form = new URLSearchParams({ token: keys.token, user: keys.user, title: `${test ? "TEST - " : ""}One Stop Shop ${location}`.trim(), message: (test ? "TEST ONLY, not a real customer. " : "") + textOf(a.body),
     priority: urgent ? "2" : "0", ...(urgent ? { retry: "60", expire: "3600", sound: "persistent" } : {}), ...(link ? { url: link, url_title: URL_TITLE[a.kind] || (a.order_id ? "Open the order" : "Open the back office") } : {}) });
   const r = await fetch("https://api.pushover.net/1/messages.json", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form, signal: AbortSignal.timeout(10000) });
   if (r.ok) return { ok: true };
