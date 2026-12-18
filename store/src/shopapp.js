@@ -368,7 +368,7 @@ export async function appRoute(c) {
         if (!res[0].meta.changes) return done();
         // owner 2026-12-18: an e-transfer ticked in pushes the team to check with Duraid that the money landed
         if (settings.alerts_on === "1") await queueAlert(db, { audience: "owner", recipient: settings.owner_phone, kind: "etransfer_in", order_id: id, op, actor,
-          body: `E-transfer marked paid: order ${id}, ${money(amt)}${amt < owed ? ` of ${money(o.total_cents)}` : ""}, by ${who(actor).replace(/^The owner$/, "the owner")}. Check with Duraid that it landed in his account before it goes out.${teamLink(env, url, id)}` }).run();
+          body: `E-transfer marked paid: order ${id}, ${money(amt)}${amt < owed ? `, ${money(owed - amt)} still to come` : ""}, by ${who(actor).replace(/^The owner$/, "the owner")}. Check with Duraid that it landed in the shop's account before it goes out.${teamLink(env, url, id)}` }).run();
         // ticked in by the owner (not collected by a driver at the door), or short of the total: Dijji hears it now (src/ledger.js)
         await moneyNote(env, { id, key: op, by: actor, owner: !!session.owner, amount_cents: amt, total_cents: o.total_cents, paid_before: o.paid_cents, how: "e-transfer ticked in" });
         return json({ ok: true, amount_cents: amt, short_cents: owed - amt });
@@ -377,6 +377,8 @@ export async function appRoute(c) {
       const res = await db.batch([
         db.prepare(`UPDATE orders SET paid_cents = paid_cents - ?2, pay_status = 'pay_at_pickup', paid_at = NULL, paid_by = CASE WHEN paid_cents - ?2 = 0 THEN NULL ELSE paid_by END, payment_ref = CASE WHEN paid_cents - ?2 = 0 THEN NULL ELSE payment_ref END, updated_at = ${NOW} WHERE id = ?1 AND status = 'ready' AND paid_cents >= ?2`).bind(id, amt),
         auditIf("order.etransfer_undo", id, null, { amount_cents: amt, op })]);
+      // a mistaken tick undone before the 10-minute send: the "check with Duraid" push never goes out (T3 job 51)
+      if (res[0].meta.changes) await db.prepare("UPDATE alerts SET status = 'undone', detail = ?2 WHERE order_id = ?1 AND kind = 'etransfer_in' AND status = 'waiting'").bind(id, "undone by " + actor).run();
       return res[0].meta.changes ? json({ ok: true }) : done();
     }
 
