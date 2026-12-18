@@ -49,7 +49,7 @@ textarea.input{padding:var(--s-3);min-height:84px;resize:vertical}
 /* today */
 .today{display:grid;gap:var(--s-8)}
 .hero{display:grid;gap:var(--s-2);padding-bottom:var(--s-6);border-bottom:1px solid var(--color-line)}
-.hero__fig{font:400 clamp(4.2rem,22vw,9rem)/.82 var(--font-display);color:var(--color-strong);letter-spacing:-.01em;margin-top:var(--s-3)}
+.hero__fig{font:400 clamp(4.2rem,20vw,9rem)/.82 var(--font-display);color:var(--color-strong);letter-spacing:-.01em;margin-top:var(--s-3)}
 .hero__fig sup{font-size:.42em;vertical-align:.95em;margin-right:.04em;color:var(--color-muted)}
 .hero__sub{color:var(--color-muted)}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--color-line)}
@@ -375,3 +375,6 @@ span.month__b{border-color:transparent}
 .staff__added{display:block}
 @media (max-width:799px){.staff>.row__main{display:contents}.staff .row__name{grid-column:1;grid-row:1;align-self:center}.staff .row__meta{grid-column:1 / -1;grid-row:2}.staff__sw{grid-row:1}.staff__act{grid-row:3}.staff{row-gap:2px;padding-bottom:0}}
 .addstaff .btn{min-width:7rem}   /* "Adding…" fits, so nothing moves when it saves (review r18) */
+/* review r19 (harder data): the month arrows sit above the big figure so all of each 44 px target takes a press; long site names get room in the Office (the full name is in the tooltip); a 7-digit month fits a 375 px phone */
+.month{position:relative;z-index:1}
+.office .prov.src{grid-template-columns:minmax(5rem,15rem) minmax(0,1fr) 2.4rem 5rem}
