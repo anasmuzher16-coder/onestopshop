@@ -1506,7 +1506,7 @@ $("[data-postal-form]").addEventListener("submit", e => {
   const refuse = msg => { postalErr.textContent = msg; postalErr.hidden = false; postalInput.setAttribute("aria-invalid", "true"); postalInput.focus(); };
   if (!d) return refuse(postalBad);
   if (state.sheetFell && localArea(d)) { sheetWords("local"); state.sheetFell = false; }   // they corrected a mistyped code: they still asked for local delivery
-  if (state.sheetMode === "local" && !localArea(d)) { sheetWords("nationwide"); state.sheetFell = true; return refuse(CARD_ON ? `${d.full} is past our local delivery area. We can ship it to you anywhere in Canada except Quebec.` : `${d.full} is past our local delivery area, which runs about 25 km from our Windsor shop. You can still pick it up at the counter.`); }
+  if (state.sheetMode === "local" && !localArea(d)) { if (CARD_ON) sheetWords("nationwide"); state.sheetFell = true; return refuse(CARD_ON ? `${d.full} is past our local delivery area. We can ship it to you anywhere in Canada except Quebec.` : `${d.full} is past our local delivery area, which runs about 25 km from our Windsor shop. You can still pick it up at the counter.`); }
   if (state.sheetMode === "local" && !d.complete) return refuse("Enter the full postal code, like N9A 1A1, so we can check the distance.");
   if (state.localQ?.status === "down") state.localQ = null;   // a new try after the map service was unavailable
   const chose = state.sheetMode;

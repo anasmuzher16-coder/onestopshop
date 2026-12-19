@@ -52,7 +52,7 @@ const URL_TITLE = { low_stock: "Open the back office", count_reminder: "Open the
 // Only a new delivery order is urgent; every team push (src/team.js) is normal priority.
 async function sendPush(env, a, location = DEFAULT_LOCATION) {
   const urgent = a.kind === "new_order", link = linkOf(a.body), keys = pushKeys(env, location);
-  let test = false; try { test = (await env.DB.prepare("SELECT value FROM settings WHERE key = 'orders_test'").first("value")) === "1"; } catch {}   // test mode: every push says so
+  let test = false; try { const r = await env.DB.prepare("SELECT key, value FROM settings WHERE key IN ('orders_test', 'orders_online')").all(); const t = Object.fromEntries((r.results || []).map(x => [x.key, x.value])); test = t.orders_test === "1" && t.orders_online === "0"; } catch {}   // test mode (live paused, preview taking orders): every push says so; once live reopens no push is ever called a test (T3 job 72)
   const form = new URLSearchParams({ token: keys.token, user: keys.user, title: `${test ? "TEST - " : ""}One Stop Shop ${location}`.trim(), message: (test ? "TEST ONLY, not a real customer. " : "") + textOf(a.body),
     priority: urgent ? "2" : "0", ...(urgent ? { retry: "60", expire: "3600", sound: "persistent" } : {}), ...(link ? { url: link, url_title: URL_TITLE[a.kind] || (a.order_id ? "Open the order" : "Open the back office") } : {}) });
   const r = await fetch("https://api.pushover.net/1/messages.json", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form, signal: AbortSignal.timeout(10000) });
