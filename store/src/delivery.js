@@ -105,7 +105,7 @@ async function proxyQuote(env, body) {
     const r = await fetch(env.DELIVERY_PROXY.replace(/\/+$/, "") + "/api/delivery", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const j = await r.json();
     if (j && j.status === "ok" && Number.isFinite(j.fee_cents) && Number.isFinite(j.metres) && typeof j.shop === "string") return { status: "ok", fee_cents: j.fee_cents, metres: j.metres, shop: j.shop, ...(j.confirm ? { confirm: true } : {}) };
-    return { status: j && (j.status === "far" || j.status === "unsure") ? j.status : "down" };
+    return { status: j && ["far", "unsure", "address"].includes(j.status) ? j.status : "down", ...(j && j.limited ? { limited: true } : {}) };   // "address": the map could not match it, so the shopper is asked for the street (T3 job 71)
   } catch (e) { console.error(JSON.stringify({ at: "delivery", proxy: String(e && e.message || e).slice(0, 120) })); return { status: "down" }; }
 }
 export async function deliveryQuote(env, { line1, city, postal }, ip = "local", gate = null) {
@@ -114,7 +114,11 @@ export async function deliveryQuote(env, { line1, city, postal }, ip = "local", 
   if (dest && dest.prov !== "ON" || dest && !localArea(dest)) return { status: "far" };
   if (!dest || !dest.complete || (!byPostal && (!line1 || !city))) return { status: "unsure" };
   // No map key on this Worker (live, 2026-12-18): ask the preview Worker, which has one and runs this same code, for the distance.
-  if (!env.GEOAPIFY_KEY) return env.DELIVERY_PROXY ? proxyQuote(env, { line1, city, postal: dest.full }) : { status: "down" };
+  if (!env.GEOAPIFY_KEY) {
+    if (!env.DELIVERY_PROXY) return { status: "down" };
+    if (gate && !(await gate())) return { status: "down", limited: true };   // this Worker's own per-visitor count, before the preview's shared one (T3 job 71)
+    return proxyQuote(env, { line1, city, postal: dest.full });
+  }
   let key = null;
   try { key = await cacheKey(line1 || "", city || "", dest.full); const c = await caches.default.match(key); if (c) { const k = await c.json(); if (Number.isFinite(k.metres) && typeof k.shop === "string") return priced(k); } } catch { key = null; }
   if (gate && !(await gate())) return { status: "down", limited: true };   // the shared, database-backed count (deliveryRoute), first, so it is never skipped
